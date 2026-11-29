@@ -356,7 +356,8 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .ex-keep s{text-decoration-color:rgba(230,220,203,.5);color:#c4bba8}
 .ex-keep .in b{background:rgba(98,200,237,.25);color:#bfeaf8}
 .flow{list-style:none;margin:0;padding:0;display:grid;position:relative}
-.flow li:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:linear-gradient(180deg,var(--c1),var(--c2))}
+.flow li:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--line);border-radius:2px}
+.flow li:not(:last-child)::after{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;border-radius:2px;background:linear-gradient(180deg,var(--c1),var(--c2));transform:scaleY(var(--p,0));transform-origin:top;box-shadow:0 0 10px var(--c2)}
 .flow li:nth-child(1){--c1:var(--purple);--c2:color-mix(in srgb,var(--purple) 50%,var(--blue))}
 .flow li:nth-child(2){--c1:color-mix(in srgb,var(--purple) 50%,var(--blue));--c2:var(--blue)}
 .flow li:nth-child(3){--c1:var(--blue);--c2:color-mix(in srgb,var(--blue) 50%,var(--orange))}
@@ -615,6 +616,51 @@ details[open] summary::after{transform:rotate(180deg)}
  .mshot{max-height:0;margin-top:0!important;opacity:0;box-shadow:none!important;transition:max-height .45s ease,opacity .35s,margin-top .35s}
  .steps li.aberto .mshot{max-height:640px;margin-top:12px!important;opacity:1;box-shadow:0 0 0 1px var(--line),var(--shadow)!important}
 }
+
+/* ===== ludico: curadoria que se preenche com a rolagem ===== */
+.flow li{--cc:var(--purple)}
+.flow li:nth-child(2){--cc:#7a87d1}.flow li:nth-child(3){--cc:var(--blue)}.flow li:nth-child(4){--cc:#aaaa8a}.flow li:nth-child(5){--cc:var(--orange)}
+.flow i{transition:transform .3s,background .45s,color .45s,box-shadow .45s}
+.flow li>div{opacity:.5;transform:translateX(10px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.flow li.ok>div{opacity:1;transform:none}
+.flow li.ok i{background:var(--cc);color:#0b0d17;animation:enche .7s cubic-bezier(.3,1.6,.5,1);box-shadow:0 0 0 6px rgba(255,244,224,.06),0 0 24px var(--cc)}
+@keyframes enche{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.flow li.ok i::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--cc);animation:onda 1s ease-out .1s both;pointer-events:none}
+@keyframes onda{from{transform:scale(1);opacity:.9}to{transform:scale(1.9);opacity:0}}
+.flow .tags em{transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1);transition-delay:calc(.25s + var(--t,0) * .1s)}
+.flow li.ok .tags em{transform:scale(1)}
+/* exemplo: do original ao GBM */
+.cur-fig .ex-from,.cur-fig .ex-to,.cur-fig .ex-keep li{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.cur-fig .ex-arrow{transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.7,.2,1) .55s}
+.cur-fig.in .ex-from{opacity:1;transform:none;transition-delay:.25s}
+.cur-fig.in .ex-arrow{transform:scaleX(1)}
+.cur-fig.in .ex-to{opacity:1;transform:none;transition-delay:1s}
+.cur-fig.in .ex-keep .out{opacity:1;transform:none;transition-delay:1.5s}
+.cur-fig.in .ex-keep .in{opacity:1;transform:none;transition-delay:2.4s}
+.ex-keep s{justify-self:start;text-decoration:none;background:linear-gradient(rgba(230,220,203,.75),rgba(230,220,203,.75)) no-repeat 0 55%/0 1.5px;transition:background-size .7s ease 2s}
+.cur-fig.in .ex-keep s{background-size:100% 1.5px}
+.ex-to{transition:box-shadow .4s}.cur-fig.in .ex-to{animation:brilho-to 2.6s ease-in-out 1.6s 2}
+@keyframes brilho-to{50%{box-shadow:0 0 0 4px rgba(242,140,40,.25),0 0 28px rgba(242,140,40,.45)}}
+.ex-arrow::before{content:"";position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:#fff4e0;box-shadow:0 0 10px var(--orange);opacity:0}
+.cur-fig.in .ex-arrow::before{animation:corre 2.4s ease-in-out 1.3s infinite}
+@keyframes corre{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 8px);opacity:0}}
+/* rabisco que se desenha sob a palavra laranja */
+.cur-head h2 span,.prod-head h2 span{position:relative;display:inline-block}
+.cur-head h2 span::after,.prod-head h2 span::after,.hero h1 span::after{content:"";position:absolute;left:-2%;right:-2%;bottom:-.14em;height:.32em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M3 13 C 40 3, 70 3, 100 11 S 160 19, 197 7' fill='none' stroke='%23f28c28' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%;clip-path:inset(0 100% 0 0);transition:clip-path 1s cubic-bezier(.6,0,.2,1) .5s;pointer-events:none}
+.cur-head.in h2 span::after,.prod-head.in h2 span::after{clip-path:inset(0 0 0 0)}
+.hero h1 span{position:relative;display:inline-block}
+.hero h1 span::after{animation:risca 1.1s cubic-bezier(.6,0,.2,1) 1.2s both}
+@keyframes risca{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+/* céu vivo: estrelas que piscam e uma estrela cadente de vez em quando */
+.ceu-vivo{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.ceu-vivo i{position:absolute;width:var(--s,8px);height:var(--s,8px);color:#fff4e0;opacity:0;animation:pisca var(--dur,5s) ease-in-out var(--del,0s) infinite}
+.ceu-vivo i::before{content:"";position:absolute;inset:0;background:currentColor;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+@keyframes pisca{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:.75;transform:scale(1) rotate(45deg)}}
+.ceu-vivo b{position:absolute;top:var(--y,15%);left:-20%;width:140px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff4e0);opacity:0;transform:rotate(-14deg);animation:cadente 14s linear var(--del,3s) infinite}
+@keyframes cadente{0%{opacity:0;left:-20%}2%{opacity:.9}7%{opacity:0;left:110%}100%{opacity:0;left:110%}}
+:root[data-theme=light] .ceu-vivo i{color:#e07c1a}:root[data-theme=light] .ceu-vivo b{display:none}
+.tstep.on i{animation:enche .6s cubic-bezier(.3,1.6,.5,1)}
+@media(prefers-reduced-motion:reduce){.ceu-vivo{display:none}.flow li>div,.cur-fig .ex-from,.cur-fig .ex-to,.cur-fig .ex-keep li{opacity:1!important;transform:none!important}.cur-fig .ex-arrow{transform:none!important}.flow .tags em{transform:none!important}.ex-keep s{background-size:100% 1.5px}.cur-head h2 span::after,.prod-head h2 span::after,.hero h1 span::after{clip-path:none!important}}
 </style>
 </head>
 <body>
@@ -976,6 +1022,22 @@ watch();
  else fetch(A+"data/catalogo.json").then(r=>r.json()).then(c=>{usar(c);vivo()}).catch(e=>{console.error(e);vivo().then(()=>{if(!atual){$("#rows").innerHTML='<p class="lead">Não foi possível carregar o catálogo agora.</p>';watch()}})});}
 /* Rede de segurança: se algo ainda estiver invisível depois de 3 segundos, aparece mesmo assim. */
 setTimeout(()=>document.querySelectorAll(".rv:not(.in),.st:not(.in)").forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight)el.classList.add("in")}),3000);
+})();
+</script>
+<script>
+/* lúdico: céu vivo, curadoria que se preenche ao rolar */
+(function(){
+var RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!RM){var c=document.createElement("div");c.className="ceu-vivo";c.setAttribute("aria-hidden","true");var h="";
+for(var k=0;k<16;k++){h+='<i style="left:'+(Math.random()*96+2).toFixed(1)+'%;top:'+(Math.random()*94+3).toFixed(1)+'%;--s:'+(6+Math.random()*8).toFixed(0)+'px;--dur:'+(4+Math.random()*5).toFixed(1)+'s;--del:'+(Math.random()*6).toFixed(1)+'s"></i>'}
+h+='<b style="--y:12%;--del:4s"></b><b style="--y:38%;--del:11s"></b>';c.innerHTML=h;document.body.prepend(c)}
+var lis=[].slice.call(document.querySelectorAll(".flow li"));if(!lis.length)return;
+lis.forEach(function(li){[].slice.call(li.querySelectorAll(".tags em")).forEach(function(e,i){e.style.setProperty("--t",i)})});
+if(RM){lis.forEach(function(li){li.classList.add("ok");li.style.setProperty("--p",1)});return}
+var pend=false;function upd(){pend=false;var gat=innerHeight*.62;var cs=lis.map(function(li){var r=li.querySelector("i").getBoundingClientRect();return r.top+r.height/2});
+lis.forEach(function(li,i){li.classList.toggle("ok",cs[i]<gat);if(i<lis.length-1){var p=(gat-cs[i])/(cs[i+1]-cs[i]);li.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(3))}})}
+function ag(){if(!pend){pend=true;requestAnimationFrame(upd)}}
+addEventListener("scroll",ag,{passive:true});addEventListener("resize",ag);upd();
 })();
 </script>
 </body>
