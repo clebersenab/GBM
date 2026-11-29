@@ -26,8 +26,11 @@ export default function Inicio() {
   const recs = useMemo(() => recommend(ctx, 14), [entries, signals, profile]) // eslint-disable-line react-hooks/exhaustive-deps
   const enf = useMemo(() => emphasis(entries), [entries])
   const [top, setTop] = useState([])
+  const [alta, setAlta] = useState([])
   useEffect(() => {
-    api('/titles/top').then((r) => setTop(r.items.map((x) => ({ t: byId[x.slug], readers: x.readers })).filter((x) => x.t))).catch(() => {})
+    const ler = (r) => r.items.map((x) => ({ t: byId[x.slug], readers: x.readers })).filter((x) => x.t)
+    api('/titles/top').then((r) => setTop(ler(r))).catch(() => {})
+    api('/titles/em-alta').then((r) => setAlta(ler(r))).catch(() => {})
   }, [])
 
   const boxes = GRUPOS.filter((g) => g.tipo === 'box').map((g) => ({ g, lidos: g.titulos.filter((id) => bySlug[id]?.status === 'lido').length,
@@ -74,9 +77,26 @@ export default function Inicio() {
         <Stat icon="bookmark" tone="blue" value={quero.length} label="Quero ler" onClick={() => nav('/lista?f=quero_ler')} />
       </div>
 
+      {lendo.length > 0 && (
+        <Card title="Continue lendo" pad={false}>
+          <Rail>{lendo.map((e) => byId[e.slug] && <Cover key={e.slug} t={byId[e.slug]} status="lendo" onClick={openTitle} />)}</Rail>
+        </Card>
+      )}
+
+      {alta.length > 0 && (
+        <Card title="Em alta" sub="O que as famílias do GBM mais leram nos últimos 30 dias" pad={false}>
+          <Rail>{alta.map(({ t }) => <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
+        </Card>
+      )}
+
       <Card title="Lançamentos" pad={false}>
         <Rail>{[...LANCAMENTOS.map((id) => byId[id]), ...TITULOS.filter((t) => t.lancamento && !LANCAMENTOS.includes(t.id))].filter(Boolean)
           .map((t) => <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
+      </Card>
+
+      <Card title={`Recomendados para ${profile.name}`} sub="Com base no que vocês leram, gostaram e querem cultivar" pad={false}
+        action={<Tag tone="purple" icon="sparkle">Para você</Tag>}>
+        {ready && <Rail>{recs.map((r) => <Cover key={r.t.id} t={r.t} status={bySlug[r.t.id]?.status} note={r.reason} onClick={openTitle} />)}</Rail>}
       </Card>
 
       {top.length > 0 && (
@@ -92,18 +112,7 @@ export default function Inicio() {
         </Card>
       )}
 
-      <Card title={`Recomendados para ${profile.name}`} sub="Com base no que vocês leram, gostaram e querem cultivar" pad={false}
-        action={<Tag tone="purple" icon="sparkle">Para você</Tag>}>
-        {ready && <Rail>{recs.map((r) => <Cover key={r.t.id} t={r.t} status={bySlug[r.t.id]?.status} note={r.reason} onClick={openTitle} />)}</Rail>}
-      </Card>
-
       {ready && <PlantBlock kind="valor" />}
-
-      {lendo.length > 0 && (
-        <Card title="Continue lendo" pad={false}>
-          <Rail>{lendo.map((e) => byId[e.slug] && <Cover key={e.slug} t={byId[e.slug]} status="lendo" onClick={openTitle} />)}</Rail>
-        </Card>
-      )}
 
       {quero.length > 0 && (
         <Card title="Para ler depois" sub="Os livros que vocês marcaram como “Quero ler”" pad={false}

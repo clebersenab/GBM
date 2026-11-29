@@ -34,6 +34,7 @@ Rails.application.routes.draw do
   get "catalog", to: "catalog#show"
   get "images/:id", to: "images#show", as: :stored_image
   get "titles/top", to: "top#index"
+  get "titles/em-alta", to: "top#em_alta"
   get "titles/:slug/access", to: "titles#access"
   get "titles/:slug/read", to: "titles#read"
   post "titles/:slug/download", to: "titles#download"
