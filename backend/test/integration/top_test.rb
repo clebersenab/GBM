@@ -1,7 +1,7 @@
 require "test_helper"
 
 class TopTest < ActionDispatch::IntegrationTest
-  test "top 10 conta crianças diferentes que leram nos últimos 30 dias; empate pela ordem de cadastro" do
+  test "top 10 conta perfis diferentes que leram, sem limite de tempo; empate pela ordem de cadastro" do
     a = login("a@exemplo.com")
     k1, k2 = a.child_profiles.create!(name: "Um"), a.child_profiles.create!(name: "Dois")
     primeiro = title("primeiro-cadastrado")
@@ -15,6 +15,6 @@ class TopTest < ActionDispatch::IntegrationTest
     get "/titles/top", headers: auth
     items = response.parsed_body["items"]
     assert_equal 10, items.size
-    assert_equal [["moby-dick", 2], ["hamlet", 1], ["primeiro-cadastrado", 0]], items.first(3).map { |i| [i["slug"], i["readers"]] }
+    assert_equal [["moby-dick", 2], ["hamlet", 1], ["iracema", 1], ["primeiro-cadastrado", 0]], items.first(4).map { |i| [i["slug"], i["readers"]] }
   end
 end
