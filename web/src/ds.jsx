@@ -149,8 +149,7 @@ export function Cover({ t, status, note, onClick, size, rank }) {
         <img loading="lazy" decoding="async" src={thumb(t.capa)} alt="" />
         {t.em_breve && <EmBreve />}
         {status && <span className="cv-tag"><StatusTag status={status} /></span>}
-        {rank && <span className="cv-rank" aria-label={`${rank}º em alta`}>#{rank}</span>}
-        <b>{t.titulo}</b>
+        <b>{rank && <span className="cv-rank" aria-label={`${rank}º em alta`}>#{rank}</span>}{t.titulo}</b>
       </span>
       {note && <small className="cv-note">{note}</small>}
     </button>
