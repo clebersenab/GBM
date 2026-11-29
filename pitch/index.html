@@ -138,6 +138,7 @@ table.t tr{transition:background .2s}table.t tr:hover td{background:rgba(255,244
 .pill{transition:background .3s}.pill:hover{background:rgba(242,140,40,.22)}
 @media(prefers-reduced-motion:reduce){.card,.card::before,.capa1-livros,.capa1-livros img,.slide.active *{animation:none!important;transition:none!important}}
 @media(hover:none){.card:hover{transform:none}}
+@media(max-height:800px) and (min-width:861px){.slide{padding:46px 80px 62px}.slide h2{font-size:34px;margin-bottom:10px}.capa1-t{font-size:46px!important}.capa1-livros{max-width:360px}.lead{font-size:17px}.card{padding:15px 18px}.quad{height:300px!important}.num{font-size:32px}.kicker{margin-bottom:8px}.src{margin-top:10px}}
 </style>
 </head>
 <body>
@@ -367,8 +368,8 @@ table.t tr{transition:background .2s}table.t tr:hover td{background:rgba(255,244
 <section class="slide" data-i="12">
   <div class="kicker anim">Posicionamento</div>
   <h2 class="anim">O espaço vazio: <span class="c">conteúdo próprio, digital, para família e escola.</span></h2>
-  <div class="two anim" style="grid-template-columns:1.2fr .8fr;align-items:center">
-    <div class="quad">
+  <div class="two anim" style="grid-template-columns:1.1fr .9fr;align-items:center">
+    <div class="quad" style="height:340px">
       <div></div><div></div><div></div><div></div>
       <span class="ax" style="left:14px;top:12px">Conteúdo próprio</span>
       <span class="ax" style="left:14px;bottom:12px">Conteúdo de terceiros</span>
@@ -381,11 +382,16 @@ table.t tr{transition:background .2s}table.t tr:hover td{background:rgba(255,244
       <span class="dotc" style="left:82%;top:90%"><i></i>Vídeos</span>
       <span class="dotc nos" style="left:76%;top:24%"><i></i>GBM</span>
     </div>
-    <div class="grid" style="gap:14px">
-      <div class="card"><h4>Por que é defensável</h4><p>Um catálogo próprio, ligado a clássicos e organizado por valores e jornadas, leva anos para copiar.</p></div>
-      <div class="card"><h4>Por que os grandes não fazem</h4><p>O clube físico vive do kit e do frete. Baratear para o digital canibaliza o próprio modelo.</p></div>
-      <div class="card hl"><h4>Por que agora</h4><p>A produção de conteúdo ilustrado ficou mais barata, e a escola procura projetos de leitura que envolvam a família.</p></div>
+    <div class="grid" style="gap:12px">
+      <p style="font:600 13px Poppins;color:var(--laranja);letter-spacing:.14em;text-transform:uppercase">Diferenciais</p>
+      <div class="card"><h4>1. Semente de um clássico</h4><p>Todo livro nasce de uma grande obra e termina com "Quando crescer, leia". A criança cresce sabendo qual clássico a espera.</p></div>
+      <div class="card"><h4>2. Feito para ler junto</h4><p>Perguntas para conversar em cada página e quiz no fim. Histórias que prendem a criança e também o adulto.</p></div>
+      <div class="card hl"><h4>3. Valores e jornadas em cada escolha</h4><p>Cada título cultiva um valor (coragem, honestidade, fé) ou abre uma jornada de futuro (medicina, empreender). O pai acompanha no app o que cada filho está cultivando, e as recomendações seguem esse caminho.</p></div>
     </div>
+  </div>
+  <div class="grid g2 anim" style="margin-top:14px">
+    <div class="card"><h4>Por que os grandes não fazem</h4><p>O clube físico vive do kit e do frete. Baratear para o digital canibaliza o próprio modelo.</p></div>
+    <div class="card"><h4>Por que agora</h4><p>A produção de conteúdo ilustrado ficou mais barata, e a escola procura projetos de leitura que envolvam a família.</p></div>
   </div>
 </section>
 
