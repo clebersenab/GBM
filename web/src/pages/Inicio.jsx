@@ -77,6 +77,11 @@ export default function Inicio() {
         <Stat icon="bookmark" tone="blue" value={quero.length} label="Quero ler" onClick={() => nav('/lista?f=quero_ler')} />
       </div>
 
+      <Card title="Lançamentos" pad={false}>
+        <Rail>{[...LANCAMENTOS.map((id) => byId[id]), ...TITULOS.filter((t) => t.lancamento && !LANCAMENTOS.includes(t.id))].filter(Boolean)
+          .map((t) => <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
+      </Card>
+
       {lendo.length > 0 && (
         <Card title="Continue lendo" pad={false}>
           <Rail>{lendo.map((e) => byId[e.slug] && <Cover key={e.slug} t={byId[e.slug]} status="lendo" onClick={openTitle} />)}</Rail>
@@ -88,11 +93,6 @@ export default function Inicio() {
           <Rail>{alta.map(({ t }) => <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
         </Card>
       )}
-
-      <Card title="Lançamentos" pad={false}>
-        <Rail>{[...LANCAMENTOS.map((id) => byId[id]), ...TITULOS.filter((t) => t.lancamento && !LANCAMENTOS.includes(t.id))].filter(Boolean)
-          .map((t) => <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
-      </Card>
 
       <Card title={`Recomendados para ${profile.name}`} sub="Com base no que vocês leram, gostaram e querem cultivar" pad={false}
         action={<Tag tone="purple" icon="sparkle">Para você</Tag>}>
