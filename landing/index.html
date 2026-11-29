@@ -199,15 +199,17 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .pick em{font-style:normal;font:700 15px Poppins,sans-serif;margin-top:6px;display:inline-flex;align-items:center;gap:8px}
 .pick em::after{content:"→";transition:transform .3s}
 .pick.v em{color:var(--orange)}.pick.j em{color:var(--blue)}
-.pick:hover{transform:translateY(-4px)}
+@media(hover:hover){.pick:hover{transform:translateY(-4px)}
 .pick:hover img{transform:scale(1.05) rotate(-1.5deg)}
 .pick:hover em::after{transform:translateX(5px)}
-.pick.v:hover,.pick.v[aria-selected=true]{border-color:var(--orange)}
-.pick.j:hover,.pick.j[aria-selected=true]{border-color:var(--blue)}
+.pick.v:hover{border-color:var(--orange)}.pick.j:hover{border-color:var(--blue)}
+.choose.done .pick[aria-selected=false]:hover{opacity:1}}
+.pick{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pick.v[aria-selected=true]{border-color:var(--orange)}
+.pick.j[aria-selected=true]{border-color:var(--blue)}
 .pick.v[aria-selected=true]{box-shadow:0 0 0 4px color-mix(in srgb,var(--orange) 25%,transparent),var(--shadow)}
 .pick.j[aria-selected=true]{box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 25%,transparent),var(--shadow)}
 .choose.done .pick[aria-selected=false]{opacity:.5}
-.choose.done .pick[aria-selected=false]:hover{opacity:1}
 .choose:not(.done) .pick{animation:call 2.6s ease-in-out infinite}
 .choose:not(.done) .pick.j{animation-delay:1.3s}
 @keyframes call{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 10%,transparent),var(--shadow)}}
@@ -935,7 +937,7 @@ function seeds(){
   el.className="track seeds val";
   el.innerHTML=GHOST_V.map((n,i)=>[`<button class="seed" tabindex="-1" aria-hidden="true"><img src="${A}images/t/cards/valor-${slug(n)}.webp" alt=""><span>${n}</span></button>`,GHOST_J[i]?`<button class="seed" tabindex="-1" aria-hidden="true"><img style="border-radius:999px 999px 14px 14px" src="${A}images/t/cards/caminho-${slug(GHOST_J[i])}.webp" alt=""><span>${GHOST_J[i]}</span></button>`:""].join("")).join("");
   fog("#zone2",true);sel=null;picked();return}
- const list=mode=="valores"?cat.valores:cat.caminhos, kind=mode=="valores"?"valor":"caminho";
+ const list=(mode=="valores"?cat.valores:cat.caminhos)||[], kind=mode=="valores"?"valor":"caminho";
  if(!list.includes(sel)) sel=null;
  $("#modeSub").textContent=SUB[mode];
  el.className="track seeds "+(mode=="valores"?"val":"jor");
@@ -1015,7 +1017,7 @@ watch();
 // Para abrir na hora, mostra a última versão guardada neste navegador (ou o arquivo do site)
 // e redesenha quando a API responde com algo diferente. A API pode demorar a acordar.
 {const API="https://gbm-api-dly2.onrender.com",CK="gbm-landing-catalogo";let atual="";
- const usar=c=>{if(!c||!c.titulos)return false;const t=JSON.stringify(c);if(t===atual)return false;atual=t;cat=c;T=c.titulos;G=c.grupos;rows();return true};
+ const usar=c=>{if(!c||!c.titulos)return false;const t=JSON.stringify(c);if(t===atual)return false;atual=t;cat=c;T=c.titulos;G=c.grupos;rows();if(mode)seeds();return true};
  let guard=null;try{guard=JSON.parse(localStorage.getItem(CK)||"null")}catch(e){}
  // A API dorme quando fica parada (plano gratuito do Render) e pode levar mais de um minuto para acordar.
  // Tenta de novo até conseguir (5, 10, 20, 40 s de espera entre as tentativas), por até uns 4 minutos.
