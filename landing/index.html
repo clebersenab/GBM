@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
+// Quem já está logado na plataforma não deve cair na landing (ao voltar pelo navegador ou abrir o endereço principal).
+// O token fica no mesmo domínio; com ?ver no endereço, a landing abre mesmo logado. O pageshow cobre a volta pelo cache do navegador.
+(function(){function ir(){try{if(localStorage.getItem("gbm-token")&&!/[?&]ver\b/.test(location.search))location.replace("/plataforma/")}catch(e){}}ir();addEventListener("pageshow",function(e){if(e.persisted)ir()})})();
+</script>
+<script>
 // iPad/iPhone: ao girar a tela, o Safari e o Chrome do iPad podiam ampliar a página e não voltar.
 // O Chrome do iPad ignora o limite de escala (maximum-scale) por acessibilidade; por isso, depois de cada giro,
 // se a página ficou ampliada sem a pessoa ter pedido, reescrevemos a escala para forçar a volta a 1.
