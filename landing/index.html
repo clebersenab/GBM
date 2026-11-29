@@ -119,7 +119,7 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .row-h span{color:var(--mute);font-size:14px}
 .row-sub{color:var(--mute);font-size:15px;margin:-6px 0 12px}
 .rail{position:relative}
-.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 14px;scrollbar-width:none}
+.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 14px;scrollbar-width:none;scroll-padding-inline:2px}
 .track::-webkit-scrollbar{display:none}
 @property --fl{syntax:"<length>";inherits:false;initial-value:0px}
 @property --fr{syntax:"<length>";inherits:false;initial-value:0px}
@@ -203,17 +203,17 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .pick:hover img{transform:scale(1.05) rotate(-1.5deg)}
 .pick:hover em::after{transform:translateX(5px)}
 .pick.v:hover{border-color:var(--orange)}.pick.j:hover{border-color:var(--blue)}
-.choose.done .pick[aria-selected=false]:hover{opacity:1}}
+.choose.done .pick[aria-selected=false]:hover>*{opacity:1}}
 .pick{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .pick.v[aria-selected=true]{border-color:var(--orange)}
 .pick.j[aria-selected=true]{border-color:var(--blue)}
 .pick.v[aria-selected=true]{box-shadow:0 0 0 4px color-mix(in srgb,var(--orange) 25%,transparent),var(--shadow)}
 .pick.j[aria-selected=true]{box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 25%,transparent),var(--shadow)}
-.choose.done .pick[aria-selected=false]{opacity:.5}
+.pick>*{transition:opacity .3s}.choose.done .pick[aria-selected=false]>*{opacity:.5}
 .choose:not(.done) .pick{animation:call 2.6s ease-in-out infinite}
 .choose:not(.done) .pick.j{animation-delay:1.3s}
 @keyframes call{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 10%,transparent),var(--shadow)}}
-.seeds{gap:14px;padding:10px 4px 10px}
+.seeds{gap:14px;padding:10px 4px 10px;scroll-padding-inline:4px}
 .seeds .seed{scroll-snap-align:start}
 .seed{flex:0 0 150px;border:0;padding:0;background:none;color:var(--ink);cursor:pointer;display:grid;gap:8px;justify-items:center;text-align:center}
 .seed img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .25s,box-shadow .25s;box-shadow:0 0 0 2px var(--line)}
