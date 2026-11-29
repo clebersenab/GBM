@@ -90,7 +90,7 @@ export default function Inicio() {
 
       {alta.length > 0 && (
         <Card title="Em alta" sub="O que as famílias do GBM mais leram nos últimos 30 dias" pad={false}>
-          <Rail>{alta.map(({ t }) => <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
+          <Rail>{alta.map(({ t }, i) => <Cover key={t.id} t={t} rank={i + 1} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
         </Card>
       )}
 

@@ -142,13 +142,14 @@ export function PageHead({ title, sub, children }) {
 export const EmBreve = ({ small }) => <i className={`eb-tag${small ? ' sm' : ''}`}>Em breve</i>
 
 // Capa clicável com etiqueta de status e linha de apoio (motivo da recomendação, box…).
-export function Cover({ t, status, note, onClick, size }) {
+export function Cover({ t, status, note, onClick, size, rank }) {
   return (
     <button className={`cv${size ? ' cv-' + size : ''}`} onClick={() => onClick(t)}>
       <span className={`cv-img${t.em_breve ? ' eb' : ''}`}>
         <img loading="lazy" decoding="async" src={thumb(t.capa)} alt="" />
         {t.em_breve && <EmBreve />}
         {status && <span className="cv-tag"><StatusTag status={status} /></span>}
+        {rank && <span className="cv-rank" aria-label={`${rank}º em alta`}>#{rank}</span>}
         <b>{t.titulo}</b>
       </span>
       {note && <small className="cv-note">{note}</small>}
