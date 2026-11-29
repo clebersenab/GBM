@@ -114,6 +114,30 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 }
 .capa1{grid-template-columns:1.05fr .95fr;gap:56px}.capa1-t{font-size:60px!important;line-height:1.04!important;max-width:640px}.capa1-livros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:460px;justify-self:center}
 @media(max-width:860px){.capa1{grid-template-columns:1fr;gap:24px}.capa1-t{font-size:34px!important}.capa1-livros{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:none}}
+
+/* animações: luz que segue o mouse, elevação, entrada em cascata */
+.card{transition:transform .3s cubic-bezier(.2,.7,.3,1),border-color .3s,box-shadow .3s,background .3s;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .35s;pointer-events:none;background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(242,140,40,.16),transparent 55%)}
+.card:hover{transform:translateY(-5px);border-color:rgba(242,140,40,.45);box-shadow:0 18px 44px rgba(0,0,0,.35),0 0 0 1px rgba(242,140,40,.12)}
+.card:hover::before{opacity:1}
+.card>*{position:relative;z-index:1}
+.slide.active .grid>.card,.slide.active .emp>.card,.slide.active .who>.card,.slide.active .bars>.bar-row,.slide.active table.t tr,.slide.active .tl>div{animation:rise .6s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(.25s + var(--k,0) * .08s)}
+.slide.active .dotc{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.4s + var(--k,0) * .12s)}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.slide.active .tl .dot{animation:dotin .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.35s + var(--k,0) * .12s)}
+@keyframes dotin{from{transform:scale(0)}to{transform:scale(1)}}
+.tl .dot{transition:transform .25s,box-shadow .25s}.tl>div:hover .dot{transform:scale(1.15);box-shadow:0 0 22px currentColor}
+table.t tr{transition:background .2s}table.t tr:hover td{background:rgba(255,244,224,.05)}
+.dotc{transition:filter .2s}.dotc:hover{filter:brightness(1.3)}
+.capa1-livros img{transition:transform .45s cubic-bezier(.2,.7,.3,1),box-shadow .45s}
+.capa1-livros img:hover{transform:rotate(0) translateY(-10px) scale(1.04)!important;box-shadow:0 30px 60px -20px rgba(242,140,40,.45)}
+.slide.active .capa1-livros img{animation:livro .8s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(.3s + var(--k,0) * .12s)}
+@keyframes livro{from{opacity:0;translate:0 40px}to{opacity:1;translate:0 0}}
+.capa1-livros{animation:flutua 6s ease-in-out infinite}
+@keyframes flutua{50%{transform:translateY(-8px)}}
+.pill{transition:background .3s}.pill:hover{background:rgba(242,140,40,.22)}
+@media(prefers-reduced-motion:reduce){.card,.card::before,.capa1-livros,.capa1-livros img,.slide.active *{animation:none!important;transition:none!important}}
+@media(hover:none){.card:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -177,28 +201,8 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
   </div>
 </section>
 
-<!-- 5 PRONTO + PROVA -->
-<section class="slide" data-i="3">
-  <div class="kicker anim">Onde estamos</div>
-  <h2 class="anim">Plataforma no ar. <span class="c">Quatro livros publicados.</span> Três crianças pedindo o próximo.</h2>
-  <div class="two anim" style="align-items:start;margin-top:6px">
-    <div class="card"><h4 style="margin-bottom:12px">Construído e funcionando</h4><ul class="lst" style="--dot:var(--azul)">
-      <li><b>Leitor</b> em formato de livro aberto, em tablet, celular e computador, inclusive iPads antigos</li>
-      <li><b>Perfis</b> por filho, com estante, progresso e recomendações</li>
-      <li><b>Quiz</b> de compreensão e perguntas para conversar</li>
-      <li><b>Administração</b> para cadastrar, revisar e publicar livros</li>
-      <li><b>Contra compartilhamento:</b> 2 leituras ao mesmo tempo, 6 aparelhos e PDF com o nome da família</li>
-      <li><b>86 títulos</b> planejados no catálogo, com capas e fichas</li></ul></div>
-    <div class="card hl"><h4 style="margin-bottom:12px">A primeira prova (em casa)</h4><ul class="lst">
-      <li><b>Moby Dick:</b> as crianças acertaram as 4 perguntas do quiz e pediram outra história</li>
-      <li><b>As Baquetas do Bento</b> (semente: Whiplash), <b>O Diamante da Gi</b> (semente: Aladim, das Mil e Uma Noites) e <b>O Balcão de Irineu</b> (semente: a biografia do Barão de Mauá)</li>
-      <li>A irmã ficou brava até ganhar o livro dela</li></ul>
-      <p style="margin-top:14px;font-size:13px">Honesto: a prova é de uma família, e o autor é o pai. O próximo passo é o teste com 20 famílias de fora.</p></div>
-  </div>
-</section>
-
 <!-- 3 EMPATIA -->
-<section class="slide" data-i="4">
+<section class="slide" data-i="3">
   <div class="kicker anim">Mapa da empatia</div>
   <h2 class="anim" style="font-size:36px">Quem compra: <span class="c">pai e mãe de crianças de 0 a 8 anos.</span></h2>
   <div class="emp anim" style="margin-top:6px">
@@ -213,7 +217,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 7 LEITURINHA DRE -->
-<section class="slide" data-i="5">
+<section class="slide" data-i="4">
   <div class="kicker anim">O benchmark: Leiturinha S.A. em 2025</div>
   <h2 class="anim">O maior clube de livros infantis do país <span class="c">fatura R$ 185 milhões e lucra R$ 20 milhões.</span></h2>
   <div class="two anim" style="align-items:start;margin-top:4px">
@@ -240,7 +244,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 8 LIÇÕES -->
-<section class="slide" data-i="6">
+<section class="slide" data-i="5">
   <div class="kicker anim">O que o balanço da Leiturinha ensina</div>
   <h2 class="anim">O jogo é <span class="c">aquisição e retenção.</span> E o digital joga com vantagem.</h2>
   <div class="grid g3 anim" style="margin-top:6px">
@@ -255,7 +259,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 6 MERCADO -->
-<section class="slide" data-i="7">
+<section class="slide" data-i="6">
   <div class="kicker anim">Tamanho do mercado</div>
   <h2 class="anim">Milhões de crianças, <span class="c">e um mercado privado que cresce.</span></h2>
   <div class="grid g4 anim" style="margin-top:8px">
@@ -269,7 +273,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 11 ROADMAP -->
-<section class="slide" data-i="8">
+<section class="slide" data-i="7">
   <div class="kicker anim">Roadmap de receita</div>
   <h2 class="anim">Entrar barato, <span class="c">subir o ticket</span> e vender o livro de verdade.</h2>
   <div class="tl anim">
@@ -287,7 +291,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 14 MARGEM -->
-<section class="slide" data-i="9">
+<section class="slide" data-i="8">
   <div class="kicker anim">Por que dá para dividir</div>
   <h2 class="anim">Margem alta permite <span class="c">pagar bem quem distribui.</span></h2>
   <div class="two anim" style="align-items:start;margin-top:6px">
@@ -308,7 +312,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 12 CANAIS -->
-<section class="slide" data-i="10">
+<section class="slide" data-i="9">
   <div class="kicker anim">Distribuição</div>
   <h2 class="anim">Três portas de entrada. <span class="c">Duas são parcerias-chave.</span></h2>
   <div class="grid g3 anim" style="margin-top:6px">
@@ -321,7 +325,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 13 PARCERIAS -->
-<section class="slide" data-i="11">
+<section class="slide" data-i="10">
   <div class="kicker anim">Parcerias-chave</div>
   <h2 class="anim">A margem alta paga <span class="c">todo mundo que vende.</span></h2>
   <p class="lead anim" style="margin-bottom:18px">Sem custo físico por assinante, o GBM pode dividir uma comissão alta em cascata, para que cada pessoa da cadeia tenha motivo para oferecer o produto.</p>
@@ -343,7 +347,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 9 CONCORRENTES -->
-<section class="slide" data-i="12">
+<section class="slide" data-i="11">
   <div class="kicker anim">Concorrentes</div>
   <h2 class="anim">Quem já está no jogo, <span class="c">e onde ninguém chegou.</span></h2>
   <table class="t anim" style="margin-top:6px">
@@ -360,7 +364,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 10 POSICIONAMENTO -->
-<section class="slide" data-i="13">
+<section class="slide" data-i="12">
   <div class="kicker anim">Posicionamento</div>
   <h2 class="anim">O espaço vazio: <span class="c">conteúdo próprio, digital, para família e escola.</span></h2>
   <div class="two anim" style="grid-template-columns:1.2fr .8fr;align-items:center">
@@ -386,7 +390,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 15 PROJEÇÕES -->
-<section class="slide" data-i="14">
+<section class="slide" data-i="13">
   <div class="kicker anim">Projeções</div>
   <h2 class="anim">Com 30 mil famílias, <span class="c">cerca de R$ 11,5 milhões por ano.</span></h2>
   <table class="t anim" style="margin-top:6px">
@@ -404,7 +408,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 16 SWOT -->
-<section class="slide" data-i="15">
+<section class="slide" data-i="14">
   <div class="kicker anim">Matriz SWOT</div>
   <h2 class="anim" style="margin-bottom:18px">Forças e pontos de <span class="c">atenção.</span></h2>
   <div class="grid g2" style="gap:14px">
@@ -416,7 +420,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 17 PRÓXIMOS PASSOS -->
-<section class="slide" data-i="16">
+<section class="slide" data-i="15">
   <div class="kicker anim">Próximos passos</div>
   <h2 class="anim">Do produto pronto para o <span class="c">mercado provado.</span></h2>
   <div class="grid g4 anim" style="margin-top:6px">
@@ -429,7 +433,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 </section>
 
 <!-- 18 TESE -->
-<section class="slide" data-i="17" style="align-items:center;text-align:center">
+<section class="slide" data-i="16" style="align-items:center;text-align:center">
   <div class="pill anim">A tese em uma frase</div>
   <h2 class="anim" style="font-size:40px;line-height:1.22;max-width:980px">As famílias já pagam R$ 185 milhões por ano para ler com os filhos. O GBM entrega <span class="c">histórias melhores, por menos,</span> com margem para chegar a elas pelas escolas e pelas lojas, e com um caminho até os grandes clássicos.</h2>
   <p class="lead anim" style="margin-top:18px">O produto está pronto e as crianças pediram o próximo livro. Falta provar fora de casa.</p>
@@ -447,9 +451,15 @@ document.getElementById('tot').textContent=String(tot).padStart(2,'0');
 const dotsBox=document.getElementById('dots');
 slides.forEach((_,i)=>{const b=document.createElement('button');if(i===0)b.className='on';b.setAttribute('aria-label','Slide '+(i+1));b.onclick=()=>go(i);dotsBox.appendChild(b)});
 const dots=[...dotsBox.children],prog=document.getElementById('prog'),prevB=document.getElementById('prev'),nextB=document.getElementById('next'),curEl=document.getElementById('cur');
+
+document.querySelectorAll('.grid,.emp,.who,.bars,table.t tbody,table.t,.tl,.quad,.capa1-livros').forEach(g=>{[...g.children].forEach((c,i)=>c.style.setProperty('--k',i))});
+document.querySelectorAll('.quad .dotc').forEach((d,i)=>d.style.setProperty('--k',i));
+document.addEventListener('mousemove',e=>{const c=e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
+const nums=[...document.querySelectorAll('.num')].map(el=>{const m=el.firstChild&&el.firstChild.nodeType===3?el.firstChild.nodeValue.match(/^(.*?)(\d+(?:[.,]\d+)?)(.*)$/s):null;if(!m)return null;const raw=m[2];if(/^\d$/.test(raw)&&!m[1].trim()&&!m[3].trim())return null;const dec=(raw.split(',')[1]||'').length;return{el,pre:m[1],suf:m[3],v:parseFloat(raw.replace('.','').replace(',','.')),dec}}).filter(Boolean);
+function contar(s){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;nums.filter(n=>s.contains(n.el)).forEach(n=>{const t0=performance.now(),d=1100;const node=n.el.firstChild;(function tick(t){let p=Math.min((t-t0)/d,1);p=1-Math.pow(1-p,3);const v=n.v*p;node.nodeValue=n.pre+(n.dec?v.toFixed(n.dec).replace('.',','):Math.round(v).toLocaleString('pt-BR'))+n.suf;if(p<1)requestAnimationFrame(tick)})(t0)})}
 function bars(s){s.querySelectorAll('.track i[data-w]').forEach(i=>{i.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.width=i.dataset.w+'%'}))})}
 function go(n){if(n<0||n>=tot||n===cur)return;slides[cur].classList.remove('active');slides[cur].classList.toggle('prev',n>cur);cur=n;
-  slides[cur].classList.remove('prev');slides[cur].classList.add('active');slides[cur].scrollTop=0;bars(slides[cur]);
+  slides[cur].classList.remove('prev');slides[cur].classList.add('active');slides[cur].scrollTop=0;bars(slides[cur]);contar(slides[cur]);
   dots.forEach((d,i)=>d.classList.toggle('on',i===cur));prog.style.width=((cur+1)/tot*100)+'%';curEl.textContent=String(cur+1).padStart(2,'0');
   prevB.disabled=cur===0;nextB.disabled=cur===tot-1}
 prog.style.width=(100/tot)+'%';
@@ -458,7 +468,7 @@ document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].include
 let tx=null,ty=null;
 document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
-bars(slides[0]);
+bars(slides[0]);contar(slides[0]);
 }
 </script>
 </body>
