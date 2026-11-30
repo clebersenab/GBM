@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react' // eslint-disable-line no-unused-vars
 import { useSession } from './session'
 import { useLibrary } from './library'
 import { useShell } from './Shell'
-import Rail from './Rail'
+import Rail, { Setas } from './Rail'
 import { Cover, Icon } from './ds'
 import { CAMINHOS, TITULOS, VALORES, valorImg, caminhoImg } from './catalog'
 import { scoreAll } from './recommend'
@@ -35,6 +35,12 @@ export default function PlantBlock({ kind }) {
   const { openTitle } = useShell()
   const [err, setErr] = useState(null)
   const chosen = profile[K.field] || []
+  // Os já escolhidos vêm primeiro, mas só ao abrir a página (ou trocar de perfil):
+  // durante a escolha a lista não se mexe, para o item tocado não sair de baixo do dedo.
+  const picks = useMemo(() => {
+    const sel = chosen.filter((x) => K.list.includes(x))
+    return [...sel, ...K.list.filter((x) => !sel.includes(x))]
+  }, [profile.id, kind]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function toggle(key) {
     setErr(null)
@@ -67,8 +73,8 @@ export default function PlantBlock({ kind }) {
         <span className="pblock-n">{K.count(chosen.length)}</span>
       </header>
 
-      <div className="pick-row">
-        {K.list.map((x) => {
+      <Setas><div className="pick-row">
+        {picks.map((x) => {
           const on = chosen.includes(x)
           return (
             <button key={x} className={`pk${kind === 'caminho' ? ' arch' : ''}${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(x)}>
@@ -77,7 +83,7 @@ export default function PlantBlock({ kind }) {
             </button>
           )
         })}
-      </div>
+      </div></Setas>
       {err && <p className="form-error pb-err">{err}</p>}
 
       {chosen.length ? chosen.map((c) => (

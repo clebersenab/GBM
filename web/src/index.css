@@ -721,7 +721,7 @@ textarea:focus{outline:0;border-color:var(--blue)}
 /* top 10 como na referência: número por cima da capa, no canto inferior esquerdo, metade para fora */
 .t10{position:relative;display:block;padding-left:clamp(26px,2.6vw,38px)}
 .t10 .cv-img{width:clamp(120px,11vw,150px)}
-.t10-n{position:absolute;z-index:2;left:0;bottom:22%;margin:0;padding:0;font-size:clamp(72px,6.4vw,100px);line-height:.8;letter-spacing:-.04em;pointer-events:none}
+.t10-n{position:absolute;z-index:2;left:0;bottom:calc(46.8px + 44px);margin:0;padding:0;font-size:clamp(72px,6.4vw,100px);line-height:.8;letter-spacing:-.04em;pointer-events:none}
 .t10:first-child .t10-n{margin:0}
 .t10:nth-child(n+10) .t10-n{letter-spacing:-.12em;left:-8px}
 .t10 b{padding-left:9px}
@@ -883,3 +883,10 @@ textarea:focus{outline:0;border-color:var(--blue)}
 /* Os números do Início levam à Minha lista: a setinha mostra que dá para tocar (tablet não tem hover) */
 .stat-go{margin-left:auto;color:var(--mute);display:grid;place-items:center}
 button.stat:hover .stat-go{color:var(--tone)}
+/* Setas nas fileiras que rolam sozinhas (jardim, portas, escolha de valores e jornadas): mesmas do carrossel,
+   mais baixas, à altura das imagens. Em tela de toque continuam ocultas, como nos carrosséis. */
+.setas{position:relative;min-width:0}
+.setas .arr{top:8px;height:calc(var(--alto,96px) + 4px);width:38px}
+.setas .arr.prev{left:-6px}.setas .arr.next{right:-6px}
+.pblock .setas .arr{height:72px}.pblock .setas .arr.prev{left:6px}.pblock .setas .arr.next{right:6px}
+.garden>.setas,.doors2>.setas{align-self:end}

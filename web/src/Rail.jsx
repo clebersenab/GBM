@@ -29,3 +29,28 @@ export default function Rail({ children }) {
     </div>
   )
 }
+
+// As mesmas setas para fileiras que já rolam de lado por conta própria (jardim, portas, escolha de valores e
+// jornadas). Envolve a fileira (primeiro filho) e só mostra cada seta quando há o que ver daquele lado.
+export function Setas({ children }) {
+  const ref = useRef(null)
+  const [edge, setEdge] = useState({ l: false, r: false })
+  useEffect(() => {
+    const t = ref.current?.firstElementChild
+    if (!t) return
+    const upd = () => setEdge({ l: t.scrollLeft > 4, r: t.scrollLeft + t.clientWidth < t.scrollWidth - 4 })
+    upd()
+    t.addEventListener('scroll', upd, { passive: true })
+    const ro = window.ResizeObserver ? new ResizeObserver(upd) : null
+    if (ro) ro.observe(t); else window.addEventListener('resize', upd)
+    return () => { t.removeEventListener('scroll', upd); if (ro) ro.disconnect(); else window.removeEventListener('resize', upd) }
+  }, [])
+  const go = (d) => { const t = ref.current?.firstElementChild; t?.scrollBy({ left: d * t.clientWidth * 0.8, behavior: 'smooth' }) }
+  return (
+    <div className="setas" ref={ref}>
+      {children}
+      <button type="button" className="arr prev" aria-label="Anteriores" disabled={!edge.l} onClick={() => go(-1)}><Arrow /></button>
+      <button type="button" className="arr next" aria-label="Próximos" disabled={!edge.r} onClick={() => go(1)}><Arrow dir="next" /></button>
+    </div>
+  )
+}
