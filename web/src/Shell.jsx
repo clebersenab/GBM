@@ -139,7 +139,7 @@ function SearchBox() {
               <img src={thumb(r.t.capa)} alt="" className={r.t.em_breve ? 'eb-img' : ''} />
               <span className="sr-t">
                 <b>{r.t.titulo}{r.t.em_breve && <em className="eb-txt"> · Em breve</em>}</b>
-                <small>{r.field === 'sinopse' ? r.t.sinopse : r.t.obra_mae ? `Semente: ${r.t.obra_mae.titulo}` : r.t.sinopse}</small>
+                <small>{r.field === 'sinopse' ? r.t.sinopse : r.t.obra_mae ? `Semente: ${r.t.obra_mae.titulo}${r.t.obra_mae.autor ? ', de ' + r.t.obra_mae.autor : ''}` : r.t.sinopse}</small>
               </span>
               <span className="sr-r">
                 {bySlug[r.t.id] && <span className={`dot s-${bySlug[r.t.id].status}`} />}

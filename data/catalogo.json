@@ -234,7 +234,7 @@
    "sinopse": "Quatro amigos de uma cidade do interior ouvem a música deles tocar no rádio pela primeira vez.",
    "obra_mae": {
     "titulo": "The Wonders: O Sonho Não Acabou (1996)",
-    "autor": "",
+    "autor": "Tom Hanks",
     "tipo": "filme",
     "idade": "10+"
    },
@@ -263,7 +263,7 @@
    "sinopse": "Todo dia, depois da escola, Bento treina na bateria até o braço cansar. Ele quer ser o melhor.",
    "obra_mae": {
     "titulo": "Whiplash: Em Busca da Perfeição (2014)",
-    "autor": "",
+    "autor": "Damien Chazelle",
     "tipo": "filme",
     "idade": "16+"
    },
@@ -291,7 +291,7 @@
    "sinopse": "Dois irmãos desenham com giz a cozinha mais rápida do mundo. Um dia, chega um vendedor com um sonho enorme.",
    "obra_mae": {
     "titulo": "Fome de Poder (2016)",
-    "autor": "",
+    "autor": "John Lee Hancock",
     "tipo": "filme",
     "idade": "14+"
    },
@@ -396,7 +396,7 @@
    "sinopse": "O alarme toca no quartel. Em casa, um filho espera o pai voltar.",
    "obra_mae": {
     "titulo": "Brigada 49 (2004)",
-    "autor": "",
+    "autor": "Jay Russell",
     "tipo": "filme",
     "idade": "14+"
    },
@@ -425,7 +425,7 @@
    "sinopse": "Caio resolve todas as brigas da escola com bons argumentos. Até o melhor amigo pedir ajuda para ganhar com uma mentirinha.",
    "obra_mae": {
     "titulo": "Suits",
-    "autor": "",
+    "autor": "Aaron Korsh",
     "tipo": "série",
     "idade": "14+"
    },
@@ -505,10 +505,10 @@
    "titulo": "Santos Dumont e o Sonho de Voar",
    "sinopse": "Em Paris, um brasileiro monta uma máquina frágil e tenta fazer o homem voar.",
    "obra_mae": {
-    "titulo": "O que eu vi, o que nós veremos",
+    "titulo": "Os Meus Balões",
     "autor": "Santos Dumont",
     "tipo": "livro",
-    "idade": "12+"
+    "idade": "10+"
    },
    "valores": [
     "Curiosidade"
@@ -533,7 +533,7 @@
    "sinopse": "Todas as noites, uma enfermeira atravessava o hospital com uma lâmpada na mão.",
    "obra_mae": {
     "titulo": "A Dama da Lâmpada (1951)",
-    "autor": "",
+    "autor": "Herbert Wilcox",
     "tipo": "filme",
     "idade": "10+"
    },
@@ -588,7 +588,7 @@
    "sinopse": "Nas colinas da Escócia, um menino com uma espada de madeira sonha em proteger o seu povo.",
    "obra_mae": {
     "titulo": "Coração Valente (1995)",
-    "autor": "",
+    "autor": "Mel Gibson",
     "tipo": "filme",
     "idade": "16+"
    },
@@ -767,7 +767,7 @@
    "sinopse": "O menino cresceu, e agora o povo das colinas espera por ele.",
    "obra_mae": {
     "titulo": "Coração Valente (1995)",
-    "autor": "",
+    "autor": "Mel Gibson",
     "tipo": "filme",
     "idade": "16+"
    },
@@ -1083,7 +1083,7 @@
    "sinopse": "Ninguém estava olhando. Ele recusou o envelope mesmo assim.",
    "obra_mae": {
     "titulo": "Tropa de Elite (2007)",
-    "autor": "",
+    "autor": "José Padilha",
     "tipo": "filme",
     "idade": "16+"
    },
@@ -1242,7 +1242,7 @@
    "sinopse": "Em um galinheiro de Salvador, uma freira pequenininha abre o maior hospital da Bahia.",
    "obra_mae": {
     "titulo": "Irmã Dulce (2014)",
-    "autor": "",
+    "autor": "Vicente Amorim",
     "tipo": "filme",
     "idade": "12+"
    },
@@ -1298,7 +1298,7 @@
    "sinopse": "Louis Pasteur, um cientista, e um menino de mão enfaixada que veio de longe pedir ajuda.",
    "obra_mae": {
     "titulo": "A História de Louis Pasteur (1936)",
-    "autor": "",
+    "autor": "William Dieterle",
     "tipo": "filme",
     "idade": "12+"
    },
@@ -1378,7 +1378,7 @@
    "sinopse": "Na sala de espera do hospital, Samuel percebe detalhes que ninguém mais vê.",
    "obra_mae": {
     "titulo": "The Good Doctor",
-    "autor": "",
+    "autor": "David Shore",
     "tipo": "série",
     "idade": "14+"
    },
@@ -1405,7 +1405,7 @@
    "sinopse": "Lúcio vende pão perto do Coliseu e fica amigo de um gladiador enorme que só pensa em voltar para casa.",
    "obra_mae": {
     "titulo": "Gladiador (2000)",
-    "autor": "",
+    "autor": "Ridley Scott",
     "tipo": "filme",
     "idade": "16+"
    },
