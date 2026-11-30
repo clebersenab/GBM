@@ -110,7 +110,7 @@ export default function TitleModal({ t, onClose, back }) {
               )}
             </dl>
           )}
-          {o && <p className="tm-later"><small>Quando crescer, {o.tipo === 'livro' ? 'leia' : 'assista'}</small><b>{o.titulo}</b></p>}
+          {o && <p className="tm-later"><small>Quando crescer, {o.tipo === 'livro' ? 'leia' : 'assista'}</small><b>{o.titulo}</b>{o.autor && <span>de {o.autor}</span>}</p>}
 
           <div className="tm-status">
             <small>Na estante</small>

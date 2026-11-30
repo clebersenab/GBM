@@ -904,7 +904,7 @@ const ARR='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 let T=[],G=[],cat={};
 let mode=null, sel=null;
 const byId=id=>T.find(t=>t.id==id);
-const later=(o,cls)=>{const k=o.tipo=="livro"?"leia":"assista";return `<div class="${cls}"><small>Quando crescer, ${k}</small><strong>${o.titulo}</strong>${o.autor?`<small>${o.autor}</small>`:""}<small>Idade sugerida: ${o.idade}</small></div>`};
+const later=(o,cls)=>{const k=o.tipo=="livro"?"leia":"assista";return `<div class="${cls}"><small>Quando crescer, ${k}</small><strong>${o.titulo}</strong>${o.autor?`<small>de ${o.autor}</small>`:""}<small>Idade sugerida: ${o.idade}</small></div>`};
 const T_=p=>(p||"").replace(/^images\/(capas|cards|boxes)\//,"images/t/$1/");
 // Capas enviadas pela administração chegam com endereço completo (da API); as antigas, relativas ao site.
 const U=p=>/^https?:/.test(p||"")?p:A+(p||""), UT=p=>U(T_(p));

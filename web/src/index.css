@@ -862,6 +862,7 @@ textarea:focus{outline:0;border-color:var(--blue)}
 .titulo p.tm-later{background:none;border:0;border-left:3px solid var(--orange);border-radius:0;padding:2px 0 2px 14px;display:grid;gap:4px;color:var(--ink)}
 .tm-later small{color:var(--mute);font-size:14px;font-weight:600}
 .tm-later b{font:700 16px/1.4 Poppins,sans-serif}
+.tm-later span{color:var(--ink2);font-size:15px}
 .tm-meta{border-bottom:0;padding-bottom:0}
 .tm-info .tm-status{border-top:1px solid var(--line);padding-top:22px}
 /* Voltar para a ficha anterior (do livro para a coleção e de volta) */
