@@ -256,7 +256,7 @@ function Livro({ book, entry, save, profile, fechar }) {
 
   const historia = typeof folha === 'number'
   return (
-    <div className={`leitor${livro ? ' modo-livro' : ''}`} style={{ '--esc': ESCALAS[escala] }}>
+    <div className={`leitor esc-${escala}${livro ? ' modo-livro' : ''}`} style={{ '--esc': ESCALAS[escala] }}>
       <header className="lt-top">
         <button className="lt-ic" onClick={fechar} aria-label="Fechar o livro"><Icon name="x" size={22} /></button>
         <b className="lt-tit">{book.titulo}</b>
@@ -379,13 +379,16 @@ function PgImagem({ src: s, alt = '', capa, fim }) {
 
 function PgTexto({ p, n, perguntas }) {
   return (
-    <div className="lt-pg-txt">
-      <div className="lt-pg-corpo">
-        <p>{p.texto}</p>
-        {perguntas && p.pergunta && <aside className="lt-conversa"><small>Para conversar</small>{p.pergunta}</aside>}
+    <>
+      <div className="lt-pg-txt">
+        <div className="lt-pg-corpo">
+          <p>{p.texto}</p>
+          {perguntas && p.pergunta && <aside className="lt-conversa"><small>Para conversar</small>{p.pergunta}</aside>}
+        </div>
       </div>
+      {/* fora da área que rola: o número fica parado no rodapé e o texto termina acima dele */}
       <small className="lt-pg-n">{n}</small>
-    </div>
+    </>
   )
 }
 

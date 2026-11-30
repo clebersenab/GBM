@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useSession } from '../session'
 import { useLibrary } from '../library'
 import { useShell } from '../Shell'
-import Rail from '../Rail'
+import Rail, { Setas } from '../Rail'
 import BookAnim from '../BookAnim'
 import PlantBlock from '../PlantBlock'
 import { Card, Cover, EmBreve, Empty, Icon, Progress, Stat, StatusTag, Tag } from '../ds'
@@ -186,7 +186,7 @@ function Garden({ rows, name }) {
   return (
     <div className="garden">
       <p className="garden-lead">{lead ? <><b>{lead.key}</b> é o que mais tem crescido em {name}.</> : <>Ainda não brotou nada. Cada livro lido rega o jardim.</>}</p>
-      <ol className="beds" ref={useBordas()}>
+      <Setas><ol className="beds" ref={useBordas()}>
         {all.map((r, i) => {
           const size = r.w ? 0.42 + 0.58 * (r.w / max) : 0.26
           return (
@@ -197,7 +197,7 @@ function Garden({ rows, name }) {
             </li>
           )
         })}
-      </ol>
+      </ol></Setas>
     </div>
   )
 }
@@ -212,7 +212,7 @@ function Doors({ rows, name }) {
   return (
     <div className="doors2">
       <p className="race-lead">{top ? <>A porta de <b>{top.key}</b> é a que mais se abriu para {name}{top.liked ? `: gostou de ${top.liked} de ${top.read}` : ''}.</> : <>Todas as portas ainda estão fechadas. Cada história lida abre um pouco uma delas.</>}</p>
-      <ol className="portals" ref={useBordas()}>
+      <Setas><ol className="portals" ref={useBordas()}>
         {all.map((r, i) => {
           const k = r.w ? 0.3 + 0.7 * (r.w / max) : 0
           return (
@@ -227,7 +227,7 @@ function Doors({ rows, name }) {
             </li>
           )
         })}
-      </ol>
+      </ol></Setas>
     </div>
   )
 }
