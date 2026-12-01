@@ -482,7 +482,7 @@ html.lock body *:not(.modal):not(.modal *){animation-play-state:paused!important
 .toast.on{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
 /* responsivo */
 @media(max-width:1000px){
- nav .links a:not(.btn):not(.tema){display:none}nav .links .tema{width:36px;height:36px;margin-right:-4px}
+ nav .links a:not(.btn):not(.tema){display:none}nav .links .tema{width:44px;height:44px;margin:0 -8px 0 -6px}
  nav .links{gap:8px}
  nav .links .nav-in{margin-left:0;padding:0 14px}
  nav .links .nav-in+.btn{margin-left:0}
@@ -669,7 +669,7 @@ details[open] summary::after{transform:rotate(180deg)}
 
 /* tema: ícone do menu e modo claro (/claro/). A versão clara é gerada no build a partir deste arquivo. */
 nav .tema{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--mute);text-decoration:none;transition:color .2s,background .2s}
-nav .tema:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}
+@media(hover:hover){nav .tema:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}}nav .tema{touch-action:manipulation;-webkit-tap-highlight-color:transparent}nav .tema:active{background:color-mix(in srgb,var(--ink) 16%,transparent)}
 nav .tema svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav .tema .lua{fill:currentColor;stroke:none}
 nav .tema .lua,:root[data-theme=light] nav .tema .sol{display:none}
@@ -1084,7 +1084,16 @@ function ag(){if(!pend){pend=true;requestAnimationFrame(upd)}}
 addEventListener("scroll",ag,{passive:true});addEventListener("resize",ag);upd();
 })();
 </script>
-<script>/* tema escolhido: cookie lido pela Vercel na próxima visita (manda para / ou /claro/) e o mesmo tema na plataforma */
-document.querySelector("nav .tema")?.addEventListener("click",e=>{e.preventDefault();const claro=document.documentElement.dataset.theme!=="light";document.cookie="gbm-tema="+(claro?"claro":"escuro")+"; path=/; max-age=31536000; SameSite=Lax";try{localStorage.setItem("gbm-tema-app",claro?"light":"dark")}catch(_){}location.href=e.currentTarget.getAttribute("href")+location.search+location.hash})</script>
+<script>/* tema escolhido: cookie lido pela Vercel na próxima visita (manda para / ou /claro/) e o mesmo tema na plataforma.
+   No celular, o toque é tratado no touchend: um toque logo depois de rolar a página costuma só parar a rolagem e não gerar click. */
+(function(){var a=document.querySelector("nav .tema");if(!a)return;var foi=false,sx=0,sy=0;
+function troca(){if(foi)return;foi=true;var claro=document.documentElement.dataset.theme!=="light";
+document.cookie="gbm-tema="+(claro?"claro":"escuro")+"; path=/; max-age=31536000; SameSite=Lax";try{localStorage.setItem("gbm-tema-app",claro?"light":"dark")}catch(_){}
+if(claro)document.documentElement.dataset.theme="light";else delete document.documentElement.dataset.theme;
+location.href=a.getAttribute("href")+location.search+location.hash}
+a.addEventListener("touchstart",function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+a.addEventListener("touchend",function(e){var t=e.changedTouches[0];if(Math.abs(t.clientX-sx)<12&&Math.abs(t.clientY-sy)<12){e.preventDefault();troca()}});
+a.addEventListener("click",function(e){e.preventDefault();troca()});
+addEventListener("pageshow",function(){foi=false});})();</script>
 </body>
 </html>
