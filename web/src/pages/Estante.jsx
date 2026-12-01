@@ -16,7 +16,7 @@ const DESLOCA = [2, 6, 0, 4, 8, 1, 5, 3]
 const mes = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '') : '')
 
 export default function Estante() {
-  const { profile, refresh } = useSession()
+  const { profile } = useSession()
   const { openTitle } = useShell()
   const [d, setD] = useState(null)
   const [sel, setSel] = useState(null)
@@ -66,7 +66,6 @@ export default function Estante() {
       <Link className="tlink sm voltar" to="/crescendo"><Icon name="back" size={16} />Crescendo</Link>
       <PageHead title="Estante do futuro" sub={`Cada livro que vocês leem guarda aqui o clássico que ele prepara. Quando ${profile.name} crescer, eles vão estar esperando.`} />
 
-      {!ano && <AnoNascimento profile={profile} onSalvo={async (y) => { await refresh(); setD((x) => ({ ...x, birth_year: y })) }} />}
 
       {d.obras.length === 0 ? (
         <Card><Empty icon="book" title="A estante ainda está vazia">Quando vocês terminarem um livro, o clássico que ele prepara aparece aqui.</Empty></Card>
@@ -142,30 +141,6 @@ export function Pilha({ itens, rotulo, sel, onSel, mini }) {
           )
         })}
       </div>
-    </div>
-  )
-}
-
-// Sem o ano de nascimento a estante agrupa por idade; com ele, mostra o ano de cada reencontro.
-function AnoNascimento({ profile, onSalvo }) {
-  const atual = new Date().getFullYear()
-  const [y, setY] = useState('')
-  const [busy, setBusy] = useState(false)
-  async function salvar() {
-    if (!y) return
-    setBusy(true)
-    try { await api(`/profiles/${profile.id}`, { method: 'PATCH', body: { profile: { birth_year: Number(y) } } }); await onSalvo(Number(y)) } finally { setBusy(false) }
-  }
-  return (
-    <div className="aviso est-ano-pede">
-      <span>Em que ano {profile.name} nasceu? Assim a estante mostra em que ano cada clássico poderá ser lido.</span>
-      <label className="select"><span className="vh">Ano de nascimento</span>
-        <select value={y} onChange={(e) => setY(e.target.value)}>
-          <option value="">Ano</option>
-          {Array.from({ length: 13 }, (_, i) => atual - i).map((a) => <option key={a} value={a}>{a}</option>)}
-        </select>
-      </label>
-      <button className="btn btn-sm btn-main" disabled={!y || busy} onClick={salvar}>Salvar</button>
     </div>
   )
 }

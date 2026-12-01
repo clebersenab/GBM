@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_01_000002) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_01_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -82,6 +82,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_01_000002) do
     t.string "focus_valores", default: [], null: false, array: true
     t.string "focus_caminhos", default: [], null: false, array: true
     t.integer "birth_year"
+    t.date "birth_date"
     t.index ["account_id"], name: "index_child_profiles_on_account_id"
   end
 

@@ -2,6 +2,7 @@ class ProfilesController < ApplicationController
   def index = render(json: current_account.child_profiles.order(:created_at).map(&:view))
 
   def create
+    return render(json: { error: "Informe a data de nascimento da criança." }, status: :unprocessable_entity) if params.dig(:profile, :birth_date).blank?
     profile = current_account.child_profiles.create!(profile_params)
     render json: profile.view, status: :created
   end
@@ -20,9 +21,10 @@ class ProfilesController < ApplicationController
   private
 
   def profile_params
-    p = params.require(:profile).permit(:name, :avatar, :age_band, :birth_year, focus_valores: [], focus_caminhos: [])
+    p = params.require(:profile).permit(:name, :avatar, :age_band, :birth_year, :birth_date, focus_valores: [], focus_caminhos: [])
     %i[focus_valores focus_caminhos].each { |k| p[k] = Array(p[k]).compact_blank.uniq if p.key?(k) }
     p[:birth_year] = p[:birth_year].presence&.to_i if p.key?(:birth_year)
+    p.delete(:birth_date) if p.key?(:birth_date) && p[:birth_date].blank? # editar sem mexer na data não a apaga
     p
   end
 end

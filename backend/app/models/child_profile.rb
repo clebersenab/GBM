@@ -13,18 +13,27 @@ class ChildProfile < ApplicationRecord
   validates :avatar, inclusion: { in: AVATARS }
   validate :profile_limit, on: :create
   validate :focus_size
+  validate :data_valida
   validates :birth_year, numericality: { only_integer: true, greater_than_or_equal_to: ->(_) { Date.current.year - 18 }, less_than_or_equal_to: ->(_) { Date.current.year } }, allow_nil: true
   before_validation :faixa_pelo_ano
 
-  def view = slice(:id, :name, :avatar, :age_band, :birth_year, :focus_valores, :focus_caminhos)
+  def view = slice(:id, :name, :avatar, :age_band, :birth_date, :birth_year, :focus_valores, :focus_caminhos)
 
   private
 
-  # Com o ano de nascimento, a faixa de idade se ajusta sozinha.
+  # Com a data (ou só o ano, nos perfis antigos) de nascimento, o ano e a faixa de idade se ajustam sozinhos.
   def faixa_pelo_ano
+    self.birth_year = birth_date.year if birth_date
     return unless birth_year.is_a?(Integer)
-    idade = Date.current.year - birth_year
+    hoje = Date.current
+    idade = birth_date ? hoje.year - birth_date.year - (hoje < birth_date + (hoje.year - birth_date.year).years ? 1 : 0) : hoje.year - birth_year
     self.age_band = idade <= 2 ? "0-2" : idade <= 5 ? "3-5" : "6-8"
+  end
+
+  def data_valida
+    return unless birth_date
+    errors.add(:birth_date, "não pode ser no futuro") if birth_date > Date.current
+    errors.add(:birth_date, "parece antiga demais para um perfil de criança") if birth_date < Date.current - 18.years
   end
 
   def focus_size

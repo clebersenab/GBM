@@ -130,7 +130,7 @@ function Criancas() {
             <img src={avatarImg(p.avatar)} alt="" />
             <div>
               <b>{p.name} {profile?.id === p.id && <Tag tone="green">Lendo agora</Tag>}</b>
-              <small>{p.birth_year ? `Nasceu em ${p.birth_year}` : BANDS.find(([v]) => v === p.age_band)?.[1]}</small>
+              <small>{p.birth_date ? `Nasceu em ${p.birth_date.split('-').reverse().join('/')}` : p.birth_year ? `Nasceu em ${p.birth_year}` : BANDS.find(([v]) => v === p.age_band)?.[1]}</small>
               {(p.focus_valores.length > 0 || p.focus_caminhos.length > 0) && (
                 <span className="kids-f">{[...p.focus_valores, ...p.focus_caminhos].map((x) => <Tag key={x} tone="orange" icon="star">{x}</Tag>)}</span>
               )}
