@@ -229,3 +229,13 @@ export function useLocalState(key, initial) {
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(v)) } catch { /* sem storage */ } }, [key, v])
   return [v, setV]
 }
+
+// Carregando: estrelas que acendem enquanto a tela busca tudo o que precisa (a tela só aparece inteira).
+export function Carregando({ texto = 'Carregando…', tela }) {
+  return (
+    <div className={`carregando${tela ? ' tela' : ''}`} role="status" aria-live="polite">
+      <span className="carregando-ceu" aria-hidden="true"><i /><i /><i /></span>
+      <span>{texto}</span>
+    </div>
+  )
+}

@@ -1,4 +1,5 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react'
+import { Carregando } from './ds'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './index.css'
@@ -26,7 +27,7 @@ const AdminLayout = lazy(() => import('./pages/admin/comum').then((m) => ({ defa
 const Historias = lazy(() => import('./pages/admin/Historias'))
 const Historia = lazy(() => import('./pages/admin/Historia'))
 const Editores = lazy(() => import('./pages/admin/Editores'))
-const carregando = <div className="loading">Carregando…</div>
+const carregando = <Carregando tela texto="Carregando…" />
 
 // Só entra quem está logado; sem perfil escolhido vai para "Quem vai ler hoje?".
 // Quem chega de fora direto em um livro (ex.: "Ler agora" da página pública) volta para ele depois de entrar e escolher o perfil.
@@ -35,7 +36,7 @@ function lembrarDestino() {
 }
 function Private({ children, needProfile }) {
   const { me, loading, profile } = useSession()
-  if (loading) return <div className="loading">Carregando…</div>
+  if (loading) return <Carregando tela texto="Carregando…" />
   if (!me) { lembrarDestino(); return <Navigate to="/entrar" replace /> }
   if (needProfile && !profile) { lembrarDestino(); return <Navigate to="/perfis" replace /> }
   return children
@@ -43,7 +44,7 @@ function Private({ children, needProfile }) {
 
 function PublicOnly({ children }) {
   const { me, loading } = useSession()
-  if (loading) return <div className="loading">Carregando…</div>
+  if (loading) return <Carregando tela texto="Carregando…" />
   return me ? <Navigate to="/perfis" replace /> : children
 }
 
@@ -84,7 +85,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="/assinatura" element={<Assinatura />} />
             <Route path="/design" element={<DesignSystem />} />
           </Route>
-          <Route path="/ler/:slug" element={<Private needProfile><LibraryProvider><Suspense fallback={<div className="loading">Abrindo o livro…</div>}><Leitor /></Suspense></LibraryProvider></Private>} />
+          <Route path="/ler/:slug" element={<Private needProfile><LibraryProvider><Suspense fallback={<Carregando tela texto="Abrindo o livro…" />}><Leitor /></Suspense></LibraryProvider></Private>} />
           <Route path="/previa/:slug" element={<Private><LibraryProvider><Suspense fallback={carregando}><Leitor /></Suspense></LibraryProvider></Private>} />
           <Route path="/admin" element={<Private><Suspense fallback={carregando}><AdminLayout /></Suspense></Private>}>
             <Route index element={<Suspense fallback={carregando}><Historias /></Suspense>} />

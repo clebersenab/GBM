@@ -15,13 +15,14 @@ const NOME = Object.fromEntries(TIPOS)
 const pct = (r) => (r && r.total ? r.acertos / r.total : null)
 const nivel = (p) => (p == null ? null : p >= 0.8 ? ['firme', 'ok'] : p >= 0.5 ? ['indo bem', 'meio'] : ['em construção', 'cresce'])
 
-export default function Compreensao({ profile, versao }) {
-  const [c, setC] = useState(null)
+export default function Compreensao({ profile, versao, dados }) {
+  const [c, setC] = useState(dados || null)
   useEffect(() => {
+    if (dados) return
     let vivo = true
     api(`/profiles/${profile.id}/compreensao`).then((r) => vivo && setC(r)).catch(() => {})
     return () => { vivo = false }
-  }, [profile.id, versao])
+  }, [profile.id, versao, dados])
   if (!c) return null
 
   const atual = pct(c.recentes)

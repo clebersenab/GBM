@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useSession } from '../session'
 import { useShell } from '../Shell'
-import { Card, Empty, Icon, PageHead } from '../ds'
+import { Card, Carregando, Empty, Icon, PageHead } from '../ds'
 import { byId } from '../catalog'
 
 // Cor da lombada: fixa por obra, tirada de uma paleta escura que combina com a madeira.
@@ -50,7 +50,7 @@ export default function Estante() {
   }, [d, ano])
 
   if (erro) return <div className="page"><Card><Empty icon="book" title="Não conseguimos abrir a estante agora">{erro}</Empty></Card></div>
-  if (!d) return <div className="page"><p className="muted">Abrindo a estante…</p></div>
+  if (!d) return <Carregando texto="Abrindo a estante…" />
 
   const s = d.obras.find((o) => o.slug === sel)
   const reencontrados = d.obras.filter((o) => o.reencontrado_em).length

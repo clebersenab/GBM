@@ -8,23 +8,35 @@ import { useLibrary } from '../library'
 import { useShell } from '../Shell'
 import { Setas } from '../Rail'
 import Compreensao from '../Compreensao'
-import { CeuEstrelas, Semana, useCeu } from './Ceu'
+import { CeuEstrelas, Semana } from './Ceu'
 import { Pilha } from './Estante'
 import { quando } from './Inicio'
-import { Card, Empty, PageHead } from '../ds'
+import { Card, Carregando, Empty, PageHead } from '../ds'
+import { api } from '../api'
 import { CAMINHOS, VALORES, byId, valorImg, caminhoImg } from '../catalog'
 import { emphasis } from '../recommend'
 
 export default function Crescendo() {
   const { profile } = useSession()
-  const { entries } = useLibrary()
+  const { entries, ready } = useLibrary()
   const { openTitle } = useShell()
   const enf = useMemo(() => emphasis(entries), [entries])
+  // Busca tudo antes de mostrar: a tela aparece inteira, sem cards mudando de tamanho enquanto carregam.
+  const [dados, setDados] = useState(null)
+  useEffect(() => {
+    let vivo = true
+    setDados(null)
+    Promise.allSettled([api('/ceu'), api(`/profiles/${profile.id}/compreensao`)]).then(([ceu, comp]) => {
+      if (vivo) setDados({ ceu: ceu.value || null, comp: comp.value || null })
+    })
+    return () => { vivo = false }
+  }, [profile.id])
+  if (!dados || !ready) return <Carregando texto={`Preparando o Crescendo de ${profile.name}…`} />
   return (
     <div className="page crescendo">
       <PageHead title={`Como ${profile.name} está crescendo`} sub="O que vocês estão construindo, noite após noite, com as leituras" />
       <div className="grid-2">
-        <CeuCard />
+        {dados.ceu && <CeuCard c={dados.ceu} />}
         <EstanteCard entries={entries} name={profile.name} />
 
         <Card title="Jardim de valores" sub="Quanto mais um valor aparece nas leituras, mais ele cresce">
@@ -35,7 +47,7 @@ export default function Crescendo() {
           <Doors rows={enf.caminhos} name={profile.name} />
         </Card>
 
-        <Compreensao profile={profile} versao={entries.map((e) => `${e.slug}${e.quiz_score ?? ''}`).join()} />
+        {dados.comp && <Compreensao profile={profile} dados={dados.comp} />}
 
         <Card title="Atividade recente" className="span-2">
           {entries.length ? (
@@ -55,10 +67,8 @@ export default function Crescendo() {
 }
 
 // Céu da família (resumo): as estrelas, o total e o ritmo da semana.
-function CeuCard() {
-  const c = useCeu()
+function CeuCard({ c }) {
   const nav = useNavigate()
-  if (!c) return null
   return (
     <Card title="Céu da família" sub="Cada noite de leitura juntos acende uma estrela" action={<button className="tlink sm" onClick={() => nav('/ceu')}>Ver o céu</button>}>
       {c.total ? <CeuEstrelas c={c} compacto /> : <Empty icon="star" title="O céu está esperando a primeira estrela">Na primeira noite em que vocês lerem juntos, ela acende aqui.</Empty>}

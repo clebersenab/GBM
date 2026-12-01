@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
-import { Card, Empty, Icon, PageHead } from '../ds'
+import { Card, Carregando, Empty, Icon, PageHead } from '../ds'
 
 export const COR_PERFIL = ['#ffb057', '#8fd9f5', '#c9a0ff', '#7fe0a6', '#ff9fb8']
 const DIAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
@@ -57,7 +57,7 @@ export function Semana({ s }) {
 
 export default function Ceu() {
   const c = useCeu()
-  if (c === null) return <div className="page"><p className="muted">Abrindo o céu…</p></div>
+  if (c === null) return <Carregando texto="Abrindo o céu…" />
   if (c === false) return <div className="page"><Card><Empty icon="star" title="Não conseguimos abrir o céu agora">Tente de novo em alguns segundos.</Empty></Card></div>
 
   const falta = Math.max(0, c.semana.meta - c.semana.noites)
