@@ -1093,3 +1093,4 @@ button.stat:hover .stat-go{color:var(--tone)}
 .est-prox-txt{display:grid;gap:2px;min-width:0}.est-prox-txt b{font:700 15px/1.25 Poppins,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .est-prox-ano{display:grid;justify-items:end}.est-prox-ano b{font:800 18px/1 Poppins,sans-serif;color:var(--j-ink)}.est-prox-ano small{color:var(--mute);font-size:12px}
 @media(max-width:900px){.ceu-painel .ceu-grade{grid-template-columns:1fr}}
+.comp.meia .comp-corpo{grid-template-columns:1fr}

@@ -38,6 +38,7 @@ export default function Crescendo() {
       <div className="grid-2">
         {dados.ceu && <CeuPainel c={dados.ceu} />}
         <EstanteCard entries={entries} profile={profile} />
+        {dados.comp && <Compreensao profile={profile} dados={dados.comp} meia />}
 
         <Card title="Jardim de valores" sub="Quanto mais um valor aparece nas leituras, mais ele cresce">
           <Garden rows={enf.valores} name={profile.name} />
@@ -49,7 +50,7 @@ export default function Crescendo() {
           <Doors rows={enf.caminhos} name={profile.name} />
         </Card>
 
-        <Card title="Atividade recente">
+        <Card title="Atividade recente" className="span-2">
           {entries.length ? (
             <ol className="timeline">
               {entries.slice(0, 5).map((e) => byId[e.slug] && (
@@ -62,7 +63,6 @@ export default function Crescendo() {
           ) : <Empty icon="clock" title="Nada por aqui ainda">Marque livros como “quero ler”, “lendo” ou “lido”.</Empty>}
         </Card>
 
-        {dados.comp && <Compreensao profile={profile} dados={dados.comp} />}
       </div>
     </div>
   )

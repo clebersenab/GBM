@@ -15,7 +15,7 @@ const NOME = Object.fromEntries(TIPOS)
 const pct = (r) => (r && r.total ? r.acertos / r.total : null)
 const nivel = (p) => (p == null ? null : p >= 0.8 ? ['firme', 'ok'] : p >= 0.5 ? ['indo bem', 'meio'] : ['em construção', 'cresce'])
 
-export default function Compreensao({ profile, versao, dados }) {
+export default function Compreensao({ profile, versao, dados, meia }) {
   const [c, setC] = useState(dados || null)
   useEffect(() => {
     if (dados) return
@@ -32,7 +32,7 @@ export default function Compreensao({ profile, versao, dados }) {
   const reler = c.livros.find((l) => l.reler && l.melhor < l.total)
 
   return (
-    <Card className="comp span-2" title="Compreensão da leitura"
+    <Card className={`comp${meia ? ' meia' : ' span-2'}`} title="Compreensão da leitura"
       sub={atual == null ? 'Aparece depois do primeiro quiz' : `Primeira tentativa do quiz nos ${c.livros.length === 1 ? 'último livro' : `últimos ${c.livros.length} livros`}`}
       action={<span className="comp-pai">Para o adulto</span>}>
       {atual == null ? (
