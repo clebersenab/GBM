@@ -22,7 +22,6 @@ export default function Compartilhar({ t }) {
   return (
     <div className="share-l">
       <button type="button" className="tlink sm" onClick={clicar} aria-expanded={navigator.share ? undefined : aberto}><Icon name="share" size={16} />Compartilhar este livro</button>
-      <a className="tlink sm" href={url} target="_blank" rel="noopener">Ver a página do livro</a>
       {aberto && (
         <div className="share-op">
           <a href={`https://wa.me/?text=${encodeURIComponent(`${texto} ${url}`)}`} target="_blank" rel="noopener">WhatsApp</a>
