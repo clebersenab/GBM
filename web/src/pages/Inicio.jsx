@@ -10,6 +10,7 @@ import { Card, Cover, EmBreve, Icon, Progress, Stat, StatusTag, Tag } from '../d
 import { api } from '../api'
 import { src, thumb, DESTAQUE_IMG, GRUPOS, LANCAMENTOS, TITULOS, byId } from '../catalog'
 import { recommend } from '../recommend'
+import { Semana, useCeu } from './Ceu'
 
 const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite' }
 
@@ -40,6 +41,8 @@ export default function Inicio() {
   return (
     <div className="dash">
       <p className="greet">{saudacao()}, {profile.name}! {lidos.length ? <>Vocês já leram <b>{lidos.length} {lidos.length === 1 ? 'livro' : 'livros'}</b> juntos.</> : 'Que história vamos ler hoje?'}</p>
+
+      <RitmoSemana />
 
       {destaque && (
         <section className="hero-card">
@@ -141,6 +144,24 @@ export default function Inicio() {
 
 
     </div>
+  )
+}
+
+// O ritmo da semana fica no Início porque é ele que convida a ler hoje; o céu inteiro mora no Crescendo.
+function RitmoSemana() {
+  const c = useCeu()
+  const nav = useNavigate()
+  if (!c) return null
+  const n = Math.min(c.semana.noites, c.semana.meta)
+  const falta = c.semana.meta - n
+  return (
+    <button className="ritmo" onClick={() => nav('/ceu')} aria-label="Abrir o céu da família">
+      <span className="ritmo-txt">
+        <b>{falta ? (n === 0 ? 'Que tal acender a primeira estrela da semana hoje?' : `${n} de ${c.semana.meta} noites de leitura esta semana`) : 'Ritmo da semana completo'}</b>
+        <small>{c.total ? `${c.total} ${c.total === 1 ? 'estrela' : 'estrelas'} no céu da família` : 'Cada noite de leitura acende uma estrela'}</small>
+      </span>
+      <Semana s={c.semana} />
+    </button>
   )
 }
 
