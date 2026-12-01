@@ -942,7 +942,7 @@ nav .tema .lua,:root[data-theme=light] nav .tema .sol{display:none}
 (function(){
 const $=s=>document.querySelector(s);
 const A="../";
-const COL={"Clássicos da literatura":"var(--blue)","Do cinema e das séries":"var(--purple)","Histórias reais e de fé":"var(--orange)"};
+const COL={"Clássicos da literatura":"var(--blue)","Do cinema e das séries":"var(--purple)","Histórias reais":"var(--orange)","Histórias de fé":"var(--orange)"};
 const slug=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/ /g,"-");
 const ARR='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 let T=[],G=[],cat={};
@@ -962,7 +962,7 @@ function rows(){
  const lan=(cat.lancamentos_ordem||[]).map(byId).filter(x=>x&&x.capa);
  const boxes=G.filter(g=>g.vitrine&&g.tipo=="box"&&g.titulos.length), cols=G.filter(g=>g.vitrine&&g.tipo=="colecao"&&g.titulos.length);
  $("#rows").innerHTML=row("Lançamentos","var(--orange)",`${lan.length} títulos`,lan.map(x=>cover(x,'<span class="badge b-new">Novo</span>')).join(""))
-  +cat.fileiras_landing.filter(n=>n!=="Histórias reais e de fé").map(n=>{const l=vit.filter(x=>x.fileiras.includes(n));return row(n,COL[n]||"var(--ink)",`${l.length} títulos`,l.map(x=>cover(x)).join(""))}).join("")
+  +cat.fileiras_landing.filter(n=>!["Histórias reais","Histórias de fé","Histórias reais e de fé"].includes(n)).map(n=>{const l=vit.filter(x=>x.fileiras.includes(n));return row(n,COL[n]||"var(--ink)",`${l.length} títulos`,l.map(x=>cover(x)).join(""))}).join("")
   +row("Boxes","var(--purple)",`${boxes.length} boxes`,boxes.map(boxCard).join(""),"Histórias com continuação: um volume depende do outro, e a leitura segue em ordem.")
   +row("Coleções","var(--blue)",`${cols.length} coleções`,cols.map(colCard).join(""),"Histórias do mesmo tema, para ler em qualquer ordem.");
  $("#pairs").innerHTML=["bentinho-e-capitu","ze-candeia","a-cozinha-de-giz"].map(id=>{const x=byId(id);if(!x)return"";const o=x.obra_mae;return `<article class="pair"><img loading="lazy" src="${UT(x.capa)}" alt=""><div><h3>${x.titulo}</h3><p style="color:var(--mute);font-size:15px">${x.sinopse}</p><p class="later">Quando crescer, ${o.tipo=="livro"?"leia":"assista"}:<strong>${o.titulo}${o.autor?", de "+o.autor:""}</strong>Idade sugerida: ${o.idade}</p></div></article>`}).join("");

@@ -19,7 +19,8 @@
  "fileiras_landing": [
   "Clássicos da literatura",
   "Do cinema e das séries",
-  "Histórias reais e de fé"
+  "Histórias reais",
+  "Histórias de fé"
  ],
  "titulos": [
   {
@@ -492,7 +493,7 @@
    "caminhos": [],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias reais"
    ],
    "vitrine": true,
    "capa": "images/capas/shackleton-e-o-navio-no-gelo.webp",
@@ -518,7 +519,7 @@
    ],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé",
+    "Histórias reais",
     "Raízes do Brasil"
    ],
    "vitrine": true,
@@ -545,7 +546,7 @@
    ],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias reais"
    ],
    "vitrine": true,
    "capa": "images/capas/florence-a-dama-da-lampada.webp",
@@ -571,7 +572,7 @@
    ],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé",
+    "Histórias reais",
     "Raízes do Brasil"
    ],
    "vitrine": true,
@@ -600,7 +601,7 @@
    ],
    "volume": 1,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias reais"
    ],
    "vitrine": true,
    "capa": "images/capas/william-wallace.webp",
@@ -625,7 +626,7 @@
    "caminhos": [],
    "volume": 2,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias de fé"
    ],
    "vitrine": true,
    "capa": "images/capas/davi-e-o-gigante.webp",
@@ -652,7 +653,7 @@
    "caminhos": [],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias de fé"
    ],
    "vitrine": true,
    "capa": "images/capas/sao-tomas-de-aquino.webp",
@@ -680,7 +681,7 @@
    ],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé",
+    "Histórias reais",
     "Raízes do Brasil"
    ],
    "vitrine": false,
@@ -779,7 +780,7 @@
    ],
    "volume": 2,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias reais"
    ],
    "vitrine": false,
    "capa": "images/capas/william-wallace-2.webp",
@@ -854,7 +855,7 @@
    "caminhos": [],
    "volume": 1,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias de fé"
    ],
    "vitrine": false,
    "capa": "images/capas/sansao.webp",
@@ -881,7 +882,7 @@
    "caminhos": [],
    "volume": 3,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias de fé"
    ],
    "vitrine": false,
    "capa": "images/capas/salomao.webp",
@@ -908,7 +909,7 @@
    "caminhos": [],
    "volume": 1,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias de fé"
    ],
    "vitrine": false,
    "capa": "images/capas/jesus-1-o-nascimento.webp",
@@ -934,7 +935,7 @@
    "caminhos": [],
    "volume": 2,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias de fé"
    ],
    "vitrine": false,
    "capa": "images/capas/jesus-2-os-milagres.webp",
@@ -960,7 +961,7 @@
    "caminhos": [],
    "volume": 4,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias de fé"
    ],
    "vitrine": false,
    "capa": "images/capas/jesus-3-a-paixao-e-a-ressurreicao.webp",
@@ -986,7 +987,7 @@
    "caminhos": [],
    "volume": 3,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias de fé"
    ],
    "vitrine": false,
    "capa": "images/capas/as-parabolas-de-jesus.webp",
@@ -1067,7 +1068,7 @@
    "caminhos": [],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias de fé"
    ],
    "vitrine": false,
    "capa": "images/capas/santo-agostinho.webp",
@@ -1199,7 +1200,7 @@
    "caminhos": [],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias de fé"
    ],
    "vitrine": false,
    "capa": "images/capas/santa-joana-darc.webp",
@@ -1255,7 +1256,7 @@
    ],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé",
+    "Histórias de fé",
     "Raízes do Brasil"
    ],
    "vitrine": false,
@@ -1282,7 +1283,7 @@
    "caminhos": [],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias de fé"
    ],
    "vitrine": false,
    "capa": "images/capas/padre-pio.webp",
@@ -1311,7 +1312,7 @@
    ],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias reais"
    ],
    "vitrine": false,
    "capa": "images/capas/pasteur.webp",
@@ -1337,7 +1338,7 @@
    ],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé",
+    "Histórias reais",
     "Raízes do Brasil"
    ],
    "vitrine": false,
@@ -1601,7 +1602,7 @@
    "caminhos": [],
    "volume": null,
    "fileiras": [
-    "Histórias reais e de fé"
+    "Histórias de fé"
    ],
    "vitrine": false,
    "capa": "images/capas/paulo-e-o-naufragio.webp",
