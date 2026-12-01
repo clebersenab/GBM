@@ -923,3 +923,7 @@ button.stat:hover .stat-go{color:var(--tone)}
 .share-op{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
 .share-op a,.share-op button{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Nunito Sans",sans-serif;text-decoration:none;cursor:pointer}
 .share-op small{flex-basis:100%;color:var(--mute)}
+/* no computador o compartilhar fica na coluna da capa, abaixo do "Gostou?"; no celular, depois dos botões */
+.share-lado{justify-content:center;text-align:center}.share-lado .share-op{justify-content:center}
+.share-pe{display:none}
+@media(max-width:760px){.share-lado{display:none}.share-pe{display:flex}}

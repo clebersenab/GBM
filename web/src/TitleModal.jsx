@@ -68,6 +68,7 @@ export default function TitleModal({ t, onClose, back }) {
               <button aria-pressed={entry.liked === false} onClick={() => like(false)} aria-label="Não gostei" title="Não gostei"><Icon name="down" size={18} /></button>
             </div>
           )}
+          {!t.em_breve && <Compartilhar t={t} className="share-lado" />}
         </div>
         <div className="stack tm-info">
           <p className="tm-sinopse">{t.sinopse}</p>
@@ -136,7 +137,7 @@ export default function TitleModal({ t, onClose, back }) {
           </div>
           )}
           {msg && <p className={msg.ok ? 'form-ok' : 'form-error'}>{msg.text}</p>}
-          {!t.em_breve && <Compartilhar t={t} />}
+          {!t.em_breve && <Compartilhar t={t} className="share-pe" />}
         </div>
       </div>
     </Modal>
