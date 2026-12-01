@@ -15,6 +15,6 @@ class Estante
         reencontrado_em: e.reencontrado_em, obra: o["titulo"], autor: o["autor"], tipo: o["tipo"].presence || "livro",
         idade: o["idade"].to_s[/\d+/]&.to_i }
     end
-    { birth_year: @profile.birth_year, obras: obras }
+    { birth_year: @profile.birth_date&.year || @profile.birth_year, birth_date: @profile.birth_date, obras: obras }
   end
 end

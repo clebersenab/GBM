@@ -9,7 +9,8 @@ import { Logo, ThemeToggle } from '../theme'
 
 export const AVATARS = ['raposa', 'leao', 'baleia', 'coruja', 'tartaruga', 'cabra', 'onca', 'papagaio']
 export const BANDS = [['0-2', '0 a 2 anos'], ['3-5', '3 a 5 anos'], ['6-8', '6 a 8 anos']]
-const ANOS = () => { const y = new Date().getFullYear(); return Array.from({ length: 13 }, (_, i) => y - i) }
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const LIMITES = () => { const h = new Date(); return { max: iso(h), min: iso(new Date(h.getFullYear() - 18, h.getMonth(), h.getDate())) } }
 
 export default function Perfis() {
   const { me, refresh, setProfileId, signOut } = useSession()
@@ -55,7 +56,7 @@ export default function Perfis() {
 // Criar ou editar perfil de criança, com o foco que os pais querem trabalhar.
 export function ProfileForm({ profile, onClose, onDone }) {
   const [form, setForm] = useState({
-    name: profile?.name || '', avatar: profile?.avatar || 'raposa', age_band: profile?.age_band || '3-5', birth_year: profile?.birth_year || '',
+    name: profile?.name || '', avatar: profile?.avatar || 'raposa', age_band: profile?.age_band || '3-5', birth_date: profile?.birth_date || '',
     focus_valores: profile?.focus_valores || [], focus_caminhos: profile?.focus_caminhos || [],
   })
   const [error, setError] = useState(null)
@@ -95,12 +96,10 @@ export function ProfileForm({ profile, onClose, onDone }) {
           ))}
         </fieldset>
         <label className="field">
-          <span>Ano de nascimento <small>mostra em que ano cada clássico da estante do futuro poderá ser lido</small></span>
+          <span>Data de nascimento <small>mostra em que ano cada clássico da estante do futuro poderá ser lido</small></span>
           <div className="field-box">
-            <select required value={form.birth_year} onChange={(e) => setForm({ ...form, birth_year: e.target.value ? Number(e.target.value) : '' })}>
-              <option value="">Escolha o ano</option>
-              {ANOS().map((a) => <option key={a} value={a}>{a}</option>)}
-            </select>
+            <input type="date" required value={form.birth_date} min={LIMITES().min} max={LIMITES().max}
+              onChange={(e) => setForm({ ...form, birth_date: e.target.value })} />
           </div>
         </label>
         <fieldset className="bands focus">
