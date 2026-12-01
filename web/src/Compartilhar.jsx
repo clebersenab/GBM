@@ -5,7 +5,7 @@ import { Icon } from './ds'
 
 export const linkPublico = (id) => `${location.origin}/historias/${id}/`
 
-export default function Compartilhar({ t }) {
+export default function Compartilhar({ t, className = '' }) {
   const [aberto, setAberto] = useState(false)
   const [copiado, setCopiado] = useState(false)
   const url = linkPublico(t.id)
@@ -20,7 +20,7 @@ export default function Compartilhar({ t }) {
       () => window.prompt('Copie o link:', url))
   }
   return (
-    <div className="share-l">
+    <div className={`share-l ${className}`}>
       <button type="button" className="tlink sm" onClick={clicar} aria-expanded={navigator.share ? undefined : aberto}><Icon name="share" size={16} />Compartilhar este livro</button>
       {aberto && (
         <div className="share-op">
