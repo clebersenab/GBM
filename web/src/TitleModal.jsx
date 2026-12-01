@@ -1,5 +1,6 @@
 // Ficha do livro: sinopse, valores e jornadas, box, status de leitura, ler e baixar.
 import { useState } from 'react'
+import Compartilhar from './Compartilhar'
 import { useNavigate } from 'react-router-dom'
 import { api } from './api'
 import { useLibrary } from './library'
@@ -135,6 +136,7 @@ export default function TitleModal({ t, onClose, back }) {
           </div>
           )}
           {msg && <p className={msg.ok ? 'form-ok' : 'form-error'}>{msg.text}</p>}
+          {!t.em_breve && <Compartilhar t={t} />}
         </div>
       </div>
     </Modal>
