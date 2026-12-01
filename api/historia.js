@@ -69,7 +69,8 @@ module.exports = async (req, res) => {
   const nFolhas = (t.amostra || []).length + 1
 
   const parecidos = (t.parecidos || []).map((p) => `
-      <a href="/historias/${esc(p.id)}/"><img src="${esc(abs(base, p.capa))}" alt="" loading="lazy" width="400" height="600"><span>${esc(p.titulo)}</span></a>`).join('')
+        <a class="cover" href="/historias/${esc(p.id)}/"><img src="${esc(abs(base, p.capa))}" alt="" loading="lazy" width="400" height="600"><b>${esc(p.titulo)}</b></a>`).join('')
+  const SETA = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'
 
   const html = `${cabeca({ titulo: tituloPg, descricao, url, imagem: og, tipo: 'book', extra: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` })}
 <body>
@@ -110,7 +111,7 @@ ${topo()}
     <div class="pontos" aria-hidden="true">${Array.from({ length: nFolhas }, (_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
   </section>` : ''}
 
-  ${parecidos ? `<section aria-labelledby="parecidos"><h2 id="parecidos">Histórias parecidas</h2><p>Com valores e jornadas em comum.</p><div class="grade">${parecidos}</div></section>` : ''}
+  ${parecidos ? `<section aria-labelledby="parecidos"><h2 id="parecidos">Histórias parecidas</h2><p>Com valores e jornadas em comum.</p><div class="rail"><button type="button" class="arr prev" aria-label="Anteriores" disabled>${SETA}</button><div class="track">${parecidos}</div><button type="button" class="arr next" aria-label="Próximos"><span style="display:grid;transform:scaleX(-1)">${SETA}</span></button></div></section>` : ''}
 </main>
 ${rodape()}
 <script>
@@ -121,6 +122,10 @@ L.addEventListener('keydown',function(e){if(e.key==='ArrowRight')ir(k+1);if(e.ke
 var x=null;L.addEventListener('touchstart',function(e){x=e.touches[0].clientX},{passive:true});L.addEventListener('touchend',function(e){if(x===null)return;var d=e.changedTouches[0].clientX-x;if(Math.abs(d)>40)ir(k+(d<0?1:-1));x=null});
 F.forEach(function(f,i){f.addEventListener('click',function(e){if(e.target.closest('a'))return;var r=f.getBoundingClientRect();ir(e.clientX>r.left+r.width/2?k+1:k-1)})});
 })();
+(function(){document.querySelectorAll('.rail').forEach(function(r){var t=r.querySelector('.track'),p=r.querySelector('.prev'),n=r.querySelector('.next');
+function upd(){var L=t.scrollLeft>4,R=t.scrollLeft+t.clientWidth<t.scrollWidth-4;p.disabled=!L;n.disabled=!R;r.classList.toggle('more-l',L);r.classList.toggle('more-r',R)}
+p.addEventListener('click',function(){t.scrollBy({left:-t.clientWidth*.85})});n.addEventListener('click',function(){t.scrollBy({left:t.clientWidth*.85})});
+t.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()})})();
 (function(){var u=${JSON.stringify(url)},t=${JSON.stringify(t.titulo)},x=${JSON.stringify(texto)},n=document.querySelector('[data-share]');if(!n)return;var s=n.querySelector('span');
 // Abre as opções de compartilhar do próprio aparelho ou navegador; onde não houver, copia o link.
 n.addEventListener('click',function(){if(navigator.share){navigator.share({title:t,text:x,url:u}).catch(function(){});return}
