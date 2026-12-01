@@ -1,6 +1,7 @@
 # Catálogo público da plataforma: títulos publicados (do banco) + listas fixas do arquivo
 # (valores, jornadas, categorias da landing e grupos). Os livros de cada box e coleção
 # saem do banco, então uma história nova entra no box assim que é publicada.
+# (data/catalogo.json fica fora de backend/: ao mudá-lo, o Render só relê o arquivo em um novo deploy da API)
 class Catalog
   FILE = Rails.root.join("..", "data", "catalogo.json")
 

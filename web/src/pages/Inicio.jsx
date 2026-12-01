@@ -171,7 +171,8 @@ function ConviteCrescendo({ entries, lidos, name }) {
 function RitmoSemana() {
   const c = useCeu()
   const nav = useNavigate()
-  if (!c) return null
+  if (c === false) return null
+  if (!c) return <div className="ritmo esqueleto" aria-hidden="true" />
   const n = Math.min(c.semana.noites, c.semana.meta)
   const falta = c.semana.meta - n
   return (
