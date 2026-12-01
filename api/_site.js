@@ -115,6 +115,24 @@ section{margin-top:56px}section>h2{font-size:26px;margin-bottom:6px}section>p{co
  .vira{top:auto;bottom:auto;top:calc((100vw - 2*max(5vw,16px)) / 3)}
 }
 @media(prefers-reduced-motion:reduce){.folha,.folha.on{transition:none;transform:none}}
+/* carrossel: o mesmo da landing */
+@property --fl{syntax:"<length>";inherits:false;initial-value:0px}
+@property --fr{syntax:"<length>";inherits:false;initial-value:0px}
+.rail{position:relative}
+.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 14px;scrollbar-width:none;scroll-padding-inline:2px}
+.track::-webkit-scrollbar{display:none}
+.rail .track{--fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);transition:--fl .35s,--fr .35s}
+.rail.more-r .track{--fr:110px}.rail.more-l .track{--fl:110px}
+.arr{position:absolute;top:4px;height:calc(100% - 18px);width:44px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);background:color-mix(in srgb,var(--bg) 35%,transparent);backdrop-filter:blur(3px);color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:3;transition:opacity .2s,background .2s}
+.arr:hover{background:color-mix(in srgb,var(--bg) 65%,transparent)}
+.arr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.arr.prev{left:-30px}.arr.next{right:-30px}.arr[disabled]{opacity:0;pointer-events:none}
+@media(max-width:1200px){.arr.prev{left:0}.arr.next{right:0}}
+@media(hover:none){.arr{display:none}}
+.cover{flex:0 0 clamp(132px,14.5vw,186px);scroll-snap-align:start;position:relative;border-radius:10px;overflow:hidden;background:var(--card);text-decoration:none;transition:transform .25s;box-shadow:0 18px 40px -24px rgba(0,0,0,.9)}
+.cover img{aspect-ratio:2/3;width:100%;object-fit:cover}
+.cover b{position:absolute;left:0;right:0;bottom:0;padding:36px 10px 10px;font:700 14px/1.2 Poppins,sans-serif;color:#fff;background:linear-gradient(0deg,rgba(8,9,16,.95) 30%,rgba(8,9,16,0))}
+.cover:hover{transform:translateY(-4px)}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
 .grade a{text-decoration:none}.grade img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px}
 .grade span{display:block;margin-top:8px;font:700 15px/1.3 Poppins,sans-serif}
