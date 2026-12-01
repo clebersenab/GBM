@@ -10,7 +10,7 @@ mkdir -p .site/images
   case "$f" in ./marca/*) ;; *.png) continue ;; esac
   mkdir -p "../.site/images/$(dirname "$f")" && cp "$f" "../.site/images/$f"
 done)
-cp landing/robots.txt landing/sitemap.xml .site/
+# robots.txt e sitemap.xml saem das funções em api/ (com o domínio atual e a lista de histórias)
 cp favicon.ico .site/ 2>/dev/null || true
 (cd web && npm ci --no-audit --no-fund && npm run build)
 cp -r web/dist .site/plataforma
@@ -20,4 +20,8 @@ node scripts/landing-claro.mjs .site/landing/index.html .site/claro/index.html
 node scripts/css-reserva.mjs .site/landing/index.html
 node scripts/css-reserva.mjs .site/claro/index.html
 node scripts/css-reserva.mjs --cq=0.43vw .site/plataforma/assets/*.css
+# domínio: com SITE_URL definida na Vercel, os endereços fixos da landing passam a usar o domínio novo
+if [ -n "${SITE_URL:-}" ]; then
+  for f in .site/landing/index.html .site/claro/index.html; do sed -i "s#https://gbm-six.vercel.app#${SITE_URL%/}#g" "$f"; done
+fi
 echo "site montado em .site/"

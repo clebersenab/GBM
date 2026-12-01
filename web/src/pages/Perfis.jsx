@@ -15,7 +15,12 @@ export default function Perfis() {
   const nav = useNavigate()
   const [novo, setNovo] = useState(false)
 
-  const open = (p) => { setProfileId(p.id); nav('/inicio') }
+  const open = (p) => {
+    setProfileId(p.id)
+    let depois = null
+    try { depois = sessionStorage.getItem('gbm-depois'); sessionStorage.removeItem('gbm-depois') } catch { /* sem storage */ }
+    nav(depois || '/inicio')
+  }
 
   return (
     <main className="perfis">

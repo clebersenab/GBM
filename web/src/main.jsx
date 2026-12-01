@@ -26,11 +26,15 @@ const Editores = lazy(() => import('./pages/admin/Editores'))
 const carregando = <div className="loading">Carregando…</div>
 
 // Só entra quem está logado; sem perfil escolhido vai para "Quem vai ler hoje?".
+// Quem chega de fora direto em um livro (ex.: "Ler agora" da página pública) volta para ele depois de entrar e escolher o perfil.
+function lembrarDestino() {
+  if (location.hash.startsWith('#/ler/')) try { sessionStorage.setItem('gbm-depois', location.hash.slice(1)) } catch { /* sem storage */ }
+}
 function Private({ children, needProfile }) {
   const { me, loading, profile } = useSession()
   if (loading) return <div className="loading">Carregando…</div>
-  if (!me) return <Navigate to="/entrar" replace />
-  if (needProfile && !profile) return <Navigate to="/perfis" replace />
+  if (!me) { lembrarDestino(); return <Navigate to="/entrar" replace /> }
+  if (needProfile && !profile) { lembrarDestino(); return <Navigate to="/perfis" replace /> }
   return children
 }
 
