@@ -18,6 +18,7 @@ const NAV = [
   { to: '/inicio', icon: 'home', label: 'Início' },
   { to: '/explorar', icon: 'compass', label: 'Explorar' },
   { to: '/lista', icon: 'bookmark', label: 'Minha lista', badge: true },
+  { to: '/crescendo', icon: 'sprout', label: 'Crescendo' },
 ]
 
 export default function Shell() {

@@ -31,9 +31,12 @@ Rails.application.routes.draw do
     post "signals", to: "library#signal"
     post "quiz", to: "quiz#create"
     get "compreensao", to: "quiz#show"
+    get "estante", to: "familia#estante"
+    put "estante/:slug", to: "familia#reencontro"
   end
 
   get "catalog", to: "catalog#show"
+  get "ceu", to: "familia#ceu"
   get "images/:id", to: "images#show", as: :stored_image
   get "titles/top", to: "top#index"
   get "titles/em-alta", to: "top#em_alta"

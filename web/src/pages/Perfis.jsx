@@ -9,6 +9,7 @@ import { Logo, ThemeToggle } from '../theme'
 
 export const AVATARS = ['raposa', 'leao', 'baleia', 'coruja', 'tartaruga', 'cabra', 'onca', 'papagaio']
 export const BANDS = [['0-2', '0 a 2 anos'], ['3-5', '3 a 5 anos'], ['6-8', '6 a 8 anos']]
+const ANOS = () => { const y = new Date().getFullYear(); return Array.from({ length: 13 }, (_, i) => y - i) }
 
 export default function Perfis() {
   const { me, refresh, setProfileId, signOut } = useSession()
@@ -54,7 +55,7 @@ export default function Perfis() {
 // Criar ou editar perfil de criança, com o foco que os pais querem trabalhar.
 export function ProfileForm({ profile, onClose, onDone }) {
   const [form, setForm] = useState({
-    name: profile?.name || '', avatar: profile?.avatar || 'raposa', age_band: profile?.age_band || '3-5',
+    name: profile?.name || '', avatar: profile?.avatar || 'raposa', age_band: profile?.age_band || '3-5', birth_year: profile?.birth_year || '',
     focus_valores: profile?.focus_valores || [], focus_caminhos: profile?.focus_caminhos || [],
   })
   const [error, setError] = useState(null)
@@ -93,12 +94,15 @@ export function ProfileForm({ profile, onClose, onDone }) {
             </button>
           ))}
         </fieldset>
-        <fieldset className="bands">
-          <legend>Idade</legend>
-          {BANDS.map(([v, l]) => (
-            <button type="button" key={v} aria-pressed={form.age_band === v} onClick={() => setForm({ ...form, age_band: v })}>{l}</button>
-          ))}
-        </fieldset>
+        <label className="field">
+          <span>Ano de nascimento <small>mostra em que ano cada clássico da estante do futuro poderá ser lido</small></span>
+          <div className="field-box">
+            <select required value={form.birth_year} onChange={(e) => setForm({ ...form, birth_year: e.target.value ? Number(e.target.value) : '' })}>
+              <option value="">Escolha o ano</option>
+              {ANOS().map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </div>
+        </label>
         <fieldset className="bands focus">
           <legend>Valores para cultivar <small>(até 5, opcional)</small></legend>
           {VALORES.map((v) => <button type="button" key={v} aria-pressed={form.focus_valores.includes(v)} onClick={() => flip('focus_valores', v)}>{v}</button>)}

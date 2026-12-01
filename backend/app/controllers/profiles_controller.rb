@@ -20,8 +20,9 @@ class ProfilesController < ApplicationController
   private
 
   def profile_params
-    p = params.require(:profile).permit(:name, :avatar, :age_band, focus_valores: [], focus_caminhos: [])
+    p = params.require(:profile).permit(:name, :avatar, :age_band, :birth_year, focus_valores: [], focus_caminhos: [])
     %i[focus_valores focus_caminhos].each { |k| p[k] = Array(p[k]).compact_blank.uniq if p.key?(k) }
+    p[:birth_year] = p[:birth_year].presence&.to_i if p.key?(:birth_year)
     p
   end
 end
