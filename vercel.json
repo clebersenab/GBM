@@ -9,14 +9,6 @@
       "destination": "/landing/"
     },
     {
-      "source": "/historias",
-      "destination": "/api/historias"
-    },
-    {
-      "source": "/historias/",
-      "destination": "/api/historias"
-    },
-    {
       "source": "/historias/:slug",
       "destination": "/api/historia?slug=:slug"
     },
@@ -72,6 +64,16 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/historias",
+      "destination": "/#catalogo",
+      "permanent": true
+    },
+    {
+      "source": "/historias/",
+      "destination": "/#catalogo",
+      "permanent": true
+    },
     {
       "source": "/",
       "has": [

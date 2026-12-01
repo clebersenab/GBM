@@ -167,7 +167,7 @@ function topo() {
   return `<nav>
   <a href="/" aria-label="Página inicial do GBM"><img class="logo" src="/images/marca/logo-nav.png" alt="GBM" width="120" height="40"></a>
   <div class="links">
-    <a class="btn btn-ghost ghost-m" href="/historias/">Histórias</a>
+    <a class="btn btn-ghost ghost-m" href="/#catalogo">Histórias</a>
     <a class="btn btn-ghost" href="/plataforma/">Entrar</a>
     <a class="btn btn-main" href="/#preco">Assinar</a>
   </div>
@@ -175,7 +175,7 @@ function topo() {
 }
 
 function rodape() {
-  return `<footer><span>© ${new Date().getFullYear()} ${esc(NOME)}</span><span><a href="/">Início</a> · <a href="/historias/">Todas as histórias</a> · <a href="/#preco">Assinatura</a></span></footer>`
+  return `<footer><span>© ${new Date().getFullYear()} ${esc(NOME)}</span><span><a href="/">Início</a> · <a href="/#catalogo">Todas as histórias</a> · <a href="/#preco">Assinatura</a></span></footer>`
 }
 
 module.exports = { API, NOME, site, buscar, existe, esc, abs, corta, cache, cabeca, topo, rodape }
