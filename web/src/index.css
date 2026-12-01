@@ -916,3 +916,10 @@ button.stat:hover .stat-go{color:var(--tone)}
 .comp-nota{grid-column:1/-1}
 @media(max-width:900px){.comp-corpo{grid-template-columns:1fr}}
 @media(max-width:560px){.comp-tipos li{grid-template-columns:1fr 100px;row-gap:4px}.comp-tipos i{grid-column:1/-1;grid-row:2}.comp-tipos small{text-align:right}}
+
+/* compartilhar um livro (janela do título) */
+.share-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.share-l>.tlink{display:inline-flex;align-items:center;gap:6px}
+.share-op{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+.share-op a,.share-op button{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Nunito Sans",sans-serif;text-decoration:none;cursor:pointer}
+.share-op small{flex-basis:100%;color:var(--mute)}
