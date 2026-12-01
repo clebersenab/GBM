@@ -171,13 +171,34 @@ export function useDismiss(open, onClose) {
   return ref
 }
 
+// Trava a página por trás da janela. No iPhone, overflow:hidden no body não basta: um toque fora da janela
+// rolava o site por trás. Fixar o body na posição atual resolve em todos os navegadores; ao fechar, volta ao mesmo ponto.
+let travas = 0
+let travaY = 0
+function travarRolagem() {
+  if (travas++ === 0) {
+    travaY = window.scrollY
+    const b = document.body.style
+    Object.assign(b, { position: 'fixed', top: `-${travaY}px`, left: '0', right: '0', width: '100%', overflow: 'hidden' })
+  }
+  return () => {
+    if (--travas > 0) return
+    const b = document.body.style
+    Object.assign(b, { position: '', top: '', left: '', right: '', width: '', overflow: '' })
+    const html = document.documentElement
+    const antes = html.style.scrollBehavior
+    html.style.scrollBehavior = 'auto'
+    window.scrollTo(0, travaY)
+    html.style.scrollBehavior = antes
+  }
+}
+
 export function Modal({ title, onClose, children, wide, back }) {
+  useEffect(() => travarRolagem(), [])
   useEffect(() => {
     const key = (e) => e.key === 'Escape' && (back ? back.onClick() : onClose())
     document.addEventListener('keydown', key)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = prev }
+    return () => document.removeEventListener('keydown', key)
   }, [onClose, back])
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.target === e.currentTarget && onClose()}>
