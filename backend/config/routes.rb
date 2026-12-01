@@ -29,12 +29,16 @@ Rails.application.routes.draw do
     delete "library/:slug", to: "library#destroy"
     get "signals", to: "library#signals"
     post "signals", to: "library#signal"
+    post "quiz", to: "quiz#create"
+    get "compreensao", to: "quiz#show"
   end
 
   get "catalog", to: "catalog#show"
   get "images/:id", to: "images#show", as: :stored_image
   get "titles/top", to: "top#index"
   get "titles/em-alta", to: "top#em_alta"
+  get "titles/public", to: "public_titles#index"
+  get "titles/:slug/public", to: "public_titles#show"
   get "titles/:slug/access", to: "titles#access"
   get "titles/:slug/read", to: "titles#read"
   post "titles/:slug/download", to: "titles#download"

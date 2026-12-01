@@ -5,6 +5,7 @@ class ChildProfile < ApplicationRecord
   belongs_to :account
   has_many :reading_entries, dependent: :destroy
   has_many :profile_signals, dependent: :destroy
+  has_many :quiz_attempts, dependent: :destroy
 
   validates :name, presence: true, length: { maximum: 30 }
   validates :age_band, inclusion: { in: AGE_BANDS }

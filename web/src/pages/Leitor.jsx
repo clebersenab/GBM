@@ -21,7 +21,7 @@ export default function Leitor() {
   const { slug } = useParams()
   const nav = useNavigate()
   const { state } = useLocation()
-  const { bySlug, save, ready, profile } = useLibrary()
+  const { bySlug, save, quiz, ready, profile } = useLibrary()
   const [carregado, setCarregado] = useState(state?.book?.slug === slug ? state.book : null)
   const [falha, setFalha] = useState(null)
   const book = carregado?.slug === slug ? carregado : null
@@ -44,7 +44,7 @@ export default function Leitor() {
   if (erro) return <div className="leitor leitor-msg"><p>{erro}</p><button className="lt-btn" onClick={fechar}>Voltar</button></div>
   if (!book || (!book.amostra && !ready)) return <div className="leitor leitor-msg"><p>Abrindo o livro…</p></div>
   if (vaga.estado !== 'ok') return <VagaOcupada vaga={vaga} fechar={fechar} />
-  return <Livro key={`${slug}-${profile?.id}`} book={book} entry={bySlug[slug]} save={save} profile={profile} fechar={fechar} />
+  return <Livro key={`${slug}-${profile?.id}`} book={book} entry={bySlug[slug]} save={save} quiz={quiz} profile={profile} fechar={fechar} />
 }
 
 // Leituras ao mesmo tempo (como as telas da Netflix): enquanto o livro está aberto e visível, o leitor
@@ -100,7 +100,7 @@ function VagaOcupada({ vaga, fechar }) {
   )
 }
 
-function Livro({ book, entry, save, profile, fechar }) {
+function Livro({ book, entry, save, quiz, profile, fechar }) {
   const nav = useNavigate()
   const N = book.paginas.length
   const temVocab = book.vocabulario?.length > 0
@@ -142,17 +142,19 @@ function Livro({ book, entry, save, profile, fechar }) {
     return () => clearTimeout(t)
   }, [pagina, folha]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Cada vez que chega ao resultado é uma tentativa; o servidor confere e guarda (a primeira mede a compreensão).
   const quizSalvo = useRef('')
+  const tentativa = useRef(0)
   useEffect(() => {
-    if (folha !== 'resultado' || book.amostra) return
-    const chave = resp.join(',')
+    if (folha !== 'resultado' || book.amostra || !quiz) return
+    const chave = `${tentativa.current}:${resp.join(',')}`
     if (quizSalvo.current === chave) return
     quizSalvo.current = chave
-    save(book.slug, { quiz_score: resp.filter((r, n) => r === book.quiz[n].certa).length, quiz_total: book.quiz.length }).catch(() => {})
+    quiz(book.slug, resp).catch(() => {})
   }, [folha, resp]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const escolher = (k, o) => setResp((r) => (r[k] != null ? r : r.map((x, n) => (n === k ? o : x))))
-  const deNovo = () => { setResp(book.quiz.map(() => null)); ir(() => folhas.indexOf('q0')) }
+  const deNovo = () => { tentativa.current += 1; setResp(book.quiz.map(() => null)); ir(() => folhas.indexOf('q0')) }
 
   // Virar a página: a folha gira sobre a lombada (ou sobre a borda esquerda, no celular).
   const virandoRef = useRef(false)

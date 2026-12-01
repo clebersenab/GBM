@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_27_000001) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_01_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -121,6 +121,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_27_000001) do
     t.index ["child_profile_id"], name: "index_profile_signals_on_child_profile_id"
   end
 
+  create_table "quiz_attempts", force: :cascade do |t|
+    t.bigint "child_profile_id", null: false
+    t.bigint "title_id", null: false
+    t.integer "numero", null: false
+    t.integer "acertos", null: false
+    t.integer "total", null: false
+    t.jsonb "detalhes", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["child_profile_id", "title_id", "numero"], name: "idx_on_child_profile_id_title_id_numero_c8be1701e9", unique: true
+    t.index ["child_profile_id"], name: "index_quiz_attempts_on_child_profile_id"
+    t.index ["title_id"], name: "index_quiz_attempts_on_title_id"
+  end
+
   create_table "reading_entries", force: :cascade do |t|
     t.bigint "child_profile_id", null: false
     t.bigint "title_id", null: false
@@ -221,6 +235,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_27_000001) do
   add_foreign_key "downloads", "accounts"
   add_foreign_key "downloads", "titles"
   add_foreign_key "profile_signals", "child_profiles"
+  add_foreign_key "quiz_attempts", "child_profiles"
+  add_foreign_key "quiz_attempts", "titles"
   add_foreign_key "reading_entries", "child_profiles"
   add_foreign_key "reading_entries", "titles"
   add_foreign_key "sessions", "accounts"

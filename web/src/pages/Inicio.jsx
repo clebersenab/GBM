@@ -6,6 +6,7 @@ import { useShell } from '../Shell'
 import Rail, { Setas } from '../Rail'
 import BookAnim from '../BookAnim'
 import PlantBlock from '../PlantBlock'
+import Compreensao from '../Compreensao'
 import { Card, Cover, EmBreve, Empty, Icon, Progress, Stat, StatusTag, Tag } from '../ds'
 import { api } from '../api'
 import { src, thumb, CAMINHOS, DESTAQUE_IMG, GRUPOS, LANCAMENTOS, TITULOS, VALORES, byId, valorImg, caminhoImg } from '../catalog'
@@ -161,6 +162,8 @@ export default function Inicio() {
             </ol>
           ) : <Empty icon="clock" title="Nada por aqui ainda">Marque livros como “quero ler”, “lendo” ou “lido”.</Empty>}
         </Card>
+
+        <Compreensao profile={profile} versao={entries.map((e) => `${e.slug}${e.quiz_score ?? ''}`).join()} />
       </div>
 
     </div>
