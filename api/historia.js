@@ -150,6 +150,6 @@ var c=document.querySelector('[data-copiar]');c&&c.addEventListener('click',func
 function naoAchou(req, res, temporario = false) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
   res.setHeader('Cache-Control', temporario ? 'no-store' : 'public, s-maxage=600')
-  res.status(temporario ? 503 : 404).send(`${cabeca({ titulo: `História não encontrada | ${NOME}`, descricao: 'Esta história não existe ou ainda não foi publicada.', url: `${site(req)}/historias/`, imagem: `${site(req)}/images/marca/og-image.jpg` })}
-<body>${topo()}<main><h1>${temporario ? 'Não conseguimos abrir esta história agora' : 'História não encontrada'}</h1><p class="sin">${temporario ? 'Tente de novo em alguns segundos.' : 'Ela não existe ou ainda não foi publicada.'}</p><a class="btn btn-main" href="/historias/">Ver todas as histórias</a></main>${rodape()}</body></html>`)
+  res.status(temporario ? 503 : 404).send(`${cabeca({ titulo: `História não encontrada | ${NOME}`, descricao: 'Esta história não existe ou ainda não foi publicada.', url: `${site(req)}/`, imagem: `${site(req)}/images/marca/og-image.jpg` })}
+<body>${topo()}<main><h1>${temporario ? 'Não conseguimos abrir esta história agora' : 'História não encontrada'}</h1><p class="sin">${temporario ? 'Tente de novo em alguns segundos.' : 'Ela não existe ou ainda não foi publicada.'}</p><a class="btn btn-main" href="/#catalogo">Ver todas as histórias</a></main>${rodape()}</body></html>`)
 }

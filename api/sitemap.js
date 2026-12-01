@@ -14,7 +14,6 @@ module.exports = async (req, res) => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${url(`${base}/`, null, '1.0')}
-${url(`${base}/historias/`, null, '0.8')}
 ${titulos.map((t) => url(`${base}/historias/${t.id}/`, t.atualizado_em, '0.7')).join('\n')}
 </urlset>
 `
