@@ -7,6 +7,30 @@
     {
       "source": "/",
       "destination": "/landing/"
+    },
+    {
+      "source": "/historias",
+      "destination": "/api/historias"
+    },
+    {
+      "source": "/historias/",
+      "destination": "/api/historias"
+    },
+    {
+      "source": "/historias/:slug",
+      "destination": "/api/historia?slug=:slug"
+    },
+    {
+      "source": "/historias/:slug/",
+      "destination": "/api/historia?slug=:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/sitemap?robots=1"
     }
   ],
   "headers": [
@@ -34,6 +58,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=300, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/images/og/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     }

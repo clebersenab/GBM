@@ -1,0 +1,148 @@
+// Peças comuns das páginas públicas (títulos, lista de histórias, mapa do site).
+//
+// DOMÍNIO: o endereço do site sai de um lugar só. Na Vercel, defina a variável SITE_URL
+// (ex.: https://www.novonome.com.br) quando o domínio novo estiver pronto. Sem ela, vale o
+// endereço pelo qual a página foi pedida, então nada precisa mudar no código na troca.
+// A API pode mudar da mesma forma, pela variável API_URL.
+
+const API = (process.env.API_URL || 'https://gbm-api-dly2.onrender.com').replace(/\/$/, '')
+const NOME = process.env.SITE_NAME || 'GBM - Histórias para ler juntos'
+
+function site(req) {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, '')
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'gbm-six.vercel.app'
+  const proto = req.headers['x-forwarded-proto'] || 'https'
+  return `${proto}://${host}`
+}
+
+// A API gratuita pode demorar a acordar; robôs de prévia (WhatsApp) desistem rápido.
+// Por isso há um tempo-limite e, se faltar, a página sai da cópia do catálogo que vai junto com o site.
+async function buscar(url, ms = 9000) {
+  const ctl = new AbortController()
+  const t = setTimeout(() => ctl.abort(), ms)
+  try {
+    const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json' } })
+    if (r.status === 404) return { naoExiste: true }
+    if (!r.ok) throw new Error(`HTTP ${r.status}`)
+    return { dados: await r.json() }
+  } catch (e) {
+    return { erro: e }
+  } finally {
+    clearTimeout(t)
+  }
+}
+
+async function existe(url) {
+  const ctl = new AbortController()
+  const t = setTimeout(() => ctl.abort(), 2500)
+  try { return (await fetch(url, { method: 'HEAD', signal: ctl.signal })).ok } catch { return false } finally { clearTimeout(t) }
+}
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const abs = (base, u) => (!u ? '' : /^https?:/.test(u) ? u : `${base}/${u.replace(/^\.?\//, '')}`)
+const corta = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)) + '…' }
+
+// Cache na borda da Vercel: a página fica pronta para quem chegar depois, e um erro da API não derruba quem já estava em cache.
+function cache(res, segundos = 3600) {
+  res.setHeader('Cache-Control', `public, max-age=300, s-maxage=${segundos}, stale-while-revalidate=86400, stale-if-error=604800`)
+}
+
+const CSS = `
+:root{color-scheme:dark;--bg:#0b0d17;--card:#181c33;--ink:#fff4e0;--ink2:#e6dccb;--mute:#c4bba8;--line:#272c4a;--orange:#f28c28;--v:#ffc58a;--j:#a9e3f7;--blue:#62c8ed;--on:#1d1003;--sky:url(/images/marca/fundo-ceu.svg);--glass:rgba(11,13,23,.86)}
+:root[data-theme=light]{color-scheme:light;--bg:#fbf6ec;--card:#f3eadb;--ink:#1b1a2b;--ink2:#34314a;--mute:#625d73;--line:#e2d6c1;--orange:#e07c1a;--v:#a8520a;--j:#13698a;--blue:#2f95bd;--sky:url(/images/marca/fundo-ceu-claro.svg);--glass:rgba(251,246,236,.92)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg) var(--sky) repeat;background-size:1100px;color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif}
+a{color:inherit}img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-family:Poppins,sans-serif;line-height:1.15;margin:0}
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);background:var(--glass);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .logo{height:40px;width:auto}nav .links{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:99px;font:700 15px Poppins,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn-main{background:var(--orange);color:var(--on)}.btn-ghost{border-color:var(--line);color:var(--ink);background:transparent}
+nav .btn{min-height:40px;padding:0 16px;font-size:14px}
+main{max-width:1120px;margin:0 auto;padding:36px max(5vw,16px) 60px}
+.ficha{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:44px;align-items:start}
+.capa{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:18px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.eyebrow{font:700 13px Poppins,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--v);margin:0 0 10px}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+.sin{font-size:19px;color:var(--ink2);margin:16px 0 18px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.tags li{font:700 13px Poppins,sans-serif;padding:5px 13px;border-radius:99px;box-shadow:inset 0 0 0 1.5px currentColor}
+.tags .v{color:var(--v)}.tags .j{color:var(--j)}
+.semente{background:var(--card);border-left:4px solid var(--orange);border-radius:12px;padding:12px 16px;margin:0 0 22px}
+.semente small{display:block;color:var(--mute);font-weight:600}.semente b{font-family:Poppins,sans-serif}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.fino{color:var(--mute);font-size:14px;margin:0}
+.share{margin-top:26px;display:grid;gap:10px}.share b{font:700 14px Poppins,sans-serif;color:var(--mute)}
+.share div{display:flex;flex-wrap:wrap;gap:8px}
+.share a,.share button{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Nunito Sans",sans-serif;text-decoration:none;cursor:pointer}
+.share svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.share .nativo{display:none}.pode-compartilhar .share .nativo{display:inline-flex}
+section{margin-top:56px}section>h2{font-size:26px;margin-bottom:6px}section>p{color:var(--mute);margin:0 0 20px}
+.amostra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.pg{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:0}
+.pg img{width:100%;aspect-ratio:3/2;object-fit:cover}.pg figcaption{padding:16px 20px 20px;font:18px/1.6 Andika,"Nunito Sans",sans-serif;color:var(--ink2)}
+.pg small{display:block;font:700 12px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.trava{margin-top:18px;text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:22px}
+.trava p{margin:0 0 14px;color:var(--ink2)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.grade a{text-decoration:none}.grade img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px}
+.grade span{display:block;margin-top:8px;font:700 15px/1.3 Poppins,sans-serif}
+footer{border-top:1px solid var(--line);padding:26px max(5vw,16px);color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+footer a{color:var(--mute)}
+@media(max-width:760px){.ficha{grid-template-columns:1fr;gap:24px}.capa{max-width:260px;margin:0 auto}.amostra{grid-template-columns:1fr}nav .ghost-m{display:none}main{padding-top:24px}}
+`
+
+// Tema: o mesmo cookie da landing (gbm-tema=claro). Aplicado no navegador para a página poder ficar em cache para todos.
+const TEMA = `<script>try{if(/(?:^|; )gbm-tema=claro/.test(document.cookie)||(!/gbm-tema=/.test(document.cookie)&&localStorage.getItem('gbm-tema-app')==='light'))document.documentElement.dataset.theme='light'}catch(e){}</script>`
+
+function cabeca({ titulo, descricao, url, imagem, imagemW = 1200, imagemH = 630, tipo = 'website', extra = '' }) {
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(titulo)}</title>
+<meta name="description" content="${esc(descricao)}">
+<link rel="canonical" href="${esc(url)}">
+<meta name="theme-color" content="#0b0d17">
+<link rel="icon" href="/images/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/images/marca/apple-touch-icon.png">
+<meta property="og:type" content="${tipo}">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="${esc(NOME)}">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:title" content="${esc(titulo)}">
+<meta property="og:description" content="${esc(descricao)}">
+<meta property="og:image" content="${esc(imagem)}">
+<meta property="og:image:secure_url" content="${esc(imagem)}">
+<meta property="og:image:width" content="${imagemW}">
+<meta property="og:image:height" content="${imagemH}">
+<meta property="og:image:alt" content="${esc(titulo)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(titulo)}">
+<meta name="twitter:description" content="${esc(descricao)}">
+<meta name="twitter:image" content="${esc(imagem)}">
+${TEMA}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&family=Andika&display=swap" rel="stylesheet">
+<style>${CSS}</style>
+${extra}
+</head>`
+}
+
+function topo() {
+  return `<nav>
+  <a href="/" aria-label="Página inicial do GBM"><img class="logo" src="/images/marca/logo-nav.png" alt="GBM" width="120" height="40"></a>
+  <div class="links">
+    <a class="btn btn-ghost ghost-m" href="/historias/">Histórias</a>
+    <a class="btn btn-ghost" href="/plataforma/">Entrar</a>
+    <a class="btn btn-main" href="/#preco">Assinar</a>
+  </div>
+</nav>`
+}
+
+function rodape() {
+  return `<footer><span>© ${new Date().getFullYear()} ${esc(NOME)}</span><span><a href="/">Início</a> · <a href="/historias/">Todas as histórias</a> · <a href="/#preco">Assinatura</a></span></footer>`
+}
+
+module.exports = { API, NOME, site, buscar, existe, esc, abs, corta, cache, cabeca, topo, rodape }
