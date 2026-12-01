@@ -81,11 +81,9 @@ h1{font-size:clamp(32px,5vw,52px);font-weight:800}
 .semente small{display:block;color:var(--mute);font-weight:600}.semente em{display:block;font-style:normal;color:var(--mute);font-size:14px;margin-top:4px}.semente b{font-family:Poppins,sans-serif}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
 .fino{color:var(--mute);font-size:14px;margin:0}
-.share{margin-top:26px;display:grid;gap:10px}.share b{font:700 14px Poppins,sans-serif;color:var(--mute)}
-.share div{display:flex;flex-wrap:wrap;gap:8px}
-.share a,.share button{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Nunito Sans",sans-serif;text-decoration:none;cursor:pointer}
-.share svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.share .nativo{display:none}.pode-compartilhar .share .nativo{display:inline-flex}
+.lado{display:grid;gap:14px;align-content:start}
+.compartilhar{justify-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Poppins,sans-serif;cursor:pointer}
+.compartilhar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 section{margin-top:56px}section>h2{font-size:26px;margin-bottom:6px}section>p{color:var(--mute);margin:0 0 20px}
 /* amostra no formato do leitor: livro aberto, ilustração à esquerda e papel à direita; vira a página */
 .livro{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -28px rgba(0,0,0,.8);background:#fbf3e2}
@@ -122,7 +120,7 @@ section{margin-top:56px}section>h2{font-size:26px;margin-bottom:6px}section>p{co
 .grade span{display:block;margin-top:8px;font:700 15px/1.3 Poppins,sans-serif}
 footer{border-top:1px solid var(--line);padding:26px max(5vw,16px);color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
 footer a{color:var(--mute)}
-@media(max-width:760px){.ficha{grid-template-columns:1fr;gap:24px}.capa{max-width:260px;margin:0 auto}nav .ghost-m{display:none}main{padding-top:24px}}
+@media(max-width:760px){.ficha{grid-template-columns:1fr;gap:24px}.lado .capa{max-width:260px;margin:0 auto}nav .ghost-m{display:none}main{padding-top:24px}}
 `
 
 // Tema: o mesmo cookie da landing (gbm-tema=claro). Aplicado no navegador para a página poder ficar em cache para todos.

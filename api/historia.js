@@ -5,10 +5,6 @@ const { API, NOME, site, buscar, existe, esc, abs, corta, cache, cabeca, topo, r
 
 const ICONE = {
   share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
-  whats: '<svg viewBox="0 0 24 24"><path d="M4 20l1.2-3.9A8 8 0 1 1 8 19z"/></svg>',
-  face: '<svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg>',
-  x: '<svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg>',
-  link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',
 }
 
 module.exports = async (req, res) => {
@@ -80,7 +76,10 @@ module.exports = async (req, res) => {
 ${topo()}
 <main>
   <article class="ficha">
-    ${capa ? `<img class="capa" src="${esc(capa)}" alt="Capa de ${esc(t.titulo)}" width="680" height="1020" fetchpriority="high">` : '<div></div>'}
+    <div class="lado">
+      ${capa ? `<img class="capa" src="${esc(capa)}" alt="Capa de ${esc(t.titulo)}" width="680" height="1020" fetchpriority="high">` : ''}
+      <button type="button" class="compartilhar" data-share>${ICONE.share}<span>Compartilhar</span></button>
+    </div>
     <div>
       <p class="eyebrow">Para ler juntos · 0 a 8 anos</p>
       <h1>${esc(t.titulo)}</h1>
@@ -88,7 +87,7 @@ ${topo()}
       ${(t.valores?.length || t.caminhos?.length) ? `<dl class="temas">
         ${t.valores?.length ? `<div class="v"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 12c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2-5-7-5 0 4 2 5 7 5z"/></svg>${t.valores.length > 1 ? 'Valores que a história cultiva' : 'Valor que a história cultiva'}</dt><dd>${t.valores.map((v) => `<span>${esc(v)}</span>`).join('')}</dd></div>` : ''}
         ${t.caminhos?.length ? `<div class="j"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V8a6 6 0 0 1 12 0v13M4 21h16M14 14h.01"/></svg>${t.caminhos.length > 1 ? 'Jornadas que a história apresenta' : 'Jornada que a história apresenta'}</dt><dd>${t.caminhos.map((c) => `<span>${esc(c)}</span>`).join('')}</dd></div>` : ''}
-        <p>Valor é o que a criança vê o personagem praticar, como coragem ou honestidade. Jornada é um caminho para o futuro que a história mostra, como a ciência, a música ou empreender.</p>
+        <p>${[t.valores?.length ? 'Valor é o que a criança vê o personagem praticar, como coragem ou honestidade.' : '', t.caminhos?.length ? 'Jornada é um caminho para o futuro que a história mostra, como a ciência, a música ou empreender.' : ''].filter(Boolean).join(' ')}</p>
       </dl>` : ''}
       ${o?.titulo ? `<p class="semente"><small>Quando crescer, ${verbo}</small><b>${esc(o.titulo)}</b>${o.autor ? `, de ${esc(o.autor)}` : ''}${o.idade ? ` · ${esc(o.idade)}` : ''}<em>Cada história do GBM prepara a criança para, anos depois, reconhecer um clássico.</em></p>` : ''}
       <div class="acts">
@@ -96,17 +95,6 @@ ${topo()}
         <a class="btn btn-ghost" href="/#preco">Conhecer a assinatura</a>
       </div>
       <p class="fino">${t.paginas_total ? `${t.paginas_total} páginas ilustradas, com perguntas para conversar e um quiz no fim. ` : ''}Faz parte da assinatura do GBM.</p>
-      <div class="share">
-        <b>Compartilhar</b>
-        <div>
-          <button type="button" class="nativo" data-share>${ICONE.share}Compartilhar</button>
-          <a href="https://wa.me/?text=${encodeURIComponent(`${texto} ${url}`)}" target="_blank" rel="noopener">${ICONE.whats}WhatsApp</a>
-          <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">${ICONE.face}Facebook</a>
-          <a href="https://x.com/intent/post?text=${encodeURIComponent(texto)}&url=${encodeURIComponent(url)}" target="_blank" rel="noopener">${ICONE.x}X</a>
-          <button type="button" data-copiar>${ICONE.link}<span>Copiar link</span></button>
-        </div>
-        <p class="fino">No Instagram e no TikTok, copie o link e cole no adesivo de link dos stories ou na bio.</p>
-      </div>
     </div>
   </article>
 
@@ -133,10 +121,10 @@ L.addEventListener('keydown',function(e){if(e.key==='ArrowRight')ir(k+1);if(e.ke
 var x=null;L.addEventListener('touchstart',function(e){x=e.touches[0].clientX},{passive:true});L.addEventListener('touchend',function(e){if(x===null)return;var d=e.changedTouches[0].clientX-x;if(Math.abs(d)>40)ir(k+(d<0?1:-1));x=null});
 F.forEach(function(f,i){f.addEventListener('click',function(e){if(e.target.closest('a'))return;var r=f.getBoundingClientRect();ir(e.clientX>r.left+r.width/2?k+1:k-1)})});
 })();
-(function(){var u=${JSON.stringify(url)},t=${JSON.stringify(t.titulo)},x=${JSON.stringify(texto)};
-if(navigator.share)document.documentElement.classList.add('pode-compartilhar');
-var n=document.querySelector('[data-share]');n&&n.addEventListener('click',function(){navigator.share({title:t,text:x,url:u}).catch(function(){})});
-var c=document.querySelector('[data-copiar]');c&&c.addEventListener('click',function(){var s=c.querySelector('span');(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){s.textContent='Link copiado'},function(){prompt('Copie o link:',u)});setTimeout(function(){s.textContent='Copiar link'},2500)});
+(function(){var u=${JSON.stringify(url)},t=${JSON.stringify(t.titulo)},x=${JSON.stringify(texto)},n=document.querySelector('[data-share]');if(!n)return;var s=n.querySelector('span');
+// Abre as opções de compartilhar do próprio aparelho ou navegador; onde não houver, copia o link.
+n.addEventListener('click',function(){if(navigator.share){navigator.share({title:t,text:x,url:u}).catch(function(){});return}
+(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){s.textContent='Link copiado';setTimeout(function(){s.textContent='Compartilhar'},2500)},function(){prompt('Copie o link:',u)})});
 })();
 </script>
 </body>
