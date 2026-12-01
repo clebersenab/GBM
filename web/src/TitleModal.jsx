@@ -137,7 +137,6 @@ export default function TitleModal({ t, onClose, back }) {
           </div>
           )}
           {msg && <p className={msg.ok ? 'form-ok' : 'form-error'}>{msg.text}</p>}
-          {!t.em_breve && <Compartilhar t={t} className="share-pe" />}
         </div>
       </div>
     </Modal>
