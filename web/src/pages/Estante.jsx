@@ -1,6 +1,6 @@
 // Estante do futuro: a obra semente de cada livro do GBM que a criança já leu, nas prateleiras do ano
 // em que ela poderá ler (ou assistir) o clássico de verdade. Livros e filmes em prateleiras separadas.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useSession } from '../session'
@@ -11,7 +11,8 @@ import { byId } from '../catalog'
 // Cor da lombada: fixa por obra, tirada de uma paleta escura que combina com a madeira.
 const CORES = ['#2f6b4f', '#2f6f95', '#6b3f8f', '#3d5a80', '#1d3557', '#7a3b2e', '#8a5a1d', '#4a4e69', '#5e548e', '#2a6f6a']
 const corDe = (s) => CORES[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % CORES.length]
-const ALTURAS = [150, 164, 142, 170, 158, 148, 166, 154]
+const LARGURAS = [94, 86, 100, 90, 82, 97, 88, 92]
+const DESLOCA = [2, 6, 0, 4, 8, 1, 5, 3]
 const mes = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '') : '')
 
 export default function Estante() {
@@ -20,6 +21,12 @@ export default function Estante() {
   const [d, setD] = useState(null)
   const [sel, setSel] = useState(null)
   const [erro, setErro] = useState(null)
+  const ficha = useRef(null)
+  // No celular a ficha fica embaixo da estante: ao escolher um livro, a tela desce até ela.
+  const escolher = (slug) => {
+    setSel(slug)
+    if (window.matchMedia('(max-width: 900px)').matches) setTimeout(() => ficha.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+  }
 
   useEffect(() => {
     let vivo = true
@@ -37,7 +44,7 @@ export default function Estante() {
       const idade = o.idade ?? 0
       const k = idade
       if (!m.has(k)) m.set(k, { idade, ano: ano ? ano + idade : null, livros: [], filmes: [] })
-      m.get(k)[o.tipo === 'livro' ? 'livros' : 'filmes'].push({ ...o, altura: ALTURAS[i % ALTURAS.length] })
+      m.get(k)[o.tipo === 'livro' ? 'livros' : 'filmes'].push({ ...o, i })
     })
     return [...m.values()].sort((a, b) => a.idade - b.idade)
   }, [d, ano])
@@ -76,27 +83,16 @@ export default function Estante() {
               {grupos.map((g) => (
                 <div key={g.idade} className="est-ano">
                   <h2>{g.ano ? <>Em {g.ano}<small>aos {g.idade} anos</small></> : <>A partir dos {g.idade} anos</>}</h2>
-                  {[['livros', 'Livros'], ['filmes', 'Filmes']].map(([k, rot]) => g[k].length > 0 && (
-                    <div key={k} className={`est-prat ${k}`}>
-                      <span className="est-rot">{rot}</span>
-                      <div className="est-lombadas">
-                        {g[k].map((o) => (
-                          <button key={o.slug} className={`lombada${o.slug === sel ? ' on' : ''}${o.reencontrado_em ? ' ok' : ''}`}
-                            style={{ height: o.altura, background: corDe(o.obra) }} onClick={() => setSel(o.slug)} aria-pressed={o.slug === sel}
-                            aria-label={`${o.obra}${o.reencontrado_em ? ', reencontrado' : ''}`}>
-                            <span>{o.obra}</span><i />
-                          </button>
-                        ))}
-                      </div>
-                      <div className="est-tabua" />
-                    </div>
-                  ))}
+                  <div className="pilhas">
+                    {g.livros.length > 0 && <Pilha itens={g.livros} rotulo="Livros" sel={sel} onSel={escolher} />}
+                    {g.filmes.length > 0 && <Pilha itens={g.filmes} rotulo="Filmes" sel={sel} onSel={escolher} />}
+                  </div>
                 </div>
               ))}
             </section>
 
             {s && (
-              <Card className="est-ficha">
+              <div ref={ficha} className="est-ficha-ancora"><Card className="est-ficha">
                 <p className="eyebrow">Quando crescer, {s.tipo === 'livro' ? 'leia' : 'assista'}</p>
                 <h3>{s.obra}</h3>
                 <p className="muted">{s.autor && <>de {s.autor} · </>}{s.idade ? `${s.idade}+` : 'idade livre'}{s.tipo !== 'livro' && ' · filme'}</p>
@@ -112,14 +108,40 @@ export default function Estante() {
                 ) : (
                   <>
                     <button className="btn btn-ghost" onClick={() => marcar(s, true)}><Icon name="check" size={18} />Marcar como reencontrado</button>
-                    <p className="muted sm">Quando {profile.name} {s.tipo === 'livro' ? 'ler' : 'assistir a'} {s.obra} de verdade, marque aqui. A lombada acende.</p>
+                    <p className="muted sm">Quando {profile.name} {s.tipo === 'livro' ? 'ler' : 'assistir a'} {s.obra} de verdade, marque aqui. O livro ganha um brilho dourado.</p>
                   </>
                 )}
-              </Card>
+              </Card></div>
             )}
           </div>
         </>
       )}
+    </div>
+  )
+}
+
+// Pilha de livros (deitados, com o título na horizontal) ou de filmes (claquetes). Livros e filmes têm formas diferentes.
+export function Pilha({ itens, rotulo, sel, onSel, mini }) {
+  const Tag = mini ? 'span' : 'button'
+  return (
+    <div className={`pilha${mini ? ' mini' : ''}`}>
+      {rotulo && <span className="pilha-rot">{rotulo}</span>}
+      <div className="pilha-itens">
+        {[...itens].reverse().map((o, k) => {
+          const i = o.i ?? k
+          const filme = o.tipo && o.tipo !== 'livro'
+          return (
+            <Tag key={o.slug} type={mini ? undefined : 'button'} onClick={mini ? undefined : () => onSel(o.slug)}
+              aria-pressed={mini ? undefined : o.slug === sel}
+              className={`${filme ? 'pl-filme' : 'pl-livro'}${o.slug === sel ? ' on' : ''}${o.reencontrado_em ? ' ok' : ''}`}
+              style={{ width: `${filme ? 100 : LARGURAS[i % LARGURAS.length]}%`, marginLeft: filme ? 0 : `${DESLOCA[i % DESLOCA.length]}%`, ...(filme ? {} : { background: corDe(o.obra) }) }}>
+              {filme && <i className="claquete" aria-hidden="true" />}
+              <span className="pl-t">{o.obra}</span>
+              {!mini && o.autor && <span className="pl-a">{o.autor}</span>}
+            </Tag>
+          )
+        })}
+      </div>
     </div>
   )
 }

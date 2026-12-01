@@ -9,7 +9,7 @@ import PlantBlock from '../PlantBlock'
 import { Card, Cover, EmBreve, Icon, Progress, Stat, StatusTag, Tag } from '../ds'
 import { api } from '../api'
 import { src, thumb, DESTAQUE_IMG, GRUPOS, LANCAMENTOS, TITULOS, byId } from '../catalog'
-import { recommend } from '../recommend'
+import { emphasis, recommend } from '../recommend'
 import { Semana, useCeu } from './Ceu'
 
 const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite' }
@@ -138,12 +138,32 @@ export default function Inicio() {
 
       {ready && <PlantBlock kind="caminho" />}
 
+      {lidos.length > 0 && <ConviteCrescendo entries={entries} lidos={lidos.length} name={profile.name} />}
+
 
 
 
 
 
     </div>
+  )
+}
+
+// Convite para o Crescendo, no fim do Início: depois de escolher o que ler, quem quiser vê como a criança está indo.
+function ConviteCrescendo({ entries, lidos, name }) {
+  const nav = useNavigate()
+  const enf = useMemo(() => emphasis(entries), [entries])
+  const valor = enf.valores.find((v) => v.w > 0)?.key
+  const estante = entries.filter((e) => e.status === 'lido' && byId[e.slug]?.obra_mae?.titulo).length
+  return (
+    <button className="convite-cr" onClick={() => nav('/crescendo')}>
+      <span className="convite-i"><Icon name="sprout" size={26} /></span>
+      <span className="convite-txt">
+        <b>Quer ver como {name} está crescendo?</b>
+        <small>{[`${lidos} ${lidos === 1 ? 'livro lido' : 'livros lidos'}`, estante && `${estante} ${estante === 1 ? 'clássico' : 'clássicos'} na estante do futuro`, valor && `${valor} é o valor que mais cresce`].filter(Boolean).join(' · ')}</small>
+      </span>
+      <span className="convite-ir">Ver Crescendo<Icon name="chev" size={18} /></span>
+    </button>
   )
 }
 
