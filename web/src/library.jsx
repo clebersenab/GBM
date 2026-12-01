@@ -54,7 +54,14 @@ export function LibraryProvider({ children }) {
     api(`/profiles/${pid}/signals`, { method: 'POST', body: { kind, key } }).catch(() => {})
   }, [pid])
 
-  const value = { entries, bySlug, signals, ready, save, remove, signal, profile }
+  // Uma tentativa do quiz terminada: o servidor confere as respostas e guarda (a primeira mede a compreensão).
+  const quiz = useCallback(async (slug, respostas) => {
+    const a = await api(`/profiles/${pid}/quiz`, { method: 'POST', body: { slug, respostas } })
+    setEntries((list) => list.map((e) => (e.slug === slug ? { ...e, quiz_score: a.acertos, quiz_total: a.total } : e)))
+    return a
+  }, [pid])
+
+  const value = { entries, bySlug, signals, ready, save, remove, signal, quiz, profile }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

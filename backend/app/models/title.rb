@@ -3,9 +3,12 @@
 class Title < ApplicationRecord
   STATUSES = %w[rascunho em_edicao em_revisao publicado].freeze
   TIPOS_OBRA = %w[livro filme serie].freeze
+  # O que cada pergunta do quiz mede (uma de cada, nesta ordem, nos livros novos).
+  TIPOS_QUIZ = %w[lembrar ordem porque palavra sentimento].freeze
 
   has_many :downloads, dependent: :restrict_with_error
   has_many :reading_entries, dependent: :restrict_with_error
+  has_many :quiz_attempts, dependent: :restrict_with_error
   has_many :pages, -> { order(:position) }, class_name: "BookPage", dependent: :destroy
   belongs_to :editor, class_name: "Account", optional: true
   belongs_to :cover_image, class_name: "StoredImage", optional: true
@@ -49,6 +52,23 @@ class Title < ApplicationRecord
       vocabulario: vocabulario, quiz: quiz, quando_crescer: obra_mae.presence }
   end
 
+  # Página pública do título (sem login): ficha, as 2 primeiras páginas como amostra e títulos parecidos. Nunca o quiz.
+  AMOSTRA = 2
+  def public_view(base)
+    amostra = pages.includes(:image).first(AMOSTRA).map { |p| { imagem: p.image_url(base), texto: p.text } }
+    catalog_view(base).except(:folhear, :fileiras, :vitrine, :lancamento).merge(
+      paginas_total: pages.size, amostra: amostra, publicado_em: published_at, atualizado_em: updated_at,
+      parecidos: parecidos.map { |t| t.catalog_view(base).slice(:id, :titulo, :capa, :valores, :caminhos) }
+    )
+  end
+
+  def parecidos(n = 6)
+    temas = Array(valores) + Array(caminhos)
+    Title.published.where.not(id: id).includes(:cover_image).to_a
+         .sort_by { |t| [-((Array(t.valores) + Array(t.caminhos)) & temas).size, t.box == box && box.present? ? 0 : 1, t.position.to_i] }
+         .first(n)
+  end
+
   def admin_view(base)
     catalog_view(base).merge(
       db_id: id, status: status, mostrar_em_breve: em_breve, editor: editor && { id: editor.id, email: editor.email, name: editor.name },
@@ -84,6 +104,9 @@ class Title < ApplicationRecord
       ok = q.is_a?(Hash) && q["pergunta"].present? && q["opcoes"].is_a?(Array) && q["opcoes"].size.between?(2, 4) &&
            q["opcoes"].all?(&:present?) && q["certa"].is_a?(Integer) && q["certa"].between?(0, q["opcoes"].size - 1)
       errors.add(:quiz, "pergunta #{i + 1} precisa de enunciado, de 2 a 4 opções preenchidas e a resposta certa") unless ok
+      next unless q.is_a?(Hash)
+      errors.add(:quiz, "pergunta #{i + 1}: tipo deve ser um de #{TIPOS_QUIZ.join(', ')}") if q["tipo"].present? && !TIPOS_QUIZ.include?(q["tipo"])
+      errors.add(:quiz, "pergunta #{i + 1}: página deve ser um número de página do livro") if q.key?("pagina") && !q["pagina"].nil? && !(q["pagina"].is_a?(Integer) && q["pagina"].positive?)
     end
   end
 

@@ -16,7 +16,8 @@ const VAZIA = {
 }
 const urlDe = (u) => (!u ? null : /^https?:/.test(u) ? u : '/' + u)
 const palavras = (s) => (s || '').trim().split(/\s+/).filter(Boolean).length
-const novaPergunta = () => ({ pergunta: '', opcoes: ['', '', ''], certa: 0, explica: '' })
+const TIPOS_QUIZ = [['lembrar', 'Lembrar o que aconteceu'], ['ordem', 'Ordem dos acontecimentos'], ['porque', 'Entender o porquê'], ['palavra', 'Palavra nova'], ['sentimento', 'Sentimento ou valor']]
+const novaPergunta = (n = 0) => ({ pergunta: '', opcoes: ['', '', ''], certa: 0, explica: '', tipo: TIPOS_QUIZ[n]?.[0] || '', pagina: null })
 
 export default function Historia() {
   const { id } = useParams()
@@ -61,7 +62,7 @@ export default function Historia() {
 
   function payload() {
     const conteudo = {
-      quiz: h.quiz.map((q) => ({ ...q, opcoes: q.opcoes.filter((o, i) => o.trim() || i < 2) })),
+      quiz: h.quiz.map((q) => ({ ...q, opcoes: q.opcoes.filter((o, i) => o.trim() || i < 2), pagina: Number(q.pagina) > 0 ? Number(q.pagina) : null })),
       vocabulario: h.vocabulario.filter((v) => v.palavra.trim() || v.significado.trim()),
       pages: h.pages.map((p) => ({ image_id: p.image_id, image_path: p.image_id ? null : p.image_path, text: p.text, parent_question: p.parent_question })),
     }
@@ -270,7 +271,7 @@ export default function Historia() {
           </section>
 
           <section className="ad-sec">
-            <h2>Quiz <small>perguntas para o fim do livro; 3 a 5 é um bom número</small></h2>
+            <h2>Quiz <small>5 perguntas, uma de cada tipo: lembrar, ordem, porquê, palavra nova, sentimento ou valor</small></h2>
             <ol className="ad-quiz">
               {h.quiz.map((q, i) => {
                 const setQ = (patch) => set({ quiz: h.quiz.map((x, k) => (k === i ? { ...x, ...patch } : x)) })
@@ -290,12 +291,21 @@ export default function Historia() {
                       ))}
                       {podeConteudo && q.opcoes.length < 4 && <button type="button" className="tlink sm" onClick={() => setQ({ opcoes: [...q.opcoes, ''] })}>+ opção</button>}
                     </div>
+                    <div className="ad-sec-head">
+                      <label className="ad-campo"><span>O que a pergunta mede</span>
+                        <select value={q.tipo || ''} disabled={!podeConteudo} onChange={(e) => setQ({ tipo: e.target.value })}>
+                          <option value="">Sem tipo</option>
+                          {TIPOS_QUIZ.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                        </select></label>
+                      <label className="ad-campo"><span>Página onde está a resposta <small>para sugerir a releitura</small></span>
+                        <input type="number" min="1" max={h.pages.length || undefined} value={q.pagina ?? ''} disabled={!podeConteudo} onChange={(e) => setQ({ pagina: e.target.value === '' ? null : Number(e.target.value) })} /></label>
+                    </div>
                     <label className="ad-campo"><span>Explicação depois da resposta <small>opcional</small></span><input value={q.explica || ''} disabled={!podeConteudo} onChange={(e) => setQ({ explica: e.target.value })} /></label>
                   </li>
                 )
               })}
             </ol>
-            {podeConteudo && <button type="button" className="btn btn-ghost btn-sm" onClick={() => set({ quiz: [...h.quiz, novaPergunta()] })}>+ Adicionar pergunta</button>}
+            {podeConteudo && <button type="button" className="btn btn-ghost btn-sm" onClick={() => set({ quiz: [...h.quiz, novaPergunta(h.quiz.length)] })}>+ Adicionar pergunta</button>}
             <p className="muted sm">Marque a bolinha da resposta certa.</p>
           </section>
 

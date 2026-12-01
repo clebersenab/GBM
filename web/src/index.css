@@ -891,3 +891,28 @@ button.stat:hover .stat-go{color:var(--tone)}
 .setas .arr.prev{left:-6px}.setas .arr.next{right:-6px}
 .pblock .setas .arr{height:72px}.pblock .setas .arr.prev{left:6px}.pblock .setas .arr.next{right:6px}
 .garden>.setas,.doors2>.setas{align-self:end}
+
+/* card de compreensão (para o adulto): ocupa a linha inteira da grade do início */
+.span-2{grid-column:1/-1}
+.comp-pai{font:700 11px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.comp-corpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px 40px;align-items:start}
+.comp-esq{display:grid;gap:12px}
+.comp-num{margin:0;display:flex;align-items:center;gap:14px}
+.comp-num b{font:800 44px/1 Poppins,sans-serif;color:var(--orange)}
+:root[data-theme=light] .comp-num b{color:var(--v-ink)}
+.comp-num span{display:grid;font-weight:600;color:var(--ink2);line-height:1.3}.comp-num small{color:var(--mute)}
+.comp-resumo{margin:0;color:var(--ink2)}
+.comp-t.subiu{color:var(--green)}.comp-t.caiu{color:var(--red)}
+.comp-tipos{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.comp-tipos li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 116px;gap:12px;align-items:center;font-weight:600;font-size:15px}
+.comp-tipos i{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.comp-tipos em{display:block;height:100%;border-radius:99px;background:var(--tone,var(--mute))}
+.comp-tipos small{font-weight:700;color:var(--tone,var(--mute))}
+.comp-tipos .ok{--tone:var(--green)}.comp-tipos .meio{--tone:var(--blue)}.comp-tipos .cresce{--tone:var(--orange)}.comp-tipos .sem small{font-weight:600}
+:root[data-theme=light] .comp-tipos .meio{--tone:var(--j-ink)}:root[data-theme=light] .comp-tipos .cresce{--tone:var(--v-ink)}
+.comp-dica{margin:0;display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--orange) 10%,transparent);border-radius:12px;padding:10px 14px;color:var(--ink2)}
+.comp-dica svg{flex:none;margin-top:3px;color:var(--orange)}
+.comp-dica.ok{background:color-mix(in srgb,var(--green) 10%,transparent)}.comp-dica.ok svg{color:var(--green)}
+.comp-nota{grid-column:1/-1}
+@media(max-width:900px){.comp-corpo{grid-template-columns:1fr}}
+@media(max-width:560px){.comp-tipos li{grid-template-columns:1fr 100px;row-gap:4px}.comp-tipos i{grid-column:1/-1;grid-row:2}.comp-tipos small{text-align:right}}

@@ -56,12 +56,12 @@ class StoryAdminTest < ActionDispatch::IntegrationTest
     img = response.parsed_body["id"]
     patch "/admin/titles/#{id}", params: {
       pages: [{ image_id: img, text: "Era uma vez.", parent_question: "O que é o mar?" }, { image_id: img, text: "Fim." }],
-      quiz: [{ pergunta: "Quem navega?", opcoes: ["O menino", "O gato"], certa: "0", explica: "Foi o menino." }],
+      quiz: [{ pergunta: "Quem navega?", opcoes: ["O menino", "O gato"], certa: "0", explica: "Foi o menino.", tipo: "lembrar", pagina: 1 }],
       vocabulario: [{ palavra: "Mar", significado: "Muita água salgada." }]
     }, headers: as(e), as: :json
     assert_response :ok
     body = response.parsed_body
-    assert_equal [2, 0], [body["pages"].size, body["quiz"].first["certa"]]
+    assert_equal [2, 0, "lembrar", 1], [body["pages"].size, *body["quiz"].first.values_at("certa", "tipo", "pagina")]
 
     patch "/admin/titles/#{id}", params: { quiz: [{ pergunta: "?", opcoes: ["só uma"], certa: 0 }] }, headers: as(e), as: :json
     assert_response :unprocessable_entity

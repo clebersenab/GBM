@@ -130,9 +130,10 @@ module Admin
 
     def clean_quiz
       Array(params[:quiz]).map do |q|
-        q = q.permit(:pergunta, :certa, :explica, opcoes: []).to_h
+        q = q.permit(:pergunta, :certa, :explica, :tipo, :pagina, opcoes: []).to_h
         { "pergunta" => q["pergunta"].to_s.strip, "opcoes" => Array(q["opcoes"]).map { |o| o.to_s.strip },
-          "certa" => q["certa"].to_s.match?(/\A\d+\z/) ? q["certa"].to_i : nil, "explica" => q["explica"].to_s.strip.presence }.compact
+          "certa" => q["certa"].to_s.match?(/\A\d+\z/) ? q["certa"].to_i : nil, "explica" => q["explica"].to_s.strip.presence,
+          "tipo" => q["tipo"].to_s.strip.presence, "pagina" => q["pagina"].to_s.match?(/\A\d+\z/) ? q["pagina"].to_i : nil }.compact
       end
     end
 
