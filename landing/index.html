@@ -1061,6 +1061,7 @@ function ag(){if(!pend){pend=true;requestAnimationFrame(upd)}}
 addEventListener("scroll",ag,{passive:true});addEventListener("resize",ag);upd();
 })();
 </script>
-<script>document.querySelector("nav .tema")?.addEventListener("click",e=>{e.preventDefault();location.href=e.currentTarget.getAttribute("href")+location.hash})</script>
+<script>/* tema escolhido: cookie lido pela Vercel na próxima visita (manda para / ou /claro/) e o mesmo tema na plataforma */
+document.querySelector("nav .tema")?.addEventListener("click",e=>{e.preventDefault();const claro=document.documentElement.dataset.theme!=="light";document.cookie="gbm-tema="+(claro?"claro":"escuro")+"; path=/; max-age=31536000; SameSite=Lax";try{localStorage.setItem("gbm-tema-app",claro?"light":"dark")}catch(_){}location.href=e.currentTarget.getAttribute("href")+location.search+location.hash})</script>
 </body>
 </html>
