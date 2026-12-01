@@ -84,15 +84,18 @@ def compor(t):
         y += round(tam * 1.18)
 
     y += 18
-    ft = fonte("Poppins-Bold.ttf", 22)
-    x = tx
-    for nome, cor in [(v, ORANGE) for v in t.get("valores", [])[:2]] + [(c, BLUE) for c in t.get("caminhos", [])[:1]]:
-        bw = d.textlength(nome, font=ft) + 34
-        if x + bw > W - 60:
-            break
-        d.rounded_rectangle((x, y, x + bw, y + 40), 20, outline=cor, width=2)
-        d.text((x + 17, y + 6), nome, font=ft, fill=cor)
-        x += bw + 12
+    fr_rot = fonte("Poppins-Bold.ttf", 17)
+    fr_val = fonte("Poppins-Bold.ttf", 23)
+    for rot, itens, cor in [("VALORES" if len(t.get("valores", [])) > 1 else "VALOR", t.get("valores", [])[:3], ORANGE),
+                            ("JORNADA" if len(t.get("caminhos", [])) <= 1 else "JORNADAS", t.get("caminhos", [])[:2], BLUE)]:
+        if not itens:
+            continue
+        d.text((tx, y), rot, font=fr_rot, fill=cor)
+        y += 26
+        for ln in _quebrar(d, " · ".join(itens), fr_val, largura)[:2]:
+            d.text((tx, y), ln, font=fr_val, fill=INK)
+            y += 32
+        y += 10
 
     o = t.get("obra_mae") or {}
     if o.get("titulo"):
