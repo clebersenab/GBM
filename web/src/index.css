@@ -1005,3 +1005,8 @@ button.stat:hover .stat-go{color:var(--tone)}
 .ceu-conquista .btn{justify-self:start}
 @media(max-width:900px){.ceu-grade{grid-template-columns:1fr}.ceu-ceu{height:320px}}
 .voltar{display:inline-flex;align-items:center;gap:6px;justify-self:start;margin-bottom:-10px}
+/* ritmo da semana no Início: o convite para ler hoje (o céu inteiro fica no Crescendo) */
+.ritmo{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 18px;color:var(--ink);cursor:pointer;margin:-8px 0 6px}
+.ritmo-txt{display:grid;gap:2px}.ritmo-txt b{font:700 16px Poppins,sans-serif}.ritmo-txt small{color:var(--mute);font-weight:600}
+.ritmo .ceu-semana{flex:0 1 320px;gap:4px}.ritmo .ceu-semana span i{width:32px;height:32px}
+@media(max-width:560px){.ritmo .ceu-semana{flex-basis:100%}}
