@@ -51,7 +51,7 @@ h1,h2{font-family:Poppins,system-ui,sans-serif;margin:0;letter-spacing:-.02em;li
 .who .add{display:grid;place-items:center;border:3px dashed var(--line);font-size:48px;color:var(--mute)}
 .perfis-sair{color:var(--mute)}
 /* modal */
-.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(5,6,12,.75)}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(5,6,12,.75);touch-action:none;overscroll-behavior:contain}
 .modal-card h2{font-size:24px;padding-right:40px}
 .avatars,.bands{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px}
 .avatars legend,.bands legend{font-weight:700;font-size:14px;margin-bottom:8px}
@@ -366,7 +366,7 @@ textarea:focus{outline:0;border-color:var(--blue)}
 /* modal */
 .modal{animation:fade .2s}
 @keyframes fade{from{opacity:0}}
-.modal-card{text-align:left;position:relative;width:min(560px,100%);max-height:92svh;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:26px;display:grid;gap:14px;animation:rise .3s var(--ease)}
+.modal-card{text-align:left;position:relative;width:min(560px,100%);max-height:92svh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:26px;display:grid;gap:14px;animation:rise .3s var(--ease)}
 .modal-card.wide{width:min(780px,100%)}
 .x{position:sticky;top:0;justify-self:end;margin:-10px -10px -50px 0;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
 /* Safari no iPad aplica padding e linha de texto padrão em botões: zera para o X ficar no centro da bola */

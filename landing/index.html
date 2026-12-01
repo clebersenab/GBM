@@ -447,10 +447,10 @@ html.lock body *:not(.modal):not(.modal *){animation-play-state:paused!important
 .m-share-op{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}.m-share-op[hidden]{display:none}
 .m-share-op a,.m-share-op button{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Nunito Sans",sans-serif;text-decoration:none;cursor:pointer}
 .m-share-op small{flex-basis:100%;color:var(--mute);font-size:13px}
-.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;background:rgba(5,6,12,.72)}
+.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;background:rgba(5,6,12,.72);touch-action:none;overscroll-behavior:contain}
 .modal.on{display:grid}
 .frame{position:relative;max-width:780px;width:100%}
-.sheet{background:var(--bg2);color:var(--ink);border-radius:18px;width:100%;max-height:92svh;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);position:relative}
+.sheet{background:var(--bg2);color:var(--ink);border-radius:18px;width:100%;max-height:92svh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);position:relative}
 .sheet.wide{grid-template-columns:1fr}
 .sheet>img{width:100%;height:100%;object-fit:cover}
 .sheet.wide>img{aspect-ratio:16/9;height:auto}
@@ -1021,8 +1021,11 @@ addEventListener("resize",()=>document.querySelectorAll(".rail").forEach(upd));
 
 const M=$("#modal"),S=$("#sheet");let last=null;
 const acts=`<div class="acts"><a class="btn btn-main" href="#preco" data-close>Assinar por R$ 19,90/mês</a><small>Este livro e o catálogo inteiro, para toda a família.</small></div>`;
-function open(html,wide){S.className="sheet"+(wide?" wide":"");S.innerHTML=html;if(!M.classList.contains("on")){last=document.activeElement;M.classList.add("on");document.documentElement.classList.add("lock")}M.querySelector(".x").focus({preventScroll:true});S.scrollTop=0}
-function close(){M.classList.remove("on");document.documentElement.classList.remove("lock");last&&last.focus({preventScroll:true})}
+/* trava a página por trás da janela: no iPhone, overflow:hidden não basta e um toque fora da janela rolava o site */
+let travaY=0;
+function trava(on){const b=document.body.style,h=document.documentElement;if(on){travaY=scrollY;Object.assign(b,{position:"fixed",top:-travaY+"px",left:"0",right:"0",width:"100%"});h.classList.add("lock")}else{Object.assign(b,{position:"",top:"",left:"",right:"",width:""});h.classList.remove("lock");const sb=h.style.scrollBehavior;h.style.scrollBehavior="auto";scrollTo(0,travaY);h.style.scrollBehavior=sb}}
+function open(html,wide){S.className="sheet"+(wide?" wide":"");S.innerHTML=html;if(!M.classList.contains("on")){last=document.activeElement;M.classList.add("on");trava(true)}M.querySelector(".x").focus({preventScroll:true});S.scrollTop=0}
+function close(){M.classList.remove("on");trava(false);last&&last.focus({preventScroll:true})}
 /* compartilhar: o link é a página pública do livro (tem prévia no WhatsApp). No celular abre a lista de apps do aparelho. */
 const pub=x=>location.origin+"/historias/"+x.id+"/";
 function share(x){const u=pub(x),t="Uma história para ler junto com as crianças: "+x.titulo,e=encodeURIComponent;
