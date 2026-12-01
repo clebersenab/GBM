@@ -482,7 +482,7 @@ html.lock body *:not(.modal):not(.modal *){animation-play-state:paused!important
 .toast.on{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
 /* responsivo */
 @media(max-width:1000px){
- nav .links a:not(.btn){display:none}
+ nav .links a:not(.btn):not(.tema){display:none}nav .links .tema{width:36px;height:36px;margin-right:-4px}
  nav .links{gap:8px}
  nav .links .nav-in{margin-left:0;padding:0 14px}
  nav .links .nav-in+.btn{margin-left:0}
@@ -666,6 +666,20 @@ details[open] summary::after{transform:rotate(180deg)}
 :root[data-theme=light] .ceu-vivo i{color:#e07c1a}:root[data-theme=light] .cadente{display:none}
 .tstep.on i{animation:enche .6s cubic-bezier(.3,1.6,.5,1)}
 @media(prefers-reduced-motion:reduce){.ceu-vivo{display:none}.flow li>div,.cur-fig .ex-from,.cur-fig .ex-to,.cur-fig .ex-keep li{opacity:1!important;transform:none!important}.cur-fig .ex-arrow{transform:none!important}.flow .tags em{transform:none!important}.ex-keep s{background-size:100% 1.5px}.cur-head h2 span::after,.prod-head h2 span::after,.hero h1 span::after{clip-path:none!important}}
+
+/* tema: ícone do menu e modo claro (/claro/). A versão clara é gerada no build a partir deste arquivo. */
+nav .tema{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--mute);text-decoration:none;transition:color .2s,background .2s}
+nav .tema:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}
+nav .tema svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav .tema .lua{fill:currentColor;stroke:none}
+nav .tema .lua,:root[data-theme=light] nav .tema .sol{display:none}
+:root[data-theme=light] nav .tema .lua{display:block}
+:root[data-theme=light]{color-scheme:light;--bg:#fbf6ec;--bg2:#ffffff;--card:#f3eadb;--ink:#1b1a2b;--ink2:#34314a;--mute:#625d73;--line:#e2d6c1;--glass:rgba(251,246,236,.92);--purple:#7b3aa0;--blue:#2f95bd;--orange:#e07c1a;--on-orange:#1d1003;--sky:url(../images/marca/fundo-ceu-claro.svg);--shadow:0 24px 50px -28px rgba(60,40,10,.35)}
+:root[data-theme=light] .btn-main:hover{background:#f0901f}
+:root[data-theme=light] .hero h1,:root[data-theme=light] .hero .lead,:root[data-theme=light] .hero .sub{text-shadow:none}
+:root[data-theme=light] .hero h1 span{background:linear-gradient(100deg,#e88a1e,var(--orange) 55%,#d4561d);-webkit-background-clip:text;background-clip:text;filter:none}
+:root[data-theme=light] .hero .lead em{color:#a8520a}
+:root[data-theme=light] .hero .sub b.v{color:#a8520a}:root[data-theme=light] .hero .sub b.j{color:#13698a}
 </style>
 </head>
 <body>
@@ -677,6 +691,7 @@ details[open] summary::after{transform:rotate(180deg)}
     <a href="#plantar">Valores e jornadas</a>
     <a href="#como">Como funciona</a>
     <a href="#preco">Preço</a>
+    <a class="tema" href="/claro/" data-escuro="/" data-claro="/claro/" aria-label="Mudar para o modo claro" title="Modo claro"><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></a>
     <a class="btn btn-ghost nav-in" href="../plataforma/">Entrar</a>
     <a class="btn btn-main" href="#preco">Assinar</a>
   </div>
@@ -1046,5 +1061,6 @@ function ag(){if(!pend){pend=true;requestAnimationFrame(upd)}}
 addEventListener("scroll",ag,{passive:true});addEventListener("resize",ag);upd();
 })();
 </script>
+<script>document.querySelector("nav .tema")?.addEventListener("click",e=>{e.preventDefault();location.href=e.currentTarget.getAttribute("href")+location.hash})</script>
 </body>
 </html>
