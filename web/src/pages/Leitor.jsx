@@ -597,13 +597,14 @@ function Fim({ book, entry, save, recomecar, fechar, nav }) {
   return (
     <div className="lt-extra lt-fim">
       <h2>Fim!</h2>
+      {!book.amostra && <p className="lt-estrela-noite">Mais uma estrela acesa no céu da família.</p>}
       <div className="lt-gostou">
         <span>Gostaram da história?</span>
         <button aria-pressed={liked === true} onClick={() => gostou(true)}><Icon name="up" size={20} />Gostamos</button>
         <button aria-pressed={liked === false} onClick={() => gostou(false)}><Icon name="down" size={20} />Não muito</button>
       </div>
       {o && (
-        <p className="lt-crescer"><small>Quando crescer, {o.tipo === 'livro' ? 'leia' : 'assista'}</small><b>{o.titulo}</b>{o.autor && <span>de {o.autor}</span>}</p>
+        <p className="lt-crescer"><small>Quando crescer, {o.tipo === 'livro' ? 'leia' : 'assista'}</small><b>{o.titulo}</b>{o.autor && <span>de {o.autor}</span>}{!book.amostra && <em className="lt-guardado">Guardado na estante do futuro</em>}</p>
       )}
       <label className="lt-diario">
         <span>Diário da leitura{estado && <em className="lt-salvo">{estado === 'salvando' ? 'Salvando…' : 'Salvo'}</em>}</span>

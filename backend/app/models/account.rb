@@ -4,6 +4,7 @@ class Account < ApplicationRecord
 
   has_many :sessions, dependent: :destroy
   has_many :child_profiles, dependent: :destroy
+  has_many :reading_nights, dependent: :delete_all
   has_one :subscription, dependent: :destroy
   has_many :cancellations, dependent: :destroy
   has_many :downloads, dependent: :destroy

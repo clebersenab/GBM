@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_01_000001) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_01_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -81,6 +81,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_01_000001) do
     t.datetime "updated_at", null: false
     t.string "focus_valores", default: [], null: false, array: true
     t.string "focus_caminhos", default: [], null: false, array: true
+    t.integer "birth_year"
     t.index ["account_id"], name: "index_child_profiles_on_account_id"
   end
 
@@ -149,9 +150,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_01_000001) do
     t.integer "quiz_score"
     t.integer "quiz_total"
     t.text "diary"
+    t.datetime "reencontrado_em"
     t.index ["child_profile_id", "title_id"], name: "index_reading_entries_on_child_profile_id_and_title_id", unique: true
     t.index ["child_profile_id"], name: "index_reading_entries_on_child_profile_id"
     t.index ["title_id"], name: "index_reading_entries_on_title_id"
+  end
+
+  create_table "reading_nights", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "child_profile_id", null: false
+    t.date "noite", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "noite"], name: "index_reading_nights_on_account_id_and_noite"
+    t.index ["account_id"], name: "index_reading_nights_on_account_id"
+    t.index ["child_profile_id", "noite"], name: "index_reading_nights_on_child_profile_id_and_noite", unique: true
+    t.index ["child_profile_id"], name: "index_reading_nights_on_child_profile_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -239,6 +253,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_01_000001) do
   add_foreign_key "quiz_attempts", "titles"
   add_foreign_key "reading_entries", "child_profiles"
   add_foreign_key "reading_entries", "titles"
+  add_foreign_key "reading_nights", "accounts"
+  add_foreign_key "reading_nights", "child_profiles"
   add_foreign_key "sessions", "accounts"
   add_foreign_key "stored_images", "accounts"
   add_foreign_key "subscriptions", "accounts"

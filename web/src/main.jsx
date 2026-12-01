@@ -19,6 +19,9 @@ import Assinatura from './pages/Assinatura'
 import DesignSystem from './pages/DesignSystem'
 
 const Leitor = lazy(() => import('./pages/Leitor'))
+const Estante = lazy(() => import('./pages/Estante'))
+const Ceu = lazy(() => import('./pages/Ceu'))
+const Crescendo = lazy(() => import('./pages/Crescendo'))
 const AdminLayout = lazy(() => import('./pages/admin/comum').then((m) => ({ default: m.AdminLayout })))
 const Historias = lazy(() => import('./pages/admin/Historias'))
 const Historia = lazy(() => import('./pages/admin/Historia'))
@@ -74,6 +77,9 @@ createRoot(document.getElementById('root')).render(
             <Route path="/inicio" element={<Inicio />} />
             <Route path="/explorar" element={<Explorar />} />
             <Route path="/lista" element={<Lista />} />
+            <Route path="/crescendo" element={<Suspense fallback={carregando}><Crescendo /></Suspense>} />
+            <Route path="/estante" element={<Suspense fallback={carregando}><Estante /></Suspense>} />
+            <Route path="/ceu" element={<Suspense fallback={carregando}><Ceu /></Suspense>} />
             <Route path="/conta" element={<Conta />} />
             <Route path="/assinatura" element={<Assinatura />} />
             <Route path="/design" element={<DesignSystem />} />

@@ -16,7 +16,10 @@ class LibraryController < ApplicationController
     %i[page pages_total quiz_score quiz_total].each { |k| entry[k] = params[k].to_i if params.key?(k) && !params[k].nil? }
     entry.diary = params[:diary].to_s.strip.presence if params.key?(:diary)
     entry.status ||= "quero_ler"
+    avancou = entry.page_changed? && entry.page.to_i > entry.page_was.to_i || (entry.status_changed? && entry.status == "lido")
     entry.save!
+    ReadingNight.registrar!(@profile) if avancou # mais uma estrela no céu da família
+
     render json: entry.view
   end
 
