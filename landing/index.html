@@ -442,8 +442,7 @@ html.lock body *:not(.modal):not(.modal *){animation-play-state:paused!important
 .route button{border:0;background:none;padding:0;color:inherit;text-align:left;cursor:pointer;display:contents}
 
 .m-share{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.m-share>button,.m-share>a{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:0;color:var(--ink);font:700 14.5px Poppins,sans-serif;cursor:pointer;text-decoration:none}
-.m-share>a{color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.m-share>button{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:0;color:var(--ink);font:700 14.5px Poppins,sans-serif;cursor:pointer;text-decoration:none}
 .m-share svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .m-share-op{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}.m-share-op[hidden]{display:none}
 .m-share-op a,.m-share-op button{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Nunito Sans",sans-serif;text-decoration:none;cursor:pointer}
@@ -1031,7 +1030,7 @@ function close(){M.classList.remove("on");document.documentElement.classList.rem
 /* compartilhar: o link é a página pública do livro (tem prévia no WhatsApp). No celular abre a lista de apps do aparelho. */
 const pub=x=>location.origin+"/historias/"+x.id+"/";
 function share(x){const u=pub(x),t="Uma história para ler junto com as crianças: "+x.titulo,e=encodeURIComponent;
- return `<div class="m-share"><button type="button" data-share="${x.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartilhar este livro</button><a href="${u}">Ver as primeiras páginas</a><div class="m-share-op" hidden><a href="https://wa.me/?text=${e(t+" "+u)}" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.facebook.com/sharer/sharer.php?u=${e(u)}" target="_blank" rel="noopener">Facebook</a><a href="https://x.com/intent/post?text=${e(t)}&url=${e(u)}" target="_blank" rel="noopener">X</a><button type="button" data-copiar="${u}">Copiar link</button><small>No Instagram e no TikTok, copie o link e cole no adesivo de link dos stories ou na bio.</small></div></div>`}
+ return `<div class="m-share"><button type="button" data-share="${x.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartilhar este livro</button><div class="m-share-op" hidden><a href="https://wa.me/?text=${e(t+" "+u)}" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.facebook.com/sharer/sharer.php?u=${e(u)}" target="_blank" rel="noopener">Facebook</a><a href="https://x.com/intent/post?text=${e(t)}&url=${e(u)}" target="_blank" rel="noopener">X</a><button type="button" data-copiar="${u}">Copiar link</button><small>No Instagram e no TikTok, copie o link e cole no adesivo de link dos stories ou na bio.</small></div></div>`}
 function openTitle(x){const tags=[...x.valores.map(v=>`<span>${v}</span>`),...x.caminhos.map(c=>`<span>${c}</span>`)].join("");
  const box=x.box?G.find(g=>g.id==x.box):null;
  let inbox="",where="";
