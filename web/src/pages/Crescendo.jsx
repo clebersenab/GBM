@@ -9,6 +9,7 @@ import { useShell } from '../Shell'
 import { Setas } from '../Rail'
 import Compreensao from '../Compreensao'
 import { CeuEstrelas, Semana, useCeu } from './Ceu'
+import { Pilha } from './Estante'
 import { quando } from './Inicio'
 import { Card, Empty, PageHead } from '../ds'
 import { CAMINHOS, VALORES, byId, valorImg, caminhoImg } from '../catalog'
@@ -66,7 +67,7 @@ function CeuCard() {
   )
 }
 
-// Estante do futuro (resumo): as lombadas das obras sementes dos livros já lidos.
+// Estante do futuro (resumo): a pilha das obras sementes dos livros já lidos.
 function EstanteCard({ entries, name }) {
   const nav = useNavigate()
   const obras = entries.filter((e) => e.status === 'lido').map((e) => byId[e.slug]).filter((t) => t?.obra_mae?.titulo)
@@ -74,11 +75,8 @@ function EstanteCard({ entries, name }) {
     <Card title="Estante do futuro" sub={`Os clássicos que esperam ${name} crescer`} action={<button className="tlink sm" onClick={() => nav('/estante')}>Ver a estante</button>}>
       {obras.length ? (
         <button className="est-mini" onClick={() => nav('/estante')} aria-label={`Abrir a estante: ${obras.length} clássicos guardados`}>
-          <span className="est-lombadas">
-            {obras.slice(-9).map((t, i) => <span key={t.id} className={`lombada${t.obra_mae.tipo && t.obra_mae.tipo !== 'livro' ? ' filme' : ''}`} style={{ height: [118, 130, 110, 136, 124, 114, 132, 120, 126][i % 9], background: ['#2f6b4f', '#2f6f95', '#6b3f8f', '#3d5a80', '#1d3557', '#7a3b2e', '#8a5a1d', '#4a4e69', '#5e548e'][i % 9] }}><span>{t.obra_mae.titulo}</span></span>)}
-          </span>
-          <span className="est-tabua" />
-          <span className="muted sm">{obras.length} {obras.length === 1 ? 'clássico guardado' : 'clássicos guardados'}</span>
+          <Pilha mini itens={obras.slice(-6).map((t, i) => ({ slug: t.id, obra: t.obra_mae.titulo, tipo: t.obra_mae.tipo || 'livro', i }))} />
+          <span className="muted sm">{obras.length} {obras.length === 1 ? 'clássico guardado' : 'clássicos guardados'}{obras.length > 6 ? ', os 6 mais recentes aqui' : ''}</span>
         </button>
       ) : <Empty icon="book" title="A estante ainda está vazia">Quando vocês terminarem um livro, o clássico que ele prepara aparece aqui.</Empty>}
     </Card>
