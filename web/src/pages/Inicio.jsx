@@ -176,7 +176,7 @@ function RitmoSemana() {
   const n = Math.min(c.semana.noites, c.semana.meta)
   const falta = c.semana.meta - n
   return (
-    <button className="ritmo" onClick={() => nav('/ceu')} aria-label="Abrir o céu da família">
+    <button className="ritmo" onClick={() => nav('/crescendo')} aria-label="Ver o céu da família no Crescendo">
       <span className="ritmo-txt">
         <b>{falta ? (n === 0 ? 'Que tal acender a primeira estrela da semana hoje?' : `${n} de ${c.semana.meta} noites de leitura esta semana`) : 'Ritmo da semana completo'}</b>
         <small>{c.total ? `${c.total} ${c.total === 1 ? 'estrela' : 'estrelas'} no céu da família` : 'Cada noite de leitura acende uma estrela'}</small>

@@ -8,12 +8,12 @@ import { useLibrary } from '../library'
 import { useShell } from '../Shell'
 import { Setas } from '../Rail'
 import Compreensao from '../Compreensao'
-import { CeuEstrelas, Semana } from './Ceu'
-import { Pilha } from './Estante'
+import { CeuPainel } from './Ceu'
+import { TipoObra } from './Estante'
 import { quando } from './Inicio'
 import { Card, Carregando, Empty, PageHead } from '../ds'
 import { api } from '../api'
-import { CAMINHOS, VALORES, byId, valorImg, caminhoImg } from '../catalog'
+import { CAMINHOS, VALORES, byId, thumb, valorImg, caminhoImg } from '../catalog'
 import { emphasis } from '../recommend'
 
 export default function Crescendo() {
@@ -36,20 +36,20 @@ export default function Crescendo() {
     <div className="page crescendo">
       <PageHead title={`Como ${profile.name} está crescendo`} sub="O que vocês estão construindo, noite após noite, com as leituras" />
       <div className="grid-2">
-        {dados.ceu && <CeuCard c={dados.ceu} />}
-        <EstanteCard entries={entries} name={profile.name} />
+        {dados.ceu && <CeuPainel c={dados.ceu} />}
+        <EstanteCard entries={entries} profile={profile} />
 
         <Card title="Jardim de valores" sub="Quanto mais um valor aparece nas leituras, mais ele cresce">
           <Garden rows={enf.valores} name={profile.name} />
         </Card>
 
+
+
         <Card title={`Portas que mais chamam ${profile.name}`} sub="Quanto mais aberta, mais a jornada tem a ver: conta o que leu e, principalmente, o que gostou">
           <Doors rows={enf.caminhos} name={profile.name} />
         </Card>
 
-        {dados.comp && <Compreensao profile={profile} dados={dados.comp} />}
-
-        <Card title="Atividade recente" className="span-2">
+        <Card title="Atividade recente">
           {entries.length ? (
             <ol className="timeline">
               {entries.slice(0, 5).map((e) => byId[e.slug] && (
@@ -61,38 +61,37 @@ export default function Crescendo() {
             </ol>
           ) : <Empty icon="clock" title="Nada por aqui ainda">Marque livros como “quero ler”, “lendo” ou “lido”.</Empty>}
         </Card>
+
+        {dados.comp && <Compreensao profile={profile} dados={dados.comp} />}
       </div>
     </div>
   )
 }
 
-// Céu da família (resumo): as estrelas, o total e o ritmo da semana.
-function CeuCard({ c }) {
+// Estante do futuro (resumo): os próximos reencontros, com a capa da história que plantou cada semente.
+function EstanteCard({ entries, profile }) {
   const nav = useNavigate()
-  return (
-    <Card title="Céu da família" sub="Cada noite de leitura juntos acende uma estrela" action={<button className="tlink sm" onClick={() => nav('/ceu')}>Ver o céu</button>}>
-      {c.total ? <CeuEstrelas c={c} compacto /> : <Empty icon="star" title="O céu está esperando a primeira estrela">Na primeira noite em que vocês lerem juntos, ela acende aqui.</Empty>}
-      <div className="ceu-semana-linha"><span className="muted sm">Esta semana: {Math.min(c.semana.noites, c.semana.meta)} de {c.semana.meta} noites</span><Semana s={c.semana} /></div>
-    </Card>
-  )
-}
-
-// Estante do futuro (resumo): a pilha das obras sementes dos livros já lidos.
-function EstanteCard({ entries, name }) {
-  const nav = useNavigate()
+  const nasc = profile.birth_date ? Number(profile.birth_date.slice(0, 4)) : profile.birth_year
   const obras = entries.filter((e) => e.status === 'lido').map((e) => byId[e.slug]).filter((t) => t?.obra_mae?.titulo)
+    .map((t) => ({ t, idade: Number(String(t.obra_mae.idade || '').match(/\d+/)?.[0] || 0) }))
+    .sort((a, b) => a.idade - b.idade)
   return (
-    <Card title="Estante do futuro" sub={`Os clássicos que esperam ${name} crescer`} action={<button className="tlink sm" onClick={() => nav('/estante')}>Ver a estante</button>}>
+    <Card title="Estante do futuro" sub={`Os clássicos que esperam ${profile.name} crescer`} action={<button className="tlink sm" onClick={() => nav('/estante')}>Ver a estante</button>}>
       {obras.length ? (
-        <button className="est-mini" onClick={() => nav('/estante')} aria-label={`Abrir a estante: ${obras.length} clássicos guardados`}>
-          <Pilha mini itens={obras.slice(-6).map((t, i) => ({ slug: t.id, obra: t.obra_mae.titulo, tipo: t.obra_mae.tipo || 'livro', i }))} />
-          <span className="muted sm">{obras.length} {obras.length === 1 ? 'clássico guardado' : 'clássicos guardados'}{obras.length > 6 ? ', os 6 mais recentes aqui' : ''}</span>
+        <button className="est-prox" onClick={() => nav('/estante')} aria-label={`Abrir a estante: ${obras.length} clássicos guardados`}>
+          {obras.slice(0, 3).map(({ t, idade }) => (
+            <span key={t.id} className="est-prox-i">
+              <img src={thumb(t.capa)} alt="" loading="lazy" />
+              <span className="est-prox-txt"><TipoObra tipo={t.obra_mae.tipo} /><b>{t.obra_mae.titulo}</b></span>
+              <span className="est-prox-ano"><b>{nasc ? nasc + idade : `${idade}+`}</b>{nasc && <small>aos {idade}</small>}</span>
+            </span>
+          ))}
+          <span className="muted sm">{obras.length > 3 ? `e mais ${obras.length - 3} na estante` : `${obras.length} ${obras.length === 1 ? 'clássico guardado' : 'clássicos guardados'}`}</span>
         </button>
       ) : <Empty icon="book" title="A estante ainda está vazia">Quando vocês terminarem um livro, o clássico que ele prepara aparece aqui.</Empty>}
     </Card>
   )
 }
-
 
 // Jardim: todos os valores, ordenados pelo peso; a planta cresce com o peso.
 function Garden({ rows, name }) {
