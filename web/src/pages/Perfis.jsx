@@ -4,7 +4,7 @@ import { api } from '../api'
 import { useSession } from '../session'
 import { FormError, Submit } from '../ui'
 import { Modal } from '../ds'
-import { CAMINHOS, VALORES, avatarImg } from '../catalog'
+import { avatarImg } from '../catalog'
 import { Logo, ThemeToggle } from '../theme'
 
 export const AVATARS = ['raposa', 'leao', 'baleia', 'coruja', 'tartaruga', 'cabra', 'onca', 'papagaio']
@@ -61,12 +61,6 @@ export function ProfileForm({ profile, onClose, onDone }) {
   })
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
-  const flip = (k, x) => {
-    const cur = form[k]
-    if (!cur.includes(x) && cur.length >= 5) { setError('Escolha até 5 em cada grupo.'); return }
-    setError(null)
-    setForm({ ...form, [k]: cur.includes(x) ? cur.filter((y) => y !== x) : [...cur, x] })
-  }
   async function submit(e) {
     e.preventDefault()
     setBusy(true); setError(null)
@@ -81,7 +75,7 @@ export function ProfileForm({ profile, onClose, onDone }) {
     }
   }
   return (
-    <Modal onClose={onClose} title={profile ? `Editar ${profile.name}` : 'Novo perfil'}>
+    <Modal wide onClose={onClose} title={profile ? `Editar ${profile.name}` : 'Novo perfil'}>
       <form onSubmit={submit} className="stack">
         <label className="field">
           <span>Nome ou apelido da criança</span>
@@ -89,11 +83,13 @@ export function ProfileForm({ profile, onClose, onDone }) {
         </label>
         <fieldset className="avatars">
           <legend>Escolha um bichinho</legend>
-          {AVATARS.map((a) => (
-            <button type="button" key={a} aria-pressed={form.avatar === a} onClick={() => setForm({ ...form, avatar: a })}>
-              <img src={avatarImg(a)} alt={a} />
-            </button>
-          ))}
+          <div className="av-trilho">
+            {AVATARS.map((a) => (
+              <button type="button" key={a} aria-pressed={form.avatar === a} aria-label={a} onClick={() => setForm({ ...form, avatar: a })}>
+                <img src={avatarImg(a)} alt="" />
+              </button>
+            ))}
+          </div>
         </fieldset>
         <label className="field">
           <span>Data de nascimento <small>mostra em que ano cada clássico da estante do futuro poderá ser lido</small></span>
@@ -102,14 +98,6 @@ export function ProfileForm({ profile, onClose, onDone }) {
               onChange={(e) => setForm({ ...form, birth_date: e.target.value })} />
           </div>
         </label>
-        <fieldset className="bands focus">
-          <legend>Valores para cultivar <small>(até 5, opcional)</small></legend>
-          {VALORES.map((v) => <button type="button" key={v} aria-pressed={form.focus_valores.includes(v)} onClick={() => flip('focus_valores', v)}>{v}</button>)}
-        </fieldset>
-        <fieldset className="bands focus j">
-          <legend>Jornadas para apresentar <small>(até 5, opcional)</small></legend>
-          {CAMINHOS.map((c) => <button type="button" key={c} aria-pressed={form.focus_caminhos.includes(c)} onClick={() => flip('focus_caminhos', c)}>{c}</button>)}
-        </fieldset>
         <FormError error={error} />
         <Submit busy={busy}>{profile ? 'Salvar' : 'Criar perfil'}</Submit>
       </form>
