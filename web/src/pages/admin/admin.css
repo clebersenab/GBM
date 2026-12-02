@@ -342,3 +342,4 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 .ad-conta-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:200px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;gap:2px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);z-index:40}
 .ad-conta-menu a,.ad-conta-menu button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;background:none;border:0;font:700 15px "Nunito Sans",sans-serif;cursor:pointer;text-align:left}
 .ad-conta-menu a:hover,.ad-conta-menu button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.ad-perfil{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-weight:700;min-height:40px}.ad-perfil:disabled{opacity:.7}

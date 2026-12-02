@@ -24,6 +24,14 @@ class Account < ApplicationRecord
 
   scope :pais, -> { where(admin: false, editor: false) }
 
+  # Equipe: cada pessoa tem um perfil só (admin, escritor ou ilustrador).
+  PERFIS_EQUIPE = %w[admin escritor ilustrador].freeze
+  validate :um_perfil_so
+  def perfil_equipe = PERFIS_EQUIPE.find { |k| self[k] }
+  def perfil_equipe=(p)
+    PERFIS_EQUIPE.each { |k| self[k] = (k == p.to_s) }
+  end
+
   # Escritor e ilustrador fazem parte da equipe (editor = acesso à administração das histórias).
   before_save { self.editor = escritor || ilustrador if will_save_change_to_escritor? || will_save_change_to_ilustrador? }
 
@@ -59,6 +67,10 @@ class Account < ApplicationRecord
   end
 
   private
+
+  def um_perfil_so
+    errors.add(:base, "cada pessoa da equipe tem um perfil só") if PERFIS_EQUIPE.count { |k| self[k] } > 1
+  end
 
   # Telefone com DDD: 10 ou 11 dígitos (o 55 do Brasil na frente também vale).
   def telefone_valido
