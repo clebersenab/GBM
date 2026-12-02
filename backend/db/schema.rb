@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_02_000006) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_02_000007) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -144,7 +144,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_000006) do
     t.index ["etapa"], name: "index_edicoes_on_etapa"
     t.index ["ilustrador_id"], name: "index_edicoes_on_ilustrador_id"
     t.index ["title_id"], name: "index_edicoes_on_title_id"
-    t.index ["title_id"], name: "index_edicoes_uma_aberta_por_titulo", unique: true, where: "((etapa)::text <> ALL ((ARRAY['publicada'::character varying, 'cancelada'::character varying])::text[]))"
+    t.index ["title_id"], name: "index_edicoes_uma_aberta_por_titulo", unique: true, where: "((etapa)::text <> ALL (ARRAY[('publicada'::character varying)::text, ('cancelada'::character varying)::text]))"
   end
 
   create_table "login_codes", force: :cascade do |t|
@@ -309,6 +309,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_000006) do
     t.integer "position"
     t.datetime "published_at"
     t.boolean "em_breve", default: false, null: false
+    t.jsonb "arquivos", default: {}, null: false
     t.index ["cover_image_id"], name: "index_titles_on_cover_image_id"
     t.index ["editor_id"], name: "index_titles_on_editor_id"
     t.index ["slug"], name: "index_titles_on_slug", unique: true

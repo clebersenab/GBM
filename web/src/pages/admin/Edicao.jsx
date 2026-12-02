@@ -297,6 +297,14 @@ export default function Edicao() {
       )}
       {erro && <p className="form-error">{erro}</p>}
 
+      {admin && e.arquivos && Object.keys(e.arquivos).length > 0 && (
+        <div className="ad-arquivos fx-arquivos">
+          {[['digital', 'PDF digital (no ar)'], ['miolo', 'Miolo para gráfica'], ['capa', 'Capa para gráfica']].map(([k, n]) => e.arquivos[k] && (
+            <a key={k} href={e.arquivos[k]} target="_blank" rel="noreferrer" className="ad-arquivo"><Icon name="download" size={18} /><span><b>{n}</b></span></a>
+          ))}
+        </div>
+      )}
+
       <div className="ad-abas fx-abas" role="tablist">
         {ABAS.map(([k, n]) => <button key={k} role="tab" aria-pressed={aba === k} onClick={() => setAba(k)}>{n}{k === 'texto' && totalErros > 0 && <b className="fx-badge">{totalErros}</b>}</button>)}
       </div>

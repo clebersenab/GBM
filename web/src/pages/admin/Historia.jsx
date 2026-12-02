@@ -178,6 +178,20 @@ export default function Historia() {
         </div>
       )}
 
+      {admin && !nova && (
+        <section className="ad-sec">
+          <h2>Arquivos do livro</h2>
+          {h.arquivos && Object.keys(h.arquivos).length ? (
+            <div className="ad-arquivos">
+              {[['digital', 'PDF digital', 'O que os pais baixam (sai com o nome de quem baixou).'],
+                ['miolo', 'Miolo para gráfica', 'A4 com 3 mm de sangria, páginas em múltiplo de 4.'],
+                ['capa', 'Capa para gráfica', 'Capa aberta: contracapa, lombada e capa; verso na página 2.']].map(([k, n, d]) => h.arquivos[k] && (
+                <a key={k} href={h.arquivos[k]} target="_blank" rel="noreferrer" className="ad-arquivo"><Icon name="download" size={18} /><span><b>{n}</b><small>{d}</small></span></a>
+              ))}
+            </div>
+          ) : <p className="muted sm">Ainda sem PDF. Peça ao Claude: “gerar o PDF de {h.titulo}”.</p>}
+        </section>
+      )}
       <section className="ad-sec">
         <h2>Dados da história {!admin && <small>preenchidos pelo administrador</small>}</h2>
         <div className="ad-dados">
