@@ -447,6 +447,22 @@ html.lock body *:not(.modal):not(.modal *){animation-play-state:paused!important
 .m-share-op{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}.m-share-op[hidden]{display:none}
 .m-share-op a,.m-share-op button{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Nunito Sans",sans-serif;text-decoration:none;cursor:pointer}
 .m-share-op small{flex-basis:100%;color:var(--mute);font-size:13px}
+.cad{display:grid;gap:12px;max-width:440px;margin:0 auto;padding:8px 4px}
+.cad h2{margin:0;font:800 26px Poppins,sans-serif}.cad-sub{margin:0;color:var(--mute);font-size:15px}.cad-sub a{color:var(--blue)}
+.cad-form{display:grid;gap:12px}.cad-form label{display:grid;gap:6px;font-weight:700;font-size:14px;color:var(--ink)}
+.cad-form input:not([type=checkbox]){background:var(--bg);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;font-weight:400;padding:12px 14px;min-height:48px;box-sizing:border-box;width:100%}
+.cad-form input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.cad-form small{color:var(--mute);font-weight:400}
+.cad-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cad-check{display:flex!important;grid-template-columns:none;align-items:flex-start;gap:10px!important;font-weight:400!important;line-height:1.45}
+.cad-check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--orange)}
+.cad-check a,.cad-google a{color:var(--blue)}
+.cad-erro{margin:0;color:#ff8a80;font-weight:700;font-size:14px;min-height:0}
+:root[data-theme=light] .cad-erro{color:#b3261e}
+.cad-google{display:grid;gap:10px}.cad-google[hidden]{display:none}.cad-google small{color:var(--mute);text-align:center;font-size:13px;line-height:1.4}
+#cad-gbtn{display:flex;justify-content:center;min-height:44px}
+.cad-ou{display:flex;align-items:center;gap:12px;color:var(--mute);font-weight:700;font-size:13px}.cad-ou i{flex:1;height:1px;background:var(--line)}
+@media(max-width:420px){.cad-2{grid-template-columns:1fr}}
 .modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;background:rgba(5,6,12,.72);touch-action:none;overscroll-behavior:contain}
 .modal.on{display:grid}
 .frame{position:relative;max-width:780px;width:100%}
@@ -888,7 +904,7 @@ nav .tema .lua,:root[data-theme=light] nav .tema .sol{display:none}
         <li>Quiz de compreensão no fim de cada história</li>
         <li>Lançamentos frequentes</li>
       </ul>
-      <button class="btn btn-main" data-toast="O cadastro abre em breve.">Assinar agora</button>
+      <button class="btn btn-main" data-cadastro>Assinar agora</button>
       <small class="fine">Os e-books ficam disponíveis em PDF para download.</small>
     </div>
   </div>
@@ -1026,6 +1042,43 @@ let travaY=0;
 function trava(on){const b=document.body.style,h=document.documentElement;if(on){travaY=scrollY;Object.assign(b,{position:"fixed",top:-travaY+"px",left:"0",right:"0",width:"100%"});h.classList.add("lock")}else{Object.assign(b,{position:"",top:"",left:"",right:"",width:""});h.classList.remove("lock");const sb=h.style.scrollBehavior;h.style.scrollBehavior="auto";scrollTo(0,travaY);h.style.scrollBehavior=sb}}
 function open(html,wide){S.className="sheet"+(wide?" wide":"");S.innerHTML=html;if(!M.classList.contains("on")){last=document.activeElement;M.classList.add("on");trava(true)}M.querySelector(".x").focus({preventScroll:true});S.scrollTop=0}
 function close(){M.classList.remove("on");trava(false);last&&last.focus({preventScroll:true})}
+
+/* cadastro na própria landing: só o essencial (nome, sobrenome, e-mail, senha, telefone e um aceite).
+   A conta é criada na API e a pessoa segue logada para a plataforma, onde cria o perfil das crianças. */
+const API_GBM="https://gbm-api-dly2.onrender.com";
+function entrouNaPlataforma(r){try{localStorage.setItem("gbm-token",r.token)}catch(_){}location.href="/plataforma/#/perfis"}
+function formCadastro(){return `<div class="cad"><h2>Criar conta</h2><p class="cad-sub">A conta é do adulto. O perfil das crianças você cria logo depois.</p>
+<div class="cad-google" hidden><div id="cad-gbtn"></div><small>Ao continuar com o Google, você aceita os <a href="/termos/" target="_blank" rel="noopener">termos de uso</a> e a <a href="/privacidade/" target="_blank" rel="noopener">política de privacidade</a>.</small><span class="cad-ou"><i></i>ou<i></i></span></div>
+<form class="cad-form" novalidate>
+<div class="cad-2"><label><span>Nome</span><input name="first_name" autocomplete="given-name" required></label><label><span>Sobrenome</span><input name="last_name" autocomplete="family-name" required></label></div>
+<label><span>E-mail</span><input name="email" type="email" autocomplete="email" required></label>
+<label><span>Senha</span><input name="password" type="password" autocomplete="new-password" minlength="8" required><small>Pelo menos 8 caracteres.</small></label>
+<label><span>Telefone (WhatsApp)</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(85) 9 0000-0000" required></label>
+<label class="cad-check"><input name="accept_terms" type="checkbox"><span>Li e aceito os <a href="/termos/" target="_blank" rel="noopener">termos de uso</a> e a <a href="/privacidade/" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
+<p class="cad-erro" role="alert"></p>
+<button class="btn btn-main" type="submit">Criar conta</button>
+<p class="cad-sub">Já tem conta? <a href="/plataforma/#/entrar">Entrar</a></p>
+</form></div>`}
+async function abrirCadastro(){open(formCadastro(),true);
+ try{const c=await (await fetch(API_GBM+"/auth/config")).json();if(!c.google_client_id)return;
+  await new Promise((ok,erro)=>{if(window.google?.accounts?.id)return ok();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=ok;s.onerror=erro;document.head.appendChild(s)});
+  const box=document.querySelector(".cad-google");if(!box)return;box.hidden=false;
+  google.accounts.id.initialize({client_id:c.google_client_id,callback:async({credential})=>{const er=document.querySelector(".cad-erro");
+   try{const r=await fetch(API_GBM+"/auth/google",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential,accept_terms:true})});const j=await r.json();if(!r.ok)throw new Error(j.error||"Não foi possível entrar com o Google.");entrouNaPlataforma(j)}catch(e){if(er)er.textContent=e.message}}});
+  const g=document.getElementById("cad-gbtn");google.accounts.id.renderButton(g,{theme:"outline",size:"large",shape:"pill",text:"signup_with",locale:"pt-BR",width:Math.min(g.offsetWidth||340,380)});
+ }catch(_){}}
+document.addEventListener("click",e=>{if(e.target.closest("[data-cadastro]")){e.preventDefault();abrirCadastro()}});
+document.addEventListener("submit",async e=>{const f=e.target.closest(".cad-form");if(!f)return;e.preventDefault();
+ const d=Object.fromEntries(new FormData(f));d.accept_terms=f.accept_terms.checked;const er=f.querySelector(".cad-erro");er.textContent="";
+ const falta=[["first_name","o nome"],["last_name","o sobrenome"],["email","o e-mail"]].find(([k])=>!String(d[k]||"").trim());
+ if(falta)return er.textContent="Preencha "+falta[1]+".";
+ if(String(d.password).length<8)return er.textContent="A senha precisa ter pelo menos 8 caracteres.";
+ if(String(d.phone).replace(/\D/g,"").length<10)return er.textContent="Informe o telefone com DDD.";
+ if(!d.accept_terms)return er.textContent="Para continuar, aceite os termos de uso e a política de privacidade.";
+ const b=f.querySelector("button[type=submit]");b.disabled=true;b.textContent="Criando…";
+ try{const r=await fetch(API_GBM+"/auth/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});const j=await r.json();
+  if(!r.ok)throw new Error(r.status===409?"Este e-mail já tem cadastro. Entre ou recupere a senha.":(j.error||"Não foi possível criar a conta."));entrouNaPlataforma(j)}
+ catch(err){er.textContent=err.message.charAt(0).toUpperCase()+err.message.slice(1);b.disabled=false;b.textContent="Criar conta"}});
 /* compartilhar: o link é a página pública do livro (tem prévia no WhatsApp). No celular abre a lista de apps do aparelho. */
 const pub=x=>location.origin+"/historias/"+x.id+"/";
 function share(x){const u=pub(x),t="Uma história para ler junto com as crianças: "+x.titulo,e=encodeURIComponent;
@@ -1109,6 +1162,7 @@ location.href=a.getAttribute("href")+location.search+location.hash}
 a.addEventListener("touchstart",function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
 a.addEventListener("touchend",function(e){var t=e.changedTouches[0];if(Math.abs(t.clientX-sx)<12&&Math.abs(t.clientY-sy)<12){e.preventDefault();troca()}});
 a.addEventListener("click",function(e){e.preventDefault();troca()});
-addEventListener("pageshow",function(){foi=false});})();</script>
+addEventListener("pageshow",function(){foi=false});})();
+</script>
 </body>
 </html>

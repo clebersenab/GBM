@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_02_000002) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_02_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -32,8 +32,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_000002) do
     t.datetime "renewal_canceled_at"
     t.boolean "editor", default: false, null: false
     t.string "cpf"
+    t.string "google_sub"
     t.index ["cpf"], name: "index_accounts_on_cpf"
     t.index ["email"], name: "index_accounts_on_email", unique: true
+    t.index ["google_sub"], name: "index_accounts_on_google_sub", unique: true
   end
 
   create_table "activation_codes", force: :cascade do |t|
