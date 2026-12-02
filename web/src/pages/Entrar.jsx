@@ -18,7 +18,9 @@ export default function Entrar() {
     try {
       const { token, account } = await api('/auth/login', { method: 'POST', body: form })
       signIn(token, account)
-      nav('/perfis', { replace: true })
+      // Equipe sem perfil de criança (admin, editor) vai direto para a administração.
+      const equipe = (account?.admin || account?.editor) && !account?.profiles?.length
+      nav(equipe ? '/admin' : '/perfis', { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {

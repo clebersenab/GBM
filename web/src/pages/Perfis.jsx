@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useSession } from '../session'
 import { FormError, Submit } from '../ui'
@@ -23,6 +23,9 @@ export default function Perfis() {
     try { depois = sessionStorage.getItem('gbm-depois'); sessionStorage.removeItem('gbm-depois') } catch { /* sem storage */ }
     nav(depois || '/inicio')
   }
+
+  // Conta da equipe sem crianças não tem o que fazer aqui: vai para a administração.
+  if ((me.admin || me.editor) && !me.profiles.length) return <Navigate to="/admin" replace />
 
   return (
     <main className="perfis">
