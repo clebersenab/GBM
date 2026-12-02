@@ -17,6 +17,7 @@ class Account < ApplicationRecord
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: 8, message: "deve ter pelo menos 8 caracteres" }, allow_nil: true
   validates :access_status, inclusion: { in: ACCESS_STATUSES }
+  validate :telefone_valido, if: :phone_changed?
   validates :theme, inclusion: { in: THEMES }, allow_nil: true
   validate :release_period, if: -> { access_status == "liberado" }
 
@@ -54,6 +55,13 @@ class Account < ApplicationRecord
   end
 
   private
+
+  # Telefone com DDD: 10 ou 11 dígitos (o 55 do Brasil na frente também vale).
+  def telefone_valido
+    return if phone.blank?
+    d = phone.gsub(/\D/, "").sub(/\A55(?=\d{10,11}\z)/, "")
+    errors.add(:phone, "precisa ter DDD e número") unless d.length.between?(10, 11)
+  end
 
   def release_period
     errors.add(:access_from, "obrigatório para liberar") if access_from.blank?

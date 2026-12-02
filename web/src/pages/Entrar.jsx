@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useSession } from '../session'
 import { AuthShell, Field, FormError, Submit, TextLink } from '../ui'
+import GoogleBotao from '../Google'
 
 export default function Entrar() {
   const { signIn } = useSession()
@@ -12,15 +13,19 @@ export default function Entrar() {
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
+  // Equipe sem perfil de criança (admin, editor) vai direto para a administração.
+  const depois = (token, account) => {
+    signIn(token, account)
+    const equipe = (account?.admin || account?.editor) && !account?.profiles?.length
+    nav(equipe ? '/admin' : '/perfis', { replace: true })
+  }
+
   async function submit(e) {
     e.preventDefault()
     setBusy(true); setError(null)
     try {
       const { token, account } = await api('/auth/login', { method: 'POST', body: form })
-      signIn(token, account)
-      // Equipe sem perfil de criança (admin, editor) vai direto para a administração.
-      const equipe = (account?.admin || account?.editor) && !account?.profiles?.length
-      nav(equipe ? '/admin' : '/perfis', { replace: true })
+      depois(token, account)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -31,6 +36,7 @@ export default function Entrar() {
   return (
     <AuthShell title="Entrar" subtitle="Que bom ver vocês de novo."
       footer={<>Ainda não tem conta? <TextLink to="/cadastro">Criar conta</TextLink></>}>
+      <GoogleBotao texto="signin_with" onEntrar={({ token, account }) => depois(token, account)} />
       <form onSubmit={submit} className="stack">
         <Field label="E-mail" type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
         <Field label="Senha" type="password" autoComplete="current-password" required value={form.password} onChange={set('password')} />

@@ -3,6 +3,8 @@ Rails.application.routes.draw do
 
   post "auth/signup", to: "auth#signup"
   post "auth/login", to: "auth#login"
+  post "auth/google", to: "auth#google"
+  get "auth/config", to: "auth#configuracao"
   post "auth/password/forgot", to: "auth#forgot_password"
   post "auth/password/reset", to: "auth#reset_password"
   delete "auth/session", to: "auth#destroy"

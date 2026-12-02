@@ -1,11 +1,32 @@
 class AuthController < ApplicationController
-  allow_anonymous only: %i[signup login forgot_password reset_password]
+  allow_anonymous only: %i[signup login google configuracao forgot_password reset_password]
   too_many = -> { render json: { error: "muitas tentativas, aguarde alguns minutos" }, status: :too_many_requests }
-  rate_limit to: 10, within: 10.minutes, only: :login, with: too_many
+  rate_limit to: 10, within: 10.minutes, only: %i[login google], with: too_many
   rate_limit to: 5, within: 10.minutes, only: %i[signup forgot_password], with: too_many
   rate_limit to: 10, within: 10.minutes, only: :reset_password, with: too_many
 
-  # POST /auth/signup { name, email, password, phone?, accept_terms, marketing_opt_in? }
+  # GET /auth/config -> o que a tela de entrar e cadastrar precisa saber (o client id do Google é público)
+  def configuracao = render(json: { google_client_id: GoogleToken.client_id })
+
+  # POST /auth/google { credential, accept_terms? }
+  # Entra com a conta Google. Se o e-mail ainda não tem cadastro, cria a conta (o aviso dos termos aparece junto ao botão).
+  def google
+    g = GoogleToken.verificar(params[:credential])
+    account = Account.find_by(google_sub: g[:sub]) || Account.find_by(email: g[:email])
+    if account
+      account.update!(google_sub: g[:sub]) if account.google_sub.blank?
+      return start_session(account, :ok)
+    end
+    unless ActiveModel::Type::Boolean.new.cast(params[:accept_terms])
+      return render(json: { error: "é preciso aceitar os termos de uso e a política de privacidade" }, status: :unprocessable_entity)
+    end
+    account = Account.create!(email: g[:email], name: g[:nome], google_sub: g[:sub], terms_accepted_at: Time.current)
+    start_session(account, :created)
+  rescue GoogleToken::Erro => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+
+  # POST /auth/signup { first_name, last_name (ou name), email, password, phone, accept_terms, marketing_opt_in? }
   # A conta nasce sem acesso aos livros até haver pagamento ou liberação do admin.
   def signup
     unless ActiveModel::Type::Boolean.new.cast(params[:accept_terms])
@@ -14,7 +35,8 @@ class AuthController < ApplicationController
     if params[:password].blank?
       return render(json: { error: "senha deve ter pelo menos 8 caracteres" }, status: :unprocessable_entity)
     end
-    account = Account.new(name: params[:name], email: params[:email], password: params[:password], phone: params[:phone],
+    nome = [params[:first_name], params[:last_name]].map { |x| x.to_s.strip }.reject(&:empty?).join(" ").presence || params[:name]
+    account = Account.new(name: nome, email: params[:email], password: params[:password], phone: params[:phone],
                           terms_accepted_at: Time.current, marketing_opt_in: ActiveModel::Type::Boolean.new.cast(params[:marketing_opt_in]) || false)
     if Account.exists?(email: account.email)
       return render(json: { error: "este e-mail já tem cadastro; entre ou recupere a senha" }, status: :conflict)
