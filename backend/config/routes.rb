@@ -51,6 +51,7 @@ Rails.application.routes.draw do
   post "codes/redeem", to: "activation_codes#redeem"
 
   namespace :admin do
+    get "accounts", to: "accounts#index"
     put "accounts/:account_id/subscription", to: "subscriptions#update"
     put "accounts/:account_id/access", to: "access#update"
     post "activation_codes", to: "activation_codes#create"
