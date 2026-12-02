@@ -246,22 +246,32 @@
 .vaga-lista span{display:grid;gap:2px}
 .vaga-lista small{font-size:14px;opacity:.75}
 
-/* ===== Tela larga: uma página em pé sobre a mesa ===== */
-.leitor.modo-livro .lt-livro.uma{position:relative;width:min(100%,calc((100vh - 165px) * .8));aspect-ratio:.8;perspective:2400px;container-type:inline-size}
-@supports (width:1cqw){.leitor.modo-livro .lt-livro.uma{width:min(100cqw,calc(100cqh * .8));height:min(100cqh,calc(100cqw / .8));aspect-ratio:auto}}
-.leitor.modo-livro .lt-livro.uma .lt-folha,.leitor.modo-livro .lt-livro.uma .lt-folha3d{border-radius:6px 14px 14px 6px}
-.leitor.modo-livro .lt-livro.uma .lt-folha{background-color:var(--l-bg);background-image:linear-gradient(90deg,rgba(60,35,10,.14),rgba(60,35,10,0) 5%);box-shadow:0 22px 44px -22px rgba(60,40,10,.6);overflow:auto}
-.leitor.modo-livro .lt-livro.uma .lt-face{overflow:hidden;border-radius:6px 14px 14px 6px}
-.leitor.modo-livro .lt-livro.uma .lt-pag figure{padding:4.5% 4.5% 0}
-.leitor.modo-livro .lt-livro.uma .lt-pag img{max-height:none;border-radius:10px}
-.leitor.modo-livro .lt-livro.uma .lt-texto{padding:3.5% 6.5% 4.5%;justify-content:safe center;gap:14px}
-.leitor.modo-livro .lt-livro.uma .lt-texto p{max-width:none}
-/* letra proporcional à página (A−/A+ por classe: o Safari não recalcula cqw multiplicado por variável) */
-.leitor.modo-livro.esc-0 .lt-livro.uma .lt-texto p{font-size:min(calc(var(--l-fs) * .85),3.3cqw)}
-.leitor.modo-livro.esc-1 .lt-livro.uma .lt-texto p{font-size:min(var(--l-fs),3.8cqw)}
-.leitor.modo-livro.esc-2 .lt-livro.uma .lt-texto p{font-size:min(calc(var(--l-fs) * 1.15),4.4cqw)}
-.leitor.modo-livro.esc-3 .lt-livro.uma .lt-texto p{font-size:min(calc(var(--l-fs) * 1.3),5cqw)}
-.leitor.modo-livro .lt-livro.uma .lt-conversa{max-width:none;font-size:min(calc(17px * var(--esc,1)),2.8cqw)}
-.leitor.modo-livro .lt-livro.uma .lt-capa{grid-template-columns:none;justify-content:center;gap:24px;text-align:center}
-.leitor.modo-livro .lt-livro.uma .lt-capa div{justify-items:center}
-.leitor.modo-livro .lt-livro.uma .lt-capa img{max-height:58cqh;width:auto;max-width:100%;height:auto;object-fit:contain;justify-self:center}
+/* ===== Tela larga: livro aberto, página da direita inteira e uma faixa da esquerda ===== */
+/* Proporção da página (largura/altura) e da faixa da esquerda (fração da largura da página). */
+.leitor.modo-livro{--ab-r:1.1;--ab-faixa:.06}
+.leitor.modo-livro .lt-aberto{position:relative;display:grid;grid-template-columns:calc(100% * var(--ab-faixa) / (1 + var(--ab-faixa))) 1fr;
+  width:min(100%,calc((100vh - 165px) * var(--ab-r) * (1 + var(--ab-faixa))));aspect-ratio:calc(var(--ab-r) * (1 + var(--ab-faixa)));
+  perspective:3000px;overflow:hidden;border-radius:8px 16px 16px 8px;box-shadow:0 26px 50px -26px rgba(60,40,10,.6)}
+@supports (width:1cqw){.leitor.modo-livro .lt-aberto{width:min(100cqw,calc(100cqh * var(--ab-r) * (1 + var(--ab-faixa))));height:min(100cqh,calc(100cqw / (var(--ab-r) * (1 + var(--ab-faixa)))));aspect-ratio:auto}}
+/* verso liso da página anterior: só a faixa junto à dobra, escurecendo para a dobra */
+.leitor.modo-livro .lt-ab-esq{background:linear-gradient(90deg,#efe3c8,var(--l-bg) 35%,#e9dbbd 88%,#d9c7a2)}
+.leitor.modo-livro .lt-ab-dir{position:relative;container-type:inline-size}
+.leitor.modo-livro .lt-ab-pag{position:absolute;inset:0;overflow:auto;background-color:var(--l-bg);background-image:linear-gradient(90deg,rgba(60,35,10,.16),rgba(60,35,10,0) 4%)}
+.leitor.modo-livro .lt-ab-vira{left:0;width:100%;z-index:5}
+.leitor.modo-livro .lt-ab-verso{background:linear-gradient(270deg,#efe3c8,var(--l-bg) 30%)}
+/* página: imagem grande em cima, texto embaixo, letra proporcional à página */
+/* a imagem fica com o espaço que o texto deixa: texto curto, imagem enorme; texto longo, a imagem cede um pouco
+   em vez de a página rolar ou a letra diminuir (com letra bem grande, a imagem para em 45% e a página rola) */
+.leitor.modo-livro .lt-ab-pag .lt-pag{height:100%;min-height:0;display:flex;flex-direction:column}
+.leitor.modo-livro .lt-ab-pag .lt-pag figure{flex:1 1 0;min-height:45%;padding:3% 3.5% 0;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.leitor.modo-livro .lt-ab-pag .lt-pag img{width:auto;height:auto;max-width:100%;max-height:100%;border-radius:10px}
+.leitor.modo-livro .lt-ab-pag .lt-texto{flex:0 0 auto;padding:2.6% 5% 3.4%;justify-content:safe center;gap:12px}
+.leitor.modo-livro .lt-ab-pag .lt-texto p{max-width:none}
+.leitor.modo-livro.esc-0 .lt-ab-pag .lt-texto p{font-size:min(calc(var(--l-fs) * .85),2.6cqw)}
+.leitor.modo-livro.esc-1 .lt-ab-pag .lt-texto p{font-size:min(var(--l-fs),3.05cqw)}
+.leitor.modo-livro.esc-2 .lt-ab-pag .lt-texto p{font-size:min(calc(var(--l-fs) * 1.15),3.5cqw)}
+.leitor.modo-livro.esc-3 .lt-ab-pag .lt-texto p{font-size:min(calc(var(--l-fs) * 1.3),3.95cqw)}
+.leitor.modo-livro .lt-ab-pag .lt-conversa{max-width:none;font-size:min(calc(17px * var(--esc,1)),2.3cqw)}
+.leitor.modo-livro .lt-ab-pag .lt-capa{grid-template-columns:auto auto;justify-content:center;align-content:center;gap:5cqw;text-align:left;min-height:100%;padding:5%;box-sizing:border-box}
+.leitor.modo-livro .lt-ab-pag .lt-capa div{justify-items:start}
+.leitor.modo-livro .lt-ab-pag .lt-capa img{max-height:min(70cqw,calc(100cqh - 80px));width:auto;max-width:42cqw;height:auto;justify-self:center}
