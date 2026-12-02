@@ -1113,3 +1113,10 @@ button.stat:hover .stat-go{color:var(--tone)}
 .carregando.sobrio.tela{background:var(--bg)}
 @keyframes gira{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.carregando.sobrio .carregando-ceu,.ad .carregando-ceu{animation-duration:2.4s}}
+/* Céu da família (tela larga): a coluna da direita tem a altura do céu e o último card estica até a mesma linha de baixo */
+@media(min-width:901px){
+  .ceu-grade{align-items:stretch}
+  .ceu-grade>.ceu-ceu{height:auto;min-height:380px}
+  .ceu-col{display:flex;flex-direction:column}
+  .ceu-col>:last-child{flex:1;align-content:space-between}
+}
