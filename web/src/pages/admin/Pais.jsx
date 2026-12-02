@@ -44,9 +44,13 @@ export default function Pais() {
 
   return (
     <div className="stack">
+      {novo && <>
+        <div className="ad-crumbs"><button className="tlink sm" onClick={() => setNovo(false)}><Icon name="chev" size={16} />Voltar para a lista</button></div>
+        <NovoPai onCriado={(p) => nav(`/admin/pais/${p.id}`)} />
+      </>}
+      {!novo && <>
       <div className="ad-head"><div><h1>Pais</h1><p className="muted">Famílias cadastradas na plataforma. A equipe do GBM fica em Gestão.</p></div>
-        {!novo && <button className="btn btn-main" onClick={() => setNovo(true)}><Icon name="user" size={18} />Cadastrar família</button>}</div>
-      {novo && <NovoPai onFechar={() => setNovo(false)} onCriado={(p) => nav(`/admin/pais/${p.id}`)} />}
+        <button className="btn btn-main" onClick={() => setNovo(true)}><Icon name="user" size={18} />Cadastrar família</button></div>
       <div className="ad-bar">
         <div className="ad-abas">
           {FILTROS.map(([k, l]) => <button key={k} aria-pressed={filtro === k} onClick={() => ir({ filtro: k })}>{l}{d && <b>{d.contagem[k]}</b>}</button>)}
@@ -80,11 +84,12 @@ export default function Pais() {
           <button className="btn btn-ghost btn-sm" disabled={pagina >= paginas} onClick={() => ir({ pagina: pagina + 1 })}>Próxima</button>
         </div>
       )}
+      </>}
     </div>
   )
 }
 
-function NovoPai({ onFechar, onCriado }) {
+function NovoPai({ onCriado }) {
   const [f, setF] = useState({ first_name: '', last_name: '', email: '', phone: '', cpf: '', password: '' })
   const [erro, setErro] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -95,7 +100,7 @@ function NovoPai({ onFechar, onCriado }) {
   }
   return (
     <form className="ad-sec ad-novo" onSubmit={salvar}>
-      <div className="ad-sec-head"><h2>Cadastrar família</h2><button type="button" className="tlink sm" onClick={onFechar}>Fechar</button></div>
+      <div className="ad-sec-head"><h2>Cadastrar família</h2></div>
       <p className="muted sm">A conta é do adulto. Depois de criar, você pode liberar o acesso ou ativar um plano na ficha.</p>
       <div className="ad-campos">
         <label className="ad-campo"><span>Nome</span><input required value={f.first_name} onChange={c('first_name')} /></label>

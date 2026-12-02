@@ -52,7 +52,7 @@ function Cartao({ e, me, onPegar }) {
   )
 }
 
-function NovaProposta({ onCriar, onFechar }) {
+function NovaProposta({ onCriar }) {
   const [f, setF] = useState({ titulo: '', obra_mae: { titulo: '', autor: '', tipo: 'livro' }, valores: [], caminhos: [], briefing: '' })
   const [erro, setErro] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -66,7 +66,7 @@ function NovaProposta({ onCriar, onFechar }) {
   }
   return (
     <form className="ad-sec fx-nova" onSubmit={criar}>
-      <div className="ad-sec-head"><h2>Propor uma história</h2><button type="button" className="tlink sm" onClick={onFechar}>Fechar</button></div>
+      <div className="ad-sec-head"><h2>Propor uma história</h2></div>
       <div className="ad-campos">
         <label className="ad-campo g2"><span>Título provisório</span><input required value={f.titulo} onChange={(ev) => setF({ ...f, titulo: ev.target.value })} placeholder="Pode mudar depois" /></label>
       </div>
@@ -103,6 +103,13 @@ export default function Fluxo() {
   const comigo = itens.filter((e) => (e.etapa === 'escrita' && e.escritor?.id === me.id) || (e.etapa === 'ilustracao' && e.ilustrador?.id === me.id))
   const minhaFila = itens.filter((e) => podePegar(me, e))
 
+  if (nova) return (
+    <>
+      <div className="ad-crumbs"><button className="tlink sm" onClick={() => setNova(false)}><Icon name="chev" size={16} />Voltar para o fluxo</button></div>
+      <NovaProposta onCriar={(e) => nav(`/admin/edicao/${e.id}`)} />
+    </>
+  )
+
   return (
     <>
       <div className="ad-head">
@@ -110,10 +117,9 @@ export default function Fluxo() {
           <h1>Fluxo editorial</h1>
           <p className="muted">Proposta, escrita, ilustração e aprovação. A versão que está no ar só muda quando a nova é publicada.</p>
         </div>
-        {me.admin && !nova && <button className="btn btn-main" onClick={() => setNova(true)}><Icon name="sparkle" size={18} />Propor história</button>}
+        {me.admin && <button className="btn btn-main" onClick={() => setNova(true)}><Icon name="sparkle" size={18} />Propor história</button>}
       </div>
 
-      {nova && <NovaProposta onFechar={() => setNova(false)} onCriar={(e) => nav(`/admin/edicao/${e.id}`)} />}
       {erro && <p className="form-error">{erro}</p>}
       {!dados && !erro && <Carregando texto="Buscando o fluxo…" />}
 

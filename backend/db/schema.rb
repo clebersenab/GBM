@@ -144,7 +144,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_000006) do
     t.index ["etapa"], name: "index_edicoes_on_etapa"
     t.index ["ilustrador_id"], name: "index_edicoes_on_ilustrador_id"
     t.index ["title_id"], name: "index_edicoes_on_title_id"
-    t.index ["title_id"], name: "index_edicoes_uma_aberta_por_titulo", unique: true, where: "((etapa)::text <> ALL (ARRAY[('publicada'::character varying)::text, ('cancelada'::character varying)::text]))"
+    t.index ["title_id"], name: "index_edicoes_uma_aberta_por_titulo", unique: true, where: "((etapa)::text <> ALL ((ARRAY['publicada'::character varying, 'cancelada'::character varying])::text[]))"
   end
 
   create_table "login_codes", force: :cascade do |t|
