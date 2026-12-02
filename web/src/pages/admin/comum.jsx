@@ -1,6 +1,6 @@
 // Peças compartilhadas da administração.
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet, Link, Navigate, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { upload } from '../../api'
 import { useSession } from '../../session'
 import { Icon } from '../../ds'
@@ -73,10 +73,40 @@ export function AdminLayout() {
           <button className="ad-hamb" onClick={() => setGaveta(true)} aria-label="Abrir o menu"><Icon name="menu" size={22} /></button>
           <span className="ad-sp" />
           <ThemeToggle />
-          <span className="ad-quem"><b>{me.name || me.email}</b><small>{me.admin ? 'Administrador' : [me.escritor && 'Escritor', me.ilustrador && 'Ilustrador'].filter(Boolean).join(' e ') || 'Editor'}</small></span>
+          <MenuConta me={me} />
         </header>
         <main className="ad-main"><Outlet /></main>
       </div>
+    </div>
+  )
+}
+
+// Menu da conta, no canto superior direito: meu perfil e sair.
+function MenuConta({ me }) {
+  const { signOut } = useSession()
+  const nav = useNavigate()
+  const [aberto, setAberto] = useState(false)
+  const caixa = useRef(null)
+  useEffect(() => {
+    if (!aberto) return
+    const fora = (e) => { if (!caixa.current?.contains(e.target)) setAberto(false) }
+    const esc = (e) => e.key === 'Escape' && setAberto(false)
+    document.addEventListener('pointerdown', fora); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', fora); document.removeEventListener('keydown', esc) }
+  }, [aberto])
+  const papel = me.admin ? 'Administrador' : [me.escritor && 'Escritor', me.ilustrador && 'Ilustrador'].filter(Boolean).join(' e ') || 'Editor'
+  async function sair() { await signOut(); nav('/entrar', { replace: true }) }
+  return (
+    <div className="ad-conta" ref={caixa}>
+      <button className="ad-quem" aria-haspopup="menu" aria-expanded={aberto} onClick={() => setAberto((a) => !a)}>
+        <span><b>{me.name || me.email}</b><small>{papel}</small></span><Icon name="chev" size={16} className="ad-conta-seta" />
+      </button>
+      {aberto && (
+        <div className="ad-conta-menu" role="menu">
+          <Link role="menuitem" to="/admin/perfil" onClick={() => setAberto(false)}><Icon name="user" size={18} />Meu perfil</Link>
+          <button role="menuitem" onClick={sair}><Icon name="logout" size={18} />Sair</button>
+        </div>
+      )}
     </div>
   )
 }

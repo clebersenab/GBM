@@ -5,6 +5,7 @@ class MeController < ApplicationController
       email: account.email,
       name: account.name,
       phone: account.phone,
+      tem_senha: account.password_digest.present?,
       marketing_opt_in: account.marketing_opt_in,
       admin: account.admin?, editor: account.editor?, escritor: account.escritor?, ilustrador: account.ilustrador?,
       profiles: account.child_profiles.order(:created_at).map(&:view),
@@ -24,7 +25,8 @@ class MeController < ApplicationController
 
   # PATCH /me/password { current_password, password } -> derruba os outros aparelhos
   def password
-    unless current_account.authenticate_password(params[:current_password].to_s)
+    # conta criada pelo Google ainda não tem senha: pode definir uma sem informar a atual
+    if current_account.password_digest.present? && !current_account.authenticate_password(params[:current_password].to_s)
       return render(json: { error: "Senha atual incorreta." }, status: :forbidden)
     end
     new_password = params[:password].to_s
