@@ -363,10 +363,10 @@ export default function Edicao() {
                     <b>Página {i + 1}</b>
                     {podeTexto && (
                       <span className="fx-pag-ctrl">
-                        <button className="tlink sm" disabled={i === 0} onClick={() => mover(i, -1)} aria-label="Subir a página" title="Subir">↑</button>
-                        <button className="tlink sm" disabled={i === rasc.paginas.length - 1} onClick={() => mover(i, 1)} aria-label="Descer a página" title="Descer">↓</button>
-                        <button className="tlink sm" onClick={() => inserir(i)}>+ página depois</button>
-                        <button className="tlink sm" onClick={() => tirar(i)}>Tirar</button>
+                        <button className="fx-ico" disabled={i === 0} onClick={() => mover(i, -1)} aria-label="Subir a página" data-dica="Subir a página"><Icon name="seta_cima" size={18} /></button>
+                        <button className="fx-ico" disabled={i === rasc.paginas.length - 1} onClick={() => mover(i, 1)} aria-label="Descer a página" data-dica="Descer a página"><Icon name="seta_baixo" size={18} /></button>
+                        <button className="fx-ico" onClick={() => inserir(i)} aria-label="Adicionar uma página depois desta" data-dica="Adicionar página depois desta"><Icon name="mais" size={18} /></button>
+                        <button className="fx-ico perigo" onClick={() => tirar(i)} aria-label="Excluir esta página" data-dica="Excluir esta página"><Icon name="lixeira" size={18} /></button>
                       </span>
                     )}
                   </div>
