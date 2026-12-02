@@ -42,10 +42,15 @@ const carregandoAdmin = <Carregando tela sobrio texto="Carregando…" />
 function lembrarDestino() {
   if (location.hash.startsWith('#/ler/')) try { sessionStorage.setItem('gbm-depois', location.hash.slice(1)) } catch { /* sem storage */ }
 }
-function Private({ children, needProfile }) {
+// Equipe (admin, escritor, ilustrador) só usa a administração e a prévia do leitor.
+// Para ver a plataforma das famílias, entra com uma conta de pai.
+const daEquipe = (me) => me && (me.admin || me.editor)
+
+function Private({ children, needProfile, equipe }) {
   const { me, loading, profile } = useSession()
   if (loading) return <Carregando tela texto="Carregando…" />
   if (!me) { lembrarDestino(); return <Navigate to="/entrar" replace /> }
+  if (!equipe && daEquipe(me)) return <Navigate to="/admin" replace />
   if (needProfile && !profile) { lembrarDestino(); return <Navigate to="/perfis" replace /> }
   return children
 }
@@ -53,7 +58,7 @@ function Private({ children, needProfile }) {
 function PublicOnly({ children }) {
   const { me, loading } = useSession()
   if (loading) return <Carregando tela texto="Carregando…" />
-  return me ? <Navigate to="/perfis" replace /> : children
+  return me ? <Navigate to={daEquipe(me) ? '/admin' : '/perfis'} replace /> : children
 }
 
 // Busca o catálogo atualizado e redesenha as telas se ele mudou. No meio de uma leitura,
@@ -94,8 +99,8 @@ createRoot(document.getElementById('root')).render(
             <Route path="/design" element={<DesignSystem />} />
           </Route>
           <Route path="/ler/:slug" element={<Private needProfile><LibraryProvider><Suspense fallback={<Carregando tela texto="Abrindo o livro…" />}><Leitor /></Suspense></LibraryProvider></Private>} />
-          <Route path="/previa/:slug" element={<Private><LibraryProvider><Suspense fallback={carregando}><Leitor /></Suspense></LibraryProvider></Private>} />
-          <Route path="/admin" element={<Private><Suspense fallback={carregandoAdmin}><AdminLayout /></Suspense></Private>}>
+          <Route path="/previa/:slug" element={<Private equipe><LibraryProvider><Suspense fallback={carregando}><Leitor /></Suspense></LibraryProvider></Private>} />
+          <Route path="/admin" element={<Private equipe><Suspense fallback={carregandoAdmin}><AdminLayout /></Suspense></Private>}>
             <Route index element={<Suspense fallback={carregandoAdmin}><AdminInicio /></Suspense>} />
             <Route path="painel" element={<Suspense fallback={carregandoAdmin}><Painel /></Suspense>} />
             <Route path="pais" element={<Suspense fallback={carregandoAdmin}><Pais /></Suspense>} />

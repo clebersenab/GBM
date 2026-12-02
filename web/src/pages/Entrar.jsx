@@ -13,10 +13,10 @@ export default function Entrar() {
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
-  // Equipe sem perfil de criança (admin, editor) vai direto para a administração.
+  // Equipe (admin, escritor, ilustrador) vai direto para a administração.
   const depois = (token, account) => {
     signIn(token, account)
-    const equipe = (account?.admin || account?.editor) && !account?.profiles?.length
+    const equipe = account?.admin || account?.editor
     nav(equipe ? '/admin' : '/perfis', { replace: true })
   }
 

@@ -63,9 +63,6 @@ export function AdminLayout() {
             <NavLink key={m.to} to={m.to} title={m.label}><Icon name={m.icon} size={20} /><b>{m.label}</b></NavLink>
           ))}
         </nav>
-        <div className="ad-menu-pe">
-          <Link to="/perfis" title="Ir para a plataforma"><Icon name="home" size={20} /><b>Ir para a plataforma</b></Link>
-        </div>
       </aside>
       <div className="ad-fundo" onClick={() => setGaveta(false)} aria-hidden="true" />
       <div className="ad-corpo">
