@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_02_000003) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_02_000006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -33,6 +33,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_000003) do
     t.boolean "editor", default: false, null: false
     t.string "cpf"
     t.string "google_sub"
+    t.boolean "escritor", default: false, null: false
+    t.boolean "ilustrador", default: false, null: false
+    t.text "observacoes"
     t.index ["cpf"], name: "index_accounts_on_cpf"
     t.index ["email"], name: "index_accounts_on_email", unique: true
     t.index ["google_sub"], name: "index_accounts_on_google_sub", unique: true
@@ -90,6 +93,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_000003) do
     t.index ["account_id"], name: "index_child_profiles_on_account_id"
   end
 
+  create_table "contatos", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "autor_id"
+    t.string "canal", default: "whatsapp", null: false
+    t.text "texto", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_contatos_on_account_id"
+    t.index ["autor_id"], name: "index_contatos_on_autor_id"
+  end
+
   create_table "downloads", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "title_id", null: false
@@ -101,6 +115,36 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_000003) do
     t.index ["account_id", "title_id"], name: "index_downloads_on_account_id_and_title_id", unique: true
     t.index ["account_id"], name: "index_downloads_on_account_id"
     t.index ["title_id"], name: "index_downloads_on_title_id"
+  end
+
+  create_table "edicoes", force: :cascade do |t|
+    t.bigint "title_id", null: false
+    t.string "etapa", default: "proposta", null: false
+    t.string "titulo", null: false
+    t.text "sinopse"
+    t.jsonb "obra_mae", default: {}, null: false
+    t.string "valores", default: [], null: false, array: true
+    t.string "caminhos", default: [], null: false, array: true
+    t.text "briefing"
+    t.bigint "escritor_id"
+    t.bigint "ilustrador_id"
+    t.bigint "capa_image_id"
+    t.jsonb "ia", default: {}, null: false
+    t.jsonb "paginas", default: [], null: false
+    t.jsonb "quiz", default: [], null: false
+    t.jsonb "vocabulario", default: [], null: false
+    t.jsonb "historico", default: [], null: false
+    t.text "devolucao"
+    t.datetime "etapa_desde"
+    t.datetime "publicada_em"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["capa_image_id"], name: "index_edicoes_on_capa_image_id"
+    t.index ["escritor_id"], name: "index_edicoes_on_escritor_id"
+    t.index ["etapa"], name: "index_edicoes_on_etapa"
+    t.index ["ilustrador_id"], name: "index_edicoes_on_ilustrador_id"
+    t.index ["title_id"], name: "index_edicoes_on_title_id"
+    t.index ["title_id"], name: "index_edicoes_uma_aberta_por_titulo", unique: true, where: "((etapa)::text <> ALL (ARRAY[('publicada'::character varying)::text, ('cancelada'::character varying)::text]))"
   end
 
   create_table "login_codes", force: :cascade do |t|
@@ -276,8 +320,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_000003) do
   add_foreign_key "book_pages", "titles"
   add_foreign_key "cancellations", "accounts"
   add_foreign_key "child_profiles", "accounts"
+  add_foreign_key "contatos", "accounts"
+  add_foreign_key "contatos", "accounts", column: "autor_id"
   add_foreign_key "downloads", "accounts"
   add_foreign_key "downloads", "titles"
+  add_foreign_key "edicoes", "accounts", column: "escritor_id"
+  add_foreign_key "edicoes", "accounts", column: "ilustrador_id"
+  add_foreign_key "edicoes", "stored_images", column: "capa_image_id"
+  add_foreign_key "edicoes", "titles"
   add_foreign_key "payments", "accounts"
   add_foreign_key "profile_signals", "child_profiles"
   add_foreign_key "quiz_attempts", "child_profiles"

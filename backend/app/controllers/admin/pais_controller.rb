@@ -44,7 +44,111 @@ module Admin
       render json: ficha(a.reload), status: :created
     end
 
+    # POST /admin/pais { first_name, last_name, email, phone, cpf, password } -> o admin cadastra uma família
+    def create
+      a = Account.new(conta_params.merge(password: params.require(:password)))
+      a.save!
+      render json: ficha(a), status: :created
+    rescue ActiveRecord::RecordInvalid => e
+      erro(e.record.errors.full_messages.first || "dados inválidos")
+    end
+
+    # PATCH /admin/pais/:id { nome, email, telefone, cpf, password? }
+    def update
+      a = Account.pais.find(params[:id])
+      attrs = conta_params
+      attrs[:password] = params[:password] if params[:password].present?
+      a.update!(attrs)
+      render json: ficha(a)
+    rescue ActiveRecord::RecordInvalid => e
+      erro(e.record.errors.full_messages.first || "dados inválidos")
+    end
+
+    # POST /admin/pais/:id/assinatura { acao, plano?, ate? }
+    #   cancelar_renovacao -> segue com acesso até o fim do período e não renova
+    #   retomar_renovacao  -> desfaz o cancelamento da renovação
+    #   encerrar           -> corta agora o acesso que vem da assinatura
+    #   ajustar { plano, ate } -> ativa (ou muda) o plano até a data escolhida
+    def assinatura_acao
+      a = Account.pais.find(params[:id])
+      sub = a.subscription
+      case params.require(:acao)
+      when "cancelar_renovacao"
+        return erro("não há assinatura ativa") unless sub&.active?
+        a.update!(renewal_canceled_at: Time.current)
+      when "retomar_renovacao"
+        a.update!(renewal_canceled_at: nil)
+      when "encerrar"
+        return erro("não há assinatura") unless sub
+        Account.transaction do
+          sub.update!(status: "canceled", canceled_at: Time.current, current_period_end: [sub.current_period_end, Time.current].min)
+          a.update!(renewal_canceled_at: nil)
+        end
+      when "ajustar"
+        plano = Plan.find_by(slug: params[:plano])
+        return erro("escolha o plano") unless plano
+        ate = Time.zone.parse(params[:ate].to_s) rescue nil
+        return erro("escolha uma data futura") unless ate && ate > Time.current
+        sub ||= a.build_subscription
+        sub.update!(plan: plano.slug, status: "active", canceled_at: nil, source: "admin", current_period_end: ate)
+      else
+        return erro("ação desconhecida")
+      end
+      render json: ficha(a.reload)
+    end
+
+    # POST /admin/pais/:id/contatos { canal, texto } -> registra um atendimento
+    def contato
+      a = Account.pais.find(params[:id])
+      a.contatos.create!(autor: current_account, canal: params[:canal].presence_in(Contato::CANAIS) || "outro", texto: params.require(:texto))
+      render json: ficha(a), status: :created
+    rescue ActiveRecord::RecordInvalid => e
+      erro(e.record.errors.full_messages.first)
+    end
+
+    # PATCH /admin/pais/:id/perfis/:perfil_id { nome, nascimento }
+    def perfil
+      a = Account.pais.find(params[:id])
+      p = a.child_profiles.find(params[:perfil_id])
+      attrs = {}
+      attrs[:name] = params[:nome].to_s.strip if params[:nome].present?
+      if params[:nascimento].present?
+        d = (Date.parse(params[:nascimento].to_s) rescue nil)
+        return erro("data de nascimento inválida") unless d
+        attrs.merge!(birth_date: d, birth_year: d.year)
+      end
+      p.update!(attrs)
+      render json: ficha(a)
+    rescue ActiveRecord::RecordInvalid => e
+      erro(e.record.errors.full_messages.first)
+    end
+
     private
+
+    def uso_crianca(a, p)
+      e = p.reading_entries
+      q = p.quiz_attempts.where(numero: 1)
+      { id: p.id, nome: p.name, avatar: p.avatar, nascimento: p.birth_date, ano: p.birth_year,
+        lidos: e.where(status: "lido").count, lendo: e.where(status: "lendo").count, quero_ler: e.where(status: "quero_ler").count,
+        quizzes: q.count, acerto: (q.sum(:total).positive? ? (100.0 * q.sum(:acertos) / q.sum(:total)).round : nil),
+        noites: a.reading_nights.where(child_profile_id: p.id).count, ultima_leitura: e.maximum(:updated_at) }
+    end
+
+    def erro(msg) = render(json: { error: msg }, status: :unprocessable_entity)
+
+    def conta_params
+      h = {}
+      if params.key?(:first_name) || params.key?(:last_name)
+        h[:name] = [params[:first_name], params[:last_name]].map { |x| x.to_s.strip }.reject(&:blank?).join(" ").presence
+      end
+      h[:name] = params[:nome].to_s.strip.presence if params.key?(:nome)
+      h[:email] = params[:email] if params.key?(:email)
+      h[:phone] = params[:phone].to_s.strip.presence if params.key?(:phone)
+      h[:phone] = params[:telefone].to_s.strip.presence if params.key?(:telefone)
+      h[:cpf] = params[:cpf] if params.key?(:cpf)
+      h[:observacoes] = params[:observacoes].to_s.strip.presence if params.key?(:observacoes)
+      h
+    end
 
     # Busca por nome, e-mail, telefone ou CPF (telefone e CPF comparados só pelos dígitos).
     def buscar(rel, q)
@@ -104,7 +208,14 @@ module Admin
         pagamentos: a.payments.order(pago_em: :desc).map(&:view),
         total_pago: a.payments.sum(:valor_centavos) / 100.0,
         cancelamentos: a.cancellations.order(created_at: :desc).map { |c| { em: c.created_at, nota: c.nps_score, motivo: c.reason, comentario: c.comment, desfeito_em: c.reverted_at } },
-        perfis: a.child_profiles.order(:created_at).map { |p| { id: p.id, nome: p.name, avatar: p.avatar, nascimento: p.birth_date, ano: p.birth_year, lidos: p.reading_entries.where(status: "lido").count } },
+        perfis: a.child_profiles.order(:created_at).map { |p| uso_crianca(a, p) },
+        uso: { logins: a.sessions.count, aparelhos_ativos: a.sessions.where(revoked_at: nil).where("expires_at > ?", Time.current).count,
+               noites: a.reading_nights.count, ultima_noite: a.reading_nights.maximum(:noite),
+               lidos: ReadingEntry.where(child_profile_id: a.child_profile_ids, status: "lido").count,
+               quizzes: QuizAttempt.where(child_profile_id: a.child_profile_ids).count },
+        google: a.google_sub.present?, observacoes: a.observacoes,
+        cadastro_completo: [a.name, a.phone, a.terms_accepted_at].all?(&:present?) && a.child_profiles.any?,
+        contatos: a.contatos.includes(:autor).map { |c| { id: c.id, em: c.created_at, canal: c.canal, texto: c.texto, por: c.autor&.name.presence || c.autor&.email } },
         pdfs_baixados: a.downloads.count,
         planos: Plan.order(:meses).map { |p| { slug: p.slug, nome: p.nome, preco: p.preco, meses: p.meses } } }
     end

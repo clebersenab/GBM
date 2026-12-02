@@ -1,0 +1,89 @@
+require "test_helper"
+
+class FluxoEditorialTest < ActionDispatch::IntegrationTest
+  def entrar(email, **funcoes)
+    a = login(email)
+    a.update!(**funcoes)
+    [a, auth]
+  end
+
+  def paginas(n = 12, texto: "Era uma vez uma menina que lia com o pai.") = Array.new(n) { { texto: texto, pergunta: "O que você faria?" } }
+
+  test "história nova percorre proposta, escrita, ilustração, aprovação e publicação" do
+    _, adm = entrar("adm@x.com", admin: true)
+    esc, h_esc = entrar("esc@x.com", escritor: true)
+    _, h_ilu = entrar("ilu@x.com", ilustrador: true)
+    assert esc.reload.editor?, "escritor entra na equipe"
+
+    post "/admin/edicoes", params: { titulo: "O Farol", obra_mae: { titulo: "Ao Farol", autor: "Virginia Woolf", tipo: "livro" }, valores: ["coragem"] }, headers: adm, as: :json
+    assert_response :created
+    id = response.parsed_body["id"]
+    patch "/admin/edicoes/#{id}", params: { ia: { paginas: Array.new(12) { { texto: "rascunho", prompt: "a lighthouse" } } } }, headers: adm, as: :json
+    post "/admin/edicoes/#{id}/acao", params: { acao: "enviar" }, headers: adm, as: :json
+    assert_equal "escrita", response.parsed_body["etapa"]
+    assert_equal 12, response.parsed_body["paginas"].size
+
+    patch "/admin/edicoes/#{id}", params: { paginas: paginas }, headers: h_esc, as: :json
+    assert_response :forbidden, "precisa pegar antes"
+    post "/admin/edicoes/#{id}/acao", params: { acao: "pegar" }, headers: h_esc, as: :json
+    assert_response :ok
+    patch "/admin/edicoes/#{id}", params: { paginas: paginas(12, texto: "Ela foi pra praia.") }, headers: h_esc, as: :json
+    post "/admin/edicoes/#{id}/acao", params: { acao: "enviar" }, headers: h_esc, as: :json
+    assert_response :unprocessable_entity
+    assert_match "pra", response.parsed_body["error"]
+    patch "/admin/edicoes/#{id}", params: { paginas: paginas }, headers: h_esc, as: :json
+    post "/admin/edicoes/#{id}/acao", params: { acao: "enviar" }, headers: h_esc, as: :json
+    assert_equal "ilustracao", response.parsed_body["etapa"]
+
+    img = StoredImage.create!(content_type: "image/webp", data: "x", byte_size: 1)
+    post "/admin/edicoes/#{id}/acao", params: { acao: "pegar" }, headers: h_ilu, as: :json
+    patch "/admin/edicoes/#{id}", params: { capa_image_id: img.id, paginas: Array.new(12) { { image_id: img.id, texto: "trocado" } } }, headers: h_ilu, as: :json
+    assert_response :ok
+    assert_equal "Era uma vez uma menina que lia com o pai.", response.parsed_body["paginas"][0]["texto"], "ilustrador não mexe no texto"
+    post "/admin/edicoes/#{id}/acao", params: { acao: "enviar" }, headers: h_ilu, as: :json
+    assert_equal "aprovacao", response.parsed_body["etapa"]
+
+    post "/admin/edicoes/#{id}/acao", params: { acao: "publicar" }, headers: adm, as: :json
+    assert_response :unprocessable_entity
+    quiz = Array.new(5) { { pergunta: "Quem?", opcoes: %w[a b c], certa: 0 } }
+    patch "/admin/edicoes/#{id}", params: { sinopse: "Uma menina e um farol.", quiz: quiz, vocabulario: [{ palavra: "farol", significado: "torre com luz" }] }, headers: adm, as: :json
+    post "/admin/edicoes/#{id}/acao", params: { acao: "publicar" }, headers: adm, as: :json
+    assert_response :ok
+    t = Title.find(response.parsed_body["title_id"])
+    assert t.published?
+    assert_equal 12, t.pages.count
+    assert_equal img.id, t.cover_image_id
+  end
+
+  test "versão nova de história publicada não muda o que está no ar até publicar" do
+    _, adm = entrar("adm@x.com", admin: true)
+    t = title("moby")
+    t.pages.create!(position: 1, text: "Texto antigo")
+    post "/admin/edicoes", params: { title_id: t.id }, headers: adm, as: :json
+    id = response.parsed_body["id"]
+    assert_equal "Texto antigo", response.parsed_body["paginas"][0]["texto"]
+    patch "/admin/edicoes/#{id}", params: { paginas: [{ texto: "Texto novo" }] }, headers: adm, as: :json
+    assert_equal "Texto antigo", t.pages.reload.first.text
+    post "/admin/edicoes", params: { title_id: t.id }, headers: adm, as: :json
+    assert_response :forbidden, "uma edição aberta por história"
+  end
+
+  test "ilustrador pode devolver para a escrita com nota; pai não vê nada" do
+    _, adm = entrar("adm@x.com", admin: true)
+    _, h_ilu = entrar("ilu@x.com", ilustrador: true)
+    post "/admin/edicoes", params: { titulo: "Teste" }, headers: adm, as: :json
+    e = Edicao.find(response.parsed_body["id"])
+    e.update!(etapa: "ilustracao", paginas: [{ "texto" => "a" }])
+    post "/admin/edicoes/#{e.id}/acao", params: { acao: "pegar" }, headers: h_ilu, as: :json
+    post "/admin/edicoes/#{e.id}/acao", params: { acao: "devolver", para: "escrita" }, headers: h_ilu, as: :json
+    assert_response :unprocessable_entity
+    post "/admin/edicoes/#{e.id}/acao", params: { acao: "devolver", para: "escrita", nota: "a página 1 não diz onde estão" }, headers: h_ilu, as: :json
+    assert_equal "escrita", response.parsed_body["etapa"]
+    assert_equal "a página 1 não diz onde estão", response.parsed_body["devolucao"]
+    get "/admin/edicoes/#{e.id}/preview", headers: h_ilu
+    assert_response :ok
+    login("pai@x.com")
+    get "/admin/edicoes", headers: auth
+    assert_response :forbidden
+  end
+end

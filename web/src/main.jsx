@@ -31,6 +31,8 @@ const Painel = lazy(() => import('./pages/admin/Painel'))
 const Pais = lazy(() => import('./pages/admin/Pais'))
 const Pai = lazy(() => import('./pages/admin/Pai'))
 const Planos = lazy(() => import('./pages/admin/Planos'))
+const Fluxo = lazy(() => import('./pages/admin/Fluxo'))
+const Edicao = lazy(() => import('./pages/admin/Edicao'))
 const carregando = <Carregando tela texto="Carregando…" />
 
 // Só entra quem está logado; sem perfil escolhido vai para "Quem vai ler hoje?".
@@ -100,6 +102,8 @@ createRoot(document.getElementById('root')).render(
             <Route path="historias" element={<Suspense fallback={carregando}><Historias /></Suspense>} />
             <Route path="historia/:id" element={<Suspense fallback={carregando}><Historia /></Suspense>} />
             <Route path="equipe" element={<Suspense fallback={carregando}><Editores /></Suspense>} />
+            <Route path="fluxo" element={<Suspense fallback={carregando}><Fluxo /></Suspense>} />
+            <Route path="edicao/:id" element={<Suspense fallback={carregando}><Edicao /></Suspense>} />
           </Route>
           <Route path="/admin/editores" element={<Navigate to="/admin/equipe" replace />} />
           <Route path="/cultivar" element={<Navigate to="/inicio" replace />} />

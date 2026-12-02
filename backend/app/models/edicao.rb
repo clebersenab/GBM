@@ -1,0 +1,120 @@
+# Uma versão de uma história passando pelo fluxo editorial:
+#   proposta (admin: obra semente, valores, jornadas; a IA pode preencher um rascunho)
+#   -> escrita (escritor reescreve o texto de cada página)
+#   -> ilustracao (ilustrador anexa a imagem de cada página e a capa)
+#   -> aprovacao (admin confere a prévia, o quiz e o glossário)
+#   -> publicada (o conteúdo é copiado para o título; até lá, a versão no ar não muda)
+# Escritor e ilustrador podem ser indicados na proposta ou pegar a história na fila.
+class Edicao < ApplicationRecord
+  ETAPAS = %w[proposta escrita ilustracao aprovacao publicada cancelada].freeze
+  ABERTAS = %w[proposta escrita ilustracao aprovacao].freeze
+  TEXTO_MAX = 400
+  PERGUNTA_MAX = 100
+  PAGINAS_MIN = 12
+  PAGINAS_MAX = 18
+  PROIBIDAS = /\b(pra|pro|pras|pros|num|numa|nuns|numas)\b/i
+
+  belongs_to :title
+  belongs_to :escritor, class_name: "Account", optional: true
+  belongs_to :ilustrador, class_name: "Account", optional: true
+  belongs_to :capa_image, class_name: "StoredImage", optional: true
+
+  scope :abertas, -> { where(etapa: ABERTAS) }
+
+  validates :titulo, presence: true
+  validates :etapa, inclusion: { in: ETAPAS }
+
+  before_save { self.etapa_desde = Time.current if etapa_changed? || etapa_desde.nil? }
+
+  def responsavel
+    case etapa
+    when "escrita" then escritor
+    when "ilustracao" then ilustrador
+    end
+  end
+
+  def registrar(quem, acao, nota = nil)
+    self.historico = historico + [{ "em" => Time.current.iso8601, "quem" => quem&.name.presence || quem&.email, "acao" => acao, "nota" => nota.presence }.compact]
+  end
+
+  # Problemas do texto: os que impedem seguir (erros) e os que só merecem atenção (avisos).
+  def problemas_texto
+    erros = []
+    erros << "pelo menos #{PAGINAS_MIN} páginas (agora são #{paginas.size})" if paginas.size < PAGINAS_MIN
+    erros << "no máximo #{PAGINAS_MAX} páginas (agora são #{paginas.size})" if paginas.size > PAGINAS_MAX
+    paginas.each_with_index do |p, i|
+      n = i + 1
+      texto = p["texto"].to_s
+      erros << "texto da página #{n}" if texto.strip.empty?
+      erros << "página #{n} passa de #{TEXTO_MAX} caracteres" if texto.length > TEXTO_MAX
+      erros << "pergunta da página #{n} passa de #{PERGUNTA_MAX} caracteres" if p["pergunta"].to_s.length > PERGUNTA_MAX
+      erros << "página #{n} usa \"#{texto[PROIBIDAS]}\"" if texto.match?(PROIBIDAS)
+      erros << "pergunta da página #{n} usa \"#{p['pergunta'][PROIBIDAS]}\"" if p["pergunta"].to_s.match?(PROIBIDAS)
+    end
+    erros
+  end
+
+  def problemas_imagens
+    m = []
+    m << "capa" unless capa_image_id
+    paginas.each_with_index { |p, i| m << "imagem da página #{i + 1}" unless p["image_id"] }
+    m
+  end
+
+  def problemas_publicar
+    m = problemas_texto + problemas_imagens
+    m << "sinopse" if sinopse.blank?
+    m << "quiz com 5 perguntas" if quiz.size < 5
+    m << "glossário (palavras novas)" if vocabulario.empty?
+    m
+  end
+
+  # Copia a edição para o título. A versão no ar só muda aqui.
+  def publicar!
+    imgs = StoredImage.where(id: paginas.map { |p| p["image_id"] }.compact).index_by(&:id)
+    transaction do
+      title.assign_attributes(title: titulo, sinopse: sinopse, obra_mae: obra_mae, valores: valores, caminhos: caminhos,
+                              quiz: quiz, vocabulario: vocabulario, cover_image_id: capa_image_id, status: "publicado", em_breve: false)
+      title.published_at ||= Time.current
+      title.save!
+      title.pages.delete_all
+      paginas.each_with_index do |p, i|
+        title.pages.create!(position: i + 1, image: imgs[p["image_id"].to_i], text: p["texto"].to_s.strip, parent_question: p["pergunta"].to_s.strip.presence)
+      end
+      update!(etapa: "publicada", publicada_em: Time.current)
+    end
+  end
+
+  # Nova edição a partir do que está no título (história publicada ou só cadastrada).
+  def self.a_partir_de(title)
+    new(title: title, titulo: title.title, sinopse: title.sinopse, obra_mae: title.obra_mae || {}, valores: title.valores || [],
+        caminhos: title.caminhos || [], quiz: title.quiz || [], vocabulario: title.vocabulario || [], capa_image_id: title.cover_image_id,
+        paginas: title.pages.map { |p| { "texto" => p.text.to_s, "pergunta" => p.parent_question.to_s, "image_id" => p.image_id }.compact })
+  end
+
+  def view(base, completo: false)
+    v = { id: id, title_id: title_id, slug: title.slug, titulo: titulo, etapa: etapa, etapa_desde: etapa_desde, publicada: title.published?,
+          obra_mae: obra_mae, valores: valores, caminhos: caminhos, devolucao: devolucao,
+          escritor: escritor && pessoa(escritor), ilustrador: ilustrador && pessoa(ilustrador),
+          capa: capa_image&.url(base) || title.capa_url(base), paginas_total: paginas.size, updated_at: updated_at }
+    return v unless completo
+    urls = StoredImage.where(id: paginas.map { |p| p["image_id"] }.compact).index_by(&:id)
+    v.merge(
+      sinopse: sinopse, briefing: briefing, ia: ia, quiz: quiz, vocabulario: vocabulario, historico: historico, capa_image_id: capa_image_id,
+      paginas: paginas.map { |p| p.merge("image_url" => (img = urls[p["image_id"].to_i]) && img.url(base)) },
+      limites: { texto: TEXTO_MAX, pergunta: PERGUNTA_MAX, paginas_min: PAGINAS_MIN, paginas_max: PAGINAS_MAX },
+      problemas: { texto: problemas_texto, imagens: problemas_imagens, publicar: problemas_publicar }
+    )
+  end
+
+  def reader_view(base)
+    urls = StoredImage.where(id: paginas.map { |p| p["image_id"] }.compact).index_by(&:id)
+    { slug: title.slug, titulo: titulo, capa: capa_image&.url(base) || title.capa_url(base), amostra: true,
+      paginas: paginas.map { |p| { imagem: (img = urls[p["image_id"].to_i]) && img.url(base), texto: p["texto"], pergunta: p["pergunta"].presence } }.presence,
+      vocabulario: vocabulario, quiz: quiz, quando_crescer: obra_mae.presence }
+  end
+
+  private
+
+  def pessoa(a) = { id: a.id, nome: a.name.presence || a.email, email: a.email }
+end

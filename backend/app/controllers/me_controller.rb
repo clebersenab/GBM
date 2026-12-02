@@ -6,7 +6,7 @@ class MeController < ApplicationController
       name: account.name,
       phone: account.phone,
       marketing_opt_in: account.marketing_opt_in,
-      admin: account.admin?, editor: account.editor?,
+      admin: account.admin?, editor: account.editor?, escritor: account.escritor?, ilustrador: account.ilustrador?,
       profiles: account.child_profiles.order(:created_at).map(&:view),
       access: account.access_summary,
       theme: account.theme || "dark"

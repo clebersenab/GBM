@@ -5,12 +5,17 @@ import { api } from '../../api'
 import { useSession } from '../../session'
 import { Carregando, Icon } from '../../ds'
 import { STATUS, StatusChip } from './comum'
+import { nomeEtapa } from './Fluxo'
 
 const ABAS = [['', 'Todas'], ...Object.entries(STATUS).map(([k, v]) => [k, v.label])]
 
 export default function Historias() {
   const { me } = useSession()
   const nav = useNavigate()
+  // Abre uma edição no fluxo; uma história publicada continua no ar até a versão nova ser publicada.
+  async function levar(t) {
+    try { const e = await api('/admin/edicoes', { method: 'POST', body: { title_id: t.db_id } }); nav(`/admin/edicao/${e.id}`) } catch (x) { window.alert(x.message) }
+  }
   const [dados, setDados] = useState(null)
   const [erro, setErro] = useState(null)
   const [aba, setAba] = useState(me.admin ? '' : 'em_edicao')
@@ -60,15 +65,16 @@ export default function Historias() {
       <ul className="ad-lista">
         {itens.map((t) => (
           <li key={t.db_id}>
-            <button onClick={() => nav(`/admin/historia/${t.db_id}`)}>
+            <button onClick={() => nav(t.fluxo ? `/admin/edicao/${t.fluxo.id}` : `/admin/historia/${t.db_id}`)}>
               {t.capa ? <img src={/^https?:/.test(t.capa) ? t.capa : '/' + t.capa} alt="" loading="lazy" /> : <span className="ad-semcapa"><Icon name="book" /></span>}
               <span className="ad-li-main">
                 <b>{t.titulo}</b>
                 <small>{t.em_breve && t.status !== 'publicado' ? 'Em breve no catálogo · ' : ''}{t.pages} {t.pages === 1 ? 'página' : 'páginas'}{t.editor && ` · ${t.editor}`}{t.review_note && t.status === 'em_edicao' && ' · devolvida com observação'}</small>
               </span>
-              <StatusChip s={t.status} />
+              {t.fluxo ? <span className="ad-status t-purple">No fluxo: {nomeEtapa(t.fluxo.etapa)}</span> : <StatusChip s={t.status} />}
               <small className="ad-li-data">{new Date(t.updated_at).toLocaleDateString('pt-BR')}</small>
             </button>
+            {me.admin && !t.fluxo && <button className="tlink sm fx-levar" onClick={() => levar(t)}>{t.status === 'publicado' ? 'Nova versão no fluxo' : 'Levar ao fluxo'}</button>}
           </li>
         ))}
       </ul>

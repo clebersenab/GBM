@@ -1,0 +1,189 @@
+# Fluxo editorial (veja Edicao).
+#   admin: propõe, preenche o rascunho da IA, indica pessoas, envia, devolve, publica e cancela
+#   escritor: pega histórias da fila de escrita, reescreve o texto e envia para ilustração
+#   ilustrador: pega da fila de ilustração, anexa imagens e capa e envia para aprovação
+#   toda a equipe vê todas as edições e a prévia
+module Admin
+  class EdicoesController < ApplicationController
+    wrap_parameters false
+    before_action :require_staff
+    before_action :load_edicao, except: %i[index create]
+
+    # GET /admin/edicoes?etapa=&minhas=1&q=
+    def index
+      rows = Edicao.includes(:title, :escritor, :ilustrador, :capa_image)
+      rows = params[:etapa].present? ? rows.where(etapa: params[:etapa]) : rows.abertas
+      rows = rows.where("edicoes.escritor_id = :me OR edicoes.ilustrador_id = :me", me: current_account.id) if params[:minhas] == "1"
+      rows = rows.where("edicoes.titulo ILIKE ?", "%#{Edicao.sanitize_sql_like(params[:q].to_s.strip)}%") if params[:q].present?
+      rows = rows.order(updated_at: :desc).limit(200)
+      render json: {
+        contagem: Edicao.abertas.group(:etapa).count,
+        publicadas_recentes: Edicao.where(etapa: "publicada").order(publicada_em: :desc).limit(5).includes(:title).map { |e| { id: e.id, titulo: e.titulo, publicada_em: e.publicada_em } },
+        items: rows.map { |e| e.view(request.base_url) }
+      }
+    end
+
+    def show = render(json: @e.view(request.base_url, completo: true))
+
+    # POST /admin/edicoes { titulo, obra_mae, valores, caminhos, briefing, escritor_id, ilustrador_id }  -> história nova
+    # POST /admin/edicoes { title_id }                                                                   -> nova versão de uma que já existe
+    def create
+      return forbid unless admin?
+      e = if params[:title_id].present?
+        t = Title.find(params[:title_id])
+        return forbid("esta história já está no fluxo") if Edicao.abertas.exists?(title: t)
+        Edicao.a_partir_de(t)
+      else
+        nome = params.require(:titulo).to_s.strip
+        slug = nome.parameterize
+        slug = "#{slug}-#{SecureRandom.hex(2)}" if Title.exists?(slug: slug)
+        Edicao.new(title: Title.create!(title: nome, slug: slug, pdf_path: "#{slug}.pdf", status: "rascunho"), titulo: nome)
+      end
+      atribuir_proposta(e)
+      e.registrar(current_account, "propôs")
+      e.save!
+      render json: e.view(request.base_url, completo: true), status: :created
+    end
+
+    # PATCH /admin/edicoes/:id -> cada perfil só altera a sua parte, na sua etapa
+    def update
+      if admin?
+        atribuir_proposta(e = @e)
+        @e.sinopse = params[:sinopse].to_s.strip.presence if params.key?(:sinopse)
+        @e.ia = params[:ia].respond_to?(:to_unsafe_h) ? params[:ia].to_unsafe_h : {} if params.key?(:ia)
+        @e.quiz = Array(params[:quiz]).map { |q| q.respond_to?(:to_unsafe_h) ? q.to_unsafe_h : q } if params.key?(:quiz)
+        @e.vocabulario = Array(params[:vocabulario]).map { |v| v.permit(:palavra, :significado).to_h } if params.key?(:vocabulario)
+        @e.capa_image_id = params[:capa_image_id].presence if params.key?(:capa_image_id)
+        @e.paginas = limpar_paginas(texto: true, imagem: true) if params.key?(:paginas)
+      elsif escrevendo?
+        @e.paginas = limpar_paginas(texto: true, imagem: false) if params.key?(:paginas)
+      elsif ilustrando?
+        @e.capa_image_id = params[:capa_image_id].presence if params.key?(:capa_image_id)
+        @e.paginas = limpar_paginas(texto: false, imagem: true) if params.key?(:paginas)
+      else
+        return forbid("esta história não está com você nesta etapa")
+      end
+      validar_quiz!
+      @e.save!
+      render json: @e.view(request.base_url, completo: true)
+    rescue ArgumentError => err
+      render json: { error: err.message }, status: :unprocessable_entity
+    end
+
+    # POST /admin/edicoes/:id/acao { acao, nota?, para? }
+    #   enviar  -> próxima etapa (com as conferências da etapa)
+    #   pegar   -> quem tem a função assume a história na fila
+    #   soltar  -> devolve para a fila
+    #   devolver { para: escrita|ilustracao, nota } -> admin (ou ilustrador, para a escrita)
+    #   publicar, cancelar -> admin
+    def acao
+      a = params.require(:acao)
+      nota = params[:nota].to_s.strip
+      case a
+      when "pegar"
+        if @e.etapa == "escrita" && current_account.escritor? && @e.escritor_id.nil? then @e.escritor = current_account
+        elsif @e.etapa == "ilustracao" && current_account.ilustrador? && @e.ilustrador_id.nil? then @e.ilustrador = current_account
+        else return forbid("não dá para pegar esta história")
+        end
+        @e.registrar(current_account, "pegou a #{nome_etapa(@e.etapa)}")
+      when "soltar"
+        if escrevendo? then @e.escritor = nil
+        elsif ilustrando? then @e.ilustrador = nil
+        else return forbid("esta história não está com você")
+        end
+        @e.registrar(current_account, "devolveu para a fila de #{nome_etapa(@e.etapa)}", nota)
+      when "enviar"
+        proxima, faltas = case @e.etapa
+                          when "proposta" then admin? ? ["escrita", []] : nil
+                          when "escrita" then (admin? || escrevendo?) ? ["ilustracao", @e.problemas_texto] : nil
+                          when "ilustracao" then (admin? || ilustrando?) ? ["aprovacao", @e.problemas_imagens] : nil
+                          end
+        return forbid("você não pode enviar esta história agora") unless proxima
+        return falta(faltas) if faltas.any?
+        if proxima == "escrita" && @e.paginas.empty? && @e.ia["paginas"].is_a?(Array)
+          @e.paginas = @e.ia["paginas"].map { {} }
+        end
+        @e.etapa = proxima
+        @e.devolucao = nil
+        @e.registrar(current_account, "enviou para #{nome_etapa(proxima)}", nota)
+      when "devolver"
+        para = params[:para].to_s
+        ok = (admin? && %w[escrita ilustracao].include?(para) && Edicao::ETAPAS.index(para) < Edicao::ETAPAS.index(@e.etapa)) ||
+             (ilustrando? && para == "escrita")
+        return forbid("não dá para devolver para essa etapa") unless ok
+        return render(json: { error: "Escreva o que precisa mudar." }, status: :unprocessable_entity) if nota.blank?
+        @e.etapa = para
+        @e.devolucao = nota
+        @e.registrar(current_account, "devolveu para #{nome_etapa(para)}", nota)
+      when "publicar"
+        return forbid unless admin? && @e.etapa == "aprovacao"
+        return falta(@e.problemas_publicar) if @e.problemas_publicar.any?
+        @e.registrar(current_account, "publicou")
+        @e.publicar!
+      when "cancelar"
+        return forbid unless admin? && Edicao::ABERTAS.include?(@e.etapa)
+        @e.etapa = "cancelada"
+        @e.registrar(current_account, "cancelou", nota)
+      else
+        return forbid("ação desconhecida")
+      end
+      @e.save!
+      render json: @e.reload.view(request.base_url, completo: true)
+    end
+
+    # GET /admin/edicoes/:id/preview -> no formato do leitor
+    def preview = render(json: @e.reader_view(request.base_url))
+
+    private
+
+    def admin? = current_account.admin?
+    def escrevendo? = @e.etapa == "escrita" && @e.escritor_id == current_account.id
+    def ilustrando? = @e.etapa == "ilustracao" && @e.ilustrador_id == current_account.id
+    def forbid(msg = "acesso restrito") = render(json: { error: msg }, status: :forbidden)
+    def nome_etapa(e) = { "proposta" => "proposta", "escrita" => "escrita", "ilustracao" => "ilustração", "aprovacao" => "aprovação" }[e] || e
+
+    def falta(lista)
+      render json: { error: "Falta: #{lista.to_sentence(words_connector: '; ', two_words_connector: ' e ', last_word_connector: ' e ')}", missing: lista }, status: :unprocessable_entity
+    end
+
+    def load_edicao
+      @e = Edicao.find(params[:id])
+    end
+
+    def atribuir_proposta(e)
+      e.titulo = params[:titulo].to_s.strip if params.key?(:titulo) && params[:titulo].present?
+      e.briefing = params[:briefing].to_s.strip.presence if params.key?(:briefing)
+      if params.key?(:obra_mae)
+        o = params[:obra_mae].respond_to?(:permit) ? params[:obra_mae].permit(:titulo, :autor, :tipo, :idade).to_h : {}
+        e.obra_mae = o.transform_values { |v| v.to_s.strip }.reject { |_, v| v.blank? }
+      end
+      %i[valores caminhos].each { |k| e[k] = Array(params[k]).map(&:to_s).map(&:strip).reject(&:blank?).uniq if params.key?(k) }
+      e.escritor = params[:escritor_id].presence && Account.find_by(id: params[:escritor_id], escritor: true) if params.key?(:escritor_id)
+      e.ilustrador = params[:ilustrador_id].presence && Account.find_by(id: params[:ilustrador_id], ilustrador: true) if params.key?(:ilustrador_id)
+    end
+
+    # O escritor só mexe em texto e pergunta (e pode criar, tirar e mudar páginas de lugar);
+    # o ilustrador só troca a imagem de páginas que já existem.
+    def limpar_paginas(texto:, imagem:)
+      novas = Array(params[:paginas]).map { |p| p.respond_to?(:permit) ? p.permit(:texto, :pergunta, :image_id, :ref).to_h : {} }
+      if !texto
+        raise ArgumentError, "o número de páginas só muda na escrita" if novas.size != @e.paginas.size
+        return @e.paginas.each_with_index.map { |p, i| p.merge("image_id" => novas[i]["image_id"].presence&.to_i).compact }
+      end
+      atuais = @e.paginas
+      novas.map do |p|
+        # "ref" = posição da página antes da edição, para a imagem acompanhar a página quando ela muda de lugar
+        antes = p["ref"].to_s.match?(/\A\d+\z/) ? atuais[p["ref"].to_i] : nil
+        img = imagem ? p["image_id"].presence&.to_i : antes&.dig("image_id")
+        { "texto" => p["texto"].to_s, "pergunta" => p["pergunta"].to_s, "image_id" => img }.compact
+      end
+    end
+
+    def validar_quiz!
+      tmp = Title.new(quiz: @e.quiz, vocabulario: @e.vocabulario)
+      tmp.valid?
+      erros = tmp.errors[:quiz] + tmp.errors[:vocabulario]
+      raise ArgumentError, erros.first if erros.any?
+    end
+  end
+end

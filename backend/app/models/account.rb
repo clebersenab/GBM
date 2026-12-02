@@ -9,6 +9,7 @@ class Account < ApplicationRecord
   has_many :cancellations, dependent: :destroy
   has_many :downloads, dependent: :destroy
   has_many :payments, dependent: :destroy
+  has_many :contatos, -> { order(created_at: :desc) }, dependent: :destroy
   has_many :owned_titles, through: :downloads, source: :title
 
   MAX_PROFILES = 5
@@ -22,6 +23,9 @@ class Account < ApplicationRecord
   validate :release_period, if: -> { access_status == "liberado" }
 
   scope :pais, -> { where(admin: false, editor: false) }
+
+  # Escritor e ilustrador fazem parte da equipe (editor = acesso à administração das histórias).
+  before_save { self.editor = escritor || ilustrador if will_save_change_to_escritor? || will_save_change_to_ilustrador? }
 
   normalizes :email, with: ->(e) { e.to_s.strip.downcase }
   normalizes :cpf, with: ->(c) { c.to_s.gsub(/\D/, "").presence }

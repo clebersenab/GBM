@@ -1,6 +1,6 @@
 // Peças compartilhadas da administração.
 import { useRef, useState } from 'react'
-import { NavLink, Outlet, Link, Navigate } from 'react-router-dom'
+import { NavLink, Outlet, Link, Navigate, useLocation } from 'react-router-dom'
 import { upload } from '../../api'
 import { useSession } from '../../session'
 import { Icon } from '../../ds'
@@ -25,13 +25,18 @@ const MENU = [
     { to: '/admin/equipe', label: 'Gestão' },
   ] },
   { to: '/admin/planos', icon: 'card', label: 'Planos', admin: true },
-  { to: '/admin/historias', icon: 'book', label: 'Histórias' },
+  { to: '/admin/fluxo', icon: 'edit', label: 'Fluxo editorial' },
+  { to: '/admin/historias', icon: 'book', label: 'Histórias', admin: true },
 ]
 
 export function AdminLayout() {
   const { me } = useSession()
   const [recolhido, setRecolhido] = useState(() => { try { return localStorage.getItem('gbm-admin-menu') === 'recolhido' } catch { return false } })
   const [gaveta, setGaveta] = useState(false)
+  const { pathname } = useLocation()
+  // Grupos (ex.: Usuários) começam fechados e abrem ao clicar; abrem sozinhos quando a tela atual está dentro deles.
+  const [abertos, setAbertos] = useState({})
+  const grupoAberto = (m) => abertos[m.grupo] ?? m.itens.some((i) => pathname.startsWith(i.to))
   if (!me.admin && !me.editor) return <Navigate to="/inicio" replace />
   const alternar = () => setRecolhido((r) => { try { localStorage.setItem('gbm-admin-menu', r ? 'fixo' : 'recolhido') } catch { /* sem storage */ } return !r })
   const itens = MENU.filter((m) => me.admin || !m.admin)
@@ -46,9 +51,11 @@ export function AdminLayout() {
         </div>
         <nav onClick={(e) => e.target.closest('a') && setGaveta(false)}>
           {itens.map((m) => m.grupo ? (
-            <div key={m.grupo} className="ad-grupo">
-              <span className="ad-grupo-t" title={m.grupo}><Icon name={m.icon} size={20} /><b>{m.grupo}</b></span>
-              {m.itens.map((i) => <NavLink key={i.to} to={i.to} className="sub" title={i.label}><i aria-hidden="true">{i.label[0]}</i><b>{i.label}</b></NavLink>)}
+            <div key={m.grupo} className={`ad-grupo${grupoAberto(m) ? ' aberto' : ''}`}>
+              <button type="button" className="ad-grupo-t" title={m.grupo} aria-expanded={grupoAberto(m)} onClick={() => setAbertos((a) => ({ ...a, [m.grupo]: !grupoAberto(m) }))}>
+                <Icon name={m.icon} size={20} /><b>{m.grupo}</b><Icon name="chev" size={16} className="ad-grupo-seta" />
+              </button>
+              {grupoAberto(m) && m.itens.map((i) => <NavLink key={i.to} to={i.to} className="sub" title={i.label}><i aria-hidden="true">{i.label[0]}</i><b>{i.label}</b></NavLink>)}
             </div>
           ) : (
             <NavLink key={m.to} to={m.to} title={m.label}><Icon name={m.icon} size={20} /><b>{m.label}</b></NavLink>
@@ -64,7 +71,7 @@ export function AdminLayout() {
           <button className="ad-hamb" onClick={() => setGaveta(true)} aria-label="Abrir o menu"><Icon name="menu" size={22} /></button>
           <span className="ad-sp" />
           <ThemeToggle />
-          <span className="ad-quem"><b>{me.name || me.email}</b><small>{me.admin ? 'Administrador' : 'Editor'}</small></span>
+          <span className="ad-quem"><b>{me.name || me.email}</b><small>{me.admin ? 'Administrador' : [me.escritor && 'Escritor', me.ilustrador && 'Ilustrador'].filter(Boolean).join(' e ') || 'Editor'}</small></span>
         </header>
         <main className="ad-main"><Outlet /></main>
       </div>
@@ -75,7 +82,7 @@ export function AdminLayout() {
 // Início da administração: o painel para quem administra; as histórias para quem edita.
 export function AdminInicio() {
   const { me } = useSession()
-  return <Navigate to={me.admin ? '/admin/painel' : '/admin/historias'} replace />
+  return <Navigate to={me.admin ? '/admin/painel' : '/admin/fluxo'} replace />
 }
 
 // Escolher uma imagem, preparar e enviar. Devolve { id, url }.
@@ -121,5 +128,22 @@ export function Escolha({ opcoes, valor, onChange, disabled, cor = '' }) {
         )
       })}
     </div>
+  )
+}
+
+// Senha inicial para contas criadas pelo admin: digitar ou gerar uma fácil de ditar.
+export function gerarSenha() {
+  const pal = ['lua', 'sol', 'mar', 'rio', 'pao', 'flor', 'nuvem', 'livro', 'barco', 'trem', 'casa', 'ponte']
+  const r = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n
+  return `${pal[r(pal.length)]}-${pal[r(pal.length)]}-${100 + r(900)}`
+}
+export function SenhaInicial({ valor, onChange, obrigatoria = true, rotulo = 'Senha inicial' }) {
+  return (
+    <label className="ad-campo"><span>{rotulo} <small>{obrigatoria ? 'mínimo 8 caracteres; passe para a pessoa' : 'deixe vazio para manter'}</small></span>
+      <span className="ad-senha">
+        <input value={valor} onChange={(e) => onChange(e.target.value)} minLength={8} required={obrigatoria} autoComplete="new-password" />
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange(gerarSenha())}>Gerar</button>
+      </span>
+    </label>
   )
 }
