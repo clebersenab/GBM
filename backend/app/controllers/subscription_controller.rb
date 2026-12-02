@@ -1,7 +1,6 @@
 # Gerenciar assinatura. Sem gateway ainda: "próxima cobrança" é o fim do período vigente.
 # Cancelar = não renovar. O acesso segue até o fim do período; os PDFs baixados continuam da família.
 class SubscriptionController < ApplicationController
-  PRICES = { "mensal" => 19.90 }.freeze
 
   # GET /me/subscription
   def show = render(json: summary)
@@ -42,7 +41,7 @@ class SubscriptionController < ApplicationController
     {
       kind: access[:reason], # liberado | assinatura | sem_acesso | bloqueado
       plan: sub&.plan,
-      price: sub && PRICES[sub.plan],
+      price: sub&.plano&.preco,
       period_end: period_end,
       next_charge_at: (period_end if charges && !a.renewal_canceled?),
       renewal_canceled_at: a.renewal_canceled_at,

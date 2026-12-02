@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_01_000003) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_02_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -31,6 +31,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_01_000003) do
     t.string "theme"
     t.datetime "renewal_canceled_at"
     t.boolean "editor", default: false, null: false
+    t.string "cpf"
+    t.index ["cpf"], name: "index_accounts_on_cpf"
     t.index ["email"], name: "index_accounts_on_email", unique: true
   end
 
@@ -109,6 +111,31 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_01_000003) do
     t.datetime "updated_at", null: false
     t.string "purpose", default: "password_reset", null: false
     t.index ["email", "created_at"], name: "index_login_codes_on_email_and_created_at"
+  end
+
+  create_table "payments", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "plan_slug"
+    t.integer "valor_centavos", null: false
+    t.datetime "pago_em", null: false
+    t.string "origem", default: "admin", null: false
+    t.string "observacao"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_payments_on_account_id"
+    t.index ["pago_em"], name: "index_payments_on_pago_em"
+  end
+
+  create_table "plans", force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "nome", null: false
+    t.integer "meses", default: 1, null: false
+    t.integer "preco_centavos", default: 0, null: false
+    t.boolean "recorrente", default: true, null: false
+    t.boolean "ativo", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_plans_on_slug", unique: true
   end
 
   create_table "profile_signals", force: :cascade do |t|
@@ -249,6 +276,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_01_000003) do
   add_foreign_key "child_profiles", "accounts"
   add_foreign_key "downloads", "accounts"
   add_foreign_key "downloads", "titles"
+  add_foreign_key "payments", "accounts"
   add_foreign_key "profile_signals", "child_profiles"
   add_foreign_key "quiz_attempts", "child_profiles"
   add_foreign_key "quiz_attempts", "titles"

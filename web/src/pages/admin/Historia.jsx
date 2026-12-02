@@ -116,7 +116,7 @@ export default function Historia() {
 
   async function apagar() {
     if (!window.confirm(`Apagar “${h.titulo}”? Isso não pode ser desfeito.`)) return
-    try { await api(`/admin/titles/${id}`, { method: 'DELETE' }); nav('/admin') } catch (err) { setMsg({ ok: false, text: err.message }) }
+    try { await api(`/admin/titles/${id}`, { method: 'DELETE' }); nav('/admin/historias') } catch (err) { setMsg({ ok: false, text: err.message }) }
   }
 
   // Páginas
@@ -150,7 +150,7 @@ export default function Historia() {
 
   return (
     <div className="ad-form">
-      <div className="ad-crumbs"><Link to="/admin"><Icon name="chev" size={16} />Histórias</Link></div>
+      <div className="ad-crumbs"><Link to="/admin/historias"><Icon name="chev" size={16} />Histórias</Link></div>
       <div className="ad-head">
         <div>
           <h1>{nova ? 'Nova história' : h.titulo || 'Sem título'}</h1>

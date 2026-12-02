@@ -1,10 +1,9 @@
 // Lista de histórias por etapa do fluxo. O editor vê só as que estão com ele.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../../api'
 import { useSession } from '../../session'
-import { Icon } from '../../ds'
-import { norm } from '../../catalog'
+import { Carregando, Icon } from '../../ds'
 import { STATUS, StatusChip } from './comum'
 
 const ABAS = [['', 'Todas'], ...Object.entries(STATUS).map(([k, v]) => [k, v.label])]
@@ -16,14 +15,21 @@ export default function Historias() {
   const [erro, setErro] = useState(null)
   const [aba, setAba] = useState(me.admin ? '' : 'em_edicao')
   const [q, setQ] = useState('')
+  const [pagina, setPagina] = useState(1)
 
-  useEffect(() => { api('/admin/titles').then(setDados).catch((e) => setErro(e.message)) }, [])
+  // Busca no servidor, 10 por página: a lista completa demorava a carregar.
+  useEffect(() => {
+    let vivo = true
+    const t = setTimeout(() => {
+      const qs = new URLSearchParams({ pagina, ...(aba ? { status: aba } : {}), ...(q.trim() ? { q: q.trim() } : {}) })
+      api(`/admin/titles?${qs}`).then((r) => vivo && setDados(r)).catch((e) => vivo && setErro(e.message))
+    }, q ? 250 : 0)
+    return () => { vivo = false; clearTimeout(t) }
+  }, [aba, q, pagina])
 
-  const itens = useMemo(() => (dados?.items || [])
-    .filter((t) => !aba || t.status === aba)
-    .filter((t) => !q || norm(t.titulo).includes(norm(q)) || t.slug.includes(norm(q))), [dados, aba, q])
-
+  const itens = dados?.items || []
   const total = Object.values(dados?.counts || {}).reduce((a, b) => a + b, 0)
+  const paginas = dados ? Math.max(1, Math.ceil(dados.total / dados.por_pagina)) : 1
   return (
     <>
       <div className="ad-head">
@@ -39,16 +45,16 @@ export default function Historias() {
       <div className="ad-bar">
         <div className="ad-abas" role="group" aria-label="Filtrar por etapa">
           {ABAS.map(([k, label]) => (
-            <button key={k} aria-pressed={aba === k} onClick={() => setAba(k)}>
+            <button key={k} aria-pressed={aba === k} onClick={() => { setAba(k); setPagina(1) }}>
               {label}<b>{k ? dados?.counts?.[k] || 0 : total}</b>
             </button>
           ))}
         </div>
-        <label className="ad-busca"><Icon name="search" size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por título" /></label>
+        <label className="ad-busca"><Icon name="search" size={18} /><input value={q} onChange={(e) => { setQ(e.target.value); setPagina(1) }} placeholder="Buscar por título" aria-label="Buscar histórias" /></label>
       </div>
 
       {erro && <p className="form-error">{erro}</p>}
-      {!dados && !erro && <p className="muted">Carregando…</p>}
+      {!dados && !erro && <Carregando texto="Buscando as histórias…" />}
       {dados && itens.length === 0 && <p className="muted ad-vazio">Nenhuma história {aba ? `em “${STATUS[aba].label.toLowerCase()}”` : 'ainda'}.</p>}
 
       <ul className="ad-lista">
@@ -66,6 +72,13 @@ export default function Historias() {
           </li>
         ))}
       </ul>
+      {paginas > 1 && (
+        <div className="ad-pag">
+          <button className="btn btn-ghost btn-sm" disabled={pagina <= 1} onClick={() => setPagina(pagina - 1)}>Anterior</button>
+          <span className="muted">Página {pagina} de {paginas}</span>
+          <button className="btn btn-ghost btn-sm" disabled={pagina >= paginas} onClick={() => setPagina(pagina + 1)}>Próxima</button>
+        </div>
+      )}
     </>
   )
 }

@@ -52,6 +52,11 @@ Rails.application.routes.draw do
 
   namespace :admin do
     get "accounts", to: "accounts#index"
+    get "painel", to: "painel#show"
+    resources :planos, only: %i[index create update]
+    resources :pais, only: %i[index show] do
+      member { post :pagamentos, to: "pais#pagamento" }
+    end
     put "accounts/:account_id/subscription", to: "subscriptions#update"
     put "accounts/:account_id/access", to: "access#update"
     post "activation_codes", to: "activation_codes#create"

@@ -1,0 +1,126 @@
+// Painel da administração: receita (hoje, mês, ano, últimos 12 meses), MRR, churn,
+// assinantes e o movimento do mês. Sem gateway, a receita é a soma dos pagamentos registrados.
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api } from '../../api'
+import { Carregando, Icon } from '../../ds'
+
+export const brl = (v) => (v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+const nomeMes = (ym) => { const [y, m] = ym.split('-'); return `${MESES[Number(m) - 1]}/${y.slice(2)}` }
+const MOTIVOS = { preco: 'Preço', poucos_livros: 'Poucos livros', perderam_interesse: 'Perderam o interesse', problema_tecnico: 'Problema técnico', so_testando: 'Só testando', outro: 'Outro', null: 'Sem motivo' }
+
+// Barras de um único indicador (receita), com valor ao passar o mouse ou tocar.
+function Barras({ dados, rotulo, valor, formato = brl }) {
+  const [foco, setFoco] = useState(null)
+  const max = Math.max(...dados.map(valor), 0)
+  const topo = max > 0 ? max * 1.15 : 1
+  const W = 100 / dados.length
+  return (
+    <div className="ad-graf">
+      <div className="ad-graf-area" onMouseLeave={() => setFoco(null)}>
+        {[0.25, 0.5, 0.75, 1].map((f) => <i key={f} className="ad-graf-linha" style={{ bottom: `${f * 100}%` }}><span>{formato(topo * f)}</span></i>)}
+        {dados.map((d, i) => {
+          const v = valor(d)
+          return (
+            <button key={i} type="button" className={`ad-graf-col${foco === i ? ' on' : ''}`} style={{ left: `${i * W}%`, width: `${W}%` }}
+              onMouseEnter={() => setFoco(i)} onFocus={() => setFoco(i)} onClick={() => setFoco(i)}
+              aria-label={`${rotulo(d)}: ${formato(v)}`}>
+              <span style={{ height: `${(v / topo) * 100}%` }} />
+            </button>
+          )
+        })}
+        {foco != null && (
+          <div className="ad-graf-dica" style={{ left: `${Math.min(Math.max((foco + 0.5) * W, 8), 92)}%` }}>
+            <b>{formato(valor(dados[foco]))}</b><small>{rotulo(dados[foco])}</small>
+          </div>
+        )}
+      </div>
+      <div className="ad-graf-eixo">
+        {dados.map((d, i) => <span key={i} style={{ width: `${W}%` }}>{dados.length > 16 && i % 5 !== 0 && i !== dados.length - 1 ? '' : rotulo(d, true)}</span>)}
+      </div>
+    </div>
+  )
+}
+
+function Kpi({ titulo, valor, detalhe, tom = '' }) {
+  return (
+    <div className={`ad-kpi ${tom}`}>
+      <small>{titulo}</small>
+      <b>{valor}</b>
+      {detalhe && <span>{detalhe}</span>}
+    </div>
+  )
+}
+
+export default function Painel() {
+  const hoje = new Date()
+  const [mes, setMes] = useState(`${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`)
+  const [vista, setVista] = useState('dia')
+  const [d, setD] = useState(null)
+  const [erro, setErro] = useState(null)
+
+  useEffect(() => {
+    let vivo = true
+    api(`/admin/painel?mes=${mes}`).then((r) => vivo && setD(r)).catch((e) => vivo && setErro(e.message))
+    return () => { vivo = false }
+  }, [mes])
+
+  if (erro) return <p className="form-error">{erro}</p>
+  if (!d) return <Carregando texto="Montando o painel…" />
+
+  const nm = d.no_mes
+  const motivos = Object.entries(nm.motivos || {})
+  return (
+    <div className="stack ad-painel">
+      <div className="ad-head">
+        <div><h1>Painel</h1><p className="muted">{d.total_pais} {d.total_pais === 1 ? 'família cadastrada' : 'famílias cadastradas'}. A receita soma os pagamentos registrados.</p></div>
+        <label className="ad-mes"><span>Mês</span><input type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} /></label>
+      </div>
+
+      <section className="ad-kpis">
+        <Kpi titulo="Receita de hoje" valor={brl(d.receita.hoje)} tom="t-receita" />
+        <Kpi titulo={`Receita de ${nomeMes(d.mes)}`} valor={brl(d.receita.mes)} tom="t-receita" />
+        <Kpi titulo="Receita no ano" valor={brl(d.receita.ano)} detalhe="acumulado desde janeiro" tom="t-receita" />
+        <Kpi titulo="Últimos 12 meses" valor={brl(d.receita.ultimos_12)} tom="t-receita" />
+        <Kpi titulo="MRR" valor={brl(d.mrr)} detalhe="receita mensal recorrente das assinaturas pagas" tom="t-mrr" />
+        <Kpi titulo="Churn do mês" valor={d.churn == null ? '—' : `${d.churn.toLocaleString('pt-BR')}%`} detalhe={d.base_churn ? `${nm.cancelamentos} de ${d.base_churn} assinantes no início do mês` : 'sem assinantes no início do mês'} tom="t-churn" />
+        <Kpi titulo="Assinantes ativos" valor={d.assinantes.ativos} detalhe={`${d.assinantes.pagos} pagos · ${d.assinantes.por_codigo} por código`} />
+        <Kpi titulo="Acesso liberado" valor={d.assinantes.liberados} detalhe="sem pagamento, por prazo definido" />
+      </section>
+
+      <section className="ad-card">
+        <div className="ad-card-h">
+          <h2>{vista === 'dia' ? `Receita por dia em ${nomeMes(d.mes)}` : 'Receita nos últimos 12 meses'}</h2>
+          <div className="ad-abas">
+            <button aria-pressed={vista === 'dia'} onClick={() => setVista('dia')}>Por dia</button>
+            <button aria-pressed={vista === 'mes'} onClick={() => setVista('mes')}>Por mês</button>
+          </div>
+        </div>
+        {vista === 'dia'
+          ? <Barras dados={d.dias} valor={(x) => x.receita} rotulo={(x, curto) => (curto ? String(x.dia) : `Dia ${x.dia}`)} />
+          : <Barras dados={d.meses} valor={(x) => x.receita} rotulo={(x) => nomeMes(x.mes)} />}
+        <details className="ad-tabela-dados">
+          <summary>Ver em tabela</summary>
+          <table>
+            <thead><tr><th>{vista === 'dia' ? 'Dia' : 'Mês'}</th><th>Receita</th><th>Cadastros</th><th>Novas assinaturas</th><th>Cancelamentos</th></tr></thead>
+            <tbody>{(vista === 'dia' ? d.dias : d.meses).map((x) => (
+              <tr key={x.dia ?? x.mes}><td>{x.dia ?? nomeMes(x.mes)}</td><td>{brl(x.receita)}</td><td>{x.cadastros}</td><td>{x.novas}</td><td>{x.cancelamentos}</td></tr>
+            ))}</tbody>
+          </table>
+        </details>
+      </section>
+
+      <section className="ad-grade4">
+        <div className="ad-card"><h3>Novos cadastros</h3><b className="ad-num">{nm.cadastros}</b><Link className="tlink sm" to="/admin/pais">Ver os pais</Link></div>
+        <div className="ad-card"><h3>Novas assinaturas</h3><b className="ad-num">{nm.novas_assinaturas}</b>
+          <ul className="ad-mini">{Object.entries(d.assinantes.por_plano).map(([p, n]) => <li key={p}><span>{p}</span><b>{n} ativos</b></li>)}</ul></div>
+        <div className="ad-card"><h3>Cancelamentos</h3><b className="ad-num">{nm.cancelamentos}</b>
+          {motivos.length > 0 && <ul className="ad-mini">{motivos.map(([m, n]) => <li key={m}><span>{MOTIVOS[m] || m}</span><b>{n}</b></li>)}</ul>}
+          <small className="muted">{d.assinantes.renovacao_cancelada} com renovação cancelada, ainda dentro do período</small></div>
+        <div className="ad-card"><h3>Assinaturas vencidas</h3><b className="ad-num">{nm.vencidas}</b><small className="muted">período terminou neste mês</small></div>
+      </section>
+      <p className="muted sm"><Icon name="clock" size={14} /> Sem gateway de pagamento, a receita só aparece quando o pagamento é registrado na ficha do pai.</p>
+    </div>
+  )
+}

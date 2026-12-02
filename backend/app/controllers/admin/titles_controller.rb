@@ -15,16 +15,27 @@ module Admin
     LISTS = %i[valores caminhos fileiras colecoes].freeze
 
     # GET /admin/titles?status=
+    # GET /admin/titles?status=&q=&pagina= -> com "pagina", devolve 10 por página (a tela do admin usa assim);
+    # sem "pagina", a lista inteira (scripts de publicação).
+    POR_PAGINA = 10
     def index
-      scope = admin? ? Title.all : Title.where(editor: current_account)
-      scope = scope.where(status: params[:status]) if params[:status].present?
+      base = admin? ? Title.all : Title.where(editor: current_account)
+      if params[:q].present?
+        q = "%#{Title.sanitize_sql_like(params[:q].to_s.strip)}%"
+        base = base.where("titles.title ILIKE :q OR titles.slug ILIKE :q", q: q)
+      end
+      counts = base.group(:status).count
+      scope = params[:status].present? ? base.where(status: params[:status]) : base
       rows = scope.includes(:editor, :cover_image).order(updated_at: :desc)
-      counts = (admin? ? Title.all : Title.where(editor: current_account)).group(:status).count
+      pagina = params[:pagina].presence&.to_i
+      rows = rows.offset(([pagina, 1].max - 1) * POR_PAGINA).limit(POR_PAGINA) if pagina
+      rows = rows.to_a
+      paginas = BookPage.where(title_id: rows.map(&:id)).group(:title_id).count
       render json: {
-        counts: counts,
+        counts: counts, total: scope.count, pagina: pagina, por_pagina: (POR_PAGINA if pagina),
         items: rows.map do |t|
           { db_id: t.id, slug: t.slug, titulo: t.title, status: t.status, capa: t.capa_url(request.base_url),
-            editor: t.editor&.email, em_breve: t.em_breve, pages: t.pages.size, updated_at: t.updated_at, review_note: t.review_note }
+            editor: t.editor&.email, em_breve: t.em_breve, pages: paginas[t.id].to_i, updated_at: t.updated_at, review_note: t.review_note }
         end
       }
     end
