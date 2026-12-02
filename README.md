@@ -1,6 +1,18 @@
 # GBM
 Histórias para ler juntos
 
+## Pendências de configuração
+
+### Login com o Google (ainda não ativado)
+O botão "Continuar com o Google" já está no código (Entrar, Cadastro e landing), mas só aparece quando a API tem a variável `GOOGLE_CLIENT_ID`.
+
+1. No [Google Cloud Console](https://console.cloud.google.com/), abra **APIs e serviços → Credenciais → Criar credencial → ID do cliente OAuth**, do tipo **Aplicativo da Web**.
+2. Em **Origens JavaScript autorizadas**, coloque `https://gbm-six.vercel.app` e `http://localhost:5173`. Não precisa de URI de redirecionamento.
+3. Na **Tela de consentimento OAuth**: preencha o nome do app, os links de privacidade e termos e o domínio autorizado, e mude o status de "Teste" para **Em produção** (senão só entram os usuários de teste). Os escopos são os básicos (nome, e-mail e foto); não exigem verificação.
+4. No Render, crie a variável `GOOGLE_CLIENT_ID` com o ID gerado.
+
+**Quando o domínio mudar:** acrescente o domínio novo (com e sem `www`) nas origens autorizadas **do mesmo cliente** e atualize os links e o domínio na tela de consentimento. O ID não muda; não precisa mexer no Render nem no código. Lembre também de atualizar `SITE_URL` na Vercel.
+
 ## Estrutura do projeto
 
 ```
