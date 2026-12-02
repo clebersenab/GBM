@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
   }
 
   const url = `${base}/historias/${slug}/`
-  const og = (await existe(`${base}/images/og/${slug}.jpg`)) ? `${base}/images/og/${slug}.jpg?v=2` : `${base}/images/marca/og-image.jpg`
+  const og = (await existe(`${base}/images/og/${slug}.jpg`)) ? `${base}/images/og/${slug}.jpg?v=2` : `${base}/images/marca/og-image.jpg?v=2`
   const o = t.obra_mae || null
   const verbo = o && o.tipo && o.tipo !== 'livro' ? 'assista' : 'leia'
   const capa = abs(base, t.capa)
@@ -143,6 +143,6 @@ n.addEventListener('click',function(){if(navigator.share){navigator.share({title
 function naoAchou(req, res, temporario = false) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
   res.setHeader('Cache-Control', temporario ? 'no-store' : 'public, s-maxage=600')
-  res.status(temporario ? 503 : 404).send(`${cabeca({ titulo: `História não encontrada | ${NOME}`, descricao: 'Esta história não existe ou ainda não foi publicada.', url: `${site(req)}/`, imagem: `${site(req)}/images/marca/og-image.jpg` })}
+  res.status(temporario ? 503 : 404).send(`${cabeca({ titulo: `História não encontrada | ${NOME}`, descricao: 'Esta história não existe ou ainda não foi publicada.', url: `${site(req)}/`, imagem: `${site(req)}/images/marca/og-image.jpg?v=2` })}
 <body>${topo()}<main><h1>${temporario ? 'Não conseguimos abrir esta história agora' : 'História não encontrada'}</h1><p class="sin">${temporario ? 'Tente de novo em alguns segundos.' : 'Ela não existe ou ainda não foi publicada.'}</p><a class="btn btn-main" href="/#catalogo">Ver todas as histórias</a></main>${rodape()}</body></html>`)
 }
