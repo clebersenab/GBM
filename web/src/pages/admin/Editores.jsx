@@ -8,37 +8,34 @@ import { SenhaInicial } from './comum'
 import { data } from './Pais'
 
 const PERFIS = [['todos', 'Todos'], ['admin', 'Administradores'], ['escritor', 'Escritores'], ['ilustrador', 'Ilustradores']]
-const FUNCOES = [['admin', 'Administrador', 'Propõe e publica histórias, cuida das famílias, dos planos e da equipe.'],
-  ['escritor', 'Escritor', 'Pega histórias na fila de escrita e reescreve o texto de cada página.'],
-  ['ilustrador', 'Ilustrador', 'Pega histórias na fila de ilustração e anexa a imagem de cada página e a capa.']]
-
-function Funcoes({ valor, onChange, disabled, eu }) {
-  return (
-    <span className="ad-funcoes">
-      {FUNCOES.map(([k, n]) => (
-        <label key={k} title={FUNCOES.find((f) => f[0] === k)[2]}>
-          <input type="checkbox" checked={!!valor[k]} disabled={disabled || (eu && k === 'admin')} onChange={(e) => onChange({ ...valor, [k]: e.target.checked })} />{n}
-        </label>
-      ))}
-    </span>
-  )
+const PERFIL = {
+  admin: ['Administrador', 'Propõe e publica histórias, cuida das famílias, dos planos e da equipe.'],
+  escritor: ['Escritor', 'Pega histórias na fila de escrita e reescreve o texto de cada página.'],
+  ilustrador: ['Ilustrador', 'Pega histórias na fila de ilustração e anexa a imagem de cada página e a capa.'],
 }
 
 function NovaPessoa({ onCriada }) {
-  const [f, setF] = useState({ first_name: '', last_name: '', email: '', phone: '', password: '', admin: false, escritor: true, ilustrador: false })
+  const [f, setF] = useState({ perfil: '', first_name: '', last_name: '', email: '', phone: '', password: '' })
   const [erro, setErro] = useState(null)
   const [busy, setBusy] = useState(false)
   const c = (k) => (e) => setF({ ...f, [k]: e.target.value })
   async function salvar(e) {
     e.preventDefault()
-    if (!f.admin && !f.escritor && !f.ilustrador) return setErro('Escolha pelo menos uma função.')
+    if (!f.perfil) return setErro('Escolha o perfil.')
     setBusy(true); setErro(null)
     try { onCriada(await api('/admin/equipe', { method: 'POST', body: f })) } catch (x) { setErro(x.message) } finally { setBusy(false) }
   }
   return (
     <form className="ad-sec ad-novo" onSubmit={salvar}>
       <div className="ad-sec-head"><h2>Adicionar pessoa à equipe</h2></div>
-      <p className="muted sm">Se o e-mail já tiver conta no GBM, a pessoa só ganha as funções e a senha dela não muda.</p>
+      <p className="muted sm">Se o e-mail já tiver conta no GBM, a pessoa só passa a ter este perfil e a senha dela não muda.</p>
+      <label className="ad-campo"><span>Perfil</span>
+        <select required value={f.perfil} onChange={c('perfil')}>
+          <option value="" disabled>Escolha o perfil</option>
+          {Object.entries(PERFIL).map(([k, [n]]) => <option key={k} value={k}>{n}</option>)}
+        </select>
+        {f.perfil && <small>{PERFIL[f.perfil][1]}</small>}
+      </label>
       <div className="ad-campos">
         <label className="ad-campo"><span>Nome</span><input value={f.first_name} onChange={c('first_name')} /></label>
         <label className="ad-campo"><span>Sobrenome</span><input value={f.last_name} onChange={c('last_name')} /></label>
@@ -47,9 +44,7 @@ function NovaPessoa({ onCriada }) {
         <label className="ad-campo g2"><span>E-mail</span><input type="email" required value={f.email} onChange={c('email')} /></label>
         <label className="ad-campo"><span>Telefone <small>opcional</small></span><input type="tel" value={f.phone} onChange={c('phone')} /></label>
       </div>
-      <SenhaInicial obrigatoria={false} rotulo="Senha inicial" valor={f.password} onChange={(password) => setF({ ...f, password })} />
-      <div className="ad-campo"><span>Funções</span><Funcoes valor={f} onChange={(v) => setF({ ...f, ...v })} /></div>
-      <ul className="muted sm">{FUNCOES.map(([k, n, t]) => <li key={k}><b>{n}:</b> {t}</li>)}</ul>
+      <SenhaInicial obrigatoria={false} rotulo="Senha inicial" dica="obrigatória se a pessoa ainda não tem conta; mínimo 8 caracteres" valor={f.password} onChange={(password) => setF({ ...f, password })} />
       {erro && <p className="form-error">{erro}</p>}
       <div><button className="btn btn-main" disabled={busy}>{busy ? 'Salvando…' : 'Adicionar'}</button></div>
     </form>
@@ -82,7 +77,7 @@ export default function Equipe() {
 
   async function mudar(p, v) {
     setMsg(null)
-    try { await api(`/admin/equipe/${p.id}`, { method: 'PATCH', body: { admin: v.admin, escritor: v.escritor, ilustrador: v.ilustrador } }); setMsg({ ok: true, text: `Funções de ${p.nome || p.email} salvas.` }); recarregar() }
+    try { await api(`/admin/equipe/${p.id}`, { method: 'PATCH', body: { perfil: v } }); setMsg({ ok: true, text: `${p.nome || p.email} agora é ${PERFIL[v][0].toLowerCase()}.` }); recarregar() }
     catch (e) { setMsg({ ok: false, text: e.message }) }
   }
   async function remover(p) {
@@ -109,12 +104,17 @@ export default function Equipe() {
       {!d ? <Carregando texto="Buscando a equipe…" /> : d.pessoas.length === 0 ? <p className="ad-vazio muted">Ninguém aqui.</p> : (
         <div className="ad-tabela-wrap">
           <table className="ad-tabela ad-tabela-dados">
-            <thead><tr><th>Nome</th><th>Funções</th><th>Histórias com a pessoa</th><th>Cadastro</th><th /></tr></thead>
+            <thead><tr><th>Nome</th><th>Perfil</th><th>Histórias com a pessoa</th><th>Cadastro</th><th /></tr></thead>
             <tbody>
               {d.pessoas.map((p) => (
                 <tr key={p.id}>
                   <td><b>{p.nome || '—'}{p.voce && ' (você)'}</b><small>{p.email}{p.telefone && ` · ${p.telefone}`}</small></td>
-                  <td><Funcoes valor={p} eu={p.voce} onChange={(v) => mudar(p, v)} /></td>
+                  <td>
+                    <select className="ad-perfil" value={p.perfil || ''} disabled={p.voce} title={p.voce ? 'Você não pode mudar o próprio perfil' : undefined} onChange={(e) => mudar(p, e.target.value)} aria-label={`Perfil de ${p.nome || p.email}`}>
+                      {!p.perfil && <option value="">—</option>}
+                      {Object.entries(PERFIL).map(([k, [n]]) => <option key={k} value={k}>{n}</option>)}
+                    </select>
+                  </td>
                   <td>{p.com_ela}</td>
                   <td>{data(p.cadastro)}</td>
                   <td>{!p.voce && <button className="tlink sm" onClick={() => remover(p)}>Tirar da equipe</button>}</td>

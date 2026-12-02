@@ -21,7 +21,7 @@ module Admin
                      pessoas: rel.order(:name, :email).offset((pagina - 1) * POR_PAGINA).limit(POR_PAGINA).map { |a| view(a, abertas) } }
     end
 
-    # POST /admin/equipe { first_name, last_name, email, phone, password, admin, escritor, ilustrador }
+    # POST /admin/equipe { perfil: admin|escritor|ilustrador, first_name, last_name, email, phone, password }
     def create
       email = params.require(:email).to_s.strip.downcase
       a = Account.find_by(email: email)
@@ -31,18 +31,19 @@ module Admin
         a = Account.new(email: email, name: nome.presence, phone: params[:phone].presence, password: params[:password])
       end
       aplicar_funcoes(a)
-      return render(json: { error: "escolha pelo menos uma função" }, status: :unprocessable_entity) unless a.admin || a.escritor || a.ilustrador
+      return render(json: { error: "escolha o perfil" }, status: :unprocessable_entity) unless a.perfil_equipe
       a.save!
       render json: view(a, Edicao.abertas).merge(ja_existia: a.previously_new_record? ? false : true), status: :created
     rescue ActiveRecord::RecordInvalid => e
       render json: { error: e.record.errors.full_messages.first }, status: :unprocessable_entity
     end
 
-    # PATCH /admin/equipe/:id { admin, escritor, ilustrador }
+    # PATCH /admin/equipe/:id { perfil }
     def update
       a = Account.find(params[:id])
       aplicar_funcoes(a)
       return render(json: { error: "você não pode tirar o seu próprio acesso de administrador" }, status: :unprocessable_entity) if a == current_account && !a.admin
+      return render(json: { error: "escolha o perfil" }, status: :unprocessable_entity) unless a.perfil_equipe
       a.save!
       soltar_historias(a)
       render json: view(a, Edicao.abertas)
@@ -69,7 +70,7 @@ module Admin
     end
 
     def aplicar_funcoes(a)
-      %i[admin escritor ilustrador].each { |k| a[k] = ActiveModel::Type::Boolean.new.cast(params[k]) || false if params.key?(k) }
+      a.perfil_equipe = params[:perfil] if params.key?(:perfil) && Account::PERFIS_EQUIPE.include?(params[:perfil].to_s)
       a.editor = a.escritor || a.ilustrador
     end
 
@@ -80,7 +81,7 @@ module Admin
     end
 
     def view(a, abertas)
-      { id: a.id, nome: a.name, email: a.email, telefone: a.phone, admin: a.admin, escritor: a.escritor, ilustrador: a.ilustrador,
+      { id: a.id, nome: a.name, email: a.email, telefone: a.phone, perfil: a.perfil_equipe, admin: a.admin, escritor: a.escritor, ilustrador: a.ilustrador,
         voce: a == current_account, cadastro: a.created_at,
         com_ela: abertas.where("(etapa = 'escrita' AND escritor_id = :i) OR (etapa = 'ilustracao' AND ilustrador_id = :i)", i: a.id).count }
     end

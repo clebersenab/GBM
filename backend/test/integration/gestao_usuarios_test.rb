@@ -24,16 +24,17 @@ class GestaoUsuariosTest < ActionDispatch::IntegrationTest
   end
 
   test "equipe: cria pessoa com funções, filtra por perfil e solta histórias ao tirar a função" do
-    post "/admin/equipe", params: { first_name: "Lia", last_name: "Souza", email: "lia@x.com", password: "senha-inicial", escritor: true }, headers: @adm, as: :json
+    post "/admin/equipe", params: { first_name: "Lia", last_name: "Souza", email: "lia@x.com", password: "senha-inicial", perfil: "escritor" }, headers: @adm, as: :json
     assert_response :created
     lia = Account.find_by(email: "lia@x.com")
     assert lia.editor? && lia.escritor?
     get "/admin/equipe?perfil=escritor", headers: @adm
     assert_equal ["lia@x.com"], response.parsed_body["pessoas"].map { |p| p["email"] }
     e = Edicao.create!(title: title("x"), titulo: "X", etapa: "escrita", escritor: lia)
-    patch "/admin/equipe/#{lia.id}", params: { escritor: false, ilustrador: true }, headers: @adm, as: :json
+    patch "/admin/equipe/#{lia.id}", params: { perfil: "ilustrador" }, headers: @adm, as: :json
     assert_nil e.reload.escritor_id
-    post "/admin/equipe", params: { email: "lia@x.com", admin: true }, headers: @adm, as: :json
-    assert lia.reload.admin?, "conta que já existe só ganha a função"
+    post "/admin/equipe", params: { email: "lia@x.com", perfil: "admin" }, headers: @adm, as: :json
+    lia.reload
+    assert lia.admin? && !lia.ilustrador? && !lia.editor?, "conta que já existe troca de perfil; um perfil só"
   end
 end
