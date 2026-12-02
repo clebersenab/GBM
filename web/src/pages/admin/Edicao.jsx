@@ -21,11 +21,10 @@ const ARQUIVO_MAX_MB = 15
 const TIPO_QUIZ = { lembrar: 'Lembrar', ordem: 'Ordem', porque: 'Por quê', palavra: 'Palavra', sentimento: 'Sentimento' }
 
 // Avisos do texto de uma página, na hora em que a pessoa escreve.
-function auditar(texto, pergunta, lim) {
+function auditar(texto, lim) {
   const erros = [], avisos = []
   if (texto.length > lim.texto) erros.push(`passou ${texto.length - lim.texto} caracteres do limite`)
-  if (pergunta.length > lim.pergunta) erros.push(`a pergunta passou ${pergunta.length - lim.pergunta} caracteres`)
-  const proib = [...new Set([...`${texto} ${pergunta}`.matchAll(PROIBIDAS)].map((m) => m[0].toLowerCase()))]
+  const proib = [...new Set([...texto.matchAll(PROIBIDAS)].map((m) => m[0].toLowerCase()))]
   if (proib.length) erros.push(`troque ${proib.map((p) => `“${p}”`).join(', ')} (escreva “para”, “em um”…)`)
   const cont = {}
   for (const w of texto.match(/[A-Za-zÀ-ÿ]+/g) || []) {
@@ -35,7 +34,6 @@ function auditar(texto, pergunta, lim) {
   }
   const rep = Object.keys(cont).filter((k) => cont[k] > 1)
   if (rep.length) avisos.push(`palavra repetida: ${rep.join(', ')}`)
-  if (texto.trim() && !pergunta.trim()) avisos.push('falta a pergunta para conversar')
   return { erros, avisos }
 }
 
@@ -150,7 +148,7 @@ export default function Edicao() {
   // Salva sozinho um pouco depois de a pessoa parar de digitar.
   const corpo = useMemo(() => {
     if (!rasc || !e) return null
-    const pags = (incluiTexto, incluiImg) => rasc.paginas.map((p) => ({ ...(incluiTexto ? { texto: p.texto, pergunta: p.pergunta, ref: p.ref } : {}), ...(incluiImg ? { image_id: p.image_id } : {}) }))
+    const pags = (incluiTexto, incluiImg) => rasc.paginas.map((p) => ({ ...(incluiTexto ? { texto: p.texto, ref: p.ref } : {}), ...(incluiImg ? { image_id: p.image_id } : {}) }))
     if (admin && aberta) {
       const { capa_url: _c, paginas: _p, ...resto } = rasc
       return { ...resto, paginas: pags(true, true) }
@@ -225,12 +223,12 @@ export default function Edicao() {
   }[e.etapa]
   const problemas = e.etapa === 'escrita' ? e.problemas.texto : e.etapa === 'ilustracao' ? e.problemas.imagens : e.etapa === 'aprovacao' ? e.problemas.publicar : []
   const resp = e.etapa === 'escrita' ? e.escritor : e.etapa === 'ilustracao' ? e.ilustrador : null
-  const totalErros = rasc.paginas.reduce((n, p) => n + auditar(p.texto, p.pergunta, lim).erros.length, 0)
+  const totalErros = rasc.paginas.reduce((n, p) => n + auditar(p.texto, lim).erros.length, 0)
   const vazias = rasc.paginas.filter((p) => !p.texto.trim()).length
   const nPag = rasc.paginas.length
   const foraDaFaixa = nPag < lim.paginas_min ? `faltam ${lim.paginas_min - nPag} páginas` : nPag > lim.paginas_max ? `sobram ${nPag - lim.paginas_max} páginas` : null
 
-  const ABAS = [['proposta', 'Proposta'], ['texto', 'Texto'], ['imagens', 'Ilustrações'], ['quiz', 'Sinopse, quiz e glossário'], ['ia', 'Rascunho da IA'], ['historico', 'Histórico']]
+  const ABAS = [['proposta', 'Proposta'], ['texto', 'Texto'], ['imagens', 'Ilustrações'], ['quiz', 'Perguntas, quiz e glossário'], ['ia', 'Rascunho da IA'], ['historico', 'Histórico']]
 
   return (
     <div className="fx">
@@ -345,7 +343,7 @@ export default function Edicao() {
                 {e.briefing && <><b>Orientação</b><p>{e.briefing}</p></>}
               </div>
               <ul>
-                <li>De {lim.paginas_min} a {lim.paginas_max} páginas, cada uma com até {lim.texto} caracteres e uma pergunta para conversar (até {lim.pergunta}).</li>
+                <li>De {lim.paginas_min} a {lim.paginas_max} páginas, cada uma com até {lim.texto} caracteres. A pergunta para conversar, o quiz e o glossário são gerados depois, a partir do seu texto.</li>
                 <li>Nunca “pra”, “pro”, “num”, “numa”: escreva “para”, “em um”, “em uma”.</li>
                 <li>Só palavras que um pai saiba explicar. Palavra difícil: explique no próprio texto.</li>
                 <li>Mostre o valor em uma cena antes de dizê-lo. O fim retoma o começo.</li>
@@ -357,7 +355,7 @@ export default function Edicao() {
           {rasc.paginas.length === 0 && podeTexto && <button className="btn btn-ghost" onClick={() => inserir(-1)}>Criar a primeira página</button>}
           <ol className="fx-paginas">
             {rasc.paginas.map((p, i) => {
-              const { erros, avisos } = auditar(p.texto, p.pergunta, lim)
+              const { erros, avisos } = auditar(p.texto, lim)
               const ia = iaPag[i]
               return (
                 <li key={i} className={`fx-pag${erros.length ? ' com-erro' : ''}`}>
@@ -377,8 +375,6 @@ export default function Edicao() {
                     <div className="fx-pag-campos">
                       <label className="ad-campo"><span>Texto <Contador n={p.texto.length} max={lim.texto} /></span>
                         <textarea rows={5} value={p.texto} disabled={!podeTexto} onChange={(ev) => setPag(i, { texto: ev.target.value })} /></label>
-                      <label className="ad-campo"><span>Pergunta para conversar <Contador n={p.pergunta.length} max={lim.pergunta} /></span>
-                        <input value={p.pergunta} disabled={!podeTexto} onChange={(ev) => setPag(i, { pergunta: ev.target.value })} placeholder="Ex.: O que você faria no lugar dela?" /></label>
                       {erros.map((x) => <small key={x} className="form-error">• {x}</small>)}
                       {avisos.map((x) => <small key={x} className="fx-avisinho">• {x}</small>)}
                     </div>
@@ -386,8 +382,8 @@ export default function Edicao() {
                   {ia?.texto && (
                     <details className="fx-ia">
                       <summary><Icon name="sparkle" size={14} />Rascunho da IA para esta página</summary>
-                      <p>{ia.texto}</p>{ia.pergunta && <p className="muted">Pergunta: {ia.pergunta}</p>}
-                      {podeTexto && <button className="tlink sm" onClick={() => (!p.texto.trim() || window.confirm('Trocar o seu texto pelo rascunho da IA?')) && setPag(i, { texto: ia.texto, pergunta: p.pergunta || ia.pergunta || '' })}>Usar como ponto de partida</button>}
+                      <p>{ia.texto}</p>
+                      {podeTexto && <button className="tlink sm" onClick={() => (!p.texto.trim() || window.confirm('Trocar o seu texto pelo rascunho da IA?')) && setPag(i, { texto: ia.texto })}>Usar como ponto de partida</button>}
                     </details>
                   )}
                 </li>
@@ -447,8 +443,13 @@ export default function Edicao() {
               <textarea rows={3} value={rasc.sinopse} disabled={!podeProposta} onChange={(ev) => set({ sinopse: ev.target.value })} /></label>
           </section>
           <section className="ad-sec">
+            <h2>Perguntas para conversar <small className="muted">{rasc.paginas.filter((p) => p.pergunta).length} de {rasc.paginas.length} páginas</small></h2>
+            <p className="muted sm">Geradas pela IA a partir do texto final, uma por página.</p>
+            <ol className="fx-perguntas">{rasc.paginas.map((p, i) => <li key={i}><small className="muted">Página {i + 1}</small><span>{p.pergunta || <i className="muted">ainda não gerada</i>}</span></li>)}</ol>
+          </section>
+          <section className="ad-sec">
             <h2>Quiz <small className="muted">{e.quiz.length} de 5 perguntas</small></h2>
-            <p className="muted sm">Gerado pela IA a partir do texto final: uma pergunta de cada tipo, com a resposta certa ligada a uma página.{admin && ` Peça ao Claude: “gerar quiz e glossário da edição ${e.id}”.`}</p>
+            <p className="muted sm">Gerado pela IA a partir do texto final: uma pergunta de cada tipo, com a resposta certa ligada a uma página.{admin && ` Peça ao Claude: “gerar perguntas, quiz e glossário da edição ${e.id}”.`}</p>
             <ol className="fx-quiz">
               {e.quiz.map((q, k) => (
                 <li key={k}>

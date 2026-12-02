@@ -86,4 +86,18 @@ class FluxoEditorialTest < ActionDispatch::IntegrationTest
     get "/admin/edicoes", headers: auth
     assert_response :forbidden
   end
+
+  test "o escritor edita o texto e a pergunta gerada pela IA continua na página, mesmo mudando de lugar" do
+    _, adm = entrar("adm@x.com", admin: true)
+    _, h_esc = entrar("esc@x.com", escritor: true)
+    post "/admin/edicoes", params: { titulo: "P" }, headers: adm, as: :json
+    e = Edicao.find(response.parsed_body["id"])
+    e.update!(etapa: "escrita", escritor: Account.find_by(email: "esc@x.com"),
+              paginas: [{ "texto" => "um", "pergunta" => "Pergunta 1" }, { "texto" => "dois", "pergunta" => "Pergunta 2" }])
+    patch "/admin/edicoes/#{e.id}", params: { paginas: [{ texto: "dois novo", ref: 1 }, { texto: "um novo", ref: 0 }] }, headers: h_esc, as: :json
+    assert_response :ok
+    assert_equal ["Pergunta 2", "Pergunta 1"], e.reload.paginas.map { |p| p["pergunta"] }
+    assert_includes e.problemas_publicar.join, "quiz"
+    refute_includes e.problemas_texto.join, "pergunta"
+  end
 end
