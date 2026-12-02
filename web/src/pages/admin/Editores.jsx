@@ -24,7 +24,7 @@ function Funcoes({ valor, onChange, disabled, eu }) {
   )
 }
 
-function NovaPessoa({ onFechar, onCriada }) {
+function NovaPessoa({ onCriada }) {
   const [f, setF] = useState({ first_name: '', last_name: '', email: '', phone: '', password: '', admin: false, escritor: true, ilustrador: false })
   const [erro, setErro] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -37,7 +37,7 @@ function NovaPessoa({ onFechar, onCriada }) {
   }
   return (
     <form className="ad-sec ad-novo" onSubmit={salvar}>
-      <div className="ad-sec-head"><h2>Adicionar pessoa à equipe</h2><button type="button" className="tlink sm" onClick={onFechar}>Fechar</button></div>
+      <div className="ad-sec-head"><h2>Adicionar pessoa à equipe</h2></div>
       <p className="muted sm">Se o e-mail já tiver conta no GBM, a pessoa só ganha as funções e a senha dela não muda.</p>
       <div className="ad-campos">
         <label className="ad-campo"><span>Nome</span><input value={f.first_name} onChange={c('first_name')} /></label>
@@ -92,9 +92,13 @@ export default function Equipe() {
 
   return (
     <div className="stack">
+      {novo && <>
+        <div className="ad-crumbs"><button className="tlink sm" onClick={() => setNovo(false)}><Icon name="chev" size={16} />Voltar para a lista</button></div>
+        <NovaPessoa onCriada={(p) => { setNovo(false); setMsg({ ok: true, text: p.ja_existia ? `${p.email} já tinha conta e ganhou as funções.` : `${p.email} foi cadastrado. Passe a senha inicial para a pessoa.` }); recarregar() }} />
+      </>}
+      {!novo && <>
       <div className="ad-head"><div><h1>Gestão</h1><p className="muted">Quem trabalha no GBM: administradores, escritores e ilustradores.</p></div>
-        {!novo && <button className="btn btn-main" onClick={() => setNovo(true)}><Icon name="user" size={18} />Adicionar pessoa</button>}</div>
-      {novo && <NovaPessoa onFechar={() => setNovo(false)} onCriada={(p) => { setNovo(false); setMsg({ ok: true, text: p.ja_existia ? `${p.email} já tinha conta e ganhou as funções.` : `${p.email} foi cadastrado. Passe a senha inicial para a pessoa.` }); recarregar() }} />}
+        <button className="btn btn-main" onClick={() => { setNovo(true); setMsg(null) }}><Icon name="user" size={18} />Adicionar pessoa</button></div>
       <div className="ad-bar">
         <div className="ad-abas">
           {PERFIS.map(([k, l]) => <button key={k} aria-pressed={perfil === k} onClick={() => ir({ perfil: k })}>{l}{d && <b>{d.contagem[k]}</b>}</button>)}
@@ -127,6 +131,7 @@ export default function Equipe() {
           <button className="btn btn-ghost btn-sm" disabled={pagina >= paginas} onClick={() => ir({ pagina: pagina + 1 })}>Próxima</button>
         </div>
       )}
+      </>}
     </div>
   )
 }

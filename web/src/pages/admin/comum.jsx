@@ -139,9 +139,9 @@ export function gerarSenha() {
   const r = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n
   return `${pal[r(pal.length)]}-${pal[r(pal.length)]}-${100 + r(900)}`
 }
-export function SenhaInicial({ valor, onChange, obrigatoria = true, rotulo = 'Senha inicial' }) {
+export function SenhaInicial({ valor, onChange, obrigatoria = true, rotulo = 'Senha inicial', dica }) {
   return (
-    <label className="ad-campo"><span>{rotulo} <small>{obrigatoria ? 'mínimo 8 caracteres; passe para a pessoa' : 'deixe vazio para manter'}</small></span>
+    <label className="ad-campo"><span>{rotulo} <small>{dica || (obrigatoria ? 'mínimo 8 caracteres; passe para a pessoa' : 'deixe vazio para manter')}</small></span>
       <span className="ad-senha">
         <input value={valor} onChange={(e) => onChange(e.target.value)} minLength={8} required={obrigatoria} autoComplete="new-password" />
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange(gerarSenha())}>Gerar</button>
