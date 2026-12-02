@@ -137,6 +137,10 @@ module Admin
         o = params[:obra_mae].respond_to?(:permit) ? params[:obra_mae].permit(:titulo, :autor, :tipo, :idade).to_h : {}
         t.obra_mae = o.transform_values { |v| v.to_s.strip }.reject { |_, v| v.blank? }
       end
+      if params.key?(:arquivos)
+        a = params[:arquivos].respond_to?(:permit) ? params[:arquivos].permit(*Title::ARQUIVOS).to_h : {}
+        t.arquivos = t.arquivos.to_h.merge(a.transform_values { |v| v.to_s.strip.presence }).compact
+      end
       if params.key?(:editor_id)
         ed = params[:editor_id].presence && Account.find_by(id: params[:editor_id], editor: true)
         t.editor = ed

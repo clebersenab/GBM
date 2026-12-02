@@ -24,6 +24,14 @@ class Title < ApplicationRecord
 
   before_create { self.position ||= (Title.maximum(:position) || 0) + 1 }
 
+  ARQUIVOS = %w[digital miolo capa].freeze
+  # Os PDFs ficam no site (Vercel), em /arquivos/<código>/; aqui guardamos o caminho.
+  def self.site_url = (ENV["SITE_URL"].presence || "https://gbm-six.vercel.app").chomp("/")
+  def arquivo_url(tipo)
+    c = arquivos.to_h[tipo].presence
+    c && (c.start_with?("http") ? c : "#{Title.site_url}/#{c.delete_prefix('/')}")
+  end
+
   def to_param = slug
   def published? = status == "publicado"
   def capa_url(base) = cover_image ? cover_image.url(base) : capa_path.presence
@@ -73,7 +81,7 @@ class Title < ApplicationRecord
     catalog_view(base).merge(
       db_id: id, status: status, mostrar_em_breve: em_breve, editor: editor && { id: editor.id, email: editor.email, name: editor.name },
       review_note: review_note, quiz: quiz, vocabulario: vocabulario, published_at: published_at, updated_at: updated_at,
-      cover_image_id: cover_image_id,
+      cover_image_id: cover_image_id, arquivos: ARQUIVOS.index_with { |t| arquivo_url(t) }.compact,
       pages: pages.includes(:image).map { |p| { image_id: p.image_id, image_path: p.image_path, image_url: p.image_url(base), text: p.text, parent_question: p.parent_question } }
     )
   end

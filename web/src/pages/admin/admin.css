@@ -354,3 +354,7 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 .fx-ico[data-dica]:hover:not(:disabled)::after,.fx-ico[data-dica]:focus-visible::after{opacity:1}
 .fx-pag-ctrl{gap:6px}
 .fx-pag-ctrl .fx-ico:last-child[data-dica]::after{left:auto;right:0;transform:none}
+.ad-arquivos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.ad-arquivo{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;background:var(--bg)}
+.ad-arquivo:hover{border-color:var(--blue)}.ad-arquivo span{display:grid;gap:2px}.ad-arquivo small{color:var(--mute);font-size:12.5px}
+.fx-arquivos{margin-bottom:16px}

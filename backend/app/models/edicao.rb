@@ -105,6 +105,7 @@ class Edicao < ApplicationRecord
     return v unless completo
     urls = StoredImage.where(id: paginas.map { |p| p["image_id"] }.compact).index_by(&:id)
     v.merge(
+      arquivos: Title::ARQUIVOS.index_with { |t| title.arquivo_url(t) }.compact,
       sinopse: sinopse, briefing: briefing, ia: ia, quiz: quiz, vocabulario: vocabulario, historico: historico, capa_image_id: capa_image_id,
       paginas: paginas.map { |p| p.merge("image_url" => (img = urls[p["image_id"].to_i]) && img.url(base)) },
       limites: { texto: TEXTO_MAX, pergunta: PERGUNTA_MAX, paginas_min: PAGINAS_MIN, paginas_max: PAGINAS_MAX },

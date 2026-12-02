@@ -19,7 +19,7 @@ O botão "Continuar com o Google" já está no código (Entrar, Cadastro e landi
 ### Outras pendências
 - **Gateway de pagamento:** ainda não existe. A assinatura é ativada pelo admin (registrando o pagamento) ou por código de ativação vendido em loja.
 - **E-mail (SMTP):** sem `SMTP_*` no Render, o código de "esqueci a senha" só aparece no log da API.
-- **PDFs:** hoje lidos de `backend/storage/pdfs/`; falta armazenamento definitivo.
+- **PDFs:** gerados por `scripts/gerar_pdf.py` (versão digital e versões da gráfica) e guardados, por enquanto, no próprio site em `arquivos/<código>/` (Vercel). O título guarda os caminhos em `titles.arquivos`; a API baixa o digital, carimba o nome de quem baixou e entrega. Falta: armazenamento definitivo (R2 ou similar), ISBN, ficha catalográfica do bibliotecário e ilustrações em resolução de gráfica.
 - **Vitrines "em breve":** ~80 títulos só com capa e sinopse, mantidos para apresentação no catálogo do site. Ficam fora do admin e serão apagados depois.
 - **Plano anual:** cadastrado com preço R$ 0 e inativo, até o valor ser definido.
 
@@ -51,7 +51,8 @@ Navegador ──► Vercel (gbm-six.vercel.app)
 ├── web/          plataforma React (Vite, React 19, HashRouter): leitor, perfis, estante, admin
 ├── backend/      API Rails 8 + Postgres (veja backend/README.md)
 ├── api/          funções serverless da Vercel: historia.js, sitemap.js e _site.js (comum)
-├── scripts/      build-site.sh (monta o site), landing-claro.mjs, css-reserva.mjs, og.py (imagem de prévia), thumbs.py
+├── scripts/      build-site.sh (monta o site), gerar_pdf.py (livro em PDF), landing-claro.mjs, css-reserva.mjs, og.py (imagem de prévia), thumbs.py
+├── arquivos/     PDFs dos livros (temporário, até haver armazenamento de arquivos)
 ├── data/         catalogo.json (seed e reserva), personagens.md
 ├── images/       imagens (veja abaixo)
 ├── app/          protótipo antigo da plataforma (legado; ainda publicado, não é mais usado)
