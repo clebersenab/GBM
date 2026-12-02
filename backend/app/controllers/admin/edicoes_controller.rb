@@ -175,7 +175,9 @@ module Admin
         # "ref" = posição da página antes da edição, para a imagem acompanhar a página quando ela muda de lugar
         antes = p["ref"].to_s.match?(/\A\d+\z/) ? atuais[p["ref"].to_i] : nil
         img = imagem ? p["image_id"].presence&.to_i : antes&.dig("image_id")
-        { "texto" => p["texto"].to_s, "pergunta" => p["pergunta"].to_s, "image_id" => img }.compact
+        # a pergunta para conversar vem da IA: o escritor não manda, e ela acompanha a página
+        pergunta = p.key?("pergunta") ? p["pergunta"].to_s : antes&.dig("pergunta").to_s
+        { "texto" => p["texto"].to_s, "pergunta" => pergunta, "image_id" => img }.compact
       end
     end
 

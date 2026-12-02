@@ -118,7 +118,7 @@ Antes de abrir PR de interface, confira a tela no celular (390 px), no iPad e no
 Cada pessoa da equipe tem **um perfil só**. Contas da equipe usam apenas a área administrativa (e a prévia do leitor); para ver a plataforma das famílias, é preciso entrar com uma conta de pai.
 
 ### Fluxo editorial
-Proposta (admin: obra semente, valores, jornadas) → Escrita → Ilustração → Aprovação (admin: prévia, quiz, glossário) → Publicada. A versão publicada continua no ar até a nova ser publicada. Regras de texto e de imagem ficam em `backend/app/models/edicao.rb` (limites) e `web/src/pages/admin/Edicao.jsx` (avisos e formatos).
+Proposta (admin: obra semente, valores, jornadas; rascunho gerado por IA) → Escrita (só o texto das páginas) → Ilustração → Aprovação (admin: prévia; perguntas para conversar, quiz, glossário e sinopse gerados por IA a partir do texto final) → Publicada. A versão publicada continua no ar até a nova ser publicada. Regras de texto e de imagem ficam em `backend/app/models/edicao.rb` (limites) e `web/src/pages/admin/Edicao.jsx` (avisos e formatos).
 
 ## Convenções
 

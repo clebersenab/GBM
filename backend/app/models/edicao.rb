@@ -47,9 +47,7 @@ class Edicao < ApplicationRecord
       texto = p["texto"].to_s
       erros << "texto da página #{n}" if texto.strip.empty?
       erros << "página #{n} passa de #{TEXTO_MAX} caracteres" if texto.length > TEXTO_MAX
-      erros << "pergunta da página #{n} passa de #{PERGUNTA_MAX} caracteres" if p["pergunta"].to_s.length > PERGUNTA_MAX
       erros << "página #{n} usa \"#{texto[PROIBIDAS]}\"" if texto.match?(PROIBIDAS)
-      erros << "pergunta da página #{n} usa \"#{p['pergunta'][PROIBIDAS]}\"" if p["pergunta"].to_s.match?(PROIBIDAS)
     end
     erros
   end
@@ -63,6 +61,13 @@ class Edicao < ApplicationRecord
 
   def problemas_publicar
     m = problemas_texto + problemas_imagens
+    sem_pergunta = paginas.each_index.reject { |i| paginas[i]["pergunta"].present? }.map { |i| i + 1 }
+    m << "pergunta para conversar #{sem_pergunta.size == 1 ? 'da página' : 'das páginas'} #{sem_pergunta.join(', ')}" if sem_pergunta.any?
+    paginas.each_with_index do |p, i|
+      q = p["pergunta"].to_s
+      m << "pergunta da página #{i + 1} passa de #{PERGUNTA_MAX} caracteres" if q.length > PERGUNTA_MAX
+      m << "pergunta da página #{i + 1} usa \"#{q[PROIBIDAS]}\"" if q.match?(PROIBIDAS)
+    end
     m << "sinopse" if sinopse.blank?
     m << "quiz com 5 perguntas" if quiz.size < 5
     m << "glossário (palavras novas)" if vocabulario.empty?
