@@ -333,3 +333,12 @@ button.ad-grupo-t:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .ad-tabela td .tlink{white-space:nowrap}@media(min-width:1200px){.ad-funcoes{flex-wrap:nowrap}}
 body.admin-liso{background-image:none}
 .ad-funcoes input{width:auto!important;min-height:0!important;padding:0!important;margin:0}
+/* menu da conta (canto superior direito) */
+.ad-conta{position:relative}
+button.ad-quem{display:flex;align-items:center;gap:8px;background:none;border:1px solid transparent;border-radius:12px;padding:6px 8px 6px 12px;color:var(--ink);cursor:pointer;font:inherit;text-align:right}
+button.ad-quem:hover,button.ad-quem[aria-expanded=true]{border-color:var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(--mute);font-size:12px}
+.ad-conta-seta{transform:rotate(90deg);opacity:.7}
+.ad-conta-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:200px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;gap:2px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);z-index:40}
+.ad-conta-menu a,.ad-conta-menu button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;background:none;border:0;font:700 15px "Nunito Sans",sans-serif;cursor:pointer;text-align:left}
+.ad-conta-menu a:hover,.ad-conta-menu button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}

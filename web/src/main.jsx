@@ -33,6 +33,7 @@ const Pai = lazy(() => import('./pages/admin/Pai'))
 const Planos = lazy(() => import('./pages/admin/Planos'))
 const Fluxo = lazy(() => import('./pages/admin/Fluxo'))
 const Edicao = lazy(() => import('./pages/admin/Edicao'))
+const PerfilAdmin = lazy(() => import('./pages/admin/Perfil'))
 const carregando = <Carregando tela texto="Carregando…" />
 const carregandoAdmin = <Carregando tela sobrio texto="Carregando…" />
 
@@ -105,6 +106,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="equipe" element={<Suspense fallback={carregandoAdmin}><Editores /></Suspense>} />
             <Route path="fluxo" element={<Suspense fallback={carregandoAdmin}><Fluxo /></Suspense>} />
             <Route path="edicao/:id" element={<Suspense fallback={carregandoAdmin}><Edicao /></Suspense>} />
+            <Route path="perfil" element={<Suspense fallback={carregandoAdmin}><PerfilAdmin /></Suspense>} />
           </Route>
           <Route path="/admin/editores" element={<Navigate to="/admin/equipe" replace />} />
           <Route path="/cultivar" element={<Navigate to="/inicio" replace />} />
