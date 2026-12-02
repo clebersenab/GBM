@@ -1,5 +1,8 @@
 # GBM
-Histórias para ler juntos
+Histórias para ler juntos: assinatura de livros infantis (0 a 8 anos) para pais lerem com os filhos. Cada história prepara a criança para um clássico (livro ou filme) que ela vai encontrar quando crescer e trabalha valores e jornadas.
+
+- Site: https://gbm-six.vercel.app (landing em `/`, plataforma em `/plataforma/`)
+- API: https://gbm-api-dly2.onrender.com
 
 ## Pendências de configuração
 
@@ -11,28 +14,119 @@ O botão "Continuar com o Google" já está no código (Entrar, Cadastro e landi
 3. Na **Tela de consentimento OAuth**: preencha o nome do app, os links de privacidade e termos e o domínio autorizado, e mude o status de "Teste" para **Em produção** (senão só entram os usuários de teste). Os escopos são os básicos (nome, e-mail e foto); não exigem verificação.
 4. No Render, crie a variável `GOOGLE_CLIENT_ID` com o ID gerado.
 
-**Quando o domínio mudar:** acrescente o domínio novo (com e sem `www`) nas origens autorizadas **do mesmo cliente** e atualize os links e o domínio na tela de consentimento. O ID não muda; não precisa mexer no Render nem no código. Lembre também de atualizar `SITE_URL` na Vercel.
+**Quando o domínio mudar:** acrescente o domínio novo (com e sem `www`) nas origens autorizadas **do mesmo cliente** e atualize os links e o domínio na tela de consentimento. O ID não muda; não precisa mexer no Render nem no código. Lembre também de atualizar `SITE_URL` na Vercel e `CORS_ORIGINS` no Render.
 
-## Estrutura do projeto
+### Outras pendências
+- **Gateway de pagamento:** ainda não existe. A assinatura é ativada pelo admin (registrando o pagamento) ou por código de ativação vendido em loja.
+- **E-mail (SMTP):** sem `SMTP_*` no Render, o código de "esqueci a senha" só aparece no log da API.
+- **PDFs:** hoje lidos de `backend/storage/pdfs/`; falta armazenamento definitivo.
+- **Vitrines "em breve":** ~80 títulos só com capa e sinopse, mantidos para apresentação no catálogo do site. Ficam fora do admin e serão apagados depois.
+- **Plano anual:** cadastrado com preço R$ 0 e inativo, até o valor ser definido.
+
+## Arquitetura
+
+```
+Navegador ──► Vercel (gbm-six.vercel.app)
+               ├─ /              landing estática (landing/index.html) e /claro/ (versão clara, gerada no build)
+               ├─ /plataforma/   app React (web/), build do Vite
+               ├─ /historias/:slug, /sitemap.xml, /robots.txt   funções em api/ (página pública por título, SEO)
+               └─ /images, /data estáticos
+                     │  fetch com Bearer token
+                     ▼
+               Render (gbm-api-dly2.onrender.com) ── API Rails 8 em backend/
+                     │
+                     ▼
+               Postgres no Neon (criado pela Vercel, em Storage)
+```
+
+- **O banco é a fonte do catálogo.** `data/catalogo.json` só serve para o seed inicial e como reserva: a plataforma e a landing abrem com a última versão guardada e trocam quando a API responde; as funções em `api/` usam o arquivo se a API demorar.
+- O Render gratuito **dorme** depois de um tempo sem uso; a primeira chamada pode levar ~1 minuto. Por isso as funções da Vercel têm tempo-limite e plano B.
+- A Vercel só redeploya quando há commit; o Render só quando muda algo dentro de `backend/`.
+
+## Estrutura
 
 ```
 /
-├── landing/      página de venda (landing/index.html), servida em gbm…/
-├── app/          plataforma do assinante (app/index.html), hoje um protótipo navegável
-├── images/       imagens compartilhadas pela landing e pelo app
-├── data/         catálogo (catalogo.json), lido pela landing e pelo app
-├── backend/      API em Rails 8 + Postgres (controle de acesso); veja backend/README.md
-├── vercel.json   faz a raiz do site abrir a landing
-└── README.md
+├── landing/      landing de venda (HTML, CSS e JS em um arquivo; cadastro em janela, catálogo, tema)
+├── web/          plataforma React (Vite, React 19, HashRouter): leitor, perfis, estante, admin
+├── backend/      API Rails 8 + Postgres (veja backend/README.md)
+├── api/          funções serverless da Vercel: historia.js, sitemap.js e _site.js (comum)
+├── scripts/      build-site.sh (monta o site), landing-claro.mjs, css-reserva.mjs, og.py (imagem de prévia), thumbs.py
+├── data/         catalogo.json (seed e reserva), personagens.md
+├── images/       imagens (veja abaixo)
+├── app/          protótipo antigo da plataforma (legado; ainda publicado, não é mais usado)
+├── pitch/        página de apresentação
+├── vercel.json   build, rewrites e cabeçalhos de cache
+└── render.yaml   blueprint da API no Render
 ```
 
-- A raiz não guarda arquivos soltos. Imagem nova vai direto para a pasta certa em `/images`.
-- `data/` fica fora de `landing/` e `app/` porque os dois leem o mesmo catálogo.
-- A API fica em `backend/`, e não em `api/`, porque a Vercel trata a pasta `api/` como funções serverless e quebra o deploy. O `.vercelignore` tira o backend do deploy da Vercel; ele roda em outro servidor.
-- As páginas usam caminhos relativos (`../images`, `../data`), então funcionam no Vercel e localmente.
-- Quando o app crescer (login, banco, build), ele ganha o próprio `package.json` dentro de `app/`, sem mexer na landing.
+- A API fica em `backend/`, e não em `api/`, porque a Vercel trata `api/` como funções serverless. O `.vercelignore` tira o backend do deploy da Vercel.
+- `scripts/build-site.sh` monta `.site/`, que é o que a Vercel publica: copia landing, imagens (só `.webp`), gera `/claro/`, faz o build do `web/` em `/plataforma` e aplica cores de reserva para navegadores sem `color-mix` (Safari antigo, iPadOS 15).
 
-### Imagens
+## Rodar localmente
+
+Pré-requisitos: Ruby 3.3.6, Node 20+, PostgreSQL.
+
+```bash
+# 1. API (porta 3000)
+cd backend
+bundle install
+bin/rails db:prepare db:seed            # Postgres local com usuário gbm/gbm (ou DB_HOST, DB_USER, DB_PASSWORD)
+CORS_ORIGINS=http://localhost:5173 bin/rails s -p 3000
+
+# 2. Plataforma (porta 5173)
+cd web
+npm ci
+VITE_API_URL=http://localhost:3000 npm run dev   # abre em http://localhost:5173/#/entrar
+
+# 3. Landing: arquivo estático. Para servir o site montado:
+bash scripts/build-site.sh && python3 -m http.server -d .site 8766
+```
+
+Criar um admin local:
+
+```bash
+cd backend
+EMAIL=voce@exemplo.com PASSWORD=uma-senha-forte UNTIL=2050-12-31 ADMIN=1 bin/rails gbm:liberar
+```
+
+## Testes e qualidade
+
+```bash
+cd backend && bin/rails test      # testes de integração da API (test/integration)
+cd web && npm run build && npm run lint
+```
+
+Antes de abrir PR de interface, confira a tela no celular (390 px), no iPad e nos temas claro e escuro.
+
+## Deploy
+
+- **Fluxo:** branch → PR → merge por squash na `main`. O merge publica sozinho.
+- **Vercel** (site): roda `scripts/build-site.sh`. Variáveis: `SITE_URL` (domínio público, troca os endereços fixos da landing e das funções), `API_URL`, `SITE_NAME`.
+- **Render** (API): `bin/render-start` migra o banco, roda o seed, cria a conta liberada (se configurada), garante os admins e sobe o Puma. Variáveis em `render.yaml` e em `backend/README.md`.
+
+## Perfis de uso
+
+| Perfil | O que faz |
+|---|---|
+| Pai ou mãe (conta) | Assina, cria até 5 perfis de criança, lê, baixa PDFs |
+| Criança | Não tem login: é um perfil da conta (nome, bichinho, data de nascimento) |
+| Administrador | Painel, pais, equipe, planos, histórias, fluxo editorial; propõe e publica |
+| Escritor | Pega histórias na fila de escrita e reescreve o texto de cada página |
+| Ilustrador | Pega histórias na fila de ilustração e anexa as imagens e a capa |
+
+### Fluxo editorial
+Proposta (admin: obra semente, valores, jornadas) → Escrita → Ilustração → Aprovação (admin: prévia, quiz, glossário) → Publicada. A versão publicada continua no ar até a nova ser publicada. Regras de texto e de imagem ficam em `backend/app/models/edicao.rb` (limites) e `web/src/pages/admin/Edicao.jsx` (avisos e formatos).
+
+## Convenções
+
+- Interface e textos em **português do Brasil**. Nunca "pra", "pro", "num", "numa": escreva "para", "em um", "em uma". Só palavras que um pai saiba explicar.
+- Código, nomes de tabelas e de rotas também em português quando o domínio é do GBM (`edicoes`, `noites`, `estante`); o que vem do Rails segue em inglês.
+- A plataforma das famílias é lúdica (céu, estrelas, bichinhos); a **área administrativa é sóbria**: fundo liso e carregamento simples, sem esses elementos.
+- Commits e PRs pequenos, com descrição do porquê.
+- Nunca commitar segredos (`.env`, chaves, senhas).
+
+## Imagens
 
 Cada arte tem dois arquivos com o mesmo nome:
 
@@ -41,70 +135,18 @@ Cada arte tem dois arquivos com o mesmo nome:
 
 ```
 images/
-├── marca/        logo e símbolo (svg é o master; transparente, fundo claro e fundo escuro), logo-nav, logo-web, favicons, og-image, referencia/
-├── hero/         banner principal (pai e filho / mãe e filha)
+├── marca/        logo e símbolo (svg é o master), logo-nav, logo-web, favicons, og-image, referencia/
+├── hero/         banner principal (versões escura e clara)
 ├── secoes/       origem (antes e depois), elo, curadoria
-├── cards/        "Você escolhe o que plantar": valor-* (planta) e caminho-* (porta)
-├── capas/        capas verticais 2:3 dos títulos avulsos e volumes
-├── destaques/    versões 16:9 de algumas capas (uso futuro em anúncios e no app)
+├── cards/        "Você escolhe o que plantar": valor-* e caminho-*
+├── capas/        capas verticais 2:3 dos títulos
+├── destaques/    versões 16:9 de algumas capas
 ├── boxes/        artes 16:9 de box-* (continuação) e colecao-* (relacionados)
-├── avatares/     avatares de perfil ("Quem está lendo?") + a folha original
-├── plataforma/   capturas do protótipo do app, usadas na landing
-└── _descartadas/ versões substituídas (manter até decidir apagar)
+├── avatares/     bichinhos dos perfis ("Quem está lendo?")
+├── plataforma/   capturas da plataforma usadas na landing
+└── _descartadas/ versões substituídas (fora do site)
 ```
 
-### Convenção de nomes
-- Tudo em minúsculas, sem acento, palavras separadas por hífen.
-- Volumes de box: `<box>-<n>-<titulo>` (ex.: `a-familia-2-o-filho-que-queria-outro-caminho`).
-- Cards: `valor-<nome>` ou `caminho-<nome>`.
+As ilustrações das páginas dos livros não ficam aqui: são enviadas pelo admin e guardadas no banco (`stored_images`), servidas em `/images/:id` pela API.
 
-## Inventário
-
-Catálogo inicial completo: 62 títulos com capa, 14 boxes e coleções com arte, 13 cards (7 valores e 6 caminhos), marca v2.
-
-## Catálogo (`data/catalogo.json`)
-
-Fonte única de todos os títulos, boxes e coleções. A landing lê este arquivo e a plataforma vai usá-lo para alimentar o banco.
-
-- `titulos[]`: id, título, sinopse, obra-mãe (título, autor, tipo, idade sugerida), valores, caminhos, `box` (no máximo um, porque define a ordem de leitura), `volume`, `colecoes` (quantas forem: um título pode estar em várias), fileiras, capa.
-- Exemplo: *Davi e o Gigante* está no box Heróis de Israel (volume 2) e na coleção Histórias Bíblicas; *Paulo e o Naufrágio* está nas coleções Santos da Igreja e Histórias Bíblicas.
-- `grupos[]`: boxes (`tipo: box`, leitura em ordem) e coleções (`tipo: colecao`), com a arte e a lista de títulos.
-- `vitrine: true` marca o que aparece na landing. O resto só aparece para quem assina.
-- `capa: null` indica que a imagem ainda não foi gerada (hoje nenhum título está assim).
-
-## Lançamentos
-
-- `lancamento: true` no título e `lancamentos_ordem` na raiz do catálogo definem a fileira "Lançamentos", que aparece na landing e na plataforma.
-- Quando a plataforma estiver no ar, trocar por uma data de lançamento (`lancado_em`) e mostrar os últimos 30 dias.
-
-## Plataforma (especificação)
-
-Protótipo navegável em `app/index.html` (perfis, estante, leitor, fim do livro). As telas da landing em `images/plataforma` são capturas desse protótipo.
-
-Estados de leitura por perfil: **não iniciado**, **iniciado** (com página atual), **lido**. A estante mostra "Continue lendo" (iniciados), "Indicados", "Lançamentos" e "Tenho interesse" (com filtro lidos e não lidos).
-
-Na landing, esses recursos não são listados: aparecem só nas capturas de tela.
-
-Dados de uso ficam no banco, fora do catálogo:
-
-| Tabela | Campos |
-|---|---|
-| `perfis` | id, conta_id, nome, avatar, valores[], caminhos[] |
-| `leituras` | perfil_id, titulo_id, pagina_atual, concluido_em |
-| `avaliacoes` | conta_id, perfil_id, titulo_id, valor (gostei = 1, não gostei = 0), criado_em |
-| `comentarios` | id, conta_id, titulo_id, texto, avaliacao, status (pendente, aprovado, recusado), criado_em |
-| `interesses` | perfil_id, titulo_id |
-| `anotacoes` | perfil_id, titulo_id, pagina, texto |
-| `marcacoes` | perfil_id, titulo_id, pagina, trecho (início e fim), cor |
-| `marca_pagina` | perfil_id, titulo_id, pagina |
-
-**Avaliação e comentários**
-- Gostei e não gostei aparecem na última página, depois do quiz.
-- Comentários são escritos pelo adulto da conta, nunca pela criança, e passam por moderação antes de aparecer.
-- Mostrar o percentual de "gostei" só quando o título tiver avaliações suficientes (por exemplo, 20).
-
-**Recomendações**, por perfil, nesta ordem:
-1. Próximo volume de um box já começado.
-2. Títulos com os valores e caminhos marcados no perfil.
-3. Títulos que compartilham valores, caminhos ou coleção com os que o perfil marcou como "gostei".
-4. Excluir os já lidos; rebaixar os parecidos com os marcados como "não gostei".
+Convenção de nomes: minúsculas, sem acento, palavras separadas por hífen. Volumes de box: `<box>-<n>-<titulo>`. Cards: `valor-<nome>` ou `caminho-<nome>`.

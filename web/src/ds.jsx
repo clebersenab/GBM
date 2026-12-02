@@ -231,9 +231,10 @@ export function useLocalState(key, initial) {
 }
 
 // Carregando: estrelas que acendem enquanto a tela busca tudo o que precisa (a tela só aparece inteira).
-export function Carregando({ texto = 'Carregando…', tela }) {
+// sobrio: indicador simples, sem estrelas (área administrativa).
+export function Carregando({ texto = 'Carregando…', tela, sobrio }) {
   return (
-    <div className={`carregando${tela ? ' tela' : ''}`} role="status" aria-live="polite">
+    <div className={`carregando${tela ? ' tela' : ''}${sobrio ? ' sobrio' : ''}`} role="status" aria-live="polite">
       <span className="carregando-ceu" aria-hidden="true"><i /><i /><i /></span>
       <span>{texto}</span>
     </div>

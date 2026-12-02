@@ -331,3 +331,4 @@ button.ad-grupo-t:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 @media(max-width:520px){.ad-contato{grid-template-columns:1fr}}
 .ad-contatos{list-style:none;padding:0;margin:0;display:grid;gap:10px}.ad-contatos p{margin:2px 0 0}
 .ad-tabela td .tlink{white-space:nowrap}@media(min-width:1200px){.ad-funcoes{flex-wrap:nowrap}}
+body.admin-liso{background-image:none}
