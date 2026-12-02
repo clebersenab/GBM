@@ -265,10 +265,8 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
       <main className="lt-palco" ref={palco} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
         <div className="lt-mesa" aria-live="polite">
           {livro ? (
-            // Tela larga: uma página só, em pé, sobre a mesa (imagem em cima, texto embaixo), virando pela borda.
-            <div className="lt-livro uma">
-              <Unica v={virando} f={(n) => unica(folhas[n])} i={i} />
-            </div>
+            // Tela larga: livro aberto com a página da direita inteira e só uma faixa da esquerda, junto à dobra.
+            <Aberto v={virando} f={(n) => unica(folhas[n])} i={i} />
           ) : (
             <div className="lt-folhas">
               <Unica v={virando} f={(n) => unica(folhas[n])} i={i} />
@@ -322,7 +320,30 @@ function useModoLivro() {
   return sim
 }
 
-// Uma página por vez, que vira pela borda esquerda (celular e tela larga).
+// Tela larga: livro aberto. A página da direita traz o conteúdo; da esquerda (o verso liso da página
+// anterior) aparece só uma faixa junto à dobra. Para avançar, a página da direita gira pela dobra e o
+// verso vai para a esquerda (o que passa da faixa fica fora do enquadramento); por baixo já está a próxima.
+// Para voltar, o verso volta da esquerda e cobre a página atual com a anterior.
+function Aberto({ v, f, i }) {
+  const vai = v && v.dir > 0
+  const embaixo = !v ? f(i) : vai ? f(v.para) : f(v.de)
+  return (
+    <div className="lt-aberto">
+      <div className="lt-ab-esq" aria-hidden="true" />
+      <div className="lt-ab-dir">
+        <div className="lt-ab-pag">{embaixo}</div>
+        {v && (
+          <div className={`lt-folha3d lt-ab-vira ${vai ? 'vai' : 'volta'}`} style={{ animationDuration: `${VIRAR_MS}ms` }}>
+            <div className="lt-face frente lt-ab-pag">{vai ? f(v.de) : f(v.para)}</div>
+            <div className="lt-face verso lt-ab-verso" />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// Celular em pé: uma página por vez, que vira pela borda esquerda.
 function Unica({ v, f, i }) {
   if (!v) return <div className="lt-folha">{f(i)}</div>
   const vai = v.dir > 0
