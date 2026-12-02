@@ -69,8 +69,8 @@ export default function Equipe() {
   return (
     <div className="ad-form">
       <div className="ad-head"><div>
-        <h1>Equipe</h1>
-        <p className="muted">A pessoa precisa criar a conta no GBM antes; depois é só informar o e-mail aqui.</p>
+        <h1>Gestão</h1>
+        <p className="muted">Quem trabalha no GBM. A pessoa precisa criar a conta antes; depois é só informar o e-mail aqui.</p>
       </div></div>
       <Grupo tipo="admins" />
       <Grupo tipo="editors" />

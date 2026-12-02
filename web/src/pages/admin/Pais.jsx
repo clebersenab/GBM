@@ -1,0 +1,81 @@
+// Usuários > Pais: todas as famílias cadastradas, com busca e filtros por situação.
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { api } from '../../api'
+import { Carregando, Icon } from '../../ds'
+
+export const SITUACAO = {
+  assinatura: { label: 'Assinante', tone: 'green' },
+  liberado: { label: 'Liberado', tone: 'blue' },
+  sem_acesso: { label: 'Sem acesso', tone: 'mute' },
+  bloqueado: { label: 'Bloqueado', tone: 'red' },
+}
+const FILTROS = [['todos', 'Todos'], ['pagantes', 'Pagantes'], ['codigo', 'Por código'], ['liberados', 'Liberados'], ['cancelando', 'Cancelando'], ['sem_acesso', 'Sem acesso'], ['bloqueados', 'Bloqueados']]
+export const data = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—')
+
+export function Situacao({ s }) {
+  const x = SITUACAO[s.motivo] || SITUACAO.sem_acesso
+  return <span className={`ad-status t-${x.tone}`}>{s.cancelando ? 'Cancelando' : x.label}</span>
+}
+
+export default function Pais() {
+  const nav = useNavigate()
+  const [sp, setSp] = useSearchParams()
+  const filtro = sp.get('filtro') || 'todos'
+  const pagina = Number(sp.get('pagina') || 1)
+  const [q, setQ] = useState(sp.get('q') || '')
+  const [d, setD] = useState(null)
+  const [erro, setErro] = useState(null)
+
+  useEffect(() => {
+    let vivo = true
+    const t = setTimeout(() => {
+      const qs = new URLSearchParams({ filtro, pagina, ...(q.trim() ? { q: q.trim() } : {}) })
+      api(`/admin/pais?${qs}`).then((r) => vivo && setD(r)).catch((e) => vivo && setErro(e.message))
+    }, q ? 250 : 0)
+    return () => { vivo = false; clearTimeout(t) }
+  }, [filtro, pagina, q])
+
+  const ir = (mud) => setSp({ filtro, pagina: 1, ...(q ? { q } : {}), ...mud })
+  const total = d?.contagem?.[filtro] ?? 0
+  const paginas = Math.max(1, Math.ceil(total / (d?.por_pagina || 20)))
+
+  return (
+    <div className="stack">
+      <div className="ad-head"><div><h1>Pais</h1><p className="muted">Famílias cadastradas na plataforma. A equipe do GBM fica em Gestão.</p></div></div>
+      <div className="ad-bar">
+        <div className="ad-abas">
+          {FILTROS.map(([k, l]) => <button key={k} aria-pressed={filtro === k} onClick={() => ir({ filtro: k })}>{l}{d && <b>{d.contagem[k]}</b>}</button>)}
+        </div>
+        <label className="ad-busca"><Icon name="search" size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome, e-mail, telefone ou CPF" aria-label="Buscar pais por nome, e-mail, telefone ou CPF" /></label>
+      </div>
+      {erro && <p className="form-error">{erro}</p>}
+      {!d ? <Carregando texto="Buscando os cadastros…" /> : d.pais.length === 0 ? <p className="ad-vazio muted">Nenhum cadastro aqui.</p> : (
+        <div className="ad-tabela-wrap">
+          <table className="ad-tabela">
+            <thead><tr><th>Nome</th><th>Situação</th><th>Plano</th><th>Vence em</th><th>Crianças</th><th>Cadastro</th></tr></thead>
+            <tbody>
+              {d.pais.map((p) => (
+                <tr key={p.id} onClick={() => nav(`/admin/pais/${p.id}`)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && nav(`/admin/pais/${p.id}`)}>
+                  <td><b>{p.nome || '—'}</b><small>{p.email}{p.telefone && ` · ${p.telefone}`}</small></td>
+                  <td><Situacao s={p.situacao} /></td>
+                  <td>{p.plano || '—'}{p.origem === 'codigo' && <small>código de loja</small>}</td>
+                  <td>{data(p.vence_em)}</td>
+                  <td>{p.perfis}</td>
+                  <td>{data(p.cadastro)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {paginas > 1 && (
+        <div className="ad-pag">
+          <button className="btn btn-ghost btn-sm" disabled={pagina <= 1} onClick={() => ir({ pagina: pagina - 1 })}>Anterior</button>
+          <span className="muted">Página {pagina} de {paginas}</span>
+          <button className="btn btn-ghost btn-sm" disabled={pagina >= paginas} onClick={() => ir({ pagina: pagina + 1 })}>Próxima</button>
+        </div>
+      )}
+    </div>
+  )
+}

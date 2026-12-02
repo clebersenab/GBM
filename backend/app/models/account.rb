@@ -8,6 +8,7 @@ class Account < ApplicationRecord
   has_one :subscription, dependent: :destroy
   has_many :cancellations, dependent: :destroy
   has_many :downloads, dependent: :destroy
+  has_many :payments, dependent: :destroy
   has_many :owned_titles, through: :downloads, source: :title
 
   MAX_PROFILES = 5
@@ -19,7 +20,10 @@ class Account < ApplicationRecord
   validates :theme, inclusion: { in: THEMES }, allow_nil: true
   validate :release_period, if: -> { access_status == "liberado" }
 
+  scope :pais, -> { where(admin: false, editor: false) }
+
   normalizes :email, with: ->(e) { e.to_s.strip.downcase }
+  normalizes :cpf, with: ->(c) { c.to_s.gsub(/\D/, "").presence }
 
   # Liberado pelo admin dentro do período definido.
   def released?

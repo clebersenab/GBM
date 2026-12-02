@@ -1,0 +1,167 @@
+// Ficha de um pai: dados, situação, assinatura (quando renova ou expira), liberação, pagamentos,
+// cancelamentos e crianças. Ações: registrar pagamento, liberar acesso, bloquear.
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { api } from '../../api'
+import { avatarImg } from '../../catalog'
+import { Carregando, Icon } from '../../ds'
+import { brl } from './Painel'
+import { Situacao, data } from './Pais'
+
+const ORIGEM = { admin: 'Ativada pela administração', gateway: 'Pagamento online', codigo: 'Código de loja' }
+const ORIGEM_PAG = { admin: 'Registrado pela administração', gateway: 'Pagamento online' }
+const MOTIVOS = { preco: 'Preço', poucos_livros: 'Poucos livros', perderam_interesse: 'Perderam o interesse', problema_tecnico: 'Problema técnico', so_testando: 'Só testando', outro: 'Outro' }
+const hora = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—')
+const isoDia = (d) => d.toISOString().slice(0, 10)
+
+function Linha({ k, v }) { return <div className="ad-dl"><dt>{k}</dt><dd>{v}</dd></div> }
+
+export default function Pai() {
+  const { id } = useParams()
+  const [f, setF] = useState(null)
+  const [erro, setErro] = useState(null)
+  const [msg, setMsg] = useState(null)
+  const [painel, setPainel] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => { api(`/admin/pais/${id}`).then(setF).catch((e) => setErro(e.message)) }, [id])
+  if (erro) return <p className="form-error">{erro}</p>
+  if (!f) return <Carregando texto="Abrindo a ficha…" />
+
+  async function acao(fn, ok) {
+    setBusy(true); setMsg(null)
+    try { const r = await fn(); if (r?.id) setF(r); else setF(await api(`/admin/pais/${id}`)); setMsg({ ok: true, text: ok }); setPainel(null) }
+    catch (e) { setMsg({ ok: false, text: e.message }) } finally { setBusy(false) }
+  }
+  const a = f.assinatura
+  const l = f.liberacao
+
+  return (
+    <div className="stack ad-pai">
+      <div className="ad-crumbs"><Link to="/admin/pais"><Icon name="chev" size={16} />Pais</Link></div>
+      <div className="ad-head">
+        <div>
+          <h1>{f.nome || f.email}</h1>
+          <div className="ad-meta"><span>{f.email}</span>{f.telefone && <span>{f.telefone}</span>}{f.cpf && <span>CPF {f.cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')}</span>}<Situacao s={f.situacao} /></div>
+        </div>
+        <div className="ad-acoes">
+          <button className="btn btn-main btn-sm" onClick={() => setPainel(painel === 'pagar' ? null : 'pagar')}><Icon name="card" size={16} />Registrar pagamento</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => setPainel(painel === 'liberar' ? null : 'liberar')}>Liberar acesso</button>
+          {f.bloqueado
+            ? <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => acao(() => api(`/admin/accounts/${f.id}/access`, { method: 'PUT', body: { status: 'cadastrado' } }), 'Desbloqueado.')}>Desbloquear</button>
+            : <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm(`Bloquear o acesso de ${f.email}?`) && acao(() => api(`/admin/accounts/${f.id}/access`, { method: 'PUT', body: { status: 'bloqueado' } }), 'Bloqueado.')}>Bloquear</button>}
+        </div>
+      </div>
+      {msg && <p className={msg.ok ? 'form-ok' : 'form-error'}>{msg.text}</p>}
+      {painel === 'pagar' && <Pagar f={f} busy={busy} onSalvar={(b) => acao(() => api(`/admin/pais/${f.id}/pagamentos`, { method: 'POST', body: b }), 'Pagamento registrado.')} />}
+      {painel === 'liberar' && <Liberar busy={busy} onSalvar={(ate) => acao(() => api(`/admin/accounts/${f.id}/access`, { method: 'PUT', body: { status: 'liberado', until: `${ate}T23:59:00-03:00` } }), 'Acesso liberado.')} />}
+
+      <div className="ad-grade2">
+        <section className="ad-card">
+          <h2>Assinatura</h2>
+          {a ? (
+            <dl>
+              <Linha k="Plano" v={<>{a.plano}{a.preco != null && <> · {brl(a.preco)} {a.periodicidade && `(${a.periodicidade})`}</>}</>} />
+              <Linha k="Tipo" v={a.recorrente ? 'Recorrente: renova sozinha' : 'Sem renovação automática'} />
+              <Linha k="Origem" v={ORIGEM[a.origem] || a.origem} />
+              <Linha k="Situação" v={<span className={`ad-status t-${a.status === 'ativa' ? 'green' : 'mute'}`}>{a.status}</span>} />
+              <Linha k="Assinou em" v={data(a.inicio)} />
+              {a.renova_em && <Linha k="Renova em" v={<b>{data(a.renova_em)}</b>} />}
+              {a.expira_em && <Linha k={a.status === 'ativa' ? 'Expira em' : 'Expirou em'} v={<b>{data(a.expira_em)}</b>} />}
+              {a.renovacao_cancelada_em && <Linha k="Renovação cancelada" v={data(a.renovacao_cancelada_em)} />}
+            </dl>
+          ) : <p className="muted">Nunca assinou.</p>}
+          {l && (
+            <>
+              <h3>Acesso liberado</h3>
+              <dl>
+                <Linha k="De" v={data(l.de)} />
+                <Linha k="Até" v={<b>{data(l.ate)}</b>} />
+                <Linha k="Agora" v={l.vigente ? 'vigente' : 'fora do período'} />
+              </dl>
+            </>
+          )}
+        </section>
+
+        <section className="ad-card">
+          <h2>Cadastro</h2>
+          <dl>
+            <Linha k="Cadastro" v={hora(f.cadastro)} />
+            <Linha k="Último acesso" v={hora(f.ultimo_acesso)} />
+            <Linha k="Termos aceitos" v={hora(f.termos_em)} />
+            <Linha k="Aceita novidades" v={f.marketing ? 'sim' : 'não'} />
+            <Linha k="PDFs baixados" v={f.pdfs_baixados} />
+            <Linha k="Total pago" v={<b>{brl(f.total_pago)}</b>} />
+          </dl>
+        </section>
+      </div>
+
+      <section className="ad-card">
+        <h2>Crianças</h2>
+        {f.perfis.length ? (
+          <ul className="ad-criancas">
+            {f.perfis.map((p) => (
+              <li key={p.id}><img src={avatarImg(p.avatar)} alt="" /><span><b>{p.nome}</b><small>{p.nascimento ? `nasceu em ${data(p.nascimento + 'T12:00:00')}` : p.ano ? `nasceu em ${p.ano}` : 'sem data de nascimento'} · {p.lidos} {p.lidos === 1 ? 'livro lido' : 'livros lidos'}</small></span></li>
+            ))}
+          </ul>
+        ) : <p className="muted">Nenhum perfil de criança ainda.</p>}
+      </section>
+
+      <section className="ad-card">
+        <h2>Pagamentos</h2>
+        {f.pagamentos.length ? (
+          <div className="ad-tabela-wrap"><table className="ad-tabela">
+            <thead><tr><th>Data</th><th>Plano</th><th>Valor</th><th>Origem</th><th>Observação</th></tr></thead>
+            <tbody>{f.pagamentos.map((p) => <tr key={p.id}><td>{data(p.pago_em)}</td><td>{p.plano}</td><td>{brl(p.valor)}</td><td>{ORIGEM_PAG[p.origem] || p.origem}</td><td>{p.observacao || '—'}</td></tr>)}</tbody>
+          </table></div>
+        ) : <p className="muted">Nenhum pagamento registrado.</p>}
+      </section>
+
+      {f.cancelamentos.length > 0 && (
+        <section className="ad-card">
+          <h2>Cancelamentos</h2>
+          <ul className="ad-cancel">
+            {f.cancelamentos.map((c, i) => (
+              <li key={i}><b>{data(c.em)}</b> · nota {c.nota} · {MOTIVOS[c.motivo] || 'sem motivo'}{c.desfeito_em && <> · <i>desfeito em {data(c.desfeito_em)}</i></>}{c.comentario && <p>“{c.comentario}”</p>}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )
+}
+
+function Pagar({ f, busy, onSalvar }) {
+  const ativos = f.planos.filter((p) => p.preco > 0)
+  const [plano, setPlano] = useState(f.assinatura?.slug && f.planos.some((p) => p.slug === f.assinatura.slug) ? f.assinatura.slug : (ativos[0] || f.planos[0])?.slug)
+  const p = f.planos.find((x) => x.slug === plano)
+  const [valor, setValor] = useState(p ? String(p.preco).replace('.', ',') : '')
+  const [dia, setDia] = useState(isoDia(new Date()))
+  const [obs, setObs] = useState('')
+  const [estender, setEstender] = useState(true)
+  return (
+    <form className="ad-card ad-form" onSubmit={(e) => { e.preventDefault(); onSalvar({ plano, valor, pago_em: `${dia}T12:00:00-03:00`, observacao: obs, estender }) }}>
+      <h3>Registrar pagamento</h3>
+      <div className="ad-form-g">
+        <label><span>Plano</span><select value={plano} onChange={(e) => { setPlano(e.target.value); const n = f.planos.find((x) => x.slug === e.target.value); if (n) setValor(String(n.preco).replace('.', ',')) }}>{f.planos.map((x) => <option key={x.slug} value={x.slug}>{x.nome}</option>)}</select></label>
+        <label><span>Valor (R$)</span><input required inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} /></label>
+        <label><span>Data do pagamento</span><input type="date" required value={dia} onChange={(e) => setDia(e.target.value)} /></label>
+        <label><span>Observação</span><input value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Ex.: Pix" /></label>
+      </div>
+      <label className="ad-check"><input type="checkbox" checked={estender} onChange={(e) => setEstender(e.target.checked)} />Estender a assinatura pela periodicidade do plano{p && ` (${p.meses === 1 ? '1 mês' : `${p.meses} meses`})`}</label>
+      <div><button className="btn btn-main btn-sm" disabled={busy}>Registrar</button></div>
+    </form>
+  )
+}
+
+function Liberar({ busy, onSalvar }) {
+  const em = new Date(); em.setMonth(em.getMonth() + 1)
+  const [ate, setAte] = useState(isoDia(em))
+  return (
+    <form className="ad-card ad-form" onSubmit={(e) => { e.preventDefault(); onSalvar(ate) }}>
+      <h3>Liberar acesso sem pagamento</h3>
+      <div className="ad-form-g"><label><span>Liberado até</span><input type="date" required value={ate} min={isoDia(new Date())} onChange={(e) => setAte(e.target.value)} /></label></div>
+      <div><button className="btn btn-main btn-sm" disabled={busy}>Liberar</button></div>
+    </form>
+  )
+}

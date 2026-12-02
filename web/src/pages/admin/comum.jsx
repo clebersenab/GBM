@@ -1,4 +1,4 @@
-// Peças compartilhadas da administração de histórias.
+// Peças compartilhadas da administração.
 import { useRef, useState } from 'react'
 import { NavLink, Outlet, Link, Navigate } from 'react-router-dom'
 import { upload } from '../../api'
@@ -16,24 +16,66 @@ export const STATUS = {
 }
 export const StatusChip = ({ s }) => <span className={`ad-status t-${STATUS[s]?.tone}`}>{STATUS[s]?.label || s}</span>
 
+// Menu à esquerda: fixo (aberto) por padrão; pode recolher para só os ícones. A escolha fica guardada.
+// No celular vira uma gaveta aberta pelo botão de menu.
+const MENU = [
+  { to: '/admin/painel', icon: 'grid', label: 'Painel', admin: true },
+  { grupo: 'Usuários', icon: 'user', admin: true, itens: [
+    { to: '/admin/pais', label: 'Pais' },
+    { to: '/admin/equipe', label: 'Gestão' },
+  ] },
+  { to: '/admin/planos', icon: 'card', label: 'Planos', admin: true },
+  { to: '/admin/historias', icon: 'book', label: 'Histórias' },
+]
+
 export function AdminLayout() {
   const { me } = useSession()
+  const [recolhido, setRecolhido] = useState(() => { try { return localStorage.getItem('gbm-admin-menu') === 'recolhido' } catch { return false } })
+  const [gaveta, setGaveta] = useState(false)
   if (!me.admin && !me.editor) return <Navigate to="/inicio" replace />
+  const alternar = () => setRecolhido((r) => { try { localStorage.setItem('gbm-admin-menu', r ? 'fixo' : 'recolhido') } catch { /* sem storage */ } return !r })
+  const itens = MENU.filter((m) => me.admin || !m.admin)
   return (
-    <div className="ad">
-      <header className="ad-top">
-        <Link to="/admin" className="ad-logo" aria-label="Administração"><Logo /><span>{me.admin ? 'Administração' : 'Edição'}</span></Link>
-        <nav>
-          <NavLink to="/admin" end>Histórias</NavLink>
-          {me.admin && <NavLink to="/admin/equipe">Equipe</NavLink>}
+    <div className={`ad${recolhido ? ' recolhido' : ''}${gaveta ? ' gaveta' : ''}`}>
+      <aside className="ad-menu" aria-label="Menu da administração">
+        <div className="ad-menu-topo">
+          <Link to="/admin" className="ad-logo" aria-label="Administração" onClick={() => setGaveta(false)}><Logo /></Link>
+          <button className="ad-recolher" onClick={alternar} aria-label={recolhido ? 'Fixar o menu aberto' : 'Recolher o menu'} title={recolhido ? 'Fixar o menu aberto' : 'Recolher o menu'}>
+            <Icon name={recolhido ? 'pin' : 'back'} size={18} />
+          </button>
+        </div>
+        <nav onClick={(e) => e.target.closest('a') && setGaveta(false)}>
+          {itens.map((m) => m.grupo ? (
+            <div key={m.grupo} className="ad-grupo">
+              <span className="ad-grupo-t" title={m.grupo}><Icon name={m.icon} size={20} /><b>{m.grupo}</b></span>
+              {m.itens.map((i) => <NavLink key={i.to} to={i.to} className="sub" title={i.label}><i aria-hidden="true">{i.label[0]}</i><b>{i.label}</b></NavLink>)}
+            </div>
+          ) : (
+            <NavLink key={m.to} to={m.to} title={m.label}><Icon name={m.icon} size={20} /><b>{m.label}</b></NavLink>
+          ))}
         </nav>
-        <span className="ad-sp" />
-        <ThemeToggle />
-        <Link to="/perfis" className="btn btn-ghost btn-sm">Ir para a plataforma</Link>
-      </header>
-      <main className="ad-main"><Outlet /></main>
+        <div className="ad-menu-pe">
+          <Link to="/perfis" title="Ir para a plataforma"><Icon name="home" size={20} /><b>Ir para a plataforma</b></Link>
+        </div>
+      </aside>
+      <div className="ad-fundo" onClick={() => setGaveta(false)} aria-hidden="true" />
+      <div className="ad-corpo">
+        <header className="ad-top">
+          <button className="ad-hamb" onClick={() => setGaveta(true)} aria-label="Abrir o menu"><Icon name="menu" size={22} /></button>
+          <span className="ad-sp" />
+          <ThemeToggle />
+          <span className="ad-quem"><b>{me.name || me.email}</b><small>{me.admin ? 'Administrador' : 'Editor'}</small></span>
+        </header>
+        <main className="ad-main"><Outlet /></main>
+      </div>
     </div>
   )
+}
+
+// Início da administração: o painel para quem administra; as histórias para quem edita.
+export function AdminInicio() {
+  const { me } = useSession()
+  return <Navigate to={me.admin ? '/admin/painel' : '/admin/historias'} replace />
 }
 
 // Escolher uma imagem, preparar e enviar. Devolve { id, url }.

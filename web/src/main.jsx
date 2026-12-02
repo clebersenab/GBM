@@ -26,6 +26,11 @@ const AdminLayout = lazy(() => import('./pages/admin/comum').then((m) => ({ defa
 const Historias = lazy(() => import('./pages/admin/Historias'))
 const Historia = lazy(() => import('./pages/admin/Historia'))
 const Editores = lazy(() => import('./pages/admin/Editores'))
+const AdminInicio = lazy(() => import('./pages/admin/comum').then((m) => ({ default: m.AdminInicio })))
+const Painel = lazy(() => import('./pages/admin/Painel'))
+const Pais = lazy(() => import('./pages/admin/Pais'))
+const Pai = lazy(() => import('./pages/admin/Pai'))
+const Planos = lazy(() => import('./pages/admin/Planos'))
 const carregando = <Carregando tela texto="Carregando…" />
 
 // Só entra quem está logado; sem perfil escolhido vai para "Quem vai ler hoje?".
@@ -87,12 +92,16 @@ createRoot(document.getElementById('root')).render(
           <Route path="/ler/:slug" element={<Private needProfile><LibraryProvider><Suspense fallback={<Carregando tela texto="Abrindo o livro…" />}><Leitor /></Suspense></LibraryProvider></Private>} />
           <Route path="/previa/:slug" element={<Private><LibraryProvider><Suspense fallback={carregando}><Leitor /></Suspense></LibraryProvider></Private>} />
           <Route path="/admin" element={<Private><Suspense fallback={carregando}><AdminLayout /></Suspense></Private>}>
-            <Route index element={<Suspense fallback={carregando}><Historias /></Suspense>} />
+            <Route index element={<Suspense fallback={carregando}><AdminInicio /></Suspense>} />
+            <Route path="painel" element={<Suspense fallback={carregando}><Painel /></Suspense>} />
+            <Route path="pais" element={<Suspense fallback={carregando}><Pais /></Suspense>} />
+            <Route path="pais/:id" element={<Suspense fallback={carregando}><Pai /></Suspense>} />
+            <Route path="planos" element={<Suspense fallback={carregando}><Planos /></Suspense>} />
+            <Route path="historias" element={<Suspense fallback={carregando}><Historias /></Suspense>} />
             <Route path="historia/:id" element={<Suspense fallback={carregando}><Historia /></Suspense>} />
             <Route path="equipe" element={<Suspense fallback={carregando}><Editores /></Suspense>} />
           </Route>
           <Route path="/admin/editores" element={<Navigate to="/admin/equipe" replace />} />
-          <Route path="/estante" element={<Navigate to="/inicio" replace />} />
           <Route path="/cultivar" element={<Navigate to="/inicio" replace />} />
           <Route path="*" element={<Navigate to="/inicio" replace />} />
         </Routes>

@@ -6,10 +6,12 @@ class Subscription < ApplicationRecord
 
   belongs_to :account
 
-  validates :plan, inclusion: { in: PLANS }
+  validate :plano_existe
   validates :status, inclusion: { in: STATUSES }
   validates :source, inclusion: { in: SOURCES }
   validates :current_period_end, presence: true
+
+  def plano = Plan.find_by(slug: plan)
 
   # Ativa = status ativo e período pago ainda em curso.
   def active? = status == "active" && current_period_end > Time.current
@@ -21,5 +23,11 @@ class Subscription < ApplicationRecord
     base = active? ? current_period_end : Time.current
     update!(status: "active", canceled_at: nil, source: source,
             plan: months >= 12 ? "anual" : plan, current_period_end: base + months.months)
+  end
+
+  private
+
+  def plano_existe
+    errors.add(:plan, "não existe") unless PLANS.include?(plan) || Plan.exists?(slug: plan)
   end
 end
