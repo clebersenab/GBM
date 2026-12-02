@@ -234,19 +234,8 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
     if (seguinte) new Image().src = src(seguinte.imagem)
   }, [folha, book])
 
-  // Conteúdo de cada folha. No livro aberto: página da esquerda e da direita; no celular: uma página só.
+  // Conteúdo de cada folha: uma página por vez (imagem em cima e texto embaixo), em qualquer tela.
   const extras = { recomecar: () => ir(() => 0), fechar, nav }
-  function faces(f) {
-    if (f === 'capa') return { esq: <PgImagem src={byId[book.slug]?.capa || book.capa} capa />, dir: <Capa book={book} comecar={prox} soTexto /> }
-    if (typeof f === 'number') {
-      const p = book.paginas[f]
-      return { esq: <PgImagem src={p.imagem} alt={p.alt} />, dir: <PgTexto p={p} n={f + 1} perguntas={perguntas} /> }
-    }
-    if (f === 'vocab') return { esq: <PgEtapa book={book} titulo="Palavras novas" sub="Palavras que apareceram na história" />, dir: <Vocabulario itens={book.vocabulario} semTitulo /> }
-    if (quizK(f) >= 0) return { esq: <PgEtapa book={book} titulo="Hora do quiz" sub={`Pergunta ${quizK(f) + 1} de ${book.quiz.length}. Cada resposta certa acende uma estrela.`} />, dir: <QuizPergunta qs={book.quiz} k={quizK(f)} resp={resp} escolher={escolher} prox={prox} /> }
-    if (f === 'resultado') return { esq: <Resultado parte="ceu" qs={book.quiz} resp={resp} />, dir: <Resultado parte="resumo" qs={book.quiz} resp={resp} entry={entry} denovo={deNovo} seguir={prox} /> }
-    return { esq: <PgImagem src={book.paginas[N - 1].imagem} fim />, dir: <Fim book={book} entry={entry} save={save} {...extras} recomecar={extras.recomecar} /> }
-  }
   function unica(f) {
     if (f === 'capa') return <Capa book={book} comecar={prox} />
     if (typeof f === 'number') return <Pagina p={book.paginas[f]} perguntas={perguntas} />
@@ -276,9 +265,9 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
       <main className="lt-palco" ref={palco} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
         <div className="lt-mesa" aria-live="polite">
           {livro ? (
-            <div className="lt-livro">
-              <Abertura v={virando} f={(n) => faces(folhas[n])} i={i} />
-              <div className="lt-lombada" />
+            // Tela larga: uma página só, em pé, sobre a mesa (imagem em cima, texto embaixo), virando pela borda.
+            <div className="lt-livro uma">
+              <Unica v={virando} f={(n) => unica(folhas[n])} i={i} />
             </div>
           ) : (
             <div className="lt-folhas">
@@ -333,29 +322,7 @@ function useModoLivro() {
   return sim
 }
 
-// Abertura do livro. Para avançar, a folha da direita gira sobre a lombada: na frente, a página
-// que estava à direita; no verso, a próxima página da esquerda. Por baixo já está a próxima da direita.
-// Para voltar, o movimento é o inverso.
-function Abertura({ v, f, i }) {
-  if (!v) {
-    const a = f(i)
-    return <><div className="lt-pg esq">{a.esq}</div><div className="lt-pg dir">{a.dir}</div></>
-  }
-  const de = f(v.de), para = f(v.para)
-  const vai = v.dir > 0
-  return (
-    <>
-      <div className="lt-pg esq">{vai ? de.esq : para.esq}</div>
-      <div className="lt-pg dir">{vai ? para.dir : de.dir}</div>
-      <div className={`lt-folha3d ${vai ? 'vai' : 'volta'}`} style={{ animationDuration: `${VIRAR_MS}ms` }}>
-        <div className="lt-face frente lt-pg dir">{vai ? de.dir : para.dir}</div>
-        <div className="lt-face verso lt-pg esq">{vai ? para.esq : de.esq}</div>
-      </div>
-    </>
-  )
-}
-
-// Celular em pé: uma página por vez, que vira pela borda esquerda.
+// Uma página por vez, que vira pela borda esquerda (celular e tela larga).
 function Unica({ v, f, i }) {
   if (!v) return <div className="lt-folha">{f(i)}</div>
   const vai = v.dir > 0
@@ -367,40 +334,6 @@ function Unica({ v, f, i }) {
         <div className="lt-face verso lt-folha lt-papel" />
       </div>
     </>
-  )
-}
-
-function PgImagem({ src: s, alt = '', capa, fim }) {
-  return (
-    <div className={`lt-pg-img${capa ? ' capa' : ''}`}>
-      <img src={src(s)} alt={alt} draggable="false" />
-      {fim && <span className="lt-fim-selo">Fim</span>}
-    </div>
-  )
-}
-
-function PgTexto({ p, n, perguntas }) {
-  return (
-    <>
-      <div className="lt-pg-txt">
-        <div className="lt-pg-corpo">
-          <p>{p.texto}</p>
-          {perguntas && p.pergunta && <aside className="lt-conversa"><small>Para conversar</small>{p.pergunta}</aside>}
-        </div>
-      </div>
-      {/* fora da área que rola: o número fica parado no rodapé e o texto termina acima dele */}
-      <small className="lt-pg-n">{n}</small>
-    </>
-  )
-}
-
-function PgEtapa({ book, titulo, sub }) {
-  return (
-    <div className="lt-pg-etapa">
-      <img src={src(byId[book.slug]?.capa || book.capa)} alt="" />
-      <h2>{titulo}</h2>
-      <p>{sub}</p>
-    </div>
   )
 }
 
