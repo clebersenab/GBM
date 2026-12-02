@@ -34,6 +34,7 @@ const Planos = lazy(() => import('./pages/admin/Planos'))
 const Fluxo = lazy(() => import('./pages/admin/Fluxo'))
 const Edicao = lazy(() => import('./pages/admin/Edicao'))
 const carregando = <Carregando tela texto="Carregando…" />
+const carregandoAdmin = <Carregando tela sobrio texto="Carregando…" />
 
 // Só entra quem está logado; sem perfil escolhido vai para "Quem vai ler hoje?".
 // Quem chega de fora direto em um livro (ex.: "Ler agora" da página pública) volta para ele depois de entrar e escolher o perfil.
@@ -93,17 +94,17 @@ createRoot(document.getElementById('root')).render(
           </Route>
           <Route path="/ler/:slug" element={<Private needProfile><LibraryProvider><Suspense fallback={<Carregando tela texto="Abrindo o livro…" />}><Leitor /></Suspense></LibraryProvider></Private>} />
           <Route path="/previa/:slug" element={<Private><LibraryProvider><Suspense fallback={carregando}><Leitor /></Suspense></LibraryProvider></Private>} />
-          <Route path="/admin" element={<Private><Suspense fallback={carregando}><AdminLayout /></Suspense></Private>}>
-            <Route index element={<Suspense fallback={carregando}><AdminInicio /></Suspense>} />
-            <Route path="painel" element={<Suspense fallback={carregando}><Painel /></Suspense>} />
-            <Route path="pais" element={<Suspense fallback={carregando}><Pais /></Suspense>} />
-            <Route path="pais/:id" element={<Suspense fallback={carregando}><Pai /></Suspense>} />
-            <Route path="planos" element={<Suspense fallback={carregando}><Planos /></Suspense>} />
-            <Route path="historias" element={<Suspense fallback={carregando}><Historias /></Suspense>} />
-            <Route path="historia/:id" element={<Suspense fallback={carregando}><Historia /></Suspense>} />
-            <Route path="equipe" element={<Suspense fallback={carregando}><Editores /></Suspense>} />
-            <Route path="fluxo" element={<Suspense fallback={carregando}><Fluxo /></Suspense>} />
-            <Route path="edicao/:id" element={<Suspense fallback={carregando}><Edicao /></Suspense>} />
+          <Route path="/admin" element={<Private><Suspense fallback={carregandoAdmin}><AdminLayout /></Suspense></Private>}>
+            <Route index element={<Suspense fallback={carregandoAdmin}><AdminInicio /></Suspense>} />
+            <Route path="painel" element={<Suspense fallback={carregandoAdmin}><Painel /></Suspense>} />
+            <Route path="pais" element={<Suspense fallback={carregandoAdmin}><Pais /></Suspense>} />
+            <Route path="pais/:id" element={<Suspense fallback={carregandoAdmin}><Pai /></Suspense>} />
+            <Route path="planos" element={<Suspense fallback={carregandoAdmin}><Planos /></Suspense>} />
+            <Route path="historias" element={<Suspense fallback={carregandoAdmin}><Historias /></Suspense>} />
+            <Route path="historia/:id" element={<Suspense fallback={carregandoAdmin}><Historia /></Suspense>} />
+            <Route path="equipe" element={<Suspense fallback={carregandoAdmin}><Editores /></Suspense>} />
+            <Route path="fluxo" element={<Suspense fallback={carregandoAdmin}><Fluxo /></Suspense>} />
+            <Route path="edicao/:id" element={<Suspense fallback={carregandoAdmin}><Edicao /></Suspense>} />
           </Route>
           <Route path="/admin/editores" element={<Navigate to="/admin/equipe" replace />} />
           <Route path="/cultivar" element={<Navigate to="/inicio" replace />} />

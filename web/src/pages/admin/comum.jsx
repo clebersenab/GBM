@@ -1,5 +1,5 @@
 // Peças compartilhadas da administração.
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, Link, Navigate, useLocation } from 'react-router-dom'
 import { upload } from '../../api'
 import { useSession } from '../../session'
@@ -36,6 +36,8 @@ export function AdminLayout() {
   const { pathname } = useLocation()
   // Grupos (ex.: Usuários) começam fechados e abrem ao clicar; abrem sozinhos quando a tela atual está dentro deles.
   const [abertos, setAbertos] = useState({})
+  // Área de trabalho: fundo liso, sem o céu estrelado da plataforma.
+  useEffect(() => { document.body.classList.add('admin-liso'); return () => document.body.classList.remove('admin-liso') }, [])
   const grupoAberto = (m) => abertos[m.grupo] ?? m.itens.some((i) => pathname.startsWith(i.to))
   if (!me.admin && !me.editor) return <Navigate to="/inicio" replace />
   const alternar = () => setRecolhido((r) => { try { localStorage.setItem('gbm-admin-menu', r ? 'fixo' : 'recolhido') } catch { /* sem storage */ } return !r })
