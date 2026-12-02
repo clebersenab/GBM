@@ -344,3 +344,13 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 .ad-conta-menu a:hover,.ad-conta-menu button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .ad-perfil{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-weight:700;min-height:40px}.ad-perfil:disabled{opacity:.7}
 .fx-perguntas{margin:0;padding:0;list-style:none;display:grid;gap:8px}.fx-perguntas li{display:grid;grid-template-columns:80px 1fr;gap:10px;align-items:baseline}
+/* botões só com ícone, com dica ao passar o mouse ou focar */
+.fx-ico{position:relative;width:36px;height:36px;display:inline-grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink2);cursor:pointer;padding:0}
+.fx-ico .ico{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fx-ico:hover:not(:disabled),.fx-ico:focus-visible{border-color:var(--blue);color:var(--ink)}
+.fx-ico.perigo:hover:not(:disabled){border-color:#e53935;color:#e53935}
+.fx-ico:disabled{opacity:.35;cursor:default}
+.fx-ico[data-dica]::after{content:attr(data-dica);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--bg);font:700 12px "Nunito Sans",sans-serif;padding:5px 9px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.fx-ico[data-dica]:hover:not(:disabled)::after,.fx-ico[data-dica]:focus-visible::after{opacity:1}
+.fx-pag-ctrl{gap:6px}
+.fx-pag-ctrl .fx-ico:last-child[data-dica]::after{left:auto;right:0;transform:none}
