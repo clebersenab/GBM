@@ -31,11 +31,12 @@ module Admin
       rows = rows.offset(([pagina, 1].max - 1) * POR_PAGINA).limit(POR_PAGINA) if pagina
       rows = rows.to_a
       paginas = BookPage.where(title_id: rows.map(&:id)).group(:title_id).count
+      fluxo = Edicao.abertas.where(title_id: rows.map(&:id)).pluck(:title_id, :etapa, :id).to_h { |t, e, i| [t, { etapa: e, id: i }] }
       render json: {
         counts: counts, total: scope.count, pagina: pagina, por_pagina: (POR_PAGINA if pagina),
         items: rows.map do |t|
           { db_id: t.id, slug: t.slug, titulo: t.title, status: t.status, capa: t.capa_url(request.base_url),
-            editor: t.editor&.email, em_breve: t.em_breve, pages: paginas[t.id].to_i, updated_at: t.updated_at, review_note: t.review_note }
+            editor: t.editor&.email, em_breve: t.em_breve, pages: paginas[t.id].to_i, updated_at: t.updated_at, review_note: t.review_note, fluxo: fluxo[t.id] }
         end
       }
     end

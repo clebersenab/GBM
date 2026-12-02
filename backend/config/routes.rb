@@ -56,9 +56,15 @@ Rails.application.routes.draw do
     get "accounts", to: "accounts#index"
     get "painel", to: "painel#show"
     resources :planos, only: %i[index create update]
-    resources :pais, only: %i[index show] do
-      member { post :pagamentos, to: "pais#pagamento" }
+    resources :pais, only: %i[index show create update] do
+      member do
+        post :pagamentos, to: "pais#pagamento"
+        post :assinatura, to: "pais#assinatura_acao"
+        post :contatos, to: "pais#contato"
+        patch "perfis/:perfil_id", to: "pais#perfil"
+      end
     end
+    resources :equipe, only: %i[index create update destroy], controller: "equipe"
     put "accounts/:account_id/subscription", to: "subscriptions#update"
     put "accounts/:account_id/access", to: "access#update"
     post "activation_codes", to: "activation_codes#create"
@@ -69,6 +75,12 @@ Rails.application.routes.draw do
       end
     end
     resources :images, only: :create
+    resources :edicoes, only: %i[index show create update] do
+      member do
+        post :acao
+        get :preview
+      end
+    end
     resources :editors, only: %i[index create destroy]
     resources :admins, only: %i[index create destroy]
   end

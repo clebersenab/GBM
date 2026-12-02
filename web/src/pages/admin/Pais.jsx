@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../api'
 import { Carregando, Icon } from '../../ds'
+import { SenhaInicial } from './comum'
 
 export const SITUACAO = {
   assinatura: { label: 'Assinante', tone: 'green' },
@@ -26,6 +27,7 @@ export default function Pais() {
   const [q, setQ] = useState(sp.get('q') || '')
   const [d, setD] = useState(null)
   const [erro, setErro] = useState(null)
+  const [novo, setNovo] = useState(false)
 
   useEffect(() => {
     let vivo = true
@@ -42,7 +44,9 @@ export default function Pais() {
 
   return (
     <div className="stack">
-      <div className="ad-head"><div><h1>Pais</h1><p className="muted">Famílias cadastradas na plataforma. A equipe do GBM fica em Gestão.</p></div></div>
+      <div className="ad-head"><div><h1>Pais</h1><p className="muted">Famílias cadastradas na plataforma. A equipe do GBM fica em Gestão.</p></div>
+        {!novo && <button className="btn btn-main" onClick={() => setNovo(true)}><Icon name="user" size={18} />Cadastrar família</button>}</div>
+      {novo && <NovoPai onFechar={() => setNovo(false)} onCriado={(p) => nav(`/admin/pais/${p.id}`)} />}
       <div className="ad-bar">
         <div className="ad-abas">
           {FILTROS.map(([k, l]) => <button key={k} aria-pressed={filtro === k} onClick={() => ir({ filtro: k })}>{l}{d && <b>{d.contagem[k]}</b>}</button>)}
@@ -77,5 +81,34 @@ export default function Pais() {
         </div>
       )}
     </div>
+  )
+}
+
+function NovoPai({ onFechar, onCriado }) {
+  const [f, setF] = useState({ first_name: '', last_name: '', email: '', phone: '', cpf: '', password: '' })
+  const [erro, setErro] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const c = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  async function salvar(e) {
+    e.preventDefault(); setBusy(true); setErro(null)
+    try { onCriado(await api('/admin/pais', { method: 'POST', body: f })) } catch (x) { setErro(x.message); setBusy(false) }
+  }
+  return (
+    <form className="ad-sec ad-novo" onSubmit={salvar}>
+      <div className="ad-sec-head"><h2>Cadastrar família</h2><button type="button" className="tlink sm" onClick={onFechar}>Fechar</button></div>
+      <p className="muted sm">A conta é do adulto. Depois de criar, você pode liberar o acesso ou ativar um plano na ficha.</p>
+      <div className="ad-campos">
+        <label className="ad-campo"><span>Nome</span><input required value={f.first_name} onChange={c('first_name')} /></label>
+        <label className="ad-campo"><span>Sobrenome</span><input required value={f.last_name} onChange={c('last_name')} /></label>
+      </div>
+      <div className="ad-campos">
+        <label className="ad-campo g2"><span>E-mail</span><input type="email" required value={f.email} onChange={c('email')} /></label>
+        <label className="ad-campo"><span>Telefone</span><input type="tel" value={f.phone} onChange={c('phone')} placeholder="(85) 9 0000-0000" /></label>
+        <label className="ad-campo"><span>CPF <small>opcional</small></span><input inputMode="numeric" value={f.cpf} onChange={c('cpf')} /></label>
+      </div>
+      <SenhaInicial valor={f.password} onChange={(password) => setF({ ...f, password })} />
+      {erro && <p className="form-error">{erro}</p>}
+      <div><button className="btn btn-main" disabled={busy}>{busy ? 'Cadastrando…' : 'Cadastrar'}</button></div>
+    </form>
   )
 }

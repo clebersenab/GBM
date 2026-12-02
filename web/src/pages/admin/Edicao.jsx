@@ -1,0 +1,494 @@
+// Uma história no fluxo editorial. Todos veem tudo; cada perfil edita só a sua parte, na sua etapa.
+//   Proposta (admin) · Texto (escritor) · Ilustrações (ilustrador) · Sinopse, quiz e glossário · Rascunho da IA · Histórico
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { api, upload } from '../../api'
+import { useSession } from '../../session'
+import { Carregando, Icon } from '../../ds'
+import { CAMINHOS, VALORES } from '../../catalog'
+import { Escolha } from './comum'
+import { prepararImagem } from './imagem'
+import { ETAPAS, desde, nomeEtapa, podePegar } from './Fluxo'
+
+const PROIBIDAS = /\b(pra|pro|pras|pros|num|numa|nuns|numas)\b/gi
+const PEQUENAS = new Set(['quando', 'depois', 'porque', 'então', 'ainda', 'sobre', 'entre', 'todos', 'todas', 'muito', 'muita', 'estava', 'tinha', 'disse', 'aquele', 'aquela', 'outro', 'outra', 'mesmo', 'mesma', 'cada', 'também', 'nossa', 'nosso', 'dele', 'dela', 'pelo', 'pela', 'para', 'como', 'mais', 'isso', 'esse', 'essa', 'este', 'esta'])
+// Formato das imagens: páginas em paisagem 3:2, capa em retrato 2:3.
+const FORMATOS = {
+  pagina: { w: 1536, h: 1024, min: 1200, nome: 'paisagem 3:2' },
+  capa: { w: 1024, h: 1536, min: 800, nome: 'retrato 2:3' },
+}
+const ARQUIVO_MAX_MB = 15
+const TIPO_QUIZ = { lembrar: 'Lembrar', ordem: 'Ordem', porque: 'Por quê', palavra: 'Palavra', sentimento: 'Sentimento' }
+
+// Avisos do texto de uma página, na hora em que a pessoa escreve.
+function auditar(texto, pergunta, lim) {
+  const erros = [], avisos = []
+  if (texto.length > lim.texto) erros.push(`passou ${texto.length - lim.texto} caracteres do limite`)
+  if (pergunta.length > lim.pergunta) erros.push(`a pergunta passou ${pergunta.length - lim.pergunta} caracteres`)
+  const proib = [...new Set([...`${texto} ${pergunta}`.matchAll(PROIBIDAS)].map((m) => m[0].toLowerCase()))]
+  if (proib.length) erros.push(`troque ${proib.map((p) => `“${p}”`).join(', ')} (escreva “para”, “em um”…)`)
+  const cont = {}
+  for (const w of texto.match(/[A-Za-zÀ-ÿ]+/g) || []) {
+    if (w.length < 5 || w[0] !== w[0].toLowerCase()) continue
+    const k = w.toLowerCase()
+    if (!PEQUENAS.has(k)) cont[k] = (cont[k] || 0) + 1
+  }
+  const rep = Object.keys(cont).filter((k) => cont[k] > 1)
+  if (rep.length) avisos.push(`palavra repetida: ${rep.join(', ')}`)
+  if (texto.trim() && !pergunta.trim()) avisos.push('falta a pergunta para conversar')
+  return { erros, avisos }
+}
+
+function Copiar({ texto, rotulo = 'Copiar' }) {
+  const [ok, setOk] = useState(false)
+  if (!texto) return null
+  return (
+    <button type="button" className="tlink sm fx-copiar" onClick={() => { navigator.clipboard?.writeText(texto); setOk(true); setTimeout(() => setOk(false), 1500) }}>
+      <Icon name={ok ? 'check' : 'share'} size={14} />{ok ? 'Copiado' : rotulo}
+    </button>
+  )
+}
+
+function Contador({ n, max }) {
+  return <small className={`fx-cont${n > max ? ' erro' : n > max * 0.9 ? ' quase' : ''}`}>{n}/{max}</small>
+}
+
+// Envio de imagem com conferência de formato antes de enviar.
+function ImagemFormato({ tipo, url, disabled, onEnviada }) {
+  const input = useRef(null)
+  const [estado, setEstado] = useState(null)
+  const f = FORMATOS[tipo]
+  async function escolher(ev) {
+    const file = ev.target.files?.[0]
+    ev.target.value = ''
+    if (!file) return
+    setEstado(null)
+    try {
+      if (file.size > ARQUIVO_MAX_MB * 1048576) throw new Error(`O arquivo tem ${(file.size / 1048576).toFixed(1)} MB; o máximo é ${ARQUIVO_MAX_MB} MB.`)
+      const bmp = await createImageBitmap(file)
+      const r = bmp.width / bmp.height, alvo = f.w / f.h
+      if (Math.abs(r - alvo) / alvo > 0.03) throw new Error(`A imagem tem ${bmp.width} × ${bmp.height} px. Precisa ser ${f.nome} (${f.w} × ${f.h} px).`)
+      if (Math.min(bmp.width, bmp.height) < Math.min(f.w, f.h) * (f.min / Math.max(f.w, f.h))) throw new Error(`A imagem tem ${bmp.width} × ${bmp.height} px; é pequena demais. Envie em ${f.w} × ${f.h} px.`)
+      setEstado({ busy: true })
+      const blob = await prepararImagem(file, Math.max(f.w, f.h))
+      const r2 = await upload('/admin/images', blob, blob.type === 'image/webp' ? 'imagem.webp' : 'imagem.jpg')
+      setEstado({ ok: `${bmp.width} × ${bmp.height} px · enviada com ${Math.round(blob.size / 1024)} KB` })
+      onEnviada(r2)
+    } catch (e) { setEstado({ erro: e.message }) }
+  }
+  return (
+    <div className={`fx-img ${tipo}`}>
+      <button type="button" className="fx-img-box" onClick={() => input.current.click()} disabled={disabled || estado?.busy}>
+        {url ? <img src={url} alt="" /> : <span><Icon name="download" />{estado?.busy ? 'Enviando…' : disabled ? 'Sem imagem' : 'Escolher imagem'}</span>}
+        {url && !disabled && <i>{estado?.busy ? 'Enviando…' : 'Trocar'}</i>}
+      </button>
+      <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={escolher} />
+      {estado?.erro && <small className="form-error">{estado.erro}</small>}
+      {estado?.ok && <small className="form-ok">{estado.ok}</small>}
+    </div>
+  )
+}
+
+function Etapas({ etapa }) {
+  const i = ETAPAS.findIndex((e) => e.id === etapa)
+  const fim = etapa === 'publicada'
+  return (
+    <ol className="fx-etapas">
+      {ETAPAS.map((e, k) => (
+        <li key={e.id} className={fim || k < i ? 'feita' : k === i ? 'atual' : ''}>
+          <span>{fim || k < i ? <Icon name="check" size={14} /> : k + 1}</span><b>{e.nome}</b><small>{e.quem}</small>
+        </li>
+      ))}
+      <li className={fim ? 'atual' : ''}><span>{fim ? <Icon name="check" size={14} /> : 5}</span><b>Publicada</b><small>No catálogo</small></li>
+    </ol>
+  )
+}
+
+export default function Edicao() {
+  const { id } = useParams()
+  const { me } = useSession()
+  const nav = useNavigate()
+  const [e, setE] = useState(null)
+  const [rasc, setRasc] = useState(null) // o que a pessoa está editando
+  const [aba, setAba] = useState(null)
+  const [erro, setErro] = useState(null)
+  const [salvando, setSalvando] = useState(null)
+  const [equipe, setEquipe] = useState([])
+  const [acaoAberta, setAcaoAberta] = useState(null) // devolver | cancelar
+  const [nota, setNota] = useState('')
+  const [para, setPara] = useState('escrita')
+  const [busy, setBusy] = useState(false)
+  const enviado = useRef(null)
+
+  const admin = me.admin
+  const escrevendo = e?.etapa === 'escrita' && e?.escritor?.id === me.id
+  const ilustrando = e?.etapa === 'ilustracao' && e?.ilustrador?.id === me.id
+  const aberta = e && !['publicada', 'cancelada'].includes(e.etapa)
+  const podeTexto = aberta && (admin || escrevendo)
+  const podeImagem = aberta && (admin || ilustrando)
+  const podeProposta = aberta && admin
+
+  function receber(v, trocarAba) {
+    setE(v)
+    const r = { titulo: v.titulo, obra_mae: { titulo: '', autor: '', tipo: 'livro', ...v.obra_mae }, valores: v.valores, caminhos: v.caminhos,
+      briefing: v.briefing || '', sinopse: v.sinopse || '', capa_image_id: v.capa_image_id, capa_url: v.capa,
+      escritor_id: v.escritor?.id || '', ilustrador_id: v.ilustrador?.id || '',
+      paginas: v.paginas.map((p, i) => ({ texto: p.texto || '', pergunta: p.pergunta || '', image_id: p.image_id || null, image_url: p.image_url, ref: i })) }
+    setRasc(r)
+    enviado.current = JSON.stringify(r)
+    if (trocarAba) {
+      const papel = v.etapa === 'escrita' ? 'texto' : v.etapa === 'ilustracao' ? 'imagens' : v.etapa === 'aprovacao' ? 'quiz' : 'proposta'
+      setAba(papel)
+    }
+  }
+
+  useEffect(() => {
+    api(`/admin/edicoes/${id}`).then((v) => receber(v, true)).catch((x) => setErro(x.message))
+    if (me.admin) api('/admin/editors').then(setEquipe).catch(() => {})
+  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Salva sozinho um pouco depois de a pessoa parar de digitar.
+  const corpo = useMemo(() => {
+    if (!rasc || !e) return null
+    const pags = (incluiTexto, incluiImg) => rasc.paginas.map((p) => ({ ...(incluiTexto ? { texto: p.texto, pergunta: p.pergunta, ref: p.ref } : {}), ...(incluiImg ? { image_id: p.image_id } : {}) }))
+    if (admin && aberta) {
+      const { capa_url: _c, paginas: _p, ...resto } = rasc
+      return { ...resto, paginas: pags(true, true) }
+    }
+    if (escrevendo) return { paginas: pags(true, false) }
+    if (ilustrando) return { capa_image_id: rasc.capa_image_id, paginas: pags(false, true) }
+    return null
+  }, [rasc]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const sujo = rasc && JSON.stringify(rasc) !== enviado.current
+  useEffect(() => {
+    if (!sujo || !corpo) return
+    const t = setTimeout(async () => {
+      const foto = JSON.stringify(rasc)
+      setSalvando('salvando')
+      try {
+        const v = await api(`/admin/edicoes/${id}`, { method: 'PATCH', body: corpo })
+        setE(v)
+        enviado.current = foto
+        // as páginas passam a ter a posição atual como referência
+        setRasc((r) => {
+          const n = { ...r, paginas: r.paginas.map((p, i) => ({ ...p, ref: i })) }
+          if (JSON.stringify(r) === foto) enviado.current = JSON.stringify(n)
+          return n
+        })
+        setSalvando(new Date())
+      } catch (x) { setSalvando({ erro: x.message }) }
+    }, 1200)
+    return () => clearTimeout(t)
+  }, [rasc]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!sujo) return
+    const aviso = (ev) => { ev.preventDefault(); ev.returnValue = '' }
+    window.addEventListener('beforeunload', aviso)
+    return () => window.removeEventListener('beforeunload', aviso)
+  }, [sujo])
+
+  if (!e || !rasc) return erro ? <p className="form-error">{erro}</p> : <Carregando texto="Abrindo a história…" />
+
+  const lim = e.limites
+  const set = (patch) => setRasc((r) => ({ ...r, ...patch }))
+  const setPag = (i, patch) => setRasc((r) => ({ ...r, paginas: r.paginas.map((p, k) => (k === i ? { ...p, ...patch } : p)) }))
+  const mover = (i, d) => setRasc((r) => { const ps = [...r.paginas]; [ps[i], ps[i + d]] = [ps[i + d], ps[i]]; return { ...r, paginas: ps } })
+  const inserir = (i) => setRasc((r) => { const ps = [...r.paginas]; ps.splice(i + 1, 0, { texto: '', pergunta: '', image_id: null }); return { ...r, paginas: ps } })
+  const tirar = (i) => { if (window.confirm(`Tirar a página ${i + 1}?`)) setRasc((r) => ({ ...r, paginas: r.paginas.filter((_, k) => k !== i) })) }
+  const iaPag = e.ia?.paginas || []
+
+  async function acao(a, extra = {}) {
+    setBusy(true); setErro(null)
+    try {
+      if (sujo && corpo) { await api(`/admin/edicoes/${id}`, { method: 'PATCH', body: corpo }) }
+      const v = await api(`/admin/edicoes/${id}/acao`, { method: 'POST', body: { acao: a, ...extra } })
+      receber(v, true); setAcaoAberta(null); setNota('')
+      if (a === 'soltar' || a === 'cancelar') nav('/admin/fluxo')
+    } catch (x) { setErro(x.message) } finally { setBusy(false) }
+  }
+
+  async function previa() {
+    try {
+      if (sujo && corpo) await api(`/admin/edicoes/${id}`, { method: 'PATCH', body: corpo })
+      const book = await api(`/admin/edicoes/${id}/preview`)
+      nav(`/previa/${book.slug}`, { state: { book } })
+    } catch (x) { setErro(x.message) }
+  }
+
+  // Botão principal de cada etapa, para quem pode usar.
+  const proximo = {
+    proposta: admin && ['Enviar para escrita', 'O texto fica na fila dos escritores (ou com quem você indicou).'],
+    escrita: (admin || escrevendo) && ['Enviar para ilustração', `Confere: ${lim.paginas_min} a ${lim.paginas_max} páginas, todas com texto dentro do limite.`],
+    ilustracao: (admin || ilustrando) && ['Enviar para aprovação', 'Confere: capa e imagem em todas as páginas.'],
+  }[e.etapa]
+  const problemas = e.etapa === 'escrita' ? e.problemas.texto : e.etapa === 'ilustracao' ? e.problemas.imagens : e.etapa === 'aprovacao' ? e.problemas.publicar : []
+  const resp = e.etapa === 'escrita' ? e.escritor : e.etapa === 'ilustracao' ? e.ilustrador : null
+  const totalErros = rasc.paginas.reduce((n, p) => n + auditar(p.texto, p.pergunta, lim).erros.length, 0)
+  const vazias = rasc.paginas.filter((p) => !p.texto.trim()).length
+  const nPag = rasc.paginas.length
+  const foraDaFaixa = nPag < lim.paginas_min ? `faltam ${lim.paginas_min - nPag} páginas` : nPag > lim.paginas_max ? `sobram ${nPag - lim.paginas_max} páginas` : null
+
+  const ABAS = [['proposta', 'Proposta'], ['texto', 'Texto'], ['imagens', 'Ilustrações'], ['quiz', 'Sinopse, quiz e glossário'], ['ia', 'Rascunho da IA'], ['historico', 'Histórico']]
+
+  return (
+    <div className="fx">
+      <div className="ad-crumbs"><Link to="/admin/fluxo">Fluxo editorial</Link> / <span>{e.titulo}</span></div>
+      <div className="ad-head">
+        <div>
+          <h1>{e.titulo}</h1>
+          <p className="muted">
+            {nomeEtapa(e.etapa)} · {resp ? `com ${resp.id === me.id ? 'você' : resp.nome}` : (e.etapa === 'escrita' || e.etapa === 'ilustracao') ? 'na fila' : ETAPAS.find((x) => x.id === e.etapa)?.quem || ''} · {desde(e.etapa_desde)}
+            {e.publicada && ' · a versão atual continua no ar até esta ser publicada'}
+          </p>
+        </div>
+        <div className="fx-topo-acoes">
+          <span className="fx-salvo" aria-live="polite">
+            {salvando === 'salvando' ? 'Salvando…' : salvando?.erro ? <span className="form-error">Não salvou: {salvando.erro}</span> : salvando instanceof Date ? `Salvo às ${salvando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''}
+          </span>
+          <button className="btn btn-ghost btn-sm" onClick={previa}><Icon name="play" size={16} />Pré-visualizar</button>
+        </div>
+      </div>
+
+      <Etapas etapa={e.etapa} />
+
+      {e.devolucao && aberta && (
+        <div className="fx-aviso alerta"><Icon name="chat" size={18} /><div><b>Devolvida com observação</b><p>{e.devolucao}</p></div></div>
+      )}
+
+      {aberta && (
+        <div className="fx-acoes">
+          {podePegar(me, e) && <button className="btn btn-main" disabled={busy} onClick={() => acao('pegar')}>Pegar esta história</button>}
+          {proximo && (
+            <div className="fx-prox">
+              <button className="btn btn-main" disabled={busy} onClick={() => acao('enviar')}>{proximo[0]}</button>
+              <small className="muted">{proximo[1]}</small>
+            </div>
+          )}
+          {admin && e.etapa === 'aprovacao' && (
+            <div className="fx-prox">
+              <button className="btn btn-main" disabled={busy || problemas.length > 0} onClick={() => window.confirm('Publicar esta versão? Ela substitui a que está no ar.') && acao('publicar')}>Publicar</button>
+              <small className="muted">{problemas.length ? `Falta: ${problemas.join('; ')}` : 'Tudo pronto para publicar.'}</small>
+            </div>
+          )}
+          {(admin && ['ilustracao', 'aprovacao'].includes(e.etapa)) || ilustrando ? <button className="btn btn-ghost btn-sm" onClick={() => { setAcaoAberta('devolver'); setPara('escrita') }}>Devolver com observação</button> : null}
+          {(escrevendo || ilustrando) && <button className="tlink sm" onClick={() => window.confirm('Devolver para a fila? Outra pessoa poderá pegar.') && acao('soltar')}>Devolver para a fila</button>}
+          {admin && <button className="tlink sm fx-cancelar" onClick={() => setAcaoAberta('cancelar')}>Cancelar no fluxo</button>}
+        </div>
+      )}
+      {acaoAberta === 'devolver' && (
+        <div className="ad-sec fx-devolver">
+          <h3>Devolver com observação</h3>
+          {admin && e.etapa === 'aprovacao' && (
+            <div className="ad-abas" role="group" aria-label="Devolver para">
+              <button aria-pressed={para === 'escrita'} onClick={() => setPara('escrita')}>Para a escrita</button>
+              <button aria-pressed={para === 'ilustracao'} onClick={() => setPara('ilustracao')}>Para a ilustração</button>
+            </div>
+          )}
+          <label className="ad-campo"><span>O que precisa mudar?</span><textarea rows={3} value={nota} onChange={(ev) => setNota(ev.target.value)} placeholder="Ex.: na página 4 não fica claro onde eles estão." /></label>
+          <div className="fx-linha"><button className="btn btn-main btn-sm" disabled={busy} onClick={() => acao('devolver', { para, nota })}>Devolver</button><button className="tlink sm" onClick={() => setAcaoAberta(null)}>Desistir</button></div>
+        </div>
+      )}
+      {acaoAberta === 'cancelar' && (
+        <div className="ad-sec fx-devolver">
+          <h3>Cancelar esta história no fluxo?</h3>
+          <p className="muted sm">{e.publicada ? 'A versão que está no ar continua igual.' : 'A história sai do fluxo e não é publicada.'}</p>
+          <div className="fx-linha"><button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => acao('cancelar', { nota })}>Cancelar no fluxo</button><button className="tlink sm" onClick={() => setAcaoAberta(null)}>Voltar</button></div>
+        </div>
+      )}
+      {erro && <p className="form-error">{erro}</p>}
+
+      <div className="ad-abas fx-abas" role="tablist">
+        {ABAS.map(([k, n]) => <button key={k} role="tab" aria-pressed={aba === k} onClick={() => setAba(k)}>{n}{k === 'texto' && totalErros > 0 && <b className="fx-badge">{totalErros}</b>}</button>)}
+      </div>
+
+      {aba === 'proposta' && (
+        <section className="ad-sec">
+          <div className="ad-campos">
+            <label className="ad-campo g2"><span>Título</span><input value={rasc.titulo} disabled={!podeProposta} onChange={(ev) => set({ titulo: ev.target.value })} /></label>
+          </div>
+          <div className="ad-campos">
+            <label className="ad-campo g2"><span>Obra semente <small>vai em “Quando crescer”, nunca no texto</small></span><input value={rasc.obra_mae.titulo || ''} disabled={!podeProposta} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, titulo: ev.target.value } })} /></label>
+            <label className="ad-campo"><span>Autor ou diretor</span><input value={rasc.obra_mae.autor || ''} disabled={!podeProposta} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, autor: ev.target.value } })} /></label>
+            <label className="ad-campo"><span>Tipo</span><select value={rasc.obra_mae.tipo || 'livro'} disabled={!podeProposta} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, tipo: ev.target.value } })}><option value="livro">Livro</option><option value="filme">Filme</option><option value="serie">Série</option></select></label>
+          </div>
+          <div className="ad-campo"><span>Valores</span><Escolha cor="v" opcoes={VALORES} valor={rasc.valores} disabled={!podeProposta} onChange={(valores) => set({ valores })} /></div>
+          <div className="ad-campo"><span>Jornadas</span><Escolha cor="j" opcoes={CAMINHOS} valor={rasc.caminhos} disabled={!podeProposta} onChange={(caminhos) => set({ caminhos })} /></div>
+          <label className="ad-campo"><span>Orientação para a equipe</span><textarea rows={4} value={rasc.briefing} disabled={!podeProposta} onChange={(ev) => set({ briefing: ev.target.value })} placeholder="O que esta história precisa mostrar e o que evitar." /></label>
+          {admin && (
+            <div className="ad-campos">
+              <label className="ad-campo"><span>Escritor <small>vazio = fila aberta</small></span>
+                <select value={rasc.escritor_id} disabled={!podeProposta} onChange={(ev) => set({ escritor_id: ev.target.value })}>
+                  <option value="">Fila aberta</option>{equipe.filter((x) => x.escritor).map((x) => <option key={x.id} value={x.id}>{x.name || x.email}</option>)}
+                </select></label>
+              <label className="ad-campo"><span>Ilustrador <small>vazio = fila aberta</small></span>
+                <select value={rasc.ilustrador_id} disabled={!podeProposta} onChange={(ev) => set({ ilustrador_id: ev.target.value })}>
+                  <option value="">Fila aberta</option>{equipe.filter((x) => x.ilustrador).map((x) => <option key={x.id} value={x.id}>{x.name || x.email}</option>)}
+                </select></label>
+            </div>
+          )}
+          {admin && e.etapa === 'proposta' && !iaPag.length && (
+            <p className="fx-dica"><Icon name="sparkle" size={16} />Para ter um rascunho com IA, peça ao Claude: “gerar o rascunho da edição {e.id}”. Ele preenche o texto de cada página, os prompts de imagem e as fichas dos personagens.</p>
+          )}
+        </section>
+      )}
+
+      {aba === 'texto' && (
+        <>
+          <details className="ad-sec fx-guia" open={escrevendo && e.etapa === 'escrita'}>
+            <summary>Como escrever <small className="muted">· limite de {lim.texto} caracteres por página</small></summary>
+            <div className="fx-guia-g">
+              <div>
+                <b>Obra semente</b><p>{e.obra_mae?.titulo || 'não informada'}{e.obra_mae?.autor ? `, ${e.obra_mae.autor}` : ''}. Preserve a essência; o nome da obra não aparece no texto.</p>
+                <b>Trabalhar</b><p>{[...e.valores, ...e.caminhos].join(', ') || 'não informado'}</p>
+                {e.briefing && <><b>Orientação</b><p>{e.briefing}</p></>}
+              </div>
+              <ul>
+                <li>De {lim.paginas_min} a {lim.paginas_max} páginas, cada uma com até {lim.texto} caracteres e uma pergunta para conversar (até {lim.pergunta}).</li>
+                <li>Nunca “pra”, “pro”, “num”, “numa”: escreva “para”, “em um”, “em uma”.</li>
+                <li>Só palavras que um pai saiba explicar. Palavra difícil: explique no próprio texto.</li>
+                <li>Mostre o valor em uma cena antes de dizê-lo. O fim retoma o começo.</li>
+                <li>Uma ideia por vez; tudo o que aparece foi apresentado antes.</li>
+              </ul>
+            </div>
+          </details>
+          <p className="muted sm fx-resumo">{[`${nPag} páginas`, foraDaFaixa, vazias ? `${vazias} sem texto` : null, totalErros ? `${totalErros} ${totalErros === 1 ? 'problema' : 'problemas'} para corrigir` : null].filter(Boolean).join(' · ')}{!vazias && !totalErros && !foraDaFaixa && ' · pronto para enviar'}</p>
+          {rasc.paginas.length === 0 && podeTexto && <button className="btn btn-ghost" onClick={() => inserir(-1)}>Criar a primeira página</button>}
+          <ol className="fx-paginas">
+            {rasc.paginas.map((p, i) => {
+              const { erros, avisos } = auditar(p.texto, p.pergunta, lim)
+              const ia = iaPag[i]
+              return (
+                <li key={i} className={`fx-pag${erros.length ? ' com-erro' : ''}`}>
+                  <div className="fx-pag-topo">
+                    <b>Página {i + 1}</b>
+                    {podeTexto && (
+                      <span className="fx-pag-ctrl">
+                        <button className="tlink sm" disabled={i === 0} onClick={() => mover(i, -1)} aria-label="Subir a página" title="Subir">↑</button>
+                        <button className="tlink sm" disabled={i === rasc.paginas.length - 1} onClick={() => mover(i, 1)} aria-label="Descer a página" title="Descer">↓</button>
+                        <button className="tlink sm" onClick={() => inserir(i)}>+ página depois</button>
+                        <button className="tlink sm" onClick={() => tirar(i)}>Tirar</button>
+                      </span>
+                    )}
+                  </div>
+                  <div className="fx-pag-g">
+                    {p.image_url && <img src={p.image_url} alt="" className="fx-pag-img" />}
+                    <div className="fx-pag-campos">
+                      <label className="ad-campo"><span>Texto <Contador n={p.texto.length} max={lim.texto} /></span>
+                        <textarea rows={5} value={p.texto} disabled={!podeTexto} onChange={(ev) => setPag(i, { texto: ev.target.value })} /></label>
+                      <label className="ad-campo"><span>Pergunta para conversar <Contador n={p.pergunta.length} max={lim.pergunta} /></span>
+                        <input value={p.pergunta} disabled={!podeTexto} onChange={(ev) => setPag(i, { pergunta: ev.target.value })} placeholder="Ex.: O que você faria no lugar dela?" /></label>
+                      {erros.map((x) => <small key={x} className="form-error">• {x}</small>)}
+                      {avisos.map((x) => <small key={x} className="fx-avisinho">• {x}</small>)}
+                    </div>
+                  </div>
+                  {ia?.texto && (
+                    <details className="fx-ia">
+                      <summary><Icon name="sparkle" size={14} />Rascunho da IA para esta página</summary>
+                      <p>{ia.texto}</p>{ia.pergunta && <p className="muted">Pergunta: {ia.pergunta}</p>}
+                      {podeTexto && <button className="tlink sm" onClick={() => (!p.texto.trim() || window.confirm('Trocar o seu texto pelo rascunho da IA?')) && setPag(i, { texto: ia.texto, pergunta: p.pergunta || ia.pergunta || '' })}>Usar como ponto de partida</button>}
+                    </details>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+          {podeTexto && rasc.paginas.length > 0 && <button className="btn btn-ghost" onClick={() => inserir(rasc.paginas.length - 1)}>+ Página no fim</button>}
+        </>
+      )}
+
+      {aba === 'imagens' && (
+        <>
+          <section className="ad-sec fx-specs">
+            <div><b>Páginas</b><p>{FORMATOS.pagina.w} × {FORMATOS.pagina.h} px, {FORMATOS.pagina.nome}</p></div>
+            <div><b>Capa</b><p>{FORMATOS.capa.w} × {FORMATOS.capa.h} px, {FORMATOS.capa.nome}; deixe o terço de cima livre para o título</p></div>
+            <div><b>Arquivo</b><p>PNG, JPG ou WebP de até {ARQUIVO_MAX_MB} MB. O sistema converte para WebP antes de enviar (fica com 100 a 300 KB).</p></div>
+            <div><b>Nunca</b><p>texto, letras ou números dentro da imagem</p></div>
+          </section>
+          {(e.ia?.estilo || e.ia?.personagens?.length) && (
+            <section className="ad-sec">
+              <h2>Estilo e personagens</h2>
+              {e.ia.estilo && <div className="fx-prompt"><div className="fx-prompt-h"><b>Prompt de estilo</b><small className="muted">cole uma vez por conversa no gerador</small><Copiar texto={e.ia.estilo} /></div><pre>{e.ia.estilo}</pre></div>}
+              {(e.ia.personagens || []).map((c, k) => (
+                <div className="fx-prompt" key={k}><div className="fx-prompt-h"><b>{c.nome}</b>{c.descricao && <small className="muted">{c.descricao}</small>}<Copiar texto={c.prompt} /></div>{c.prompt && <pre>{c.prompt}</pre>}</div>
+              ))}
+            </section>
+          )}
+          <section className="ad-sec">
+            <h2>Capa</h2>
+            <div className="fx-capa">
+              <ImagemFormato tipo="capa" url={rasc.capa_url} disabled={!podeImagem} onEnviada={(r) => set({ capa_image_id: r.id, capa_url: r.url })} />
+              {e.ia?.capa && <div className="fx-prompt"><div className="fx-prompt-h"><b>Prompt da capa</b><Copiar texto={e.ia.capa} /></div><pre>{e.ia.capa}</pre></div>}
+            </div>
+          </section>
+          <ol className="fx-paginas">
+            {rasc.paginas.map((p, i) => (
+              <li key={i} className="fx-pag">
+                <div className="fx-pag-topo"><b>Página {i + 1}</b>{!p.image_id && <small className="fx-avisinho">sem imagem</small>}</div>
+                <div className="fx-pag-g img">
+                  <ImagemFormato tipo="pagina" url={p.image_url} disabled={!podeImagem} onEnviada={(r) => setPag(i, { image_id: r.id, image_url: r.url })} />
+                  <div className="fx-pag-campos">
+                    <p className="fx-texto">{p.texto || <span className="muted">Sem texto ainda.</span>}</p>
+                    {iaPag[i]?.prompt && <div className="fx-prompt"><div className="fx-prompt-h"><b>Prompt da imagem</b><Copiar texto={iaPag[i].prompt} /></div><pre>{iaPag[i].prompt}</pre></div>}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+
+      {aba === 'quiz' && (
+        <>
+          <section className="ad-sec">
+            <h2>Sinopse</h2>
+            <label className="ad-campo"><span>Usada no catálogo e na página pública <Contador n={rasc.sinopse.length} max={280} /></span>
+              <textarea rows={3} value={rasc.sinopse} disabled={!podeProposta} onChange={(ev) => set({ sinopse: ev.target.value })} /></label>
+          </section>
+          <section className="ad-sec">
+            <h2>Quiz <small className="muted">{e.quiz.length} de 5 perguntas</small></h2>
+            <p className="muted sm">Gerado pela IA a partir do texto final: uma pergunta de cada tipo, com a resposta certa ligada a uma página.{admin && ` Peça ao Claude: “gerar quiz e glossário da edição ${e.id}”.`}</p>
+            <ol className="fx-quiz">
+              {e.quiz.map((q, k) => (
+                <li key={k}>
+                  <b>{q.pergunta}</b>
+                  <small className="muted">{TIPO_QUIZ[q.tipo] || q.tipo}{q.pagina ? ` · página ${q.pagina}` : ''}</small>
+                  <ul>{q.opcoes.map((o, j) => <li key={j} className={j === q.certa ? 'certa' : ''}>{j === q.certa && <Icon name="check" size={14} />}{o}</li>)}</ul>
+                  {q.explica && <p className="muted sm">{q.explica}</p>}
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section className="ad-sec">
+            <h2>Glossário <small className="muted">palavras novas</small></h2>
+            {e.vocabulario.length === 0 && <p className="muted sm">Ainda não gerado.</p>}
+            <dl className="fx-vocab">{e.vocabulario.map((v) => <div key={v.palavra}><dt>{v.palavra}</dt><dd>{v.significado}</dd></div>)}</dl>
+          </section>
+        </>
+      )}
+
+      {aba === 'ia' && (
+        <section className="ad-sec">
+          <h2>Rascunho da IA</h2>
+          {!iaPag.length && !e.ia?.estilo && <p className="muted">Ainda não há rascunho da IA para esta história.</p>}
+          {e.ia?.observacoes && <p>{e.ia.observacoes}</p>}
+          <ol className="fx-ia-lista">
+            {iaPag.map((p, k) => <li key={k}><b>Página {k + 1}</b><p>{p.texto}</p>{p.pergunta && <p className="muted sm">Pergunta: {p.pergunta}</p>}{p.prompt && <details><summary>Prompt da imagem</summary><pre>{p.prompt}</pre><Copiar texto={p.prompt} /></details>}</li>)}
+          </ol>
+        </section>
+      )}
+
+      {aba === 'historico' && (
+        <section className="ad-sec">
+          <h2>Histórico</h2>
+          <ol className="fx-hist">
+            {[...e.historico].reverse().map((h, k) => (
+              <li key={k}><small className="muted">{new Date(h.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</small><span><b>{h.quem}</b> {h.acao}</span>{h.nota && <p className="muted sm">“{h.nota}”</p>}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </div>
+  )
+}

@@ -26,6 +26,6 @@ module Admin
 
     private
 
-    def view(a) = { id: a.id, email: a.email, name: a.name, titles: Title.where(editor: a).where.not(status: "publicado").count }
+    def view(a) = { id: a.id, email: a.email, name: a.name, escritor: a.escritor, ilustrador: a.ilustrador, titles: Title.where(editor: a).where.not(status: "publicado").count }
   end
 end
