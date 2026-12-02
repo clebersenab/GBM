@@ -20,6 +20,9 @@ module Admin
     POR_PAGINA = 10
     def index
       base = admin? ? Title.all : Title.where(editor: current_account)
+      # Vitrines "em breve" (só título, para apresentação) ficam fora do admin: aparecem só no catálogo do site.
+      # (em breve, sem páginas e fora do fluxo editorial).
+      base = base.where.not("titles.status <> 'publicado' AND titles.em_breve AND NOT EXISTS (SELECT 1 FROM book_pages b WHERE b.title_id = titles.id) AND NOT EXISTS (SELECT 1 FROM edicoes e WHERE e.title_id = titles.id)")
       if params[:q].present?
         q = "%#{Title.sanitize_sql_like(params[:q].to_s.strip)}%"
         base = base.where("titles.title ILIKE :q OR titles.slug ILIKE :q", q: q)
