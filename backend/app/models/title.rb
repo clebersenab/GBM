@@ -34,7 +34,7 @@ class Title < ApplicationRecord
 
   def to_param = slug
   def published? = status == "publicado"
-  def capa_url(base) = cover_image ? cover_image.url(base) : capa_path.presence
+  def capa_url(base) = cover_image_id ? StoredImage.url_de(cover_image_id, base) : capa_path.presence
 
   # Mesmo formato do antigo data/catalogo.json, para a plataforma.
   def catalog_view(base)
@@ -55,7 +55,7 @@ class Title < ApplicationRecord
 
   # Conteúdo do leitor. paginas = nil enquanto a história não tem páginas.
   def reader_view(base, amostra: false)
-    list = pages.includes(:image).map { |p| { imagem: p.image_url(base), texto: p.text, pergunta: p.parent_question.presence } }
+    list = pages.map { |p| { imagem: p.image_url(base), texto: p.text, pergunta: p.parent_question.presence } }
     { slug: slug, titulo: title, capa: capa_url(base), amostra: amostra, paginas: list.presence,
       vocabulario: vocabulario, quiz: quiz, quando_crescer: obra_mae.presence }
   end
@@ -63,7 +63,7 @@ class Title < ApplicationRecord
   # Página pública do título (sem login): ficha, as 2 primeiras páginas como amostra e títulos parecidos. Nunca o quiz.
   AMOSTRA = 2
   def public_view(base)
-    amostra = pages.includes(:image).first(AMOSTRA).map { |p| { imagem: p.image_url(base), texto: p.text } }
+    amostra = pages.first(AMOSTRA).map { |p| { imagem: p.image_url(base), texto: p.text } }
     catalog_view(base).except(:folhear, :fileiras, :vitrine, :lancamento).merge(
       paginas_total: pages.size, amostra: amostra, publicado_em: published_at, atualizado_em: updated_at,
       parecidos: parecidos.map { |t| t.catalog_view(base).slice(:id, :titulo, :capa, :valores, :caminhos) }
@@ -72,7 +72,7 @@ class Title < ApplicationRecord
 
   def parecidos(n = 6)
     temas = Array(valores) + Array(caminhos)
-    Title.published.where.not(id: id).includes(:cover_image).to_a
+    Title.published.where.not(id: id).to_a
          .sort_by { |t| [-((Array(t.valores) + Array(t.caminhos)) & temas).size, t.box == box && box.present? ? 0 : 1, t.position.to_i] }
          .first(n)
   end
@@ -82,7 +82,7 @@ class Title < ApplicationRecord
       db_id: id, status: status, mostrar_em_breve: em_breve, editor: editor && { id: editor.id, email: editor.email, name: editor.name },
       review_note: review_note, quiz: quiz, vocabulario: vocabulario, published_at: published_at, updated_at: updated_at,
       cover_image_id: cover_image_id, arquivos: ARQUIVOS.index_with { |t| arquivo_url(t) }.compact,
-      pages: pages.includes(:image).map { |p| { image_id: p.image_id, image_path: p.image_path, image_url: p.image_url(base), text: p.text, parent_question: p.parent_question } }
+      pages: pages.map { |p| { image_id: p.image_id, image_path: p.image_path, image_url: p.image_url(base), text: p.text, parent_question: p.parent_question } }
     )
   end
 

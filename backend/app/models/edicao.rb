@@ -76,7 +76,6 @@ class Edicao < ApplicationRecord
 
   # Copia a edição para o título. A versão no ar só muda aqui.
   def publicar!
-    imgs = StoredImage.where(id: paginas.map { |p| p["image_id"] }.compact).index_by(&:id)
     transaction do
       title.assign_attributes(title: titulo, sinopse: sinopse, obra_mae: obra_mae, valores: valores, caminhos: caminhos,
                               quiz: quiz, vocabulario: vocabulario, cover_image_id: capa_image_id, status: "publicado", em_breve: false)
@@ -84,7 +83,7 @@ class Edicao < ApplicationRecord
       title.save!
       title.pages.delete_all
       paginas.each_with_index do |p, i|
-        title.pages.create!(position: i + 1, image: imgs[p["image_id"].to_i], text: p["texto"].to_s.strip, parent_question: p["pergunta"].to_s.strip.presence)
+        title.pages.create!(position: i + 1, image_id: p["image_id"].presence&.to_i, text: p["texto"].to_s.strip, parent_question: p["pergunta"].to_s.strip.presence)
       end
       update!(etapa: "publicada", publicada_em: Time.current)
     end
@@ -101,22 +100,20 @@ class Edicao < ApplicationRecord
     v = { id: id, title_id: title_id, slug: title.slug, titulo: titulo, etapa: etapa, etapa_desde: etapa_desde, publicada: title.published?,
           obra_mae: obra_mae, valores: valores, caminhos: caminhos, devolucao: devolucao,
           escritor: escritor && pessoa(escritor), ilustrador: ilustrador && pessoa(ilustrador),
-          capa: capa_image&.url(base) || title.capa_url(base), paginas_total: paginas.size, updated_at: updated_at }
+          capa: StoredImage.url_de(capa_image_id, base) || title.capa_url(base), paginas_total: paginas.size, updated_at: updated_at }
     return v unless completo
-    urls = StoredImage.where(id: paginas.map { |p| p["image_id"] }.compact).index_by(&:id)
     v.merge(
       arquivos: Title::ARQUIVOS.index_with { |t| title.arquivo_url(t) }.compact,
       sinopse: sinopse, briefing: briefing, ia: ia, quiz: quiz, vocabulario: vocabulario, historico: historico, capa_image_id: capa_image_id,
-      paginas: paginas.map { |p| p.merge("image_url" => (img = urls[p["image_id"].to_i]) && img.url(base)) },
+      paginas: paginas.map { |p| p.merge("image_url" => StoredImage.url_de(p["image_id"], base)) },
       limites: { texto: TEXTO_MAX, pergunta: PERGUNTA_MAX, paginas_min: PAGINAS_MIN, paginas_max: PAGINAS_MAX },
       problemas: { texto: problemas_texto, imagens: problemas_imagens, publicar: problemas_publicar }
     )
   end
 
   def reader_view(base)
-    urls = StoredImage.where(id: paginas.map { |p| p["image_id"] }.compact).index_by(&:id)
-    { slug: title.slug, titulo: titulo, capa: capa_image&.url(base) || title.capa_url(base), amostra: true,
-      paginas: paginas.map { |p| { imagem: (img = urls[p["image_id"].to_i]) && img.url(base), texto: p["texto"], pergunta: p["pergunta"].presence } }.presence,
+    { slug: title.slug, titulo: titulo, capa: StoredImage.url_de(capa_image_id, base) || title.capa_url(base), amostra: true,
+      paginas: paginas.map { |p| { imagem: StoredImage.url_de(p["image_id"], base), texto: p["texto"], pergunta: p["pergunta"].presence } }.presence,
       vocabulario: vocabulario, quiz: quiz, quando_crescer: obra_mae.presence }
   end
 

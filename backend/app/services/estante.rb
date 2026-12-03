@@ -7,7 +7,7 @@ class Estante
   end
 
   def to_h
-    entries = @profile.reading_entries.where(status: "lido").includes(title: :cover_image).order(:finished_at)
+    entries = @profile.reading_entries.where(status: "lido").includes(:title).order(:finished_at)
     obras = entries.filter_map do |e|
       o = e.title.obra_mae
       next unless o.is_a?(Hash) && o["titulo"].present?

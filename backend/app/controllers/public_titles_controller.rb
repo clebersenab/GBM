@@ -10,7 +10,7 @@ class PublicTitlesController < ApplicationController
 
   # GET /titles/:slug/public
   def show
-    t = Title.published.includes(:cover_image).find_by!(slug: params[:slug])
+    t = Title.published.find_by!(slug: params[:slug])
     expires_in 10.minutes, public: true
     render json: t.public_view(request.base_url)
   end

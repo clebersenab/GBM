@@ -29,7 +29,7 @@ module Admin
       end
       counts = base.group(:status).count
       scope = params[:status].present? ? base.where(status: params[:status]) : base
-      rows = scope.includes(:editor, :cover_image).order(updated_at: :desc)
+      rows = scope.includes(:editor).order(updated_at: :desc)
       pagina = params[:pagina].presence&.to_i
       rows = rows.offset(([pagina, 1].max - 1) * POR_PAGINA).limit(POR_PAGINA) if pagina
       rows = rows.to_a

@@ -15,5 +15,11 @@ class StoredImage < ApplicationRecord
             width: nil, height: nil)
   end
 
-  def url(base) = "#{base}/images/#{id}"
+  def url(base) = StoredImage.url_de(id, base)
+  def self.url_de(id, base) = id && "#{base}/images/#{id}"
+
+  # Rede de segurança: consultas comuns nunca trazem a coluna data (o arquivo).
+  # Só GET /images/:id lê o arquivo, com StoredImage.com_arquivo.
+  default_scope { select(column_names - %w[data]) }
+  def self.com_arquivo = unscoped
 end
