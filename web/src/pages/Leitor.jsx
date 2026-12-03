@@ -13,7 +13,7 @@ import { useLibrary } from '../library'
 import { Icon } from '../ds'
 import { boxOf, byId, src } from '../catalog'
 
-const ESCALAS = [0.85, 1, 1.15, 1.3]
+const ESCALAS = [0.9, 1, 1.15, 1.3]
 const pref = (k, v) => { try { const s = localStorage.getItem(k); return s == null ? v : JSON.parse(s) } catch { return v } }
 const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* sem storage */ } }
 
@@ -117,7 +117,8 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
 
   const [i, setI] = useState(retomar)
   const [aviso, setAviso] = useState(retomar > 0)
-  const [escala, setEscala] = useState(() => Math.min(ESCALAS.length - 1, pref('gbm-leitor-escala', 1)))
+  // Começa no menor tamanho (que ainda é confortável); a pessoa aumenta com A+. Chave nova: todos começam no padrão novo.
+  const [escala, setEscala] = useState(() => Math.min(ESCALAS.length - 1, pref('gbm-leitor-letra', 0)))
   const [perguntas, setPerguntas] = useState(() => pref('gbm-leitor-perguntas', false))
   const [virando, setVirando] = useState(null) // { de, para, dir } enquanto a folha vira
   const livro = useModoLivro()
@@ -127,7 +128,7 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
   const quizK = (f) => (typeof f === 'string' && /^q\d+$/.test(f) ? Number(f.slice(1)) : -1)
   const pagina = typeof folha === 'number' ? folha + 1 : folha === 'capa' ? 0 : N
 
-  useEffect(() => guarda('gbm-leitor-escala', escala), [escala])
+  useEffect(() => guarda('gbm-leitor-letra', escala), [escala])
   useEffect(() => guarda('gbm-leitor-perguntas', perguntas), [perguntas])
 
   // Guarda onde a criança parou (com uma pequena espera para não salvar a cada toque).
