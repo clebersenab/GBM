@@ -170,6 +170,7 @@
      da janela: no Safari do iPad, 100vh não desconta as barras do navegador. Em telas mais quadradas o livro fica
      mais alto (até 1,6 de proporção) em vez de achatar. */
   .leitor.modo-livro .lt-mesa{display:grid;place-items:center;padding:16px 78px 18px;container-type:size}
+.leitor.modo-livro.sobre .lt-mesa{padding:10px 72px 12px}
   /* Reserva para Safari anterior ao 16 (sem unidades de contêiner): tamanho pela janela, como antes. */
   .leitor.modo-livro .lt-livro{position:relative;width:min(100%,calc((100vh - 165px) * 2));aspect-ratio:2;perspective:2800px}@supports (width:1cqw){.leitor.modo-livro .lt-livro{width:min(100cqw,calc(100cqh * 2.3));height:min(100cqh,calc(100cqw / 1.6));aspect-ratio:auto}}
   .leitor.modo-livro .lt-pg{position:absolute;top:0;bottom:0;width:50%;background:var(--l-bg);overflow:hidden;container-type:inline-size}
@@ -249,6 +250,7 @@
 /* ===== Tela larga: livro aberto, página da direita inteira e uma faixa da esquerda ===== */
 /* Proporção da página (largura/altura) e da faixa da esquerda (fração da largura da página). */
 .leitor.modo-livro{--ab-r:1.3;--ab-faixa:.05}
+.leitor.modo-livro.sobre{--ab-r:1.5;--ab-faixa:.03}
 .leitor.modo-livro .lt-aberto{position:relative;display:grid;grid-template-columns:calc(100% * var(--ab-faixa) / (1 + var(--ab-faixa))) 1fr;
   width:min(100%,calc((100vh - 165px) * var(--ab-r) * (1 + var(--ab-faixa))));aspect-ratio:calc(var(--ab-r) * (1 + var(--ab-faixa)));
   perspective:3000px;overflow:hidden;border-radius:8px 16px 16px 8px;box-shadow:0 26px 50px -26px rgba(60,40,10,.6)}
@@ -262,6 +264,7 @@
 /* página: imagem grande em cima, texto embaixo, letra proporcional à página */
 /* a imagem fica com o espaço que o texto deixa: texto curto, imagem enorme; texto longo, a imagem cede um pouco
    em vez de a página rolar ou a letra diminuir (com letra bem grande, a imagem para em 45% e a página rola) */
+/* celular deitado: imagem em cima e texto embaixo (como antes) */
 .leitor.modo-livro .lt-ab-pag .lt-pag{height:100%;min-height:0;display:flex;flex-direction:column}
 .leitor.modo-livro .lt-ab-pag .lt-pag figure{flex:1 1 0;min-height:45%;padding:3% 3.5% 0;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .leitor.modo-livro .lt-ab-pag .lt-pag img{width:auto;height:auto;max-width:100%;max-height:100%;border-radius:10px}
@@ -272,6 +275,21 @@
 .leitor.modo-livro.esc-2 .lt-ab-pag .lt-texto p{font-size:min(calc(var(--l-fs) * 1.15),3cqw)}
 .leitor.modo-livro.esc-3 .lt-ab-pag .lt-texto p{font-size:min(calc(var(--l-fs) * 1.3),3.4cqw)}
 .leitor.modo-livro .lt-ab-pag .lt-conversa{max-width:none;font-size:min(calc(17px * var(--esc,1)),1.95cqw)}
+/* página = ilustração inteira (3:2, a mesma proporção das imagens); o texto fica sobre ela, em uma faixa
+   clara translúcida de ponta a ponta na parte de baixo. Texto longo ou letra grande: a faixa cresce até 60% e rola. */
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag{position:relative;height:100%;min-height:0;display:block}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag figure{position:absolute;inset:0;margin:0;padding:0}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0;display:block}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(40,25,8,.22),rgba(40,25,8,0) 3.5%)}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-texto{position:absolute;left:0;right:0;bottom:0;z-index:2;max-height:60%;overflow:auto;padding:1.8% 4% 2.2%;gap:10px;justify-content:flex-start;
+  background:color-mix(in srgb,var(--l-bg) 84%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 -10px 24px -18px rgba(0,0,0,.35)}
+@supports not (background:color-mix(in srgb,red 50%,blue)){.leitor.modo-livro.sobre .lt-ab-pag .lt-texto{background:rgba(250,243,228,.88)}}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-texto p{max-width:none;margin:0}
+.leitor.modo-livro.sobre.esc-0 .lt-ab-pag .lt-texto p{font-size:min(calc(var(--l-fs) * .85),1.95cqw)}
+.leitor.modo-livro.sobre.esc-1 .lt-ab-pag .lt-texto p{font-size:min(var(--l-fs),2.3cqw)}
+.leitor.modo-livro.sobre.esc-2 .lt-ab-pag .lt-texto p{font-size:min(calc(var(--l-fs) * 1.15),2.65cqw)}
+.leitor.modo-livro.sobre.esc-3 .lt-ab-pag .lt-texto p{font-size:min(calc(var(--l-fs) * 1.3),3cqw)}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-conversa{max-width:none;margin:0;font-size:min(calc(17px * var(--esc,1)),1.75cqw)}
 .leitor.modo-livro .lt-ab-pag .lt-capa{grid-template-columns:auto auto;justify-content:center;align-content:center;gap:5cqw;text-align:left;min-height:100%;padding:5%;box-sizing:border-box}
 .leitor.modo-livro .lt-ab-pag .lt-capa div{justify-items:start}
 .leitor.modo-livro .lt-ab-pag .lt-capa img{max-height:min(70cqw,calc(100cqh - 80px));width:auto;max-width:42cqw;height:auto;justify-self:center}
