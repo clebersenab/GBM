@@ -247,7 +247,7 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
 
   const historia = typeof folha === 'number'
   return (
-    <div className={`leitor esc-${escala}${livro ? ' modo-livro' : ''}`} style={{ '--esc': ESCALAS[escala] }}>
+    <div className={`leitor esc-${escala}${livro ? ' modo-livro' : ''}${livro === 'grande' ? ' sobre' : ''}`} style={{ '--esc': ESCALAS[escala] }}>
       <header className="lt-top">
         <button className="lt-ic" onClick={fechar} aria-label="Fechar o livro"><Icon name="x" size={22} /></button>
         <b className="lt-tit">{book.titulo}</b>
@@ -308,7 +308,9 @@ const VIRAR_MS = 800
 // A decisão fica só aqui: o CSS segue a classe .modo-livro (e não uma media query própria), para os dois
 // nunca discordarem; no iPad a mudança de orientação às vezes chega atrasada, então também reavalia ao girar.
 function useModoLivro() {
-  const calc = () => window.innerWidth >= 640 && window.innerWidth * 10 >= window.innerHeight * 11
+  // 'grande' (notebook, desktop, iPad deitado): a ilustração ocupa a página toda e o texto vai por cima.
+  // Celular deitado: livro aberto com o texto abaixo da imagem.
+  const calc = () => (window.innerWidth >= 640 && window.innerWidth * 10 >= window.innerHeight * 11) && (window.innerHeight >= 600 ? 'grande' : true)
   const [sim, setSim] = useState(calc)
   useEffect(() => {
     const f = () => setSim(calc())
