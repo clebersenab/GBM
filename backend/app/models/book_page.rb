@@ -6,5 +6,5 @@ class BookPage < ApplicationRecord
   validates :text, length: { maximum: 1500 }
   validates :parent_question, length: { maximum: 300 }
 
-  def image_url(base) = image ? image.url(base) : image_path.presence
+  def image_url(base) = image_id ? StoredImage.url_de(image_id, base) : image_path.presence
 end

@@ -11,7 +11,7 @@ module Admin
 
     # GET /admin/edicoes?etapa=&minhas=1&q=
     def index
-      rows = Edicao.includes(:title, :escritor, :ilustrador, :capa_image)
+      rows = Edicao.includes(:title, :escritor, :ilustrador)
       rows = params[:etapa].present? ? rows.where(etapa: params[:etapa]) : rows.abertas
       rows = rows.where("edicoes.escritor_id = :me OR edicoes.ilustrador_id = :me", me: current_account.id) if params[:minhas] == "1"
       rows = rows.where("edicoes.titulo ILIKE ?", "%#{Edicao.sanitize_sql_like(params[:q].to_s.strip)}%") if params[:q].present?
