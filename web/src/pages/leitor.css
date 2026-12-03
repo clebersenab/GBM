@@ -283,7 +283,6 @@
 .leitor.modo-livro.sobre .lt-ab-pag .lt-pag::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(40,25,8,.22),rgba(40,25,8,0) 3.5%)}
 .leitor.modo-livro.sobre .lt-ab-pag .lt-texto{position:absolute;left:0;right:0;bottom:0;z-index:2;max-height:60%;overflow:auto;padding:1.8% 4% 2.2%;gap:10px;justify-content:flex-start;
   background:color-mix(in srgb,var(--l-bg) 84%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 -10px 24px -18px rgba(0,0,0,.35)}
-@supports not (background:color-mix(in srgb,red 50%,blue)){.leitor.modo-livro.sobre .lt-ab-pag .lt-texto{background:rgba(250,243,228,.88)}}
 .leitor.modo-livro.sobre .lt-ab-pag .lt-texto p{max-width:none;margin:0}
 .leitor.modo-livro.sobre.esc-0 .lt-ab-pag .lt-texto p{font-size:min(calc(var(--l-fs) * .85),1.95cqw)}
 .leitor.modo-livro.sobre.esc-1 .lt-ab-pag .lt-texto p{font-size:min(var(--l-fs),2.3cqw)}
