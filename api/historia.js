@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
   }
 
   const url = `${base}/historias/${slug}/`
-  const og = (await existe(`${base}/images/og/${slug}.jpg`)) ? `${base}/images/og/${slug}.jpg?v=2` : `${base}/images/marca/og-image.jpg?v=2`
+  const og = (await existe(`${base}/images/og/${slug}.jpg`)) ? `${base}/images/og/${slug}.jpg?v=3` : `${base}/images/marca/og-image.jpg?v=2`
   const o = t.obra_mae || null
   const verbo = o && o.tipo && o.tipo !== 'livro' ? 'assista' : 'leia'
   const capa = abs(base, t.capa)
