@@ -16,7 +16,7 @@
 // Sem histórico (perfil novo), cai para vitrine + lançamentos + foco dos pais.
 // Com uso real, o próximo passo é somar filtragem colaborativa item a item
 // ("famílias que leram X também leram Y") no servidor.
-import { CAMINHOS, VALORES as VALORES_ALL, TITULOS, LANCAMENTOS, byId, grupoById } from './catalog'
+import { CAMINHOS, VALORES as VALORES_ALL, TITULOS, LANCAMENTOS, byId, grupoById, publicadosPrimeiro } from './catalog'
 
 const W_STATUS = { quero_ler: 1, lendo: 1.2, lido: 1.5 }
 const HALF_LIFE_DAYS = 45
@@ -100,7 +100,7 @@ export function scoreAll({ entries = [], profile, signals = [] }) {
     if (cold) s += (t.vitrine ? 0.3 : 0) + (LANCAMENTOS.includes(t.id) ? 0.4 : 0)
     else if (t.lancamento) s += 0.05
     return { t, score: s, reason: reasonFor(t, taste, entries, nextOf) }
-  }).sort((a, b) => b.score - a.score)
+  }).sort((a, b) => !!a.t.em_breve - !!b.t.em_breve || b.score - a.score) // publicados primeiro
 }
 
 // MMR: escolhe um a um equilibrando nota (λ) e diferença para os já escolhidos.
@@ -122,7 +122,7 @@ export function diversify(scored, k = 12, lambda = 0.72) {
 // Recomendados: só livros que ainda não estão na estante (descoberta).
 export function recommend(ctx, k = 12) {
   const inList = new Set((ctx.entries || []).map((e) => e.slug))
-  return diversify(scoreAll(ctx).filter((r) => !inList.has(r.t.id)), k)
+  return publicadosPrimeiro(diversify(scoreAll(ctx).filter((r) => !inList.has(r.t.id)), k), (r) => r.t)
 }
 
 // Valores se CULTIVAM (repetição): carrosséis "Para cultivar X" com o foco dos pais,
@@ -144,7 +144,7 @@ export function themeBooks(ctx, theme, k = 14) {
   const status = Object.fromEntries((ctx.entries || []).map((e) => [e.slug, e.status]))
   const scored = Object.fromEntries(scoreAll(ctx).map((r) => [r.t.id, r.score]))
   return TITULOS.filter((t) => t[field]?.includes(theme.key))
-    .sort((a, b) => (status[a.id] === 'lido') - (status[b.id] === 'lido') || (scored[b.id] ?? -9) - (scored[a.id] ?? -9))
+    .sort((a, b) => !!a.em_breve - !!b.em_breve || (status[a.id] === 'lido') - (status[b.id] === 'lido') || (scored[b.id] ?? -9) - (scored[a.id] ?? -9))
     .slice(0, k)
 }
 

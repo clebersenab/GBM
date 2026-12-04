@@ -55,7 +55,7 @@ export default function PlantBlock({ kind }) {
     const ctx = { entries, profile, signals }
     if (!chosen.length) return {}
     const score = Object.fromEntries(scoreAll(ctx).map((r) => [r.t.id, r.score]))
-    const order = (a, b) => (bySlug[a.id]?.status === 'lido') - (bySlug[b.id]?.status === 'lido') || (score[b.id] ?? -9) - (score[a.id] ?? -9)
+    const order = (a, b) => !!a.em_breve - !!b.em_breve || (bySlug[a.id]?.status === 'lido') - (bySlug[b.id]?.status === 'lido') || (score[b.id] ?? -9) - (score[a.id] ?? -9)
     const out = {}
     for (const c of chosen) out[c] = TITULOS.filter((t) => t[K.tfield]?.includes(c)).sort(order).map((t) => ({ t }))
     return out
