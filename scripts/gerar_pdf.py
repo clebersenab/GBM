@@ -326,28 +326,48 @@ def creditos(L, dados, livro, total_paginas):
 
 
 def pagina_historia(L, img, texto, pergunta):
+    """Ilustração em cima, texto e pergunta embaixo. Texto longo: a letra diminui até 14 pt e, se ainda
+    não couber, a ilustração encolhe (centrada), para nada passar do quadro da pergunta nem do rodapé."""
     c = L.c
     me, md = L.margens()
     largura = W - me - md
     leitor, iw, ih = img
-    altura = largura * ih / iw
     topo = H - M
-    c.saveState()
-    p = c.beginPath()
-    p.roundRect(me, topo - altura, largura, altura, 5 * mm)
-    c.clipPath(p, stroke=0, fill=0)
-    c.drawImage(leitor, me, topo - altura, largura, altura)
-    c.restoreState()
-    y = topo - altura - 9 * mm
-    t = par(texto, tam=19, entrelinha=1.5)
-    _, th = t.wrap(largura, y)
-    t.drawOn(c, me, y - th)
-    y -= th + 9 * mm
+    base_livre = RODAPE + 10 * mm
+    q = None
+    caixa = 0
     if pergunta:
         q = par(pergunta, fonte='Andika-Italic', tam=15, entrelinha=1.35)
         _, qh = q.wrap(largura - 16 * mm, 60 * mm)
         caixa = qh + 15 * mm
-        base = min(RODAPE + 12 * mm, y - caixa)
+    reserva = (caixa + 8 * mm) if q else 0
+    img_w, img_h = largura, largura * ih / iw
+    cheia = img_h
+    # 1º a letra desce até 16 pt; 2º a ilustração cede até 70%; 3º a letra desce até 14 pt; 4º a ilustração até 55%
+    for tam, minimo in ((19, 1), (18, 1), (17, 1), (16, 0.70), (15, 0.70), (14, 0.55)):
+        t = par(texto, tam=tam, entrelinha=1.45)
+        _, th = t.wrap(largura, H)
+        falta = topo - cheia - 8 * mm - th - reserva - base_livre
+        if falta >= 0:
+            img_h = cheia
+            break
+        if cheia + falta >= cheia * minimo:
+            img_h = cheia + falta
+            break
+        img_h = cheia * minimo
+    img_w = img_h * iw / ih
+    x = me + (largura - img_w) / 2
+    c.saveState()
+    pth = c.beginPath()
+    pth.roundRect(x, topo - img_h, img_w, img_h, 5 * mm)
+    c.clipPath(pth, stroke=0, fill=0)
+    c.drawImage(leitor, x, topo - img_h, img_w, img_h)
+    c.restoreState()
+    y = topo - img_h - 8 * mm
+    t.drawOn(c, me, y - th)
+    y -= th + 8 * mm
+    if q:
+        base = min(base_livre + 2 * mm, y - caixa)
         c.setFillColor(CREME)
         c.setStrokeColor(LINHA)
         c.roundRect(me, base, largura, caixa, 4 * mm, stroke=1, fill=1)
