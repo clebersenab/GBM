@@ -29,3 +29,5 @@ gem "rack-cors"
 
 gem "prawn", "~> 2.4"
 gem "combine_pdf", "~> 1.0"
+
+gem "aws-sdk-s3", "~> 1.170"
