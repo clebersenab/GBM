@@ -237,6 +237,12 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .pair div{padding:18px;display:grid;gap:8px;align-content:start}
 .pair .later{border-top:1px dashed var(--line);padding-top:12px;margin-top:4px;font-size:15px;color:var(--mute)}
 .pair .later strong{color:var(--orange);display:block;font-family:Poppins,sans-serif;font-size:16px}
+/* Três cards lado a lado: título, sinopse e "Quando crescer" em linhas comuns aos três (subgrid), para a linha
+   tracejada ficar na mesma altura mesmo com sinopses de tamanhos diferentes. */
+@media(min-width:1001px){@supports (grid-template-rows:subgrid){
+ .pair{grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
+ .pair div{grid-row:span 3;grid-template-rows:subgrid;row-gap:8px;align-content:normal}
+ .pair .later{align-self:start}}}
 /* como funciona */
 .plant .head .lead,.classic .lead,.prod-head .lead{max-width:none}
 /* névoa: passos que dependem de uma escolha ainda não feita */
