@@ -489,8 +489,6 @@ html.lock body *:not(.modal):not(.modal *){animation-play-state:paused!important
 .temas .v dt{color:#ffbf80}.temas .j dt{color:#9fdcf3}
 .temas dd{margin:0;display:flex;flex-wrap:wrap;gap:6px}
 .temas dd span{font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--card)}
-.temas .v dd span{box-shadow:inset 0 0 0 1.5px var(--orange)}.temas .j dd span{box-shadow:inset 0 0 0 1.5px var(--blue)}
-.temas p{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}
 :root[data-theme=light] .temas .v dt{color:#a8520a}:root[data-theme=light] .temas .j dt{color:#13698a}
 .meta .m-box{background:var(--purple);color:#fff}
 .meta .m-col{background:var(--blue);color:#06202a}
@@ -1108,12 +1106,11 @@ document.addEventListener("submit",async e=>{const f=e.target.closest(".cad-form
 const pub=x=>location.origin+"/historias/"+x.id+"/";
 function share(x){const u=pub(x),t="Uma história para ler junto com as crianças: "+x.titulo,e=encodeURIComponent;
  return `<div class="m-share"><button type="button" data-share="${x.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartilhar este livro</button><div class="m-share-op" hidden><a href="https://wa.me/?text=${e(t+" "+u)}" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.facebook.com/sharer/sharer.php?u=${e(u)}" target="_blank" rel="noopener">Facebook</a><a href="https://x.com/intent/post?text=${e(t)}&url=${e(u)}" target="_blank" rel="noopener">X</a><button type="button" data-copiar="${u}">Copiar link</button><small>No Instagram e no TikTok, copie o link e cole no adesivo de link dos stories ou na bio.</small></div></div>`}
-/* Valor e jornada com rótulo próprio (nunca só pela cor), como na página pública do livro; uma frase explica cada um
-   para quem chega sem conhecer o GBM. */
+/* Valor e jornada com rótulo próprio (nunca só pela cor), como na página pública do livro. */
 const SV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 12c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2-5-7-5 0 4 2 5 7 5z"/></svg>',
  SJ='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V8a6 6 0 0 1 12 0v13M4 21h16M14 14h.01"/></svg>';
 const temas=x=>{const v=x.valores||[],j=x.caminhos||[];if(!v.length&&!j.length)return"";
- return `<dl class="temas">${v.length?`<div class="v"><dt>${SV}${v.length>1?"Valores que a história cultiva":"Valor que a história cultiva"}</dt><dd>${v.map(n=>`<span>${n}</span>`).join("")}</dd></div>`:""}${j.length?`<div class="j"><dt>${SJ}${j.length>1?"Jornadas que a história apresenta":"Jornada que a história apresenta"}</dt><dd>${j.map(n=>`<span>${n}</span>`).join("")}</dd></div>`:""}<p>${[v.length?"Valor é o que a criança vê o personagem praticar, como coragem ou honestidade.":"",j.length?"Jornada é um caminho para o futuro que a história mostra, como a ciência, a música ou empreender.":""].filter(Boolean).join(" ")}</p></dl>`};
+ return `<dl class="temas">${v.length?`<div class="v"><dt>${SV}${v.length>1?"Valores que a história cultiva":"Valor que a história cultiva"}</dt><dd>${v.map(n=>`<span>${n}</span>`).join("")}</dd></div>`:""}${j.length?`<div class="j"><dt>${SJ}${j.length>1?"Jornadas que a história apresenta":"Jornada que a história apresenta"}</dt><dd>${j.map(n=>`<span>${n}</span>`).join("")}</dd></div>`:""}</dl>`};
 function openTitle(x){const tags="";
  const box=x.box?G.find(g=>g.id==x.box):null;
  let inbox="",where="";
