@@ -3,7 +3,7 @@
 // texto sempre fora da imagem, nada de jogos ou pontos de toque dentro da história.
 // Extras: continua de onde parou, perguntas opcionais para o adulto, vocabulário,
 // quiz e diário da leitura no fim.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import '@fontsource/andika/latin-400.css'
 import '@fontsource/andika/latin-700.css'
@@ -166,9 +166,15 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
     if (novo === i) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setI(novo); return }
     virandoRef.current = true
-    setVirando({ de: i, para: novo, dir: novo > i ? 1 : -1 })
-    setTimeout(() => { setI(novo); setVirando(null); virandoRef.current = false }, VIRAR_MS)
-  }, [folhas.length, i])
+    // a ilustração da próxima folha fica pronta (decodificada) antes de a página começar a virar; no máximo 500 ms
+    const alvo = folhas[novo]
+    const url = typeof alvo === 'number' ? src(book.paginas[alvo]?.imagem) : null
+    const pronta = url ? Promise.race([(() => { const im = new Image(); im.src = url; return im.decode().catch(() => {}) })(), new Promise((r) => setTimeout(r, 500))]) : Promise.resolve()
+    pronta.then(() => {
+      setVirando({ de: i, para: novo, dir: novo > i ? 1 : -1 })
+      setTimeout(() => { setI(novo); setVirando(null); virandoRef.current = false }, VIRAR_MS)
+    })
+  }, [folhas, i, book])
   const prox = useCallback(() => ir((a) => a + 1), [ir])
   const ant = useCallback(() => ir((a) => a - 1), [ir])
 
@@ -354,26 +360,26 @@ function Aberto({ v, f, i }) {
 // e o verso, a metade esquerda da seguinte. Embaixo, a esquerda continua a folha atual até a página
 // pousar, e a direita já é a seguinte. Voltar faz o caminho inverso.
 function Duplo({ v, f, i }) {
-  const metade = (lado, n) => <div className={`lt-dp-metade ${lado} lt-ab-pag`}>{f(n)}</div>
-  let base
-  if (!v) base = <div className="lt-ab-pag">{f(i)}</div>
-  else {
-    const esq = v.dir > 0 ? v.de : v.para
-    const dir = v.dir > 0 ? v.para : v.de
-    base = <>{metade('esq', esq)}{metade('dir', dir)}</>
-  }
+  // Camadas com chave pela folha: a folha atual continua a mesma durante a virada, e a seguinte já nasce
+  // embaixo dela e fica no lugar quando a virada termina. Nada é recriado no começo nem no fim (era isso que piscava).
+  const folhaInteira = (n) => <div key={`F${n}`} className="lt-ab-pag">{f(n)}</div>
   const vai = v && v.dir > 0
+  const camadas = !v ? [folhaInteira(i)] : [
+    folhaInteira(v.para),
+    folhaInteira(v.de),
+    <div key={`M${v.para}`} className={`lt-dp-metade ${vai ? 'dir' : 'esq'} lt-ab-pag`}>{f(v.para)}</div>,
+  ]
   return (
     <div className="lt-aberto lt-duplo">
       <div className="lt-ab-dir">
-        {base}
+        {camadas}
         {v && (
-          <div className={`lt-folha3d lt-dp-vira ${vai ? 'vai' : 'volta'}`} style={{ animationDuration: `${VIRAR_MS}ms` }}>
+          <div key="folha" className={`lt-folha3d lt-dp-vira ${vai ? 'vai' : 'volta'}`} style={{ animationDuration: `${VIRAR_MS}ms` }}>
             <div className="lt-face frente lt-dp-metade dir lt-ab-pag">{f(vai ? v.de : v.para)}</div>
             <div className="lt-face verso lt-dp-metade esq lt-ab-pag">{f(vai ? v.para : v.de)}</div>
           </div>
         )}
-        <div className="lt-vinco" aria-hidden="true" />
+        <div key="vinco" className="lt-vinco" aria-hidden="true" />
       </div>
     </div>
   )
@@ -419,7 +425,8 @@ function Pagina({ p, perguntas }) {
   const pag = useRef(null)
   const medida = useRef(null)
   const [longa, setLonga] = useState(false)
-  useEffect(() => {
+  // mede antes de pintar: a página já nasce no modelo certo (sem um quadro no modelo errado durante a virada)
+  useLayoutEffect(() => {
     const el = pag.current, m = medida.current
     if (!el || !m || typeof ResizeObserver === 'undefined') return
     const conferir = () => {
@@ -438,7 +445,7 @@ function Pagina({ p, perguntas }) {
   return (
     <div ref={pag} className={`lt-pag${longa ? ' longa' : ''}`}>
       <div ref={medida} className="lt-texto lt-medida" aria-hidden="true"><p>{texto}</p>{conversa}</div>
-      <figure><img src={src(p.imagem)} alt={p.alt || ''} draggable="false" /></figure>
+      <figure><img src={src(p.imagem)} alt={p.alt || ''} draggable="false" decoding="sync" /></figure>
       <div className="lt-texto">
         <p>{texto}</p>
         {conversa}
