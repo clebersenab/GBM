@@ -350,3 +350,5 @@
 .leitor.modo-livro.sobre .lt-duplo .lt-resultado>*{grid-column:1}
 .leitor.modo-livro.sobre .lt-duplo .lt-resultado>.lt-recap{grid-column:2;grid-row:1 / span 4}
 .leitor.modo-livro.sobre .lt-duplo .lt-resultado>.lt-acoes,.leitor.modo-livro.sobre .lt-duplo .lt-resultado>.lt-ultima{grid-column:2}
+/* cada camada do livro é um bloco fechado: o texto (z-index) de uma folha nunca passa por cima da folha de cima */
+.leitor.modo-livro .lt-ab-pag{isolation:isolate}
