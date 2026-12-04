@@ -8,7 +8,7 @@
 class Edicao < ApplicationRecord
   ETAPAS = %w[proposta escrita ilustracao aprovacao publicada cancelada].freeze
   ABERTAS = %w[proposta escrita ilustracao aprovacao].freeze
-  TEXTO_MAX = 400
+  TEXTO_MAX = 450
   PERGUNTA_MAX = 100
   PAGINAS_MIN = 12
   PAGINAS_MAX = 18
