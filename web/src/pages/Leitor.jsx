@@ -266,8 +266,10 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
       <main className="lt-palco" ref={palco} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
         <div className="lt-mesa" aria-live="polite">
           {livro ? (
-            // Tela larga: livro aberto com a página da direita inteira e só uma faixa da esquerda, junto à dobra.
-            <Aberto v={virando} f={(n) => unica(folhas[n])} i={i} />
+            // Tela grande: livro aberto em duas páginas. Celular deitado: página da direita e uma faixa da esquerda.
+            livro === 'grande'
+              ? <Duplo v={virando} f={(n) => unica(folhas[n])} i={i} />
+              : <Aberto v={virando} f={(n) => unica(folhas[n])} i={i} />
           ) : (
             <div className="lt-folhas">
               <Unica v={virando} f={(n) => unica(folhas[n])} i={i} />
@@ -346,6 +348,37 @@ function Aberto({ v, f, i }) {
   )
 }
 
+// Tela grande deitada: livro aberto em duas páginas com o vinco no meio. Cada folha da história ocupa
+// as duas páginas (ilustração inteira, ou ilustração à esquerda e texto à direita). Para virar, só a
+// página da direita gira sobre o vinco, como em um livro: a frente mostra a metade direita da folha atual
+// e o verso, a metade esquerda da seguinte. Embaixo, a esquerda continua a folha atual até a página
+// pousar, e a direita já é a seguinte. Voltar faz o caminho inverso.
+function Duplo({ v, f, i }) {
+  const metade = (lado, n) => <div className={`lt-dp-metade ${lado} lt-ab-pag`}>{f(n)}</div>
+  let base
+  if (!v) base = <div className="lt-ab-pag">{f(i)}</div>
+  else {
+    const esq = v.dir > 0 ? v.de : v.para
+    const dir = v.dir > 0 ? v.para : v.de
+    base = <>{metade('esq', esq)}{metade('dir', dir)}</>
+  }
+  const vai = v && v.dir > 0
+  return (
+    <div className="lt-aberto lt-duplo">
+      <div className="lt-ab-dir">
+        {base}
+        {v && (
+          <div className={`lt-folha3d lt-dp-vira ${vai ? 'vai' : 'volta'}`} style={{ animationDuration: `${VIRAR_MS}ms` }}>
+            <div className="lt-face frente lt-dp-metade dir lt-ab-pag">{f(vai ? v.de : v.para)}</div>
+            <div className="lt-face verso lt-dp-metade esq lt-ab-pag">{f(vai ? v.para : v.de)}</div>
+          </div>
+        )}
+        <div className="lt-vinco" aria-hidden="true" />
+      </div>
+    </div>
+  )
+}
+
 // Celular em pé: uma página por vez, que vira pela borda esquerda.
 function Unica({ v, f, i }) {
   if (!v) return <div className="lt-folha">{f(i)}</div>
@@ -375,11 +408,11 @@ function Capa({ book, comecar, soTexto }) {
   )
 }
 
-// Na tela grande deitada, o texto fica em uma faixa sobre a ilustração. Quando essa faixa cobriria
-// mais que LIMITE_FAIXA da página (depende da tela, do tamanho da letra e das quebras de linha),
-// a página vira dois lados: ilustração à esquerda e texto à direita. A medida usa uma cópia
+// Na tela grande deitada, o texto fica em uma faixa sobre a ilustração. Quando, nessa faixa, o texto
+// passaria de LIMITE_LINHAS linhas (depende da tela, do tamanho da letra e das quebras de linha),
+// a folha vira duas páginas: ilustração à esquerda e texto à direita. A medida usa uma cópia
 // invisível da faixa, que nunca muda de modelo, para a decisão não ficar indo e voltando.
-const LIMITE_FAIXA = 0.4
+const LIMITE_LINHAS = 5
 
 function Pagina({ p, perguntas }) {
   const texto = (p.texto || '').replace(/\s+$/, '')
@@ -390,8 +423,9 @@ function Pagina({ p, perguntas }) {
     const el = pag.current, m = medida.current
     if (!el || !m || typeof ResizeObserver === 'undefined') return
     const conferir = () => {
-      const h = el.clientHeight
-      setLonga(h > 0 && m.offsetHeight > 0 && m.offsetHeight / h > LIMITE_FAIXA)
+      const t = m.querySelector('p')
+      const lh = t ? parseFloat(getComputedStyle(t).lineHeight) : 0
+      setLonga(lh > 0 && t.offsetHeight > 0 && Math.round(t.offsetHeight / lh) > LIMITE_LINHAS)
     }
     conferir()
     const ro = new ResizeObserver(conferir)
@@ -402,7 +436,7 @@ function Pagina({ p, perguntas }) {
     <aside className="lt-conversa"><small>Para conversar</small>{p.pergunta}</aside>
   )
   return (
-    <div ref={pag} className={`lt-pag${longa ? ' longa' : ''}`} style={{ '--fundo': `url("${src(p.imagem)}")` }}>
+    <div ref={pag} className={`lt-pag${longa ? ' longa' : ''}`}>
       <div ref={medida} className="lt-texto lt-medida" aria-hidden="true"><p>{texto}</p>{conversa}</div>
       <figure><img src={src(p.imagem)} alt={p.alt || ''} draggable="false" /></figure>
       <div className="lt-texto">

@@ -305,13 +305,48 @@
 /* ===== Tela grande deitada, texto longo: ilustração à esquerda, texto à direita ===== */
 .leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);height:100%}
 .leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa::after{z-index:3}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa figure{position:relative;inset:auto;height:100%;min-height:0;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:0 3%}
-/* fundo da metade esquerda: a própria ilustração, desfocada e clara, para a imagem inteira não ficar solta no creme */
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa figure::before{content:"";position:absolute;inset:-30px;background:var(--fundo) center/cover;filter:blur(22px) saturate(1.1);opacity:.45}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa img{position:relative;width:100%;height:auto;max-height:100%;object-fit:contain;border-radius:10px;box-shadow:0 10px 26px -14px rgba(0,0,0,.45)}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa figure{position:relative;inset:auto;height:100%;min-height:0;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:7% 7% 7% 8%}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa img{position:relative;width:100%;height:auto;max-height:100%;object-fit:contain;border-radius:4px}
 .leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa .lt-texto:not(.lt-medida){position:relative;left:auto;right:auto;bottom:auto;max-height:none;height:100%;box-sizing:border-box;overflow:auto;
-  padding:5% 6% 5% 5%;justify-content:safe center;background:var(--l-bg);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;font-size:min(var(--l-fs),2.3cqw);display:flex;flex-direction:column}
+  padding:7% 9% 7% 8%;justify-content:safe center;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;font-size:min(var(--l-fs),2.3cqw);display:flex;flex-direction:column}
 .leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa .lt-texto:not(.lt-medida) p{text-shadow:none}
 /* cópia invisível da faixa, só para medir; fora da tela grande deitada ela não existe */
 .lt-medida{display:none}
 .leitor.modo-livro.sobre .lt-ab-pag .lt-texto.lt-medida{display:flex;visibility:hidden;max-height:none;overflow:visible;pointer-events:none;z-index:-1}
+
+/* ===== Tela grande deitada: livro aberto em duas páginas, vinco no meio ===== */
+.leitor.modo-livro.sobre{--ab-faixa:0}
+.leitor.modo-livro.sobre .lt-duplo{grid-template-columns:1fr;border-radius:14px}
+.leitor.modo-livro.sobre .lt-duplo .lt-ab-pag{background-image:none}
+.leitor.modo-livro.sobre .lt-duplo .lt-ab-pag .lt-pag::after{content:none}
+/* vinco discreto: leve sombra dos dois lados da dobra e uma linha clara no centro; fica por cima de tudo,
+   inclusive da ilustração que ocupa as duas páginas */
+.lt-vinco{position:absolute;top:0;bottom:0;left:50%;width:6%;transform:translateX(-50%);z-index:7;pointer-events:none;
+  background:linear-gradient(90deg,rgba(60,35,10,0),rgba(60,35,10,.07) 30%,rgba(60,35,10,.2) 49%,rgba(255,248,235,.35) 50%,rgba(60,35,10,.2) 51%,rgba(60,35,10,.07) 70%,rgba(60,35,10,0))}
+/* bordas de fora das páginas, levemente sombreadas, como papel */
+.leitor.modo-livro.sobre .lt-duplo .lt-ab-dir::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
+  background:linear-gradient(90deg,rgba(60,35,10,.08),rgba(60,35,10,0) 2.5%,rgba(60,35,10,0) 97.5%,rgba(60,35,10,.08))}
+/* metades usadas enquanto a página vira */
+.lt-dp-metade.esq{clip-path:inset(0 50% 0 0)}
+.lt-dp-metade.dir{clip-path:inset(0 0 0 50%)}
+.leitor.modo-livro .lt-folha3d.lt-dp-vira{left:0;width:100%;transform-origin:50% 50%}
+/* capa: ilustração na página da esquerda e título na da direita */
+.leitor.modo-livro.sobre .lt-duplo .lt-capa{grid-template-columns:1fr 1fr;gap:0;justify-items:center;padding:0}
+.leitor.modo-livro.sobre .lt-duplo .lt-capa img{max-width:38cqw;max-height:calc(100cqh - 80px)}
+.leitor.modo-livro.sobre .lt-duplo .lt-capa>div{padding:0 8%}
+/* palavras novas, quiz, resultado e fim: o conteúdo se divide nas duas páginas, sem passar pelo vinco */
+.leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-extra{display:block;columns:2;column-gap:16%;column-fill:auto;height:100%;min-height:0;max-width:none;width:auto;margin:0;box-sizing:border-box;padding:6% 7%;overflow:hidden}
+.leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-extra>*{break-inside:avoid;margin:0 0 16px}
+.leitor.modo-livro.sobre .lt-duplo .lt-quiz .lt-opcoes,
+.leitor.modo-livro.sobre .lt-duplo .lt-fim .lt-diario{break-before:column}
+/* listas longas (palavras novas, pergunta por pergunta) continuam na outra página, sem partir um item */
+.leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-extra>.lt-vocab,
+.leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-extra>.lt-recap{break-inside:auto;display:block}
+.leitor.modo-livro.sobre .lt-duplo .lt-vocab>li,.leitor.modo-livro.sobre .lt-duplo .lt-recap>li{break-inside:avoid;margin:0 0 12px}
+.leitor.modo-livro.sobre .lt-duplo .lt-quiz .lt-opcoes{display:grid}
+/* resultado: céu e título à esquerda; lista e botões à direita. Lista longa faz as duas páginas rolarem juntas,
+   nunca esconde o botão de continuar */
+.leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-resultado{display:grid;columns:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:16%;align-content:start;align-items:start;overflow:auto}
+.leitor.modo-livro.sobre .lt-duplo .lt-resultado>*{grid-column:1}
+.leitor.modo-livro.sobre .lt-duplo .lt-resultado>.lt-recap{grid-column:2;grid-row:1 / span 4}
+.leitor.modo-livro.sobre .lt-duplo .lt-resultado>.lt-acoes,.leitor.modo-livro.sobre .lt-duplo .lt-resultado>.lt-ultima{grid-column:2}
