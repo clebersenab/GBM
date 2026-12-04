@@ -8,7 +8,7 @@ import BookAnim from '../BookAnim'
 import PlantBlock from '../PlantBlock'
 import { Card, Cover, EmBreve, Icon, Progress, Stat, StatusTag, Tag } from '../ds'
 import { api } from '../api'
-import { src, thumb, DESTAQUE_IMG, GRUPOS, LANCAMENTOS, TITULOS, byId } from '../catalog'
+import { src, thumb, DESTAQUE_IMG, GRUPOS, LANCAMENTOS, TITULOS, byId, publicadosPrimeiro } from '../catalog'
 import { emphasis, recommend } from '../recommend'
 import { Semana, useCeu } from './Ceu'
 
@@ -80,7 +80,7 @@ export default function Inicio() {
       </div>
 
       <Card title="Lançamentos" pad={false}>
-        <Rail>{[...LANCAMENTOS.map((id) => byId[id]), ...TITULOS.filter((t) => t.lancamento && !LANCAMENTOS.includes(t.id))].filter(Boolean)
+        <Rail>{publicadosPrimeiro([...LANCAMENTOS.map((id) => byId[id]), ...TITULOS.filter((t) => t.lancamento && !LANCAMENTOS.includes(t.id))].filter(Boolean))
           .map((t) => <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
       </Card>
 

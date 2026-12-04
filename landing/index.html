@@ -815,7 +815,7 @@ nav .tema .lua,:root[data-theme=light] nav .tema .sol{display:none}
 <section class="band classic">
   <div class="wrap">
     <h2>Quando crescer, ela vai reconhecer a história</h2>
-    <p class="lead" style="margin-top:12px">Cada livro do GBM é uma história nova, escrita para a idade da criança, que guarda a semente de uma obra sem copiar nem resumir. Anos depois, quando abrir Dom Casmurro, ela vai reencontrar a menina dos olhos grandes.</p>
+    <p class="lead" style="margin-top:12px">Cada livro do GBM é uma história nova, escrita para a idade da criança, que guarda a semente de uma obra sem copiar nem resumir. Anos depois, quando abrir Moby Dick, ela vai reencontrar o Ismael e a baleia branca.</p>
     <div class="pairs st" id="pairs"></div>
   </div>
 </section>
@@ -964,6 +964,12 @@ const ARR='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 let T=[],G=[],cat={};
 let mode=null, sel=null;
 const byId=id=>T.find(t=>t.id==id);
+/* Publicados primeiro em todo carrossel: os livros que já dá para ler vêm antes dos "em breve", mantendo a ordem
+   de cada grupo. Grupos com algum publicado vêm antes; na coleção os publicados abrem a lista (no box vale a ordem
+   da leitura). Uma lista sem nenhum publicado continua mostrando os que estão por vir. */
+const pubPrimeiro=(l,f=x=>x)=>[...l.filter(x=>!(f(x)||{}).em_breve),...l.filter(x=>(f(x)||{}).em_breve)];
+function ordenar(c){T=pubPrimeiro(c.titulos);const pub=g=>g.titulos.some(id=>{const x=byId(id);return x&&!x.em_breve});
+ G=c.grupos.map(g=>g.tipo=="colecao"?Object.assign({},g,{titulos:pubPrimeiro(g.titulos,byId)}):g);G=[...G.filter(pub),...G.filter(g=>!pub(g))]}
 const later=(o,cls)=>{const k=o.tipo=="livro"?"leia":"assista";return `<div class="${cls}"><small>Quando crescer, ${k}</small><strong>${o.titulo}</strong>${o.autor?`<small>de ${o.autor}</small>`:""}<small>Idade sugerida: ${o.idade}</small></div>`};
 const T_=p=>(p||"").replace(/^images\/(capas|cards|boxes)\//,"images/t/$1/");
 // Capas enviadas pela administração chegam com endereço completo (da API); as antigas, relativas ao site.
@@ -975,13 +981,16 @@ const boxCard=g=>{const n=g.titulos.length;return `<button class="grp box" data-
 const colCard=g=>`<button class="grp col" data-grp="${g.id}"><div class="art"><img loading="lazy" src="${UT(g.arte)}" alt=""><span class="badge b-col">Coleção · ${g.titulos.length} títulos</span></div><b>${g.titulo}</b><small>${g.descricao}</small></button>`;
 function rows(){
  const vit=T.filter(x=>x.vitrine&&x.capa);
- const lan=(cat.lancamentos_ordem||[]).map(byId).filter(x=>x&&x.capa);
+ const lan=pubPrimeiro((cat.lancamentos_ordem||[]).map(byId).filter(x=>x&&x.capa));
  const boxes=G.filter(g=>g.vitrine&&g.tipo=="box"&&g.titulos.length), cols=G.filter(g=>g.vitrine&&g.tipo=="colecao"&&g.titulos.length);
  $("#rows").innerHTML=row("Lançamentos","var(--orange)",`${lan.length} títulos`,lan.map(x=>cover(x,'<span class="badge b-new">Novo</span>')).join(""))
   +cat.fileiras_landing.filter(n=>!["Histórias reais","Histórias de fé","Histórias reais e de fé"].includes(n)).map(n=>{const l=vit.filter(x=>x.fileiras.includes(n));return row(n,COL[n]||"var(--ink)",`${l.length} títulos`,l.map(x=>cover(x)).join(""))}).join("")
   +row("Boxes","var(--purple)",`${boxes.length} boxes`,boxes.map(boxCard).join(""),"Histórias com continuação: um volume depende do outro, e a leitura segue em ordem.")
   +row("Coleções","var(--blue)",`${cols.length} coleções`,cols.map(colCard).join(""),"Histórias do mesmo tema, para ler em qualquer ordem.");
- $("#pairs").innerHTML=["bentinho-e-capitu","ze-candeia","a-cozinha-de-giz"].map(id=>{const x=byId(id);if(!x)return"";const o=x.obra_mae;return `<article class="pair"><img loading="lazy" src="${UT(x.capa)}" alt=""><div><h3>${x.titulo}</h3><p style="color:var(--mute);font-size:15px">${x.sinopse}</p><p class="later">Quando crescer, ${o.tipo=="livro"?"leia":"assista"}:<strong>${o.titulo}${o.autor?", de "+o.autor:""}</strong>Idade sugerida: ${o.idade}</p></div></article>`}).join("");
+ /* três livros publicados: um clássico, um filme e uma história real; se algum sair, entra outro publicado */
+ const PAR=["moby-dick","as-baquetas-do-bento","santos-dumont-e-o-sonho-de-voar"];
+ const pares=[...PAR.map(byId).filter(x=>x&&!x.em_breve&&x.obra_mae),...T.filter(x=>!x.em_breve&&x.obra_mae&&x.capa&&!PAR.includes(x.id))].slice(0,3);
+ $("#pairs").innerHTML=pares.map(x=>{const o=x.obra_mae;return `<article class="pair"><img loading="lazy" src="${UT(x.capa)}" alt=""><div><h3>${x.titulo}</h3><p style="color:var(--mute);font-size:15px">${x.sinopse}</p><p class="later">Quando crescer, ${o.tipo=="livro"?"leia":"assista"}:<strong>${o.titulo}${o.autor?", de "+o.autor:""}</strong>Idade sugerida: ${o.idade}</p></div></article>`}).join("");
  for(const f of [seeds,arrows,watch])try{f()}catch(e){console.error(e)}
 }
 /* plantar: escolha única */
@@ -1123,7 +1132,7 @@ watch();
 // Para abrir na hora, mostra a última versão guardada neste navegador (ou o arquivo do site)
 // e redesenha quando a API responde com algo diferente. A API pode demorar a acordar.
 {const API="https://gbm-api-dly2.onrender.com",CK="gbm-landing-catalogo";let atual="";
- const usar=c=>{if(!c||!c.titulos)return false;const t=JSON.stringify(c);if(t===atual)return false;atual=t;cat=c;T=c.titulos;G=c.grupos;rows();if(mode)seeds();return true};
+ const usar=c=>{if(!c||!c.titulos)return false;const t=JSON.stringify(c);if(t===atual)return false;atual=t;cat=c;ordenar(c);rows();if(mode)seeds();return true};
  let guard=null;try{guard=JSON.parse(localStorage.getItem(CK)||"null")}catch(e){}
  // A API dorme quando fica parada (plano gratuito do Render) e pode levar mais de um minuto para acordar.
  // Tenta de novo até conseguir (5, 10, 20, 40 s de espera entre as tentativas), por até uns 4 minutos.

@@ -9,19 +9,30 @@ const CACHE = 'gbm-catalogo'
 export let TITULOS, VALORES, CAMINHOS, GRUPOS, GRUPOS_TODOS, FILEIRAS, CATEGORIAS, LANCAMENTOS, byId, grupoById
 let atual = ''
 
+// Publicados primeiro: em toda lista, os livros que já dá para ler vêm antes dos "em breve", mantendo a ordem
+// de cada grupo. Uma lista sem nenhum publicado continua mostrando os que estão por vir.
+export const publicadosPrimeiro = (lista, livro = (x) => x) =>
+  [...lista.filter((x) => !livro(x)?.em_breve), ...lista.filter((x) => livro(x)?.em_breve)]
+
 function aplicar(c) {
-  TITULOS = c.titulos
+  const porId = Object.fromEntries(c.titulos.map((t) => [t.id, t]))
+  const temPublicado = (g) => g.titulos.some((id) => porId[id] && !porId[id].em_breve)
+  TITULOS = publicadosPrimeiro(c.titulos)
   VALORES = c.valores
   CAMINHOS = c.caminhos
   GRUPOS_TODOS = c.grupos
   // Para as famílias, só grupos com algum livro (o cadastro usa GRUPOS_TODOS).
+  // Grupos com algum publicado vêm antes; na coleção os publicados abrem a lista (no box a ordem é a da leitura).
   GRUPOS = c.grupos.filter((g) => g.titulos.length > 0)
+    .map((g) => (g.tipo === 'colecao' ? { ...g, titulos: publicadosPrimeiro(g.titulos, (id) => porId[id]) } : g))
+  GRUPOS = [...GRUPOS.filter(temPublicado), ...GRUPOS.filter((g) => !temPublicado(g))]
   FILEIRAS = c.fileiras_landing
   // Todas as categorias que existem nos livros: primeiro as da landing, depois as demais.
   CATEGORIAS = [...new Set([...c.fileiras_landing, ...c.titulos.flatMap((t) => t.fileiras || [])])]
-  LANCAMENTOS = c.lancamentos_ordem
+  LANCAMENTOS = publicadosPrimeiro(c.lancamentos_ordem || [], (id) => porId[id])
   byId = Object.fromEntries(TITULOS.map((t) => [t.id, t]))
-  grupoById = Object.fromEntries(GRUPOS_TODOS.map((g) => [g.id, g]))
+  // a janela do grupo usa a versão ordenada (coleção com publicados primeiro); grupos vazios ficam como vieram
+  grupoById = Object.fromEntries([...GRUPOS_TODOS, ...GRUPOS].map((g) => [g.id, g]))
 }
 
 function guardado() {
