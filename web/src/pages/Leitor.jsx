@@ -375,15 +375,39 @@ function Capa({ book, comecar, soTexto }) {
   )
 }
 
+// Na tela grande deitada, o texto fica em uma faixa sobre a ilustração. Quando essa faixa cobriria
+// mais que LIMITE_FAIXA da página (depende da tela, do tamanho da letra e das quebras de linha),
+// a página vira dois lados: ilustração à esquerda e texto à direita. A medida usa uma cópia
+// invisível da faixa, que nunca muda de modelo, para a decisão não ficar indo e voltando.
+const LIMITE_FAIXA = 0.4
+
 function Pagina({ p, perguntas }) {
+  const texto = (p.texto || '').replace(/\s+$/, '')
+  const pag = useRef(null)
+  const medida = useRef(null)
+  const [longa, setLonga] = useState(false)
+  useEffect(() => {
+    const el = pag.current, m = medida.current
+    if (!el || !m || typeof ResizeObserver === 'undefined') return
+    const conferir = () => {
+      const h = el.clientHeight
+      setLonga(h > 0 && m.offsetHeight > 0 && m.offsetHeight / h > LIMITE_FAIXA)
+    }
+    conferir()
+    const ro = new ResizeObserver(conferir)
+    ro.observe(el); ro.observe(m)
+    return () => ro.disconnect()
+  }, [texto, perguntas])
+  const conversa = perguntas && p.pergunta && (
+    <aside className="lt-conversa"><small>Para conversar</small>{p.pergunta}</aside>
+  )
   return (
-    <div className="lt-pag">
+    <div ref={pag} className={`lt-pag${longa ? ' longa' : ''}`} style={{ '--fundo': `url("${src(p.imagem)}")` }}>
+      <div ref={medida} className="lt-texto lt-medida" aria-hidden="true"><p>{texto}</p>{conversa}</div>
       <figure><img src={src(p.imagem)} alt={p.alt || ''} draggable="false" /></figure>
       <div className="lt-texto">
-        <p>{p.texto}</p>
-        {perguntas && p.pergunta && (
-          <aside className="lt-conversa"><small>Para conversar</small>{p.pergunta}</aside>
-        )}
+        <p>{texto}</p>
+        {conversa}
       </div>
     </div>
   )

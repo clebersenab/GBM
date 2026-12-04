@@ -298,3 +298,20 @@
 .leitor.modo-livro .lt-ab-pag .lt-capa{grid-template-columns:auto auto;justify-content:center;align-content:center;gap:5cqw;text-align:left;min-height:100%;padding:5%;box-sizing:border-box}
 .leitor.modo-livro .lt-ab-pag .lt-capa div{justify-items:start}
 .leitor.modo-livro .lt-ab-pag .lt-capa img{max-height:min(70cqw,calc(100cqh - 80px));width:auto;max-width:42cqw;height:auto;justify-self:center}
+
+/* quebras de linha e recuos do texto, como a escritora escreveu (todas as telas) */
+.lt-texto p{white-space:pre-wrap}
+
+/* ===== Tela grande deitada, texto longo: ilustração à esquerda, texto à direita ===== */
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);height:100%}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa::after{z-index:3}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa figure{position:relative;inset:auto;height:100%;min-height:0;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:0 3%}
+/* fundo da metade esquerda: a própria ilustração, desfocada e clara, para a imagem inteira não ficar solta no creme */
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa figure::before{content:"";position:absolute;inset:-30px;background:var(--fundo) center/cover;filter:blur(22px) saturate(1.1);opacity:.45}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa img{position:relative;width:100%;height:auto;max-height:100%;object-fit:contain;border-radius:10px;box-shadow:0 10px 26px -14px rgba(0,0,0,.45)}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa .lt-texto:not(.lt-medida){position:relative;left:auto;right:auto;bottom:auto;max-height:none;height:100%;box-sizing:border-box;overflow:auto;
+  padding:5% 6% 5% 5%;justify-content:safe center;background:var(--l-bg);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;font-size:min(var(--l-fs),2.3cqw);display:flex;flex-direction:column}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa .lt-texto:not(.lt-medida) p{text-shadow:none}
+/* cópia invisível da faixa, só para medir; fora da tela grande deitada ela não existe */
+.lt-medida{display:none}
+.leitor.modo-livro.sobre .lt-ab-pag .lt-texto.lt-medida{display:flex;visibility:hidden;max-height:none;overflow:visible;pointer-events:none;z-index:-1}
