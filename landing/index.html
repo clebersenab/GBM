@@ -237,12 +237,7 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .pair div{padding:18px;display:grid;gap:8px;align-content:start}
 .pair .later{border-top:1px dashed var(--line);padding-top:12px;margin-top:4px;font-size:15px;color:var(--mute)}
 .pair .later strong{color:var(--orange);display:block;font-family:Poppins,sans-serif;font-size:16px}
-/* Três cards lado a lado: título, sinopse e "Quando crescer" em linhas comuns aos três (subgrid), para a linha
-   tracejada ficar na mesma altura mesmo com sinopses de tamanhos diferentes. */
-@media(min-width:1001px){@supports (grid-template-rows:subgrid){
- .pair{grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
- .pair div{grid-row:span 3;grid-template-rows:subgrid;row-gap:8px;align-content:normal}
- .pair .later{align-self:start}}}
+
 /* como funciona */
 .plant .head .lead,.classic .lead,.prod-head .lead{max-width:none}
 /* névoa: passos que dependem de uma escolha ainda não feita */
@@ -982,6 +977,13 @@ const byId=id=>T.find(t=>t.id==id);
    de cada grupo. Grupos com algum publicado vêm antes; na coleção os publicados abrem a lista (no box vale a ordem
    da leitura). Uma lista sem nenhum publicado continua mostrando os que estão por vir. */
 const pubPrimeiro=(l,f=x=>x)=>[...l.filter(x=>!(f(x)||{}).em_breve),...l.filter(x=>(f(x)||{}).em_breve)];
+/* Cards de "Quando crescer" lado a lado: título e sinopse ficam com a mesma altura nos três, para a linha tracejada
+   ficar no mesmo nível. Feito por medida (e não com subgrid, que no Firefox esticava os cards). Empilhados, nada muda. */
+function alinharPares(){const g=s=>[...document.querySelectorAll("#pairs .pair "+s)];
+ const partes=[g("h3"),g("div>p:not(.later)")];partes.flat().forEach(e=>e.style.minHeight="");
+ if(innerWidth<=1000)return;partes.forEach(l=>{const h=Math.max(0,...l.map(e=>e.offsetHeight));l.forEach(e=>e.style.minHeight=h+"px")})}
+addEventListener("resize",()=>{clearTimeout(alinharPares.t);alinharPares.t=setTimeout(alinharPares,150)});
+if(document.fonts)document.fonts.ready.then(()=>alinharPares());
 function ordenar(c){T=pubPrimeiro(c.titulos);const pub=g=>g.titulos.some(id=>{const x=byId(id);return x&&!x.em_breve});
  G=c.grupos.map(g=>g.tipo=="colecao"?Object.assign({},g,{titulos:pubPrimeiro(g.titulos,byId)}):g);G=[...G.filter(pub),...G.filter(g=>!pub(g))]}
 const later=(o,cls)=>{const k=o.tipo=="livro"?"leia":"assista";return `<div class="${cls}"><small>Quando crescer, ${k}</small><strong>${o.titulo}</strong>${o.autor?`<small>de ${o.autor}</small>`:""}<small>Idade sugerida: ${o.idade}</small></div>`};
@@ -1004,7 +1006,7 @@ function rows(){
  /* três livros publicados: um clássico, um filme e uma história real; se algum sair, entra outro publicado */
  const PAR=["moby-dick","as-baquetas-do-bento","santos-dumont-e-o-sonho-de-voar"];
  const pares=[...PAR.map(byId).filter(x=>x&&!x.em_breve&&x.obra_mae),...T.filter(x=>!x.em_breve&&x.obra_mae&&x.capa&&!PAR.includes(x.id))].slice(0,3);
- $("#pairs").innerHTML=pares.map(x=>{const o=x.obra_mae;return `<article class="pair"><img loading="lazy" src="${UT(x.capa)}" alt=""><div><h3>${x.titulo}</h3><p style="color:var(--mute);font-size:15px">${x.sinopse}</p><p class="later">Quando crescer, ${o.tipo=="livro"?"leia":"assista"}:<strong>${o.titulo}${o.autor?", de "+o.autor:""}</strong>Idade sugerida: ${o.idade}</p></div></article>`}).join("");
+ $("#pairs").innerHTML=pares.map(x=>{const o=x.obra_mae;return `<article class="pair"><img loading="lazy" src="${UT(x.capa)}" alt=""><div><h3>${x.titulo}</h3><p style="color:var(--mute);font-size:15px">${x.sinopse}</p><p class="later">Quando crescer, ${o.tipo=="livro"?"leia":"assista"}:<strong>${o.titulo}${o.autor?", de "+o.autor:""}</strong>Idade sugerida: ${o.idade}</p></div></article>`}).join("");alinharPares();
  for(const f of [seeds,arrows,watch])try{f()}catch(e){console.error(e)}
 }
 /* plantar: escolha única */
