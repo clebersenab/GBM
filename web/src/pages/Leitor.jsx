@@ -337,14 +337,13 @@ function useModoLivro() {
 // Para voltar, o verso volta da esquerda e cobre a página atual com a anterior.
 function Aberto({ v, f, i }) {
   const vai = v && v.dir > 0
-  const embaixo = !v ? f(i) : vai ? f(v.para) : f(v.de)
   return (
     <div className="lt-aberto">
       <div className="lt-ab-esq" aria-hidden="true" />
       <div className="lt-ab-dir">
-        <div className="lt-ab-pag">{embaixo}</div>
+        {camadasDeBaixo(v, f, i, 'lt-ab-pag')}
         {v && (
-          <div className={`lt-folha3d lt-ab-vira ${vai ? 'vai' : 'volta'}`} style={{ animationDuration: `${VIRAR_MS}ms` }}>
+          <div key="folha" className={`lt-folha3d lt-ab-vira ${vai ? 'vai' : 'volta'}`} style={{ animationDuration: `${VIRAR_MS}ms` }}>
             <div className="lt-face frente lt-ab-pag">{vai ? f(v.de) : f(v.para)}</div>
             <div className="lt-face verso lt-ab-verso" />
           </div>
@@ -387,17 +386,29 @@ function Duplo({ v, f, i }) {
 
 // Celular em pé: uma página por vez, que vira pela borda esquerda.
 function Unica({ v, f, i }) {
-  if (!v) return <div className="lt-folha">{f(i)}</div>
-  const vai = v.dir > 0
+  const vai = v && v.dir > 0
   return (
     <>
-      <div className="lt-folha">{vai ? f(v.para) : f(v.de)}</div>
-      <div className={`lt-folha3d unica ${vai ? 'vai' : 'volta'}`} style={{ animationDuration: `${VIRAR_MS}ms` }}>
-        <div className="lt-face frente lt-folha">{vai ? f(v.de) : f(v.para)}</div>
-        <div className="lt-face verso lt-folha lt-papel" />
-      </div>
+      {camadasDeBaixo(v, f, i, 'lt-folha')}
+      {v && (
+        <div key="folha" className={`lt-folha3d unica ${vai ? 'vai' : 'volta'}`} style={{ animationDuration: `${VIRAR_MS}ms` }}>
+          <div className="lt-face frente lt-folha">{vai ? f(v.de) : f(v.para)}</div>
+          <div className="lt-face verso lt-folha lt-papel" />
+        </div>
+      )}
     </>
   )
+}
+
+// Páginas de baixo durante a virada (celular e livro com faixa), com chave pela folha: nenhuma <img> troca de
+// endereço no meio da virada. Antes, a mesma página era reaproveitada com a imagem nova, e o Safari mostrava
+// a imagem anterior até a nova ficar pronta (a piscada). Agora a folha seguinte nasce embaixo com a própria imagem
+// e fica no lugar no fim; a atual continua por cima no primeiro instante (até a folha que gira cobrir tudo)
+// e some logo depois, quando a página vai para a frente.
+function camadasDeBaixo(v, f, i, cls) {
+  const folha = (n, extra = '') => <div key={`F${n}`} className={cls + extra}>{f(n)}</div>
+  if (!v) return [folha(i)]
+  return [folha(v.para), folha(v.de, v.dir > 0 ? ' lt-sai' : '')]
 }
 
 function Capa({ book, comecar, soTexto }) {
