@@ -352,3 +352,8 @@
 .leitor.modo-livro.sobre .lt-duplo .lt-resultado>.lt-acoes,.leitor.modo-livro.sobre .lt-duplo .lt-resultado>.lt-ultima{grid-column:2}
 /* cada camada do livro é um bloco fechado: o texto (z-index) de uma folha nunca passa por cima da folha de cima */
 .leitor.modo-livro .lt-ab-pag{isolation:isolate}
+/* folha atual durante a virada para a frente: cobre a seguinte só no primeiro instante, até a página que gira
+   estar desenhada por cima, e some em seguida */
+.lt-sai{animation:lt-sai 1ms 90ms forwards}
+@keyframes lt-sai{to{visibility:hidden}}
+.lt-folha{isolation:isolate}
