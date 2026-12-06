@@ -480,8 +480,18 @@ function Vocabulario({ itens, semTitulo }) {
 function QuizPergunta({ qs, k, resp, escolher, prox }) {
   const q = qs[k]
   const esc = resp[k]
+  const estado = (n) => (n === k ? (esc == null ? 'agora' : esc === q.certa ? 'acesa' : 'apagada') : resp[n] == null ? (n < k ? 'pulada' : 'vazia') : resp[n] === qs[n].certa ? 'acesa' : 'apagada')
   return (
     <div className="lt-extra lt-quiz">
+      {/* Livro aberto na tela grande: a página da esquerda é o céu do quiz, com as estrelas grandes;
+          a pergunta e as opções ficam juntas na da direita. Nas outras telas este céu não aparece. */}
+      <div className="lt-q-ceu" aria-hidden="true">
+        <span className="lt-q-brilhos">{[0, 1, 2, 3, 4, 5].map((n) => <i key={n}>★</i>)}</span>
+        <b>Hora do quiz!</b>
+        <div className="lt-q-constelacao">{qs.map((_, n) => <Estrela key={n} estado={estado(n)} size={64} />)}</div>
+        <small>Cada resposta certa acende uma estrela</small>
+        <em>Pergunta {k + 1} de {qs.length}</em>
+      </div>
       {k === 0 && (
         <div className="lt-q-faixa" role="heading" aria-level={2}>
           <span className="lt-q-brilhos" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((n) => <i key={n}>★</i>)}</span>
@@ -490,7 +500,7 @@ function QuizPergunta({ qs, k, resp, escolher, prox }) {
         </div>
       )}
       <div className="lt-q-estrelas" aria-label={`Pergunta ${k + 1} de ${qs.length}`}>
-        {qs.map((_, n) => <Estrela key={n} estado={n === k ? (esc == null ? 'agora' : esc === q.certa ? 'acesa' : 'apagada') : resp[n] == null ? (n < k ? 'pulada' : 'vazia') : resp[n] === qs[n].certa ? 'acesa' : 'apagada'} />)}
+        {qs.map((_, n) => <Estrela key={n} estado={estado(n)} />)}
       </div>
       <h2>{q.pergunta}</h2>
       <div className="lt-opcoes">

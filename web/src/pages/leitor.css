@@ -337,7 +337,6 @@
 /* palavras novas, quiz, resultado e fim: o conteúdo se divide nas duas páginas, sem passar pelo vinco */
 .leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-extra{display:block;columns:2;column-gap:16%;column-fill:auto;height:100%;min-height:0;max-width:none;width:auto;margin:0;box-sizing:border-box;padding:6% 7%;overflow:hidden}
 .leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-extra>*{break-inside:avoid;margin:0 0 16px}
-.leitor.modo-livro.sobre .lt-duplo .lt-quiz .lt-opcoes,
 .leitor.modo-livro.sobre .lt-duplo .lt-fim .lt-diario{break-before:column}
 /* listas longas (palavras novas, pergunta por pergunta) continuam na outra página, sem partir um item */
 .leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-extra>.lt-vocab,
@@ -357,3 +356,30 @@
 .lt-sai{animation:lt-sai 1ms 90ms forwards}
 @keyframes lt-sai{to{visibility:hidden}}
 .lt-folha{isolation:isolate}
+
+/* ===== Quiz no livro aberto: céu na página da esquerda, pergunta e opções juntas na da direita ===== */
+.lt-q-ceu{display:none}
+.leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-quiz{position:static;display:grid;columns:auto;grid-template-columns:1fr 1fr;column-gap:16%;
+  align-content:safe center;overflow:auto;padding:6% 7%;width:100%;max-width:none;height:100%;margin:0;box-sizing:border-box}
+.leitor.modo-livro.sobre .lt-duplo .lt-quiz>*{grid-column:2;margin:0 0 18px}
+.leitor.modo-livro.sobre .lt-duplo .lt-quiz>.lt-q-faixa,.leitor.modo-livro.sobre .lt-duplo .lt-quiz>.lt-q-estrelas{display:none}
+.leitor.modo-livro.sobre .lt-duplo .lt-quiz>.lt-q-ceu{position:absolute;inset:0 50% 0 0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2.2cqh;text-align:center;color:#fff4e0;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 115%,#3a3366 0%,#1d2245 55%,#151a36 100%);box-shadow:inset -14px 0 30px -18px rgba(0,0,0,.5)}
+.lt-q-ceu>b{position:relative;font-size:clamp(28px,4.2cqw,52px);line-height:1.15;color:#ffd65a;text-shadow:0 2px 0 #8a4a10,0 0 22px rgba(255,214,90,.45);transform:rotate(-2deg)}
+.lt-q-ceu>small{position:relative;font-size:clamp(14px,1.6cqw,19px);opacity:.85;max-width:80%}
+.lt-q-ceu>em{position:relative;font-style:normal;font-size:clamp(13px,1.3cqw,16px);letter-spacing:.06em;text-transform:uppercase;color:#c9cdf2;opacity:.8}
+/* as estrelas formam um arco, como uma constelação */
+.lt-q-constelacao{position:relative;display:flex;gap:1.4cqw;align-items:flex-end;margin-top:3cqh}
+.lt-q-constelacao svg{width:clamp(36px,5.2cqw,68px);height:auto}
+.lt-q-constelacao svg:nth-child(1),.lt-q-constelacao svg:nth-child(5){transform:translateY(12%)}
+.lt-q-constelacao svg:nth-child(2),.lt-q-constelacao svg:nth-child(4){transform:translateY(-22%)}
+.lt-q-constelacao svg:nth-child(3){transform:translateY(-40%)}
+.lt-q-ceu .lt-estrela path{stroke:#8a90c4;stroke-width:1.1}
+.lt-q-ceu .lt-estrela.vazia path,.lt-q-ceu .lt-estrela.pulada path{fill:#2c3361;stroke:#8a90c4;stroke-dasharray:2 2.2}
+.lt-q-ceu .lt-estrela.agora path{fill:#3a4080;stroke:#ffd65a;stroke-width:1.4}
+.lt-q-ceu .lt-estrela.acesa path{fill:#ffd65a;stroke:#fff3c4}
+.lt-q-ceu .lt-estrela{background:none;box-shadow:none;overflow:visible}
+.lt-q-ceu .lt-estrela.acesa{filter:drop-shadow(0 0 8px rgba(255,214,90,.6))}
+.lt-q-ceu .lt-estrela.apagada path{fill:none;stroke:#5b6194;stroke-dasharray:2 2.2;opacity:.8}
+.lt-q-ceu .lt-q-brilhos i{font-size:16px}
