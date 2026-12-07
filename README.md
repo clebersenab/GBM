@@ -19,7 +19,7 @@ O botão "Continuar com o Google" já está no código (Entrar, Cadastro e landi
 ### Outras pendências
 - **Gateway de pagamento:** ainda não existe. A assinatura é ativada pelo admin (registrando o pagamento) ou por código de ativação vendido em loja.
 - **E-mail (SMTP):** sem `SMTP_*` no Render, o código de "esqueci a senha" só aparece no log da API.
-- **PDFs:** gerados por `scripts/gerar_pdf.py` (versão digital e versões da gráfica) e guardados, por enquanto, no próprio site em `arquivos/<código>/` (Vercel). O título guarda os caminhos em `titles.arquivos`; a API baixa o digital, carimba o nome de quem baixou e entrega. Falta: armazenamento definitivo (R2 ou similar), ISBN, ficha catalográfica do bibliotecário e ilustrações em resolução de gráfica.
+- **PDFs:** gerados por `scripts/gerar_pdf.py` (versão digital e versões da gráfica) e guardados, por enquanto, no próprio site em `arquivos/<código>/` (Vercel). O título guarda os caminhos em `titles.arquivos`; a API baixa o digital, carimba o nome de quem baixou e entrega. Falta: levar os PDFs para o R2, ISBN, ficha catalográfica do bibliotecário e ilustrações em resolução de gráfica.
 - **Vitrines "em breve":** ~80 títulos só com capa e sinopse, mantidos para apresentação no catálogo do site. Ficam fora do admin e serão apagados depois.
 - **Plano anual:** cadastrado com preço R$ 0 e inativo, até o valor ser definido.
 
@@ -84,6 +84,19 @@ VITE_API_URL=http://localhost:3000 npm run dev   # abre em http://localhost:5173
 bash scripts/build-site.sh && python3 -m http.server -d .site 8766
 ```
 
+### Cópia local da produção (para testar com os livros de verdade)
+
+```bash
+PROD_DATABASE_URL='postgresql://...neon.tech/...' bash scripts/copiar-producao.sh
+```
+
+- Só **lê** a produção. O banco local `gbm_development` é **apagado e recriado** com a cópia.
+- Livros, edições, quiz e estatísticas vêm iguais. Nomes, e-mails, telefones, CPF, nomes das crianças, diários e mensagens de contato são trocados por fictícios.
+- Todas as contas ficam com a senha `gbm-local`; o script lista os e-mails (`conta<id>@gbm.local`) e o papel de cada um.
+- Os arquivos das imagens não vêm: estão no Cloudflare R2, e a API local redireciona `/images/:id` para lá (endereço público em `config/environments/development.rb`). Por isso a cópia tem poucos MB e quase não gasta a transferência do Neon.
+- A conexão do Neon fica no painel do Neon (de preferência um usuário só de leitura). Nunca commitar.
+- **O que muda no banco local não vai para o site**, nem com push: conteúdo de verdade se muda pelo admin do site ou pela API admin.
+
 Criar um admin local:
 
 ```bash
@@ -131,7 +144,9 @@ Proposta (admin: obra semente, valores, jornadas; rascunho gerado por IA) → Es
 
 ## Imagens
 
-Cada arte tem dois arquivos com o mesmo nome:
+**Imagens dos livros (enviadas pelo admin):** ficam no Cloudflare R2 (bucket `gbm-imagens`) e, por enquanto, também no banco. `GET /images/:id` redireciona para o R2; com `R2_SERVIR=0` no Render, tudo volta a sair do banco. Variáveis no Render: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`. Migração e situação: `GET /admin/r2` e `POST /admin/r2/migrar`. Falta: apagar os arquivos do banco depois de tudo confirmado e trocar o endereço r2.dev por um domínio próprio.
+
+**Imagens do site (landing e plataforma),** no repositório. Cada arte tem dois arquivos com o mesmo nome:
 
 - `.png`: original em alta resolução (fonte, não usar nas páginas)
 - `.webp`: versão leve para a web (é esta que as páginas carregam)

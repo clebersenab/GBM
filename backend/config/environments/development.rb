@@ -1,5 +1,9 @@
 require "active_support/core_ext/integer/time"
 
+# Cópia local de produção (scripts/copiar-producao.sh): as imagens não vêm no banco e são lidas do R2.
+# Endereço público, sem segredo; as chaves de envio ficam só no Render.
+ENV["R2_PUBLIC_URL"] ||= "https://pub-b5c44ba1b9fa4ce692f9f2f1d78efed4.r2.dev"
+
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
