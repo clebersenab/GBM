@@ -12,7 +12,9 @@ module R2
 
   # Plano de volta: R2_SERVIR=0 no Render faz todas as imagens voltarem a sair do banco
   # (o arquivo continua guardado lá até a limpeza final).
-  def servir? = configurado? && ENV["R2_SERVIR"] != "0"
+  # Para SERVIR basta o endereço público (a cópia local de produção não tem as chaves, mas lê do R2);
+  # para ENVIAR é preciso tudo (configurado?).
+  def servir? = ENV["R2_PUBLIC_URL"].present? && ENV["R2_SERVIR"] != "0"
 
   def cliente
     @cliente ||= Aws::S3::Client.new(
