@@ -337,7 +337,6 @@
 /* palavras novas, quiz, resultado e fim: o conteúdo se divide nas duas páginas, sem passar pelo vinco */
 .leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-extra{display:block;columns:2;column-gap:16%;column-fill:auto;height:100%;min-height:0;max-width:none;width:auto;margin:0;box-sizing:border-box;padding:6% 7%;overflow:hidden}
 .leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-extra>*{break-inside:avoid;margin:0 0 16px}
-.leitor.modo-livro.sobre .lt-duplo .lt-fim .lt-diario{break-before:column}
 /* listas longas (palavras novas, pergunta por pergunta) continuam na outra página, sem partir um item */
 .leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-extra>.lt-vocab,
 .leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-extra>.lt-recap{break-inside:auto;display:block}
@@ -383,3 +382,19 @@
 .lt-q-ceu .lt-estrela.acesa{filter:drop-shadow(0 0 8px rgba(255,214,90,.6))}
 .lt-q-ceu .lt-estrela.apagada path{fill:none;stroke:#5b6194;stroke-dasharray:2 2.2;opacity:.8}
 .lt-q-ceu .lt-q-brilhos i{font-size:16px}
+
+/* ===== Fim no livro aberto: tudo na página da direita; a capa do livro na da esquerda ===== */
+.lt-fim-capa{display:none}
+.leitor.modo-livro.sobre .lt-duplo .lt-ab-pag>.lt-fim{position:static;display:grid;columns:auto;grid-template-columns:1fr 1fr;column-gap:16%;
+  align-content:safe center;row-gap:0;overflow:auto;padding:3% 7%;width:100%;max-width:none;height:100%;margin:0;box-sizing:border-box}
+.leitor.modo-livro.sobre .lt-duplo .lt-fim>*{grid-column:2;margin:0 0 12px}
+.leitor.modo-livro.sobre .lt-duplo .lt-fim>h2{margin-bottom:4px}
+.leitor.modo-livro.sobre .lt-duplo .lt-fim .lt-diario textarea{min-height:0}
+.leitor.modo-livro.sobre .lt-duplo .lt-fim>.lt-acoes{margin-bottom:0}
+.leitor.modo-livro.sobre .lt-duplo .lt-fim>.lt-fim-capa{position:absolute;inset:0 50% 0 0;margin:0;display:grid;place-items:center;padding:6%}
+.lt-fim-capa img{max-width:34cqw;max-height:calc(100cqh - 90px);width:auto;height:auto;border-radius:10px;box-shadow:0 14px 30px -16px rgba(0,0,0,.45)}
+.leitor.modo-livro.sobre .lt-duplo .lt-fim>h2{font-size:clamp(26px,3cqw,40px)}
+.leitor.modo-livro.sobre .lt-duplo .lt-fim>*{margin-bottom:10px}
+.leitor.modo-livro.sobre .lt-duplo .lt-fim .lt-crescer{padding:10px 16px}
+.leitor.modo-livro.sobre .lt-duplo .lt-fim .lt-diario textarea{height:5.6em;resize:vertical}
+.leitor.modo-livro.sobre .lt-duplo .lt-fim .lt-estrela-noite{font-size:15px}
