@@ -637,8 +637,11 @@ function Fim({ book, entry, save, recomecar, fechar, nav }) {
     if (!book.amostra) save(book.slug, { status: 'lido', liked: novo }).catch(() => {})
   }
 
+  const capa = t?.capa || book.capa
   return (
     <div className="lt-extra lt-fim">
+      {/* livro aberto na tela grande: a capa na página da esquerda, como quem fecha o livro; o resto na direita */}
+      {capa && <figure className="lt-fim-capa" aria-hidden="true"><img src={src(capa)} alt="" /></figure>}
       <h2>Fim!</h2>
       {!book.amostra && <p className="lt-estrela-noite">Mais uma estrela acesa no céu da família.</p>}
       <div className="lt-gostou">
