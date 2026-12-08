@@ -12,8 +12,8 @@ const mes = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR', { month
 // Cada noite acende a próxima estrela da figura (as mais brilhantes primeiro). Cada ponto é
 // [x, y, tamanho]; o tamanho segue o brilho real da estrela. As posições são um desenho
 // simplificado das figuras, como nos mapas do céu, não uma carta celeste exata.
-// As linhas tracejadas mostram a figura: fortes quando ela está completa, bem fracas enquanto
-// está sendo acesa.
+// Só a constelação conquistada (completa) ganha as linhas tracejadas e o nome; a que está
+// sendo acesa mostra apenas as estrelas já acesas, sem revelar a figura.
 const CONSTELACOES = [
   { // Cruzeiro do Sul (10 noites): a cruz, as duas Guardas (Alfa e Beta do Centauro) e o Triângulo Austral
     nome: 'Cruzeiro do Sul', rotulo: [40, 98],
@@ -49,20 +49,20 @@ function soltas(n) {
 }
 
 function montar(total) {
-  const estrelas = [], linhas = [], apagadas = []
+  const estrelas = [], linhas = []
   let noite = 0
   CONSTELACOES.forEach((k, ci) => {
     const acesas = Math.max(0, Math.min(k.pts.length, total - noite))
     if (acesas === 0 && noite > 0 && total <= noite) return
-    k.pts.forEach((pt, i) => (i < acesas ? estrelas.push(pt) : apagadas.push(pt)))
-    if (acesas > 0) linhas.push({ ci, nome: k.nome, rotulo: k.rotulo, d: k.arestas.map(([a, b]) => `M${k.pts[a][0]} ${k.pts[a][1]}L${k.pts[b][0]} ${k.pts[b][1]}`).join(''), completa: acesas === k.pts.length })
+    estrelas.push(...k.pts.slice(0, acesas))
+    if (acesas === k.pts.length) linhas.push({ ci, nome: k.nome, rotulo: k.rotulo, d: k.arestas.map(([a, b]) => `M${k.pts[a][0]} ${k.pts[a][1]}L${k.pts[b][0]} ${k.pts[b][1]}`).join('') })
     noite += k.pts.length
   })
   if (total > noite) estrelas.push(...soltas(total - noite))
   // O céu mostra só a parte já desenhada, para as figuras não ficarem miúdas no começo.
-  const maxX = Math.max(...[...estrelas, ...apagadas].map(([x]) => x))
+  const maxX = Math.max(...estrelas.map(([x]) => x))
   const largura = Math.round(Math.min(300, Math.max(170, maxX + 18)))
-  return { estrelas, linhas, apagadas, largura }
+  return { estrelas, linhas, largura }
 }
 
 const ESTRELA = 'M0 -1L.22 -.22L1 0L.22 .22L0 1L-.22 .22L-1 0L-.22 -.22Z'
@@ -74,14 +74,13 @@ export function useCeu() {
 }
 
 export function CeuEstrelas({ c }) {
-  const { estrelas, linhas, apagadas, largura } = useMemo(() => montar(c.estrelas.length), [c.estrelas.length])
+  const { estrelas, linhas, largura } = useMemo(() => montar(c.estrelas.length), [c.estrelas.length])
   const ultima = estrelas.length - 1
   return (
     <div className="ceu-ceu" role="img" aria-label={`Céu com ${c.total} ${c.total === 1 ? 'estrela acesa' : 'estrelas acesas'}`}>
       <svg className="ceu-svg" viewBox={`0 0 ${largura} 100`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        {linhas.map((l) => <path key={l.ci} d={l.d} className={`ceu-linha${l.completa ? ' completa' : ''}`} />)}
-        {linhas.filter((l) => l.completa).map((l) => <text key={`n${l.ci}`} x={l.rotulo[0]} y={l.rotulo[1]} className="ceu-nome">{l.nome}</text>)}
-        {apagadas.map(([x, y], i) => <circle key={`a${i}`} cx={x} cy={y} r=".9" className="ceu-vaga" />)}
+        {linhas.map((l) => <path key={l.ci} d={l.d} className="ceu-linha completa" />)}
+        {linhas.map((l) => <text key={`n${l.ci}`} x={l.rotulo[0]} y={l.rotulo[1]} className="ceu-nome">{l.nome}</text>)}
         {estrelas.map(([x, y, b = 1], i) => {
           const ult = i === ultima
           const t = (ult ? 1.5 : 1) * (1.4 + b * 1.7)
