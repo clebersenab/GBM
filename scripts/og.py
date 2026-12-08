@@ -26,7 +26,9 @@ def fonte(nome, tam):
 def baixar(url):
     if not url.startswith("http"):
         return Image.open(os.path.join(RAIZ, url)).convert("RGB")
-    with urllib.request.urlopen(url, timeout=90) as r:
+    # O R2 recusa o User-Agent padrão do urllib (403); enviar um de navegador.
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (GBM og.py)"})
+    with urllib.request.urlopen(req, timeout=90) as r:
         return Image.open(io.BytesIO(r.read())).convert("RGB")
 
 
