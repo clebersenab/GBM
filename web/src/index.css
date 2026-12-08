@@ -979,6 +979,8 @@ button.stat:hover .stat-go{color:var(--tone)}
 .ceu-svg{position:absolute;left:4%;top:5%;width:92%;height:68%;overflow:visible}
 .ceu-linha{fill:none;stroke:#ffd65a;stroke-width:.55;stroke-dasharray:1.6 2.2;stroke-linecap:round;opacity:.22}
 .ceu-linha.completa{opacity:.6;animation:ceu-tracejado 14s linear infinite}
+.ceu-estrela-nome{font:500 2.9px "Nunito Sans",system-ui,sans-serif;fill:#d9d0bf;opacity:.55;dominant-baseline:middle}
+@media(max-width:700px){.ceu-estrela-nome{display:none}}
 .ceu-nome{font:600 4.2px "Nunito Sans",system-ui,sans-serif;fill:#e6dccb;opacity:.7;text-anchor:middle;letter-spacing:.02em}
 .ceu-est{fill:var(--cor);color:var(--cor);transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 1.6px currentColor);animation:ceu-pisca 4.5s ease-in-out infinite}
 .ceu-brilho{fill:#fff;opacity:.85}
