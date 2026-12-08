@@ -12,7 +12,8 @@ const mes = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR', { month
 // Cada noite acende a próxima estrela da figura (as mais brilhantes primeiro). Cada ponto é
 // [x, y, tamanho]; o tamanho segue o brilho real da estrela. As posições são um desenho
 // simplificado das figuras, como nos mapas do céu, não uma carta celeste exata.
-// Só a constelação conquistada (completa) ganha as linhas tracejadas e o nome; a que está
+// Só a constelação conquistada (completa) ganha as linhas tracejadas, o nome e os nomes
+// das estrelas principais (no celular, só o nome da constelação, para não embolar); a que está
 // sendo acesa mostra apenas as estrelas já acesas, sem revelar a figura.
 const CONSTELACOES = [
   { // Cruzeiro do Sul (10 noites): a cruz, as duas Guardas (Alfa e Beta do Centauro) e o Triângulo Austral
@@ -21,12 +22,16 @@ const CONSTELACOES = [
       [28, 46, 1.3], [14, 56, 1.4], // Hadar e Rigil Kentaurus, as Guardas
       [12, 86, 1.1], [26, 74, 0.8], [30, 90, 0.8]], // Triângulo Austral
     arestas: [[1, 0], [2, 3], [6, 5], [7, 8], [8, 9], [9, 7]],
+    nomes: [[0, 'Acrux', 0, 7, 'middle'], [1, 'Gacrux', 4, 1, 'start'], [2, 'Mimosa', -4, 1, 'end'], [3, 'Pálida', 4, 1, 'start'],
+      [4, 'Intrometida', 3, 4, 'start'], [5, 'Hadar', 0, -4, 'middle'], [6, 'Rigil Kentaurus', 0, 7, 'middle'], [7, 'Atria', -4, 1, 'end']],
   },
   { // Escorpião (11 a 25): a cabeça, o coração (Antares) e a cauda com o ferrão
     nome: 'Escorpião', rotulo: [128, 98],
     pts: [[116, 30, 1.4], [100, 14, 0.9], [98, 25, 1], [100, 36, 0.8], [110, 24, 0.8], [122, 36, 0.8], [128, 46, 1],
       [130, 58, 0.9], [132, 70, 0.8], [138, 80, 0.8], [148, 84, 1], [158, 80, 0.9], [160, 70, 0.9], [152, 62, 1.2], [147, 66, 0.9]],
     arestas: [[1, 2], [2, 3], [2, 4], [4, 0], [0, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 14]],
+    nomes: [[0, 'Antares', 4, -2, 'start'], [1, 'Acrab', -4, 1, 'end'], [2, 'Dschubba', -4, 1, 'end'], [10, 'Sargas', 0, 7, 'middle'],
+      [13, 'Shaula', 0, -4, 'middle'], [14, 'Lesath', -4, 1, 'end']],
   },
   { // Órion (26 a 50): ombros, as Três Marias, a espada, os pés, o escudo e a clava
     nome: 'Órion', rotulo: [236, 98],
@@ -38,6 +43,8 @@ const CONSTELACOES = [
       [208, 22, 0.8], [203, 10, 0.8], [196, 14, 0.7], [208, 4, 0.7], [198, 2, 0.6]], // a clava
     arestas: [[0, 7], [7, 2], [0, 4], [2, 6], [4, 5], [5, 6], [4, 3], [6, 1], [5, 10], [10, 11], [11, 12],
       [2, 16], [13, 14], [14, 15], [15, 16], [16, 17], [17, 18], [18, 19], [0, 20], [20, 21], [21, 22], [21, 23], [23, 24]],
+    nomes: [[0, 'Betelgeuse', -4, 4, 'end'], [2, 'Bellatrix', 4, 6, 'start'], [7, 'Meissa', 0, -4, 'middle'],
+      [6, 'Três Marias', 4, 1, 'start'], [3, 'Saiph', -4, 1, 'end'], [1, 'Rigel', 4, 1, 'start']],
   },
 ]
 
@@ -55,7 +62,7 @@ function montar(total) {
     const acesas = Math.max(0, Math.min(k.pts.length, total - noite))
     if (acesas === 0 && noite > 0 && total <= noite) return
     estrelas.push(...k.pts.slice(0, acesas))
-    if (acesas === k.pts.length) linhas.push({ ci, nome: k.nome, rotulo: k.rotulo, d: k.arestas.map(([a, b]) => `M${k.pts[a][0]} ${k.pts[a][1]}L${k.pts[b][0]} ${k.pts[b][1]}`).join('') })
+    if (acesas === k.pts.length) linhas.push({ ci, nome: k.nome, rotulo: k.rotulo, estrelas: (k.nomes || []).map(([i, n, dx, dy, al]) => ({ n, x: k.pts[i][0] + dx, y: k.pts[i][1] + dy, al })), d: k.arestas.map(([a, b]) => `M${k.pts[a][0]} ${k.pts[a][1]}L${k.pts[b][0]} ${k.pts[b][1]}`).join('') })
     noite += k.pts.length
   })
   if (total > noite) estrelas.push(...soltas(total - noite))
@@ -80,6 +87,7 @@ export function CeuEstrelas({ c }) {
     <div className="ceu-ceu" role="img" aria-label={`Céu com ${c.total} ${c.total === 1 ? 'estrela acesa' : 'estrelas acesas'}`}>
       <svg className="ceu-svg" viewBox={`0 0 ${largura} 100`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         {linhas.map((l) => <path key={l.ci} d={l.d} className="ceu-linha completa" />)}
+        {linhas.flatMap((l) => l.estrelas.map((e) => <text key={`${l.ci}${e.n}`} x={e.x} y={e.y} textAnchor={e.al} className="ceu-estrela-nome">{e.n}</text>))}
         {linhas.map((l) => <text key={`n${l.ci}`} x={l.rotulo[0]} y={l.rotulo[1]} className="ceu-nome">{l.nome}</text>)}
         {estrelas.map(([x, y, b = 1], i) => {
           const ult = i === ultima
