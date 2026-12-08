@@ -8,68 +8,70 @@ const DIAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
 const NOMES_DIA = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo']
 const mes = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
 
-// Constelações de verdade, no espaço de 300 x 100, na ordem dos marcos (10, 25, 50 noites).
-// Cada noite acende a próxima estrela da figura (as mais brilhantes primeiro). Cada ponto é
-// [x, y, tamanho]; o tamanho segue o brilho real da estrela. As posições são um desenho
-// simplificado das figuras, como nos mapas do céu, não uma carta celeste exata.
-// Só a constelação conquistada (completa) ganha as linhas tracejadas, o nome e os nomes
-// das estrelas principais (no celular, só o nome da constelação, para não embolar); a que está
-// sendo acesa mostra apenas as estrelas já acesas, sem revelar a figura.
+// Cada noite de leitura acende uma estrelinha no céu. Cada marco (10, 25, 50, 100, 200 e 365
+// noites) revela uma constelação de verdade, inteira, na ordem de dificuldade para achar no céu
+// do Brasil: do Cruzeiro do Sul, que todo mundo encontra, até Sagitário.
+// Cada figura é desenhada em uma caixa de 100 x 100 com as estrelas reais dela; cada ponto é
+// [x, y, brilho]. É um desenho simplificado, como nos mapas do céu, não uma carta celeste exata.
+// nomes: [índice da estrela, nome, deslocamento x, deslocamento y, alinhamento do texto].
 const CONSTELACOES = [
-  { // Cruzeiro do Sul (10 noites): a cruz, as duas Guardas (Alfa e Beta do Centauro) e o Triângulo Austral
-    nome: 'Cruzeiro do Sul', rotulo: [40, 98],
-    pts: [[56, 50, 1.3], [52, 12, 1.1], [42, 30, 1.2], [68, 28, 0.9], [61, 40, 0.6], // Acrux, Gacrux, Mimosa, Delta, Intrometida
-      [28, 46, 1.3], [14, 56, 1.4], // Hadar e Rigil Kentaurus, as Guardas
-      [12, 86, 1.1], [26, 74, 0.8], [30, 90, 0.8]], // Triângulo Austral
-    arestas: [[1, 0], [2, 3], [6, 5], [7, 8], [8, 9], [9, 7]],
-    nomes: [[0, 'Acrux', 0, 7, 'middle'], [1, 'Gacrux', 4, 1, 'start'], [2, 'Mimosa', -4, 1, 'end'], [3, 'Pálida', 4, 1, 'start'],
-      [4, 'Intrometida', 3, 4, 'start'], [5, 'Hadar', 0, -4, 'middle'], [6, 'Rigil Kentaurus', 0, 7, 'middle'], [7, 'Atria', -4, 1, 'end']],
-  },
-  { // Escorpião (11 a 25): a cabeça, o coração (Antares) e a cauda com o ferrão
-    nome: 'Escorpião', rotulo: [128, 98],
-    pts: [[116, 30, 1.4], [100, 14, 0.9], [98, 25, 1], [100, 36, 0.8], [110, 24, 0.8], [122, 36, 0.8], [128, 46, 1],
-      [130, 58, 0.9], [132, 70, 0.8], [138, 80, 0.8], [148, 84, 1], [158, 80, 0.9], [160, 70, 0.9], [152, 62, 1.2], [147, 66, 0.9]],
-    arestas: [[1, 2], [2, 3], [2, 4], [4, 0], [0, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 14]],
-    nomes: [[0, 'Antares', 4, -2, 'start'], [1, 'Acrab', -4, 1, 'end'], [2, 'Dschubba', -4, 1, 'end'], [10, 'Sargas', 0, 7, 'middle'],
-      [13, 'Shaula', 0, -4, 'middle'], [14, 'Lesath', -4, 1, 'end']],
-  },
-  { // Órion (26 a 50): ombros, as Três Marias, a espada, os pés, o escudo e a clava
-    nome: 'Órion', rotulo: [236, 98],
-    pts: [[215, 30, 1.4], [248, 82, 1.4], [245, 32, 1.2], [220, 84, 1.1], // Betelgeuse, Rigel, Bellatrix, Saiph
-      [222, 56, 1.1], [230, 54, 1.2], [238, 52, 1.1], // as Três Marias
-      [230, 16, 0.9], [226, 21, 0.6], [234, 21, 0.6], // a cabeça (Meissa)
-      [228, 63, 0.6], [229, 69, 0.8], [230, 75, 0.6], // a espada
-      [260, 8, 0.6], [264, 14, 0.7], [266, 20, 0.7], [264, 27, 0.9], [265, 34, 0.7], [266, 41, 0.7], [268, 47, 0.7], // o escudo
-      [208, 22, 0.8], [203, 10, 0.8], [196, 14, 0.7], [208, 4, 0.7], [198, 2, 0.6]], // a clava
-    arestas: [[0, 7], [7, 2], [0, 4], [2, 6], [4, 5], [5, 6], [4, 3], [6, 1], [5, 10], [10, 11], [11, 12],
-      [2, 16], [13, 14], [14, 15], [15, 16], [16, 17], [17, 18], [18, 19], [0, 20], [20, 21], [21, 22], [21, 23], [23, 24]],
-    nomes: [[0, 'Betelgeuse', -4, 4, 'end'], [2, 'Bellatrix', 4, 6, 'start'], [7, 'Meissa', 0, -4, 'middle'],
-      [6, 'Três Marias', 4, 1, 'start'], [3, 'Saiph', -4, 1, 'end'], [1, 'Rigel', 4, 1, 'start']],
-  },
+  { nome: 'Cruzeiro do Sul', // Gacrux, Acrux, Mimosa, Pálida e Intrometida
+    pts: [[50, 10, 1.1], [54, 72, 1.4], [28, 38, 1.2], [76, 34, 0.9], [64, 54, 0.6]],
+    arestas: [[0, 1], [2, 3]],
+    nomes: [[0, 'Gacrux', 5, 1, 'start'], [1, 'Acrux', 0, 8, 'middle'], [2, 'Mimosa', -5, 1, 'end'], [3, 'Pálida', 5, 1, 'start'], [4, 'Intrometida', 4, 4, 'start']] },
+  { nome: 'Órion', // ombros, cabeça, as Três Marias, a espada e os pés
+    pts: [[30, 22, 1.4], [70, 26, 1.2], [50, 8, 0.9], [40, 50, 1.1], [50, 48, 1.2], [60, 46, 1.1], [36, 84, 1.1], [72, 80, 1.4],
+      [48, 57, 0.6], [49, 63, 0.8], [50, 69, 0.6]],
+    arestas: [[0, 2], [2, 1], [0, 3], [1, 5], [3, 4], [4, 5], [3, 6], [5, 7], [4, 8], [8, 9], [9, 10]],
+    nomes: [[0, 'Betelgeuse', -5, 1, 'end'], [1, 'Bellatrix', 5, 1, 'start'], [2, 'Meissa', 0, -5, 'middle'],
+      [5, 'Três Marias', 5, 1, 'start'], [6, 'Saiph', -5, 1, 'end'], [7, 'Rigel', 5, 1, 'start']] },
+  { nome: 'Escorpião', // a cabeça, o coração (Antares) e a cauda com o ferrão
+    pts: [[14, 14, 0.9], [12, 25, 1], [14, 36, 0.8], [27, 24, 0.8], [35, 30, 1.4], [42, 36, 0.8], [50, 46, 1], [52, 58, 0.9],
+      [55, 70, 0.8], [62, 80, 0.8], [75, 84, 1], [87, 80, 0.9], [90, 70, 0.9], [80, 62, 1.2], [74, 66, 0.9]],
+    arestas: [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 14]],
+    nomes: [[4, 'Antares', 5, -2, 'start'], [0, 'Acrab', 5, 0, 'start'], [1, 'Dschubba', -5, 1, 'end'], [10, 'Sargas', 0, 8, 'middle'],
+      [13, 'Shaula', 0, -5, 'middle'], [14, 'Lesath', -5, 1, 'end']] },
+  { nome: 'Cão Maior', // Sirius, a estrela mais brilhante do céu, no peito do cão
+    pts: [[18, 26, 1.1], [40, 30, 1.7], [44, 20, 0.6], [50, 12, 0.8], [48, 44, 0.8], [58, 58, 1.2], [52, 80, 1.3], [82, 66, 1], [38, 84, 0.8]],
+    arestas: [[0, 1], [1, 2], [2, 3], [1, 4], [4, 5], [5, 6], [6, 8], [5, 7]],
+    nomes: [[1, 'Sirius', 5, 3, 'start'], [0, 'Mirzam', 0, -5, 'middle'], [5, 'Wezen', 5, 0, 'start'], [6, 'Adhara', 5, 3, 'start'], [7, 'Aludra', 0, -5, 'middle']] },
+  { nome: 'Leão', // a foice (um ponto de interrogação ao contrário) e o corpo
+    pts: [[18, 24, 0.9], [28, 14, 0.7], [40, 20, 0.7], [36, 36, 1.1], [30, 50, 0.8], [30, 66, 1.4], [68, 34, 1], [70, 56, 0.9], [90, 48, 1.1]],
+    arestas: [[5, 4], [4, 3], [3, 2], [2, 1], [1, 0], [3, 6], [6, 8], [8, 7], [7, 5]],
+    nomes: [[5, 'Regulus', 0, 8, 'middle'], [3, 'Algieba', -5, 1, 'end'], [6, 'Zosma', 0, -5, 'middle'], [8, 'Denebola', 0, -5, 'middle']] },
+  { nome: 'Sagitário', // o bule de chá: tampa, bico e alça
+    pts: [[14, 56, 1], [32, 50, 1], [30, 72, 1.3], [42, 32, 1], [54, 48, 0.9], [54, 68, 1.1], [70, 42, 1.2], [74, 60, 0.9]],
+    arestas: [[0, 1], [0, 2], [1, 2], [1, 3], [3, 4], [1, 4], [4, 5], [5, 2], [4, 6], [6, 7], [7, 5]],
+    nomes: [[2, 'Kaus Australis', 0, 8, 'middle'], [6, 'Nunki', 5, 0, 'start'], [5, 'Ascella', 0, 8, 'middle'], [0, 'Alnasl', -5, 1, 'end']] },
 ]
 
-// Depois de Órion, as estrelas ganham lugar fixo espalhado (a mesma noite fica sempre no mesmo lugar).
-function soltas(n) {
+const SLOT = 100 // largura e altura da caixa de cada constelação
+
+// Monta o céu: as constelações reveladas lado a lado (até 3 por fileira, centralizadas) e uma
+// estrelinha por noite, em lugar fixo, longe das estrelas das constelações.
+function montar(total, reveladas) {
+  const n = Math.min(reveladas, CONSTELACOES.length)
+  const fileiras = Math.max(1, Math.ceil(n / 3))
+  const largura = n <= 1 ? 200 : 300, altura = SLOT * fileiras // com uma só, o céu aproxima um pouco
+  const figuras = CONSTELACOES.slice(0, n).map((k, i) => {
+    const fil = Math.floor(i / 3), naFileira = Math.min(3, n - fil * 3)
+    const ox = (largura - naFileira * SLOT) / 2 + (i % 3) * SLOT, oy = fil * SLOT
+    const p = k.pts.map(([x, y, b]) => [ox + x, oy + y, b])
+    return {
+      nome: k.nome, x: ox + 50, y: oy + 97, pts: p,
+      d: k.arestas.map(([a, b]) => `M${p[a][0]} ${p[a][1]}L${p[b][0]} ${p[b][1]}`).join(''),
+      nomes: k.nomes.map(([i2, nm, dx, dy, al]) => ({ nm, x: p[i2][0] + dx, y: p[i2][1] + dy, al })),
+    }
+  })
+  const ocupadas = figuras.flatMap((f) => f.pts)
   let seed = 7
   const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 }
-  return Array.from({ length: n }, () => [8 + rnd() * 284, 6 + rnd() * 92])
-}
-
-function montar(total) {
-  const estrelas = [], linhas = []
-  let noite = 0
-  CONSTELACOES.forEach((k, ci) => {
-    const acesas = Math.max(0, Math.min(k.pts.length, total - noite))
-    if (acesas === 0 && noite > 0 && total <= noite) return
-    estrelas.push(...k.pts.slice(0, acesas))
-    if (acesas === k.pts.length) linhas.push({ ci, nome: k.nome, rotulo: k.rotulo, estrelas: (k.nomes || []).map(([i, n, dx, dy, al]) => ({ n, x: k.pts[i][0] + dx, y: k.pts[i][1] + dy, al })), d: k.arestas.map(([a, b]) => `M${k.pts[a][0]} ${k.pts[a][1]}L${k.pts[b][0]} ${k.pts[b][1]}`).join('') })
-    noite += k.pts.length
-  })
-  if (total > noite) estrelas.push(...soltas(total - noite))
-  // O céu mostra só a parte já desenhada, para as figuras não ficarem miúdas no começo.
-  const maxX = Math.max(...estrelas.map(([x]) => x))
-  const largura = Math.round(Math.min(300, Math.max(170, maxX + 18)))
-  return { estrelas, linhas, largura }
+  const noites = []
+  for (let tent = 0; noites.length < total && tent < total * 40; tent++) {
+    const x = 4 + rnd() * (largura - 8), y = 3 + rnd() * (altura - 6)
+    if (ocupadas.every(([a, b]) => (a - x) ** 2 + (b - y) ** 2 > 49) && noites.every(([a, b]) => (a - x) ** 2 + (b - y) ** 2 > 9)) noites.push([x, y])
+  }
+  return { figuras, noites, largura, altura }
 }
 
 const ESTRELA = 'M0 -1L.22 -.22L1 0L.22 .22L0 1L-.22 .22L-1 0L-.22 -.22Z'
@@ -80,28 +82,37 @@ export function useCeu() {
   return c
 }
 
-export function CeuEstrelas({ c }) {
-  const { estrelas, linhas, largura } = useMemo(() => montar(c.estrelas.length), [c.estrelas.length])
-  const ultima = estrelas.length - 1
+function Estrela({ x, y, t, cor, atraso, ult }) {
   return (
-    <div className="ceu-ceu" role="img" aria-label={`Céu com ${c.total} ${c.total === 1 ? 'estrela acesa' : 'estrelas acesas'}`}>
-      <svg className="ceu-svg" viewBox={`0 0 ${largura} 100`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        {linhas.map((l) => <path key={l.ci} d={l.d} className="ceu-linha completa" />)}
-        {linhas.flatMap((l) => l.estrelas.map((e) => <text key={`${l.ci}${e.n}`} x={e.x} y={e.y} textAnchor={e.al} className="ceu-estrela-nome">{e.n}</text>))}
-        {linhas.map((l) => <text key={`n${l.ci}`} x={l.rotulo[0]} y={l.rotulo[1]} className="ceu-nome">{l.nome}</text>)}
-        {estrelas.map(([x, y, b = 1], i) => {
-          const ult = i === ultima
-          const t = (ult ? 1.5 : 1) * (1.4 + b * 1.7)
-          return (
-            <g key={i} transform={`translate(${x} ${y})`}>
-              <g className={`ceu-est${ult ? ' ult' : ''}`} style={{ animationDelay: `${-((i * 1.37) % 4.5).toFixed(2)}s`, '--cor': i % 3 ? '#ffd65a' : '#fff4e0' }}>
-                {ult && <circle r="6" className="ceu-halo" />}
-                <path d={ESTRELA} transform={`scale(${t})`} />
-                <path d={ESTRELA} transform={`scale(${(t * 0.45).toFixed(2)}) rotate(45)`} className="ceu-brilho" />
-              </g>
-            </g>
-          )
-        })}
+    <g transform={`translate(${x} ${y})`}>
+      <g className={`ceu-est${ult ? ' ult' : ''}`} style={{ animationDelay: `${atraso}s`, '--cor': cor }}>
+        {ult && <circle r="5" className="ceu-halo" />}
+        <path d={ESTRELA} transform={`scale(${t.toFixed(2)})`} />
+        <path d={ESTRELA} transform={`scale(${(t * 0.45).toFixed(2)}) rotate(45)`} className="ceu-brilho" />
+      </g>
+    </g>
+  )
+}
+
+export function CeuEstrelas({ c }) {
+  const reveladas = (c.marcos || []).filter((m) => m.em).length
+  const { figuras, noites, largura, altura } = useMemo(() => montar(c.estrelas.length, reveladas), [c.estrelas.length, reveladas])
+  const nomes = figuras.map((f) => f.nome)
+  return (
+    <div className={`ceu-ceu${altura > SLOT ? ' alto' : ''}`} role="img" aria-label={`Céu com ${c.total} ${c.total === 1 ? 'estrela acesa' : 'estrelas acesas'}${nomes.length ? ` e ${nomes.length === 1 ? 'a constelação' : 'as constelações'} ${nomes.join(', ')}` : ''}`}>
+      <svg className="ceu-svg" viewBox={`0 0 ${largura} ${altura}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        {noites.map(([x, y], i) => (
+          <Estrela key={`n${i}`} x={x} y={y} t={i === noites.length - 1 ? 2.6 : 1.1 + ((i * 37) % 10) / 20} cor={i % 3 ? '#fff4e0' : '#ffd65a'}
+            atraso={-((i * 1.37) % 4.5).toFixed(2)} ult={i === noites.length - 1} />
+        ))}
+        {figuras.map((f, fi) => (
+          <g key={f.nome} className="ceu-figura">
+            <path d={f.d} className="ceu-linha completa" />
+            {f.pts.map(([x, y, b], i) => <Estrela key={i} x={x} y={y} t={1.6 + b * 1.8} cor={(i + fi) % 3 ? '#ffd65a' : '#fff4e0'} atraso={-((i * 1.9 + fi) % 4.5).toFixed(2)} />)}
+            {f.nomes.map((e) => <text key={e.nm} x={e.x} y={e.y} textAnchor={e.al} className="ceu-estrela-nome">{e.nm}</text>)}
+            <text x={f.x} y={f.y} className="ceu-nome">{f.nome}</text>
+          </g>
+        ))}
       </svg>
       <i className="ceu-cadente" aria-hidden="true" />
       <div className="ceu-base">

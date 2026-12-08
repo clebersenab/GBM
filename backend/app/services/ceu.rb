@@ -2,9 +2,10 @@
 # O ritmo é semanal (meta de noites por semana) e uma semana fraca não tira estrela nenhuma.
 class Ceu
   META_SEMANA = 3
-  # Constelações de verdade, com a preposição que vai antes do nome ("constelação do Escorpião").
-  MARCOS = [[10, "Cruzeiro do Sul", "do"], [25, "Escorpião", "do"], [50, "Órion", "de"],
-            [100, "Leão", "do"], [200, "Golfinho", "do"], [365, "Cisne", "do"]].freeze
+  # Cada marco revela uma constelação de verdade, na ordem de dificuldade para achar no céu do
+  # Brasil, com a preposição que vai antes do nome ("constelação do Escorpião").
+  MARCOS = [[10, "Cruzeiro do Sul", "do"], [25, "Órion", "de"], [50, "Escorpião", "do"],
+            [100, "Cão Maior", "do"], [200, "Leão", "do"], [365, "Sagitário", "de"]].freeze
 
   def initialize(account) = @account = account
 
