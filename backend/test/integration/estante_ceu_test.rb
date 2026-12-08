@@ -39,9 +39,12 @@ class EstanteCeuTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "estante mostra a obra semente dos livros lidos e marca o reencontro" do
+  test "estante mostra a obra semente dos livros lidos de que a criança gostou e marca o reencontro" do
     put "/profiles/#{@gigi.id}/library/santos-dumont", params: { status: "lido" }, headers: auth
     put "/profiles/#{@gigi.id}/library/whiplash-gbm", params: { status: "lendo", page: 2 }, headers: auth
+    get "/profiles/#{@gigi.id}/estante", headers: auth
+    assert_empty response.parsed_body["obras"], "lido sem o gostou ainda não entra"
+    put "/profiles/#{@gigi.id}/library/santos-dumont", params: { liked: true }, headers: auth
     get "/profiles/#{@gigi.id}/estante", headers: auth
     obras = response.parsed_body["obras"]
     assert_equal [["Os Meus Balões", "livro", 10]], obras.map { |o| o.values_at("obra", "tipo", "idade") }
@@ -49,5 +52,8 @@ class EstanteCeuTest < ActionDispatch::IntegrationTest
     assert response.parsed_body["reencontrado_em"].present?
     put "/profiles/#{@gigi.id}/estante/whiplash-gbm", params: { reencontrado: true }, headers: auth
     assert_response :not_found, "só livro lido entra na estante"
+    put "/profiles/#{@gigi.id}/library/santos-dumont", params: { liked: false }, headers: auth
+    get "/profiles/#{@gigi.id}/estante", headers: auth
+    assert_empty response.parsed_body["obras"], "quem não gostou não guarda o clássico"
   end
 end

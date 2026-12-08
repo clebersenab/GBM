@@ -1,4 +1,5 @@
-# Estante do futuro de uma criança: a obra semente de cada livro do GBM que ela já leu,
+# Estante do futuro de uma criança: a obra semente de cada livro do GBM que ela leu e de que gostou
+# (marcou "Gostou?" com sim),
 # com a idade a partir da qual poderá ler (ou assistir) o clássico de verdade.
 class Estante
   def initialize(profile, base)
@@ -7,7 +8,7 @@ class Estante
   end
 
   def to_h
-    entries = @profile.reading_entries.where(status: "lido").includes(:title).order(:finished_at)
+    entries = @profile.reading_entries.where(status: "lido", liked: true).includes(:title).order(:finished_at)
     obras = entries.filter_map do |e|
       o = e.title.obra_mae
       next unless o.is_a?(Hash) && o["titulo"].present?

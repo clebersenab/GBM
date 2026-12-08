@@ -63,10 +63,10 @@ export default function Estante() {
   return (
     <div className="page estante-pg">
       <Link className="tlink sm voltar" to="/crescendo"><Icon name="back" size={16} />Crescendo</Link>
-      <PageHead title="Estante do futuro" sub={`Cada livro que vocês leem guarda um clássico para ${profile.name} reencontrar quando crescer.`} />
+      <PageHead title="Estante do futuro" sub={`Aqui estão todos os livros que ${profile.name} leu e de que gostou. Cada um guarda um clássico para reencontrar quando crescer.`} />
 
       {d.obras.length === 0 ? (
-        <Card><Empty icon="book" title="A estante ainda está vazia">Quando vocês terminarem um livro, o clássico que ele prepara aparece aqui.</Empty></Card>
+        <Card><Empty icon="book" title="A estante ainda está vazia">Quando vocês terminarem um livro e marcarem que gostaram, o clássico que ele prepara aparece aqui.</Empty></Card>
       ) : (
         <ol className="tl">
           <li className="tl-hoje">

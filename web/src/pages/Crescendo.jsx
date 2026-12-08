@@ -68,11 +68,11 @@ export default function Crescendo() {
   )
 }
 
-// Estante do futuro (resumo): os próximos reencontros, com a capa da história que plantou cada semente.
+// Estante do futuro (resumo), só com os livros lidos de que a criança gostou: os próximos reencontros, com a capa da história que plantou cada semente.
 function EstanteCard({ entries, profile }) {
   const nav = useNavigate()
   const nasc = profile.birth_date ? Number(profile.birth_date.slice(0, 4)) : profile.birth_year
-  const obras = entries.filter((e) => e.status === 'lido').map((e) => byId[e.slug]).filter((t) => t?.obra_mae?.titulo)
+  const obras = entries.filter((e) => e.status === 'lido' && e.liked === true).map((e) => byId[e.slug]).filter((t) => t?.obra_mae?.titulo)
     .map((t) => ({ t, idade: Number(String(t.obra_mae.idade || '').match(/\d+/)?.[0] || 0) }))
     .sort((a, b) => a.idade - b.idade)
   return (
@@ -88,7 +88,7 @@ function EstanteCard({ entries, profile }) {
           ))}
           <span className="muted sm">{obras.length > 3 ? `e mais ${obras.length - 3} na estante` : `${obras.length} ${obras.length === 1 ? 'clássico guardado' : 'clássicos guardados'}`}</span>
         </button>
-      ) : <Empty icon="book" title="A estante ainda está vazia">Quando vocês terminarem um livro, o clássico que ele prepara aparece aqui.</Empty>}
+      ) : <Empty icon="book" title="A estante ainda está vazia">Quando vocês terminarem um livro e marcarem que gostaram, o clássico que ele prepara aparece aqui.</Empty>}
     </Card>
   )
 }
