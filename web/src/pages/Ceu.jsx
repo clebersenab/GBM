@@ -8,12 +8,64 @@ const DIAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
 const NOMES_DIA = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo']
 const mes = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
 
-// Posição fixa de cada estrela (a mesma noite fica sempre no mesmo lugar do céu).
-function posicoes(n) {
+// Constelações de verdade, no espaço de 300 x 100, na ordem dos marcos (10, 25, 50 noites).
+// Cada noite acende a próxima estrela da figura (as mais brilhantes primeiro). Cada ponto é
+// [x, y, tamanho]; o tamanho segue o brilho real da estrela. As posições são um desenho
+// simplificado das figuras, como nos mapas do céu, não uma carta celeste exata.
+// As linhas tracejadas mostram a figura: fortes quando ela está completa, bem fracas enquanto
+// está sendo acesa.
+const CONSTELACOES = [
+  { // Cruzeiro do Sul (10 noites): a cruz, as duas Guardas (Alfa e Beta do Centauro) e o Triângulo Austral
+    nome: 'Cruzeiro do Sul', rotulo: [40, 98],
+    pts: [[56, 50, 1.3], [52, 12, 1.1], [42, 30, 1.2], [68, 28, 0.9], [61, 40, 0.6], // Acrux, Gacrux, Mimosa, Delta, Intrometida
+      [28, 46, 1.3], [14, 56, 1.4], // Hadar e Rigil Kentaurus, as Guardas
+      [12, 86, 1.1], [26, 74, 0.8], [30, 90, 0.8]], // Triângulo Austral
+    arestas: [[1, 0], [2, 3], [6, 5], [7, 8], [8, 9], [9, 7]],
+  },
+  { // Escorpião (11 a 25): a cabeça, o coração (Antares) e a cauda com o ferrão
+    nome: 'Escorpião', rotulo: [128, 98],
+    pts: [[116, 30, 1.4], [100, 14, 0.9], [98, 25, 1], [100, 36, 0.8], [110, 24, 0.8], [122, 36, 0.8], [128, 46, 1],
+      [130, 58, 0.9], [132, 70, 0.8], [138, 80, 0.8], [148, 84, 1], [158, 80, 0.9], [160, 70, 0.9], [152, 62, 1.2], [147, 66, 0.9]],
+    arestas: [[1, 2], [2, 3], [2, 4], [4, 0], [0, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 14]],
+  },
+  { // Órion (26 a 50): ombros, as Três Marias, a espada, os pés, o escudo e a clava
+    nome: 'Órion', rotulo: [236, 98],
+    pts: [[215, 30, 1.4], [248, 82, 1.4], [245, 32, 1.2], [220, 84, 1.1], // Betelgeuse, Rigel, Bellatrix, Saiph
+      [222, 56, 1.1], [230, 54, 1.2], [238, 52, 1.1], // as Três Marias
+      [230, 16, 0.9], [226, 21, 0.6], [234, 21, 0.6], // a cabeça (Meissa)
+      [228, 63, 0.6], [229, 69, 0.8], [230, 75, 0.6], // a espada
+      [260, 8, 0.6], [264, 14, 0.7], [266, 20, 0.7], [264, 27, 0.9], [265, 34, 0.7], [266, 41, 0.7], [268, 47, 0.7], // o escudo
+      [208, 22, 0.8], [203, 10, 0.8], [196, 14, 0.7], [208, 4, 0.7], [198, 2, 0.6]], // a clava
+    arestas: [[0, 7], [7, 2], [0, 4], [2, 6], [4, 5], [5, 6], [4, 3], [6, 1], [5, 10], [10, 11], [11, 12],
+      [2, 16], [13, 14], [14, 15], [15, 16], [16, 17], [17, 18], [18, 19], [0, 20], [20, 21], [21, 22], [21, 23], [23, 24]],
+  },
+]
+
+// Depois de Órion, as estrelas ganham lugar fixo espalhado (a mesma noite fica sempre no mesmo lugar).
+function soltas(n) {
   let seed = 7
   const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 }
-  return Array.from({ length: n }, () => ({ x: 3 + rnd() * 94, y: 4 + rnd() * 66, t: 6 + Math.round(rnd() * 7), b: rnd() }))
+  return Array.from({ length: n }, () => [8 + rnd() * 284, 6 + rnd() * 92])
 }
+
+function montar(total) {
+  const estrelas = [], linhas = [], apagadas = []
+  let noite = 0
+  CONSTELACOES.forEach((k, ci) => {
+    const acesas = Math.max(0, Math.min(k.pts.length, total - noite))
+    if (acesas === 0 && noite > 0 && total <= noite) return
+    k.pts.forEach((pt, i) => (i < acesas ? estrelas.push(pt) : apagadas.push(pt)))
+    if (acesas > 0) linhas.push({ ci, nome: k.nome, rotulo: k.rotulo, d: k.arestas.map(([a, b]) => `M${k.pts[a][0]} ${k.pts[a][1]}L${k.pts[b][0]} ${k.pts[b][1]}`).join(''), completa: acesas === k.pts.length })
+    noite += k.pts.length
+  })
+  if (total > noite) estrelas.push(...soltas(total - noite))
+  // O céu mostra só a parte já desenhada, para as figuras não ficarem miúdas no começo.
+  const maxX = Math.max(...[...estrelas, ...apagadas].map(([x]) => x))
+  const largura = Math.round(Math.min(300, Math.max(170, maxX + 18)))
+  return { estrelas, linhas, apagadas, largura }
+}
+
+const ESTRELA = 'M0 -1L.22 -.22L1 0L.22 .22L0 1L-.22 .22L-1 0L-.22 -.22Z'
 
 export function useCeu() {
   const [c, setC] = useState(null)
@@ -22,16 +74,29 @@ export function useCeu() {
 }
 
 export function CeuEstrelas({ c }) {
-  const pos = useMemo(() => posicoes(Math.max(c.estrelas.length, 1)), [c.estrelas.length])
-  const ultima = c.estrelas.length - 1
+  const { estrelas, linhas, apagadas, largura } = useMemo(() => montar(c.estrelas.length), [c.estrelas.length])
+  const ultima = estrelas.length - 1
   return (
     <div className="ceu-ceu" role="img" aria-label={`Céu com ${c.total} ${c.total === 1 ? 'estrela acesa' : 'estrelas acesas'}`}>
-      {c.estrelas.map((e, i) => {
-        const p = pos[i]
-        const t = i === ultima ? 18 : p.t
-        const cor = p.b < 0.55 ? '#ffd65a' : '#fff4e0'
-        return <i key={e.noite} className={i === ultima ? 'ult' : ''} style={{ left: `${p.x}%`, top: `${p.y}%`, width: t, height: t, background: cor, color: cor }} />
-      })}
+      <svg className="ceu-svg" viewBox={`0 0 ${largura} 100`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        {linhas.map((l) => <path key={l.ci} d={l.d} className={`ceu-linha${l.completa ? ' completa' : ''}`} />)}
+        {linhas.filter((l) => l.completa).map((l) => <text key={`n${l.ci}`} x={l.rotulo[0]} y={l.rotulo[1]} className="ceu-nome">{l.nome}</text>)}
+        {apagadas.map(([x, y], i) => <circle key={`a${i}`} cx={x} cy={y} r=".9" className="ceu-vaga" />)}
+        {estrelas.map(([x, y, b = 1], i) => {
+          const ult = i === ultima
+          const t = (ult ? 1.5 : 1) * (1.4 + b * 1.7)
+          return (
+            <g key={i} transform={`translate(${x} ${y})`}>
+              <g className={`ceu-est${ult ? ' ult' : ''}`} style={{ animationDelay: `${-((i * 1.37) % 4.5).toFixed(2)}s`, '--cor': i % 3 ? '#ffd65a' : '#fff4e0' }}>
+                {ult && <circle r="6" className="ceu-halo" />}
+                <path d={ESTRELA} transform={`scale(${t})`} />
+                <path d={ESTRELA} transform={`scale(${(t * 0.45).toFixed(2)}) rotate(45)`} className="ceu-brilho" />
+              </g>
+            </g>
+          )
+        })}
+      </svg>
+      <i className="ceu-cadente" aria-hidden="true" />
       <div className="ceu-base">
         <div><b>{c.total}</b><span>{c.total === 1 ? 'noite de leitura juntos' : 'noites de leitura juntos'}</span></div>
         {c.desde && <span className="ceu-desde">desde<br />{mes(c.desde)}</span>}
@@ -60,12 +125,6 @@ export function CeuPainel({ c }) {
   const ant = [...c.marcos].reverse().find((m) => m.em)
   const base = ant ? ant.n : 0
   const pct = prox ? Math.round(((c.total - base) / (prox.n - base)) * 100) : 100
-  const compartilhar = () => {
-    const texto = `Já são ${c.total} noites de leitura juntos no GBM.`
-    const url = `${location.origin}/`
-    if (navigator.share) navigator.share({ title: 'Céu da família', text: texto, url }).catch(() => {})
-    else navigator.clipboard?.writeText(`${texto} ${url}`)
-  }
   return (
     <Card title="Céu da família" sub="Cada noite de leitura juntos acende uma estrela" className="span-2 ceu-painel">
       {c.total === 0 ? (
@@ -91,8 +150,7 @@ export function CeuPainel({ c }) {
             {ant && (
               <section className="ceu-conquista">
                 <p className="eyebrow">Constelação acesa em {mes(ant.em)}</p>
-                <h4>{ant.n} noites de leitura juntos: constelação da {ant.nome}</h4>
-                <button className="btn btn-main btn-sm" onClick={compartilhar}><Icon name="share" size={16} />Mostrar para os avós</button>
+                <h4>{ant.n} noites de leitura juntos: constelação {ant.de || 'de'} {ant.nome}</h4>
               </section>
             )}
           </div>
