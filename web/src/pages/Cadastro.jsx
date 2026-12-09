@@ -37,7 +37,7 @@ export default function Cadastro() {
   }
 
   return (
-    <AuthShell title="Criar conta" subtitle="Teste grátis: leia as 2 primeiras páginas de qualquer livro, sem pagar nada. A conta é do adulto; o perfil das crianças você cria logo depois."
+    <AuthShell title="Criar conta"
       footer={<>Já tem conta? <TextLink to="/entrar">Entrar</TextLink></>}>
       <GoogleBotao texto="signup_with" onEntrar={({ token, account }) => { signIn(token, account); nav('/perfis', { replace: true }) }} />
       <form onSubmit={submit} className="stack">
