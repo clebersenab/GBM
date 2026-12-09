@@ -39,7 +39,7 @@ export default function Cadastro() {
   return (
     <AuthShell title="Criar conta"
       footer={<>Já tem conta? <TextLink to="/entrar">Entrar</TextLink></>}>
-      <GoogleBotao texto="signup_with" onEntrar={({ token, account }) => { signIn(token, account); nav('/perfis', { replace: true }) }} />
+      <GoogleBotao cadastro texto="signup_with" onEntrar={({ token, account }) => { signIn(token, account); nav('/perfis', { replace: true }) }} />
       <form onSubmit={submit} className="stack">
         <div className="duas">
           <Field label="Nome" autoComplete="given-name" required value={form.first_name} onChange={set('first_name')} />
