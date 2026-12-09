@@ -4,12 +4,15 @@ import Compartilhar from './Compartilhar'
 import { useNavigate } from 'react-router-dom'
 import { api } from './api'
 import { useLibrary } from './library'
+import { useSession } from './session'
 import { useShell } from './Shell'
 import { EmBreve, Icon, Modal, STATUS } from './ds'
 import { src, thumb, boxOf, byId, grupoById, valorImg, caminhoImg } from './catalog'
 
 export default function TitleModal({ t, onClose, back }) {
   const { bySlug, save, remove } = useLibrary()
+  const { me } = useSession()
+  const gratis = !me?.access?.full_access // teste grátis: as 2 primeiras páginas de cada livro
   const { pushTitle, pushGroup } = useShell()
   const entry = bySlug[t.id]
   const [msg, setMsg] = useState(null)
@@ -47,7 +50,7 @@ export default function TitleModal({ t, onClose, back }) {
         window.open(url, '_blank', 'noopener')
       }
     } catch (err) {
-      setMsg({ ok: false, text: err.code === 'sem_acesso' ? 'As assinaturas abrem em breve. Avisaremos você.' : err.message })
+      setMsg({ ok: false, text: err.code === 'assinar' ? 'Para baixar o PDF, é preciso assinar o GBM.' : err.message })
     } finally {
       setBusy(null)
     }
@@ -132,8 +135,9 @@ export default function TitleModal({ t, onClose, back }) {
           </div>
           ) : (
           <div className="acts">
-            <button className="btn btn-main" onClick={() => run('ler')} disabled={!!busy}><Icon name="play" size={18} />{busy === 'ler' ? 'Abrindo…' : entry?.status === 'lendo' && entry.page > 0 ? 'Continuar lendo' : 'Ler agora'}</button>
+            <button className="btn btn-main" onClick={() => run('ler')} disabled={!!busy}><Icon name="play" size={18} />{busy === 'ler' ? 'Abrindo…' : gratis ? 'Ler 2 páginas grátis' : entry?.status === 'lendo' && entry.page > 0 ? 'Continuar lendo' : 'Ler agora'}</button>
             <button className="btn btn-ghost" onClick={() => run('baixar')} disabled={!!busy}><Icon name="download" size={18} />{busy === 'baixar' ? 'Gerando…' : 'Baixar PDF'}</button>
+            {gratis && <p className="muted sm">No teste grátis, você lê as 2 primeiras páginas de cada livro. Para ler o livro inteiro e baixar o PDF, <a href="#/assinatura" onClick={onClose}>assine o GBM</a>.</p>}
           </div>
           )}
           {msg && <p className={msg.ok ? 'form-ok' : 'form-error'}>{msg.text}</p>}

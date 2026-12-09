@@ -398,3 +398,9 @@
 .leitor.modo-livro.sobre .lt-duplo .lt-fim .lt-crescer{padding:10px 16px}
 .leitor.modo-livro.sobre .lt-duplo .lt-fim .lt-diario textarea{height:5.6em;resize:vertical}
 .leitor.modo-livro.sobre .lt-duplo .lt-fim .lt-estrela-noite{font-size:15px}
+
+/* ===== Fim do teste grátis ===== */
+.lt-assine h2{margin:0}
+.lt-assine-txt{font-size:calc(19px * var(--esc,1));line-height:1.5;margin:0}
+.lt-assine-lista{margin:0;padding:0 0 0 1.1em;display:grid;gap:6px;font-size:calc(17px * var(--esc,1))}
+.lt-assine-lista li::marker{color:var(--l-ink)}

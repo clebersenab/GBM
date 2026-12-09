@@ -29,7 +29,7 @@ export default function Assinatura() {
       <PageHead title="Gerenciar assinatura" sub="Plano, próxima cobrança e cancelamento" />
       {!has ? (
         <Card><Empty icon="card" title={s.kind === 'bloqueado' ? 'Conta bloqueada' : 'Sem assinatura ativa'}>
-          {s.kind === 'bloqueado' ? 'Fale com a gente para entender o que houve.' : 'As assinaturas abrem em breve, por R$ 19,90 por mês. Avisaremos você.'}
+          {s.kind === 'bloqueado' ? 'Fale com a gente para entender o que houve.' : 'Você está no teste grátis: lê as 2 primeiras páginas de cada livro. A assinatura libera os livros inteiros e os PDFs, por R$ 19,90 por mês. As assinaturas abrem em breve, e avisaremos você.'}
         </Empty></Card>
       ) : (
         <>

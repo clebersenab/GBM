@@ -19,8 +19,8 @@ class ReleaseTest < ActionDispatch::IntegrationTest
     assert_response :ok
 
     travel 32.days
-    get "/titles/#{title.slug}/read", headers: auth
-    assert_response :forbidden, "liberação vencida fecha o acesso"
+    get "/titles/#{title.slug}/access", headers: auth
+    assert_equal false, response.parsed_body["can_read"], "liberação vencida fecha o livro inteiro (volta ao teste grátis)"
   end
 
   test "liberação exige período válido" do

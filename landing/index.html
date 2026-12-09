@@ -47,7 +47,7 @@ window.addEventListener("error",function(e){show("ERRO: "+e.message+" ("+(e.file
 window.addEventListener("unhandledrejection",function(e){show("PROMESSA: "+(e.reason&&e.reason.message||e.reason))});
 window.addEventListener("load",function(){show("ok: carregou. "+navigator.userAgent)})})();
 </script>
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "GBM - Histórias para ler juntos", "alternateName": "GBM", "url": "https://gbm-six.vercel.app/", "logo": "https://gbm-six.vercel.app/images/marca/logo-web.png", "email": "contato@gbmhistorias.com.br", "taxID": "24.217.073/0001-06"}, {"@context": "https://schema.org", "@type": "Product", "name": "Assinatura GBM", "description": "E-books infantis que plantam a semente dos grandes clássicos da literatura e do cinema, para crianças do nascimento aos 8 anos. Uma assinatura para a família inteira.", "brand": {"@type": "Brand", "name": "GBM - Histórias para ler juntos"}, "image": "https://gbm-six.vercel.app/images/marca/og-image.jpg?v=2", "offers": {"@type": "Offer", "price": "19.90", "priceCurrency": "BRL", "url": "https://gbm-six.vercel.app/#preco", "availability": "https://schema.org/PreOrder"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Para que idade é o GBM?", "acceptedAnswer": {"@type": "Answer", "text": "Do nascimento aos 8 anos. Com os bebês, o adulto lê em voz alta e as ilustrações prendem o olhar: o hábito da leitura começa antes de a criança entender as palavras. Os maiores acompanham, respondem o quiz e leem trechos sozinhos."}}, {"@type": "Question", "name": "As histórias são resumos dos clássicos?", "acceptedAnswer": {"@type": "Answer", "text": "Não. São histórias novas, inspiradas nos temas das grandes obras e simplificadas para a idade da criança, sem os temas delicados do original. Cada uma termina com a indicação do clássico para ler ou assistir quando crescer."}}, {"@type": "Question", "name": "Posso baixar os livros?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. Os e-books ficam disponíveis em PDF para download."}}, {"@type": "Question", "name": "Quantos filhos posso cadastrar?", "acceptedAnswer": {"@type": "Answer", "text": "Até 5. A assinatura é da família, e cada filho tem o seu perfil."}}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "GBM - Histórias para ler juntos", "alternateName": "GBM", "url": "https://gbm-six.vercel.app/", "logo": "https://gbm-six.vercel.app/images/marca/logo-web.png", "email": "contato@gbmhistorias.com.br", "taxID": "24.217.073/0001-06"}, {"@context": "https://schema.org", "@type": "Product", "name": "Assinatura GBM", "description": "E-books infantis que plantam a semente dos grandes clássicos da literatura e do cinema, para crianças do nascimento aos 8 anos. Uma assinatura para a família inteira.", "brand": {"@type": "Brand", "name": "GBM - Histórias para ler juntos"}, "image": "https://gbm-six.vercel.app/images/marca/og-image.jpg?v=2", "offers": {"@type": "Offer", "price": "19.90", "priceCurrency": "BRL", "url": "https://gbm-six.vercel.app/#preco", "availability": "https://schema.org/PreOrder"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Para que idade é o GBM?", "acceptedAnswer": {"@type": "Answer", "text": "Do nascimento aos 8 anos. Com os bebês, o adulto lê em voz alta e as ilustrações prendem o olhar: o hábito da leitura começa antes de a criança entender as palavras. Os maiores acompanham, respondem o quiz e leem trechos sozinhos."}}, {"@type": "Question", "name": "As histórias são resumos dos clássicos?", "acceptedAnswer": {"@type": "Answer", "text": "Não. São histórias novas, inspiradas nos temas das grandes obras e simplificadas para a idade da criança, sem os temas delicados do original. Cada uma termina com a indicação do clássico para ler ou assistir quando crescer."}}, {"@type": "Question", "name": "Posso testar antes de assinar?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. Crie a conta, monte o perfil das crianças, explore o catálogo e leia as 2 primeiras páginas de qualquer livro, sem pagar nada. Para ler os livros inteiros, fazer o quiz e baixar os PDFs, é preciso assinar."}}, {"@type": "Question", "name": "Posso baixar os livros?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. Para quem assina, os e-books ficam disponíveis em PDF para download."}}, {"@type": "Question", "name": "Quantos filhos posso cadastrar?", "acceptedAnswer": {"@type": "Answer", "text": "Até 5. A assinatura é da família, e cada filho tem o seu perfil."}}]}]</script>
 <link rel="icon" href="../images/marca/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../images/marca/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="../images/marca/favicon-192.png" sizes="192x192" type="image/png">
@@ -109,6 +109,7 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .hero .sub b.v{color:#ffbf80}.hero .sub b.j{color:#9fdcf3}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
 .hero small{color:var(--mute);font-size:14px}
+.hero .ctas-nota{color:var(--mute);font-size:14px;line-height:1.5;max-width:46ch;margin:0;text-shadow:0 1px 12px rgba(11,13,23,.9)}
 /* catálogo */
 .shelf{padding-top:clamp(64px,8vw,104px)}
 .shelf .intro{display:grid;gap:12px;margin-bottom:34px}
@@ -747,7 +748,7 @@ nav .tema .lua,:root[data-theme=light] nav .tema .sol{display:none}
     <a href="#preco">Preço</a>
     <a class="tema" href="/claro/" data-escuro="/" data-claro="/claro/" aria-label="Mudar para o modo claro" title="Modo claro"><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></a>
     <a class="btn btn-ghost nav-in" href="../plataforma/">Entrar</a>
-    <a class="btn btn-main" href="#preco">Assinar</a>
+    <a class="btn btn-main" href="#preco" data-cadastro>Teste grátis</a>
   </div>
 </nav>
 
@@ -759,9 +760,10 @@ nav .tema .lua,:root[data-theme=light] nav .tema .sol{display:none}
     <p class="lead">Livros que plantam nas crianças a semente dos <em>grandes clássicos</em> da literatura e do cinema.</p>
     <p class="sub">Cada história cultiva valores como <b class="v">coragem, criatividade e fé</b> e apresenta caminhos para o futuro, como <b class="j">o empreendedorismo, a medicina e o direito</b>.</p>
     <div class="ctas">
-      <a class="btn btn-main" href="#preco">Assinar por R$ 19,90/mês</a>
+      <a class="btn btn-main" href="#preco" data-cadastro>Experimente grátis</a>
       <a class="btn btn-ghost" href="#catalogo">Ver o catálogo</a>
     </div>
+    <p class="ctas-nota">Crie a conta e leia as 2 primeiras páginas de qualquer livro, sem pagar nada. A assinatura custa R$ 19,90 por mês.</p>
   </div>
 </header>
 
@@ -912,9 +914,10 @@ nav .tema .lua,:root[data-theme=light] nav .tema .sol{display:none}
         <li>Até 2 leituras ao mesmo tempo, em até 6 aparelhos</li>
         <li>Quiz de compreensão no fim de cada história</li>
         <li>Lançamentos frequentes</li>
+        <li>PDF de cada livro para baixar e guardar</li>
       </ul>
-      <button class="btn btn-main" data-cadastro>Assinar agora</button>
-      <small class="fine">Os e-books ficam disponíveis em PDF para download.</small>
+      <button class="btn btn-main" data-cadastro>Começar o teste grátis</button>
+      <small class="fine">No teste grátis, você cria a conta, explora o catálogo e lê as 2 primeiras páginas de cada livro, sem pagar nada. Para ler os livros inteiros e baixar os PDFs, assine.</small>
     </div>
   </div>
 </section>
@@ -924,7 +927,8 @@ nav .tema .lua,:root[data-theme=light] nav .tema .sol{display:none}
     <h2 style="margin-bottom:16px">Perguntas frequentes</h2>
     <details><summary>Para que idade é o GBM?</summary><p>Do nascimento aos 8 anos. Com os bebês, o adulto lê em voz alta e as ilustrações prendem o olhar: o hábito da leitura começa antes de a criança entender as palavras. Os maiores acompanham, respondem o quiz e leem trechos sozinhos.</p></details>
     <details><summary>As histórias são resumos dos clássicos?</summary><p>Não. São histórias novas, inspiradas nos temas das grandes obras e simplificadas para a idade da criança, sem os temas delicados do original. Cada uma termina com a indicação do clássico para ler ou assistir quando crescer.</p></details>
-    <details><summary>Posso baixar os livros?</summary><p>Sim. Os e-books ficam disponíveis em PDF para download.</p></details>
+    <details><summary>Posso testar antes de assinar?</summary><p>Sim. Crie a conta, monte o perfil das crianças, explore o catálogo e leia as 2 primeiras páginas de qualquer livro, sem pagar nada. Para ler os livros inteiros, fazer o quiz e baixar os PDFs, é preciso assinar.</p></details>
+    <details><summary>Posso baixar os livros?</summary><p>Sim. Para quem assina, os e-books ficam disponíveis em PDF para download.</p></details>
     <details><summary>Quantos filhos posso cadastrar?</summary><p>Até 5. A assinatura é da família, e cada filho tem o seu perfil.</p></details>
     <details><summary>Em quantos aparelhos posso usar?</summary><p>Em até 6 aparelhos conectados, com até 2 leituras acontecendo ao mesmo tempo. Dá para ver e tirar aparelhos da conta em Editar perfil, na aba Aparelhos.</p></details>
   </div>
@@ -935,7 +939,7 @@ nav .tema .lua,:root[data-theme=light] nav .tema .sol{display:none}
   <div class="txt">
     <h2>Escolham a história de hoje à noite</h2>
     <p class="lead">R$ 19,90 por mês, para a família inteira.</p>
-    <div><a class="btn btn-main" href="#preco">Assinar o GBM</a></div>
+    <div><a class="btn btn-main" href="#preco" data-cadastro>Experimente grátis</a></div>
   </div>
   <div class="foot">
     <div class="foot-brand">
@@ -1061,7 +1065,9 @@ addEventListener("resize",()=>document.querySelectorAll(".rail").forEach(upd));
 /* modal */
 
 const M=$("#modal"),S=$("#sheet");let last=null;
-const acts=`<div class="acts"><a class="btn btn-main" href="#preco" data-close>Assinar por R$ 19,90/mês</a><small>Este livro e o catálogo inteiro, para toda a família.</small></div>`;
+/* teste grátis: livro publicado convida a ler as 2 primeiras páginas; "em breve", box e coleção, a experimentar o catálogo */
+const acts=`<div class="acts"><a class="btn btn-main" href="#preco" data-cadastro>Experimente grátis</a><small>Crie a conta sem pagar nada e leia as 2 primeiras páginas de qualquer livro já publicado. A assinatura custa R$ 19,90 por mês, para toda a família.</small></div>`;
+const actsLivro=x=>x.em_breve?acts:`<div class="acts"><a class="btn btn-main" href="#preco" data-cadastro>Ler as 2 primeiras páginas grátis</a><small>Crie a conta sem pagar nada. Para ler o livro inteiro e o catálogo todo, a assinatura custa R$ 19,90 por mês, para toda a família.</small></div>`;
 /* trava a página por trás da janela: no iPhone, overflow:hidden não basta e um toque fora da janela rolava o site */
 let travaY=0;
 function trava(on){const b=document.body.style,h=document.documentElement;if(on){travaY=scrollY;Object.assign(b,{position:"fixed",top:-travaY+"px",left:"0",right:"0",width:"100%"});h.classList.add("lock")}else{Object.assign(b,{position:"",top:"",left:"",right:"",width:""});h.classList.remove("lock");const sb=h.style.scrollBehavior;h.style.scrollBehavior="auto";scrollTo(0,travaY);h.style.scrollBehavior=sb}}
@@ -1072,7 +1078,7 @@ function close(){M.classList.remove("on");trava(false);last&&last.focus({prevent
    A conta é criada na API e a pessoa segue logada para a plataforma, onde cria o perfil das crianças. */
 const API_GBM="https://gbm-api-dly2.onrender.com";
 function entrouNaPlataforma(r){try{localStorage.setItem("gbm-token",r.token)}catch(_){}location.href="/plataforma/#/perfis"}
-function formCadastro(){return `<div class="cad"><h2>Criar conta</h2><p class="cad-sub">A conta é do adulto. O perfil das crianças você cria logo depois.</p>
+function formCadastro(){return `<div class="cad"><h2>Criar conta</h2><p class="cad-sub">Teste grátis: leia as 2 primeiras páginas de qualquer livro, sem pagar nada. A conta é do adulto; o perfil das crianças você cria logo depois.</p>
 <div class="cad-google" hidden><div id="cad-gbtn"></div><small>Ao continuar com o Google, você aceita os <a href="/termos/" target="_blank" rel="noopener">termos de uso</a> e a <a href="/privacidade/" target="_blank" rel="noopener">política de privacidade</a>.</small><span class="cad-ou"><i></i>ou<i></i></span></div>
 <form class="cad-form" novalidate>
 <div class="cad-2"><label><span>Nome</span><input name="first_name" autocomplete="given-name" required></label><label><span>Sobrenome</span><input name="last_name" autocomplete="family-name" required></label></div>
@@ -1119,7 +1125,7 @@ function openTitle(x){const tags="";
  if(box){const vols=box.titulos.map(byId).filter(Boolean),n=box.titulos.indexOf(x.id),prev=vols[n-1];
   where=`<span class="m-box">Box · volume ${n+1} de ${vols.length}</span>`;
   inbox=`<div class="inbox"><p class="ib-h"><span class="tag">Box</span>Faz parte do box <b>${box.titulo}</b>, volume ${n+1} de ${vols.length}.</p>${prev?`<p class="before">Para uma melhor experiência, leia antes <button data-id="${prev.id}">${prev.titulo}</button>.</p>`:`<p class="before first">Este é o primeiro volume: comece por aqui.</p>`}<ol class="mini" aria-label="Ordem de leitura">${vols.map((v,i)=>`<li${i==n?' class="now"':""}><button data-id="${v.id}" aria-label="Volume ${i+1}: ${v.titulo}"${i==n?' aria-current="true"':""}><i>${i+1}</i><img src="${A}${v.capa}" alt=""></button></li>`).join("")}</ol><button class="all" data-grp="${box.id}">Ver o roteiro do box</button></div>`}
- open(`<div class="cv"><img class="cv-bg" src="${UT(x.capa)}" alt=""><img class="cv-fg" src="${U(x.capa)}" alt="Capa de ${x.titulo}"></div><div class="in"><h2 id="mTitle">${x.titulo}</h2><div class="meta"><span>0 a 8 anos</span>${where}${tags}</div><p class="desc">${x.sinopse}</p>${temas(x)}${inbox}${later(x.obra_mae,"later")}${acts}${x.em_breve?"":share(x)}</div>`)}
+ open(`<div class="cv"><img class="cv-bg" src="${UT(x.capa)}" alt=""><img class="cv-fg" src="${U(x.capa)}" alt="Capa de ${x.titulo}"></div><div class="in"><h2 id="mTitle">${x.titulo}</h2><div class="meta"><span>0 a 8 anos</span>${where}${tags}</div><p class="desc">${x.sinopse}</p>${temas(x)}${inbox}${later(x.obra_mae,"later")}${actsLivro(x)}${x.em_breve?"":share(x)}</div>`)}
 function openGroup(g){const vols=g.titulos.map(byId).filter(Boolean);
  if(g.tipo=="box"){
   open(`<img src="${A}${g.arte}" alt=""><div class="in"><h2 id="mTitle">${g.titulo}</h2><div class="meta"><span class="m-box">Box · ${vols.length} volumes</span><span>Leia em ordem</span></div><p class="desc">${g.descricao}</p><h3>Roteiro de leitura</h3><ol class="route">${vols.map((v,i)=>`<li><button data-id="${v.id}"><span class="n">${i+1}</span><img src="${A}${v.capa}" alt=""><div><b>${v.titulo}</b><small>${v.sinopse}</small>${i==0?'<span class="start">Comece por aqui</span>':""}</div></button></li>`).join("")}</ol>${later(g.obra_mae,"later")}${acts}</div>`,true);

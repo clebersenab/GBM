@@ -60,6 +60,14 @@ class Title < ApplicationRecord
       vocabulario: vocabulario, quiz: quiz, quando_crescer: obra_mae.presence }
   end
 
+  # Teste grátis: as primeiras páginas do livro, sem palavras novas, quiz e indicação do fim.
+  def preview_view(base, n)
+    return reader_view(base) unless pages.any?
+    list = pages.first(n).map { |p| { imagem: p.image_url(base), texto: p.text, pergunta: p.parent_question.presence } }
+    { slug: slug, titulo: title, capa: capa_url(base), amostra: false, degustacao: true, paginas_total: pages.size,
+      paginas: list, vocabulario: [], quiz: [], quando_crescer: nil }
+  end
+
   # Página pública do título (sem login): ficha, as 2 primeiras páginas como amostra e títulos parecidos. Nunca o quiz.
   AMOSTRA = 2
   def public_view(base)

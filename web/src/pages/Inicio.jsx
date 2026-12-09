@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useSession } from '../session'
 import { useLibrary } from '../library'
 import { useShell } from '../Shell'
@@ -70,7 +70,7 @@ export default function Inicio() {
       )}
 
       {!me.access.full_access && (
-        <div className="aviso"><b>Seu cadastro está pronto.</b> As assinaturas abrem em breve, e avisaremos você. Enquanto isso, explore e monte a lista.</div>
+        <div className="aviso"><b>Você está no teste grátis.</b> Leia as 2 primeiras páginas de qualquer livro e monte a lista da família. Para ler os livros inteiros e baixar os PDFs, <Link to="/assinatura">assine o GBM</Link>.</div>
       )}
 
       <div className="stats stats-3">
