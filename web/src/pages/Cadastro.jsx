@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import { useSession } from '../session'
 import { AuthShell, Field, FormError, Submit, TextLink } from '../ui'
@@ -11,6 +11,12 @@ export default function Cadastro() {
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', password: '', phone: '', accept_terms: false })
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  // Veio do "Ler as 2 primeiras páginas grátis" de um livro: depois da conta e do perfil, abre esse livro.
+  const [busca] = useSearchParams()
+  const ler = busca.get('ler')
+  useEffect(() => {
+    if (ler && /^[a-z0-9-]+$/.test(ler)) try { sessionStorage.setItem('gbm-depois', `/ler/${ler}`) } catch { /* sem storage */ }
+  }, [ler])
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
 
   async function submit(e) {
@@ -31,7 +37,7 @@ export default function Cadastro() {
   }
 
   return (
-    <AuthShell title="Criar conta" subtitle="A conta é do adulto. Os perfis das crianças você cria logo depois."
+    <AuthShell title="Criar conta" subtitle="Teste grátis: leia as 2 primeiras páginas de qualquer livro, sem pagar nada. A conta é do adulto; o perfil das crianças você cria logo depois."
       footer={<>Já tem conta? <TextLink to="/entrar">Entrar</TextLink></>}>
       <GoogleBotao texto="signup_with" onEntrar={({ token, account }) => { signIn(token, account); nav('/perfis', { replace: true }) }} />
       <form onSubmit={submit} className="stack">
