@@ -17,8 +17,9 @@ class AuthController < ApplicationController
       account.update!(google_sub: g[:sub]) if account.google_sub.blank?
       return start_session(account, :ok)
     end
+    # Conta nova só nasce pelo cadastro, onde está o aviso dos termos. Pela tela de entrar, o Google só entra em conta que já existe.
     unless ActiveModel::Type::Boolean.new.cast(params[:accept_terms])
-      return render(json: { error: "é preciso aceitar os termos de uso e a política de privacidade" }, status: :unprocessable_entity)
+      return render(json: { error: "Ainda não há conta com este Google. Crie a conta para continuar.", code: "sem_conta" }, status: :unprocessable_entity)
     end
     account = Account.create!(email: g[:email], name: g[:nome], google_sub: g[:sub], terms_accepted_at: Time.current)
     start_session(account, :created)

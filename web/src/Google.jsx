@@ -18,7 +18,8 @@ function carregarScript() {
   return carregando
 }
 
-export default function GoogleBotao({ onEntrar, texto = 'continue_with' }) {
+// cadastro: mostra o aviso dos termos e permite criar conta nova. Na tela de entrar, só entra em conta que já existe.
+export default function GoogleBotao({ onEntrar, texto = 'continue_with', cadastro = false }) {
   const caixa = useRef(null)
   const [cid, setCid] = useState(null)
   const [erro, setErro] = useState(null)
@@ -33,7 +34,7 @@ export default function GoogleBotao({ onEntrar, texto = 'continue_with' }) {
         client_id: cid,
         callback: async ({ credential }) => {
           setErro(null)
-          try { onEntrar(await api('/auth/google', { method: 'POST', body: { credential, accept_terms: true } })) } catch (e) { setErro(e.message) }
+          try { onEntrar(await api('/auth/google', { method: 'POST', body: { credential, accept_terms: cadastro } })) } catch (e) { setErro(e.message) }
         },
       })
       window.google.accounts.id.renderButton(caixa.current, { theme: 'outline', size: 'large', shape: 'pill', text: texto, locale: 'pt-BR', width: Math.min(caixa.current.offsetWidth || 360, 400) })
@@ -51,7 +52,7 @@ export default function GoogleBotao({ onEntrar, texto = 'continue_with' }) {
           {rotulo}
         </button>
       )}
-      <small className="muted">Ao continuar com o Google, você aceita os <a href="/termos/" target="_blank" rel="noreferrer">termos de uso</a> e a <a href="/privacidade/" target="_blank" rel="noreferrer">política de privacidade</a>.</small>
+      {cadastro && <small className="muted">Ao continuar com o Google, você aceita os <a href="/termos/" target="_blank" rel="noreferrer">termos de uso</a> e a <a href="/privacidade/" target="_blank" rel="noreferrer">política de privacidade</a>.</small>}
       {erro && <small className="form-error">{erro}</small>}
       <span className="ou"><i />ou<i /></span>
     </div>
