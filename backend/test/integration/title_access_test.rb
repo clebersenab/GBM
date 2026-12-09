@@ -1,11 +1,28 @@
 require "test_helper"
 
 class TitleAccessTest < ActionDispatch::IntegrationTest
-  test "sem assinatura: não lê nem baixa" do
+  test "sem assinatura: teste grátis com as 2 primeiras páginas, sem quiz, e não baixa" do
     login
-    get "/titles/#{title.slug}/read", headers: auth
+    t = title("moby-dick")
+    4.times { |i| t.pages.create!(position: i + 1, image_path: "images/x#{i}.svg", text: "Página #{i + 1}") }
+    t.update!(quiz: [{ "pergunta" => "?", "opcoes" => %w[a b c], "certa" => 0 }], vocabulario: [{ "palavra" => "x", "significado" => "y" }])
+    get "/titles/moby-dick/read", headers: auth
+    assert_response :ok
+    b = response.parsed_body
+    assert_equal ["Página 1", "Página 2"], b["paginas"].map { |p| p["texto"] }
+    assert b["degustacao"]
+    assert_equal 4, b["paginas_total"]
+    assert_empty b["quiz"]
+    assert_empty b["vocabulario"]
+    post "/titles/moby-dick/download", headers: auth
     assert_response :forbidden
-    post "/titles/#{title.slug}/download", headers: auth
+    assert_equal "assinar", response.parsed_body["code"]
+  end
+
+  test "conta bloqueada não tem teste grátis" do
+    account = login
+    account.update!(access_status: "bloqueado")
+    get "/titles/#{title.slug}/read", headers: auth
     assert_response :forbidden
   end
 
@@ -37,7 +54,7 @@ class TitleAccessTest < ActionDispatch::IntegrationTest
     account.subscription.cancel!
 
     get "/titles/hamlet/read", headers: auth
-    assert_response :forbidden, "o app de leitura fecha com a assinatura cancelada"
+    assert response.parsed_body["degustacao"] || response.parsed_body["paginas"].nil?, "com a assinatura cancelada, volta ao teste grátis"
 
     post "/titles/hamlet/download", headers: auth
     assert_response :ok, "o PDF já baixado continua sendo da família"
@@ -75,8 +92,10 @@ class TitleAccessTest < ActionDispatch::IntegrationTest
     get "/titles/demo-leitor/read", headers: auth
     assert_response :ok
     assert response.parsed_body["paginas"].size >= 10
-    get "/titles/#{title('moby-dick').slug}/read", headers: auth
-    assert_response :forbidden, "livro com conteúdo continua exigindo assinatura"
+    t = title("moby-dick")
+    3.times { |i| t.pages.create!(position: i + 1, image_path: "images/x#{i}.svg", text: "Página #{i + 1}") }
+    get "/titles/moby-dick/read", headers: auth
+    assert_equal 2, response.parsed_body["paginas"].size, "livro com conteúdo: só o teste grátis sem assinatura"
     Title.create!(slug: "rascunho-x", title: "Rascunho")
     get "/titles/rascunho-x/read", headers: auth
     assert_response :not_found, "rascunho não aparece para as famílias"

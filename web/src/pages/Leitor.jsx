@@ -33,7 +33,7 @@ export default function Leitor() {
     const falhou = (texto) => vivo && setFalha({ slug, texto })
     api(`/titles/${slug}/read`)
       .then((b) => (b.paginas ? vivo && setCarregado({ ...b, slug }) : falhou('Este livro ainda está sendo preparado. Avisaremos quando ficar pronto.')))
-      .catch((e) => falhou(e.code === 'sem_acesso' ? 'As assinaturas abrem em breve. Avisaremos você.' : e.status === 404 ? 'Não encontramos este livro.' : e.message))
+      .catch((e) => falhou(e.code === 'sem_acesso' ? e.message : e.status === 404 ? 'Não encontramos este livro.' : e.message))
     return () => { vivo = false }
   }, [slug, book])
 
@@ -109,8 +109,11 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
   // Folhas: capa, páginas da história, vocabulário, quiz, fim.
   // Folhas do livro: capa, páginas da história, palavras novas, uma página por pergunta do quiz,
   // o resultado (céu de estrelas) e o fim. Todas contam no progresso.
-  const folhas = useMemo(() => ['capa', ...book.paginas.map((_, k) => k), ...(temVocab ? ['vocab'] : []),
-    ...(temQuiz ? [...book.quiz.map((_, k) => `q${k}`), 'resultado'] : []), 'fim'], [book, temVocab, temQuiz])
+  // Teste grátis (sem assinatura): capa, as primeiras páginas e o convite para assinar.
+  const gratis = !!book.degustacao
+  const total = book.paginas_total || N
+  const folhas = useMemo(() => (gratis ? ['capa', ...book.paginas.map((_, k) => k), 'assine'] : ['capa', ...book.paginas.map((_, k) => k), ...(temVocab ? ['vocab'] : []),
+    ...(temQuiz ? [...book.quiz.map((_, k) => `q${k}`), 'resultado'] : []), 'fim']), [book, temVocab, temQuiz, gratis])
   const demoKey = `gbm-leitor-${book.slug}-${profile?.id}`
   const salvo = book.amostra ? pref(demoKey, { page: 0 }) : entry
   const retomar = salvo && salvo.page > 0 && salvo.page < N ? salvo.page : 0 // ao chegar ao fim a página vira N e a próxima leitura começa da capa
@@ -137,8 +140,8 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
     const t = setTimeout(() => {
       if (book.amostra) { guarda(demoKey, { page: pagina, status: folha === 'fim' ? 'lido' : 'lendo' }); return }
       if (folha === 'fim') { lido.current = true; save(book.slug, { status: 'lido', page: N, pages_total: N }).catch(() => {}); return }
-      if (pagina === 0) return
-      save(book.slug, { ...(lido.current ? {} : { status: 'lendo' }), page: pagina, pages_total: N }).catch(() => {})
+      if (pagina === 0 || folha === 'assine') return
+      save(book.slug, { ...(lido.current ? {} : { status: 'lendo' }), page: pagina, pages_total: total }).catch(() => {})
     }, 600)
     return () => clearTimeout(t)
   }, [pagina, folha]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -249,6 +252,7 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
     if (f === 'vocab') return <Vocabulario itens={book.vocabulario} />
     if (quizK(f) >= 0) return <QuizPergunta qs={book.quiz} k={quizK(f)} resp={resp} escolher={escolher} prox={prox} />
     if (f === 'resultado') return <Resultado qs={book.quiz} resp={resp} entry={entry} denovo={deNovo} seguir={prox} />
+    if (f === 'assine') return <Assine book={book} total={total} lidas={N} nav={nav} fechar={fechar} />
     return <Fim book={book} entry={entry} save={save} {...extras} />
   }
 
@@ -291,12 +295,17 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
         {/* A barra mede a experiência inteira (história + palavras novas + quiz + fim); a marca mostra onde a história termina. */}
         {/* Dois trechos: a leitura da história (laranja) e as atividades depois dela (palavras novas, quiz, resultado, fim). */}
         <div className="lt-barra" role="progressbar" aria-valuemin={0} aria-valuemax={folhas.length - 1} aria-valuenow={i} aria-label="Progresso do livro">
-          <span className="lt-trilho leitura" style={{ flexGrow: N }} title="História"><i style={{ width: `${(Math.min(i, N) / N) * 100}%` }} /></span>
-          {folhas.length - 1 > N && (
+          {gratis ? (
+            /* teste grátis: um trecho só, do tamanho do livro inteiro, para mostrar quanto da história falta */
+            <span className="lt-trilho leitura" style={{ flexGrow: 1 }} title="História"><i style={{ width: `${(Math.min(i, N) / total) * 100}%` }} /></span>
+          ) : <span className="lt-trilho leitura" style={{ flexGrow: N }} title="História"><i style={{ width: `${(Math.min(i, N) / N) * 100}%` }} /></span>}
+          {!gratis && folhas.length - 1 > N && (
             <span className="lt-trilho atividades" style={{ flexGrow: folhas.length - 1 - N }} title="Atividades"><i style={{ width: `${(Math.max(0, i - N) / (folhas.length - 1 - N)) * 100}%` }} /></span>
           )}
         </div>
-        <span>{folha === 'capa' ? `${folhas.length - 1} páginas` : `${i} de ${folhas.length - 1}`}{!historia && folha !== 'capa' && ` · ${folha === 'vocab' ? 'Palavras novas' : quizK(folha) >= 0 ? 'Quiz' : folha === 'resultado' ? 'Resultado' : 'Fim'}`}</span>
+        {gratis
+          ? <span>{folha === 'capa' ? `Teste grátis: ${N} de ${total} páginas` : historia ? `${i} de ${total}` : 'Teste grátis'}</span>
+          : <span>{folha === 'capa' ? `${folhas.length - 1} páginas` : `${i} de ${folhas.length - 1}`}{!historia && folha !== 'capa' && ` · ${folha === 'vocab' ? 'Palavras novas' : quizK(folha) >= 0 ? 'Quiz' : folha === 'resultado' ? 'Resultado' : 'Fim'}`}</span>}
         <button className="lt-seta dir" onClick={prox} disabled={i === folhas.length - 1} aria-label="Próxima página"><Icon name="chev" size={26} /></button>
       </footer>
 
@@ -600,6 +609,31 @@ function Resultado({ qs, resp, entry, denovo, seguir, parte }) {
       {entry?.quiz_total > 0 && <p className="lt-mudo lt-ultima">Da última vez: {entry.quiz_score} de {entry.quiz_total}</p>}
       </>}
       {tudo && parte !== 'resumo' && <div className="lt-chuva" aria-hidden="true">{Array.from({ length: 18 }, (_, n) => <i key={n} style={{ left: `${(n * 53) % 100}%`, animationDelay: `${1800 + (n % 6) * 180}ms`, animationDuration: `${2.4 + (n % 4) * 0.5}s` }}>★</i>)}</div>}
+    </div>
+  )
+}
+
+// Fim do teste grátis: a história continua para quem assina.
+function Assine({ book, total, lidas, nav, fechar }) {
+  const t = byId[book.slug]
+  const capa = t?.capa || book.capa
+  const faltam = total - lidas
+  return (
+    <div className="lt-extra lt-fim lt-assine">
+      {capa && <figure className="lt-fim-capa" aria-hidden="true"><img src={src(capa)} alt="" /></figure>}
+      <h2>A história continua…</h2>
+      <p className="lt-assine-txt">{faltam > 0 ? `Faltam ${faltam} ${faltam === 1 ? 'página' : 'páginas'} de ${book.titulo}, ` : ''}com as palavras novas, o quiz e a estrela no céu da família.</p>
+      <ul className="lt-assine-lista">
+        <li>Todos os livros inteiros, para toda a família</li>
+        <li>PDF para baixar e guardar</li>
+        <li>R$ 19,90 por mês</li>
+      </ul>
+      <div className="lt-acoes">
+        <button className="lt-btn" onClick={() => nav('/assinatura')}>Assinar o GBM</button>
+      </div>
+      <div className="lt-acoes">
+        <button className="lt-link" onClick={fechar}>Voltar para os livros</button>
+      </div>
     </div>
   )
 }
