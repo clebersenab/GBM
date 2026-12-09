@@ -1,4 +1,5 @@
-// Botão "Continuar com o Google" (Google Identity Services). Só aparece quando a API tem o client id configurado.
+// Botão "Continuar com o Google" (Google Identity Services). Com o client id configurado na API, é o botão oficial do Google.
+// Sem ele, mostra um botão no mesmo formato que avisa que a opção chega em breve (a pessoa segue pelo e-mail).
 // Conta nova criada pelo Google aceita os termos: por isso o aviso fica junto do botão.
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
@@ -40,10 +41,16 @@ export default function GoogleBotao({ onEntrar, texto = 'continue_with' }) {
     return () => { vivo = false }
   }, [cid]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!cid) return null
+  if (cid === null) return null // ainda consultando a API
+  const rotulo = texto === 'signup_with' ? 'Cadastrar com o Google' : texto === 'signin_with' ? 'Entrar com o Google' : 'Continuar com o Google'
   return (
     <div className="google">
-      <div ref={caixa} className="google-btn" />
+      {cid ? <div ref={caixa} className="google-btn" /> : (
+        <button type="button" className="google-falso" onClick={() => setErro('O acesso com o Google chega em breve. Por enquanto, use o e-mail.')}>
+          <svg viewBox="0 0 48 48" aria-hidden="true" width="18" height="18"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.1 5.3-4.6 7l7.1 5.5c4.2-3.9 6.6-9.6 6.6-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.1-5.5c-2 1.4-4.6 2.2-8.8 2.2-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+          {rotulo}
+        </button>
+      )}
       <small className="muted">Ao continuar com o Google, você aceita os <a href="/termos/" target="_blank" rel="noreferrer">termos de uso</a> e a <a href="/privacidade/" target="_blank" rel="noreferrer">política de privacidade</a>.</small>
       {erro && <small className="form-error">{erro}</small>}
       <span className="ou"><i />ou<i /></span>

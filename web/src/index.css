@@ -28,6 +28,7 @@ h1,h2{font-family:Poppins,system-ui,sans-serif;margin:0;letter-spacing:-.02em;li
 .auth-logo img{height:56px;width:auto}
 .auth-card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,5vw,34px);box-shadow:var(--shadow)}
 .auth-card h1{font-size:clamp(26px,5vw,32px)}
+.auth-card h1+:not(.auth-sub){margin-top:24px} /* sem subtítulo, o título não cola no conteúdo */
 .auth-sub{color:var(--mute);margin:8px 0 22px}
 .auth-foot{color:var(--mute);margin:0}
 .field{display:grid;gap:6px}
@@ -1119,9 +1120,11 @@ button.stat:hover .stat-go{color:var(--tone)}
 /* entrar e cadastrar: Google, nome e sobrenome lado a lado */
 .google{display:grid;gap:10px;margin-bottom:6px}
 .google-btn{min-height:44px;display:flex;justify-content:center}
+.google-falso{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;width:100%;max-width:400px;justify-self:center;border-radius:999px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:500 15px/1 Roboto,Arial,sans-serif;cursor:pointer}
+.google-falso:hover{background:#f8f9fa}
 .google small{text-align:center;line-height:1.4}
 .ou{display:flex;align-items:center;gap:12px;color:var(--mute);font-weight:700;font-size:13px;margin:6px 0 2px}.ou i{flex:1;height:1px;background:var(--line)}
-.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
 @media(max-width:420px){.duas{grid-template-columns:1fr}}
 /* carregando sóbrio (admin): só um círculo girando */
 .carregando.sobrio .carregando-ceu,.ad .carregando-ceu{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:gira .8s linear infinite;gap:0}
