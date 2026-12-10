@@ -435,7 +435,7 @@ function Capa({ book, comecar, soTexto }) {
 }
 
 // Na tela grande deitada, o texto fica em uma faixa sobre a ilustração. Quando, nessa faixa, o texto
-// chegaria a LIMITE_LINHAS linhas ou mais (depende da tela, do tamanho da letra e das quebras de linha),
+// passaria de LIMITE_LINHAS linhas (depende da tela, do tamanho da letra e das quebras de linha),
 // a folha vira duas páginas: ilustração à esquerda e texto à direita. A medida usa uma cópia
 // invisível da faixa, que nunca muda de modelo, para a decisão não ficar indo e voltando.
 const LIMITE_LINHAS = 5
@@ -452,7 +452,7 @@ function Pagina({ p, perguntas }) {
     const conferir = () => {
       const t = m.querySelector('p')
       const lh = t ? parseFloat(getComputedStyle(t).lineHeight) : 0
-      setLonga(lh > 0 && t.offsetHeight > 0 && Math.round(t.offsetHeight / lh) >= LIMITE_LINHAS)
+      setLonga(lh > 0 && t.offsetHeight > 0 && Math.round(t.offsetHeight / lh) > LIMITE_LINHAS)
     }
     conferir()
     const ro = new ResizeObserver(conferir)
