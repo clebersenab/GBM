@@ -22,2294 +22,6 @@
   "Histórias reais",
   "Histórias de fé"
  ],
- "titulos": [
-  {
-   "id": "moby-dick",
-   "titulo": "Moby Dick",
-   "sinopse": "Ismael, o menino mais novo a bordo do navio Peregrino, atravessa o mar com o capitão Amaro atrás de Moby Dick, a baleia branca que ninguém consegue alcançar.",
-   "obra_mae": {
-    "titulo": "Moby Dick",
-    "autor": "Herman Melville",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Coragem",
-    "Perseverança",
-    "Curiosidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/moby-dick.webp",
-   "lancamento": true,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "bentinho-e-capitu",
-   "titulo": "Bentinho e Capitu",
-   "sinopse": "Dois vizinhos crescendo juntos no Rio antigo, e uma menina de olhos grandes que ninguém esquece.",
-   "obra_mae": {
-    "titulo": "Dom Casmurro",
-    "autor": "Machado de Assis",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Amizade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/bentinho-e-capitu.webp",
-   "lancamento": true,
-   "box": null,
-   "colecoes": [
-    "colecao-machado-de-assis"
-   ]
-  },
-  {
-   "id": "iracema",
-   "titulo": "Iracema",
-   "sinopse": "Com a jandaia, um passarinho verde, no ombro, a guerreira das lagoas do Ceará guarda uma terra que ainda não tinha nome.",
-   "obra_mae": {
-    "titulo": "Iracema",
-    "autor": "José de Alencar",
-    "tipo": "livro",
-    "idade": "12+"
-   },
-   "valores": [
-    "Coragem"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/iracema.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-jose-de-alencar"
-   ]
-  },
-  {
-   "id": "dante-2-purgatorio",
-   "titulo": "A Grande Viagem de Dante: o Purgatório",
-   "sinopse": "Dante e Virgílio sobem a montanha mais alta do mundo em busca da luz.",
-   "obra_mae": {
-    "titulo": "A Divina Comédia",
-    "autor": "Dante Alighieri",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Curiosidade",
-    "Fé"
-   ],
-   "caminhos": [],
-   "volume": 2,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/a-grande-viagem-de-dante.webp",
-   "lancamento": false,
-   "box": "box-a-grande-viagem-de-dante",
-   "colecoes": []
-  },
-  {
-   "id": "ze-candeia",
-   "titulo": "Zé Candeia e a Travessia da Serra",
-   "sinopse": "Zé Candeia tem medo de tudo. Mesmo assim, pega a lamparina e atravessa a serra para devolver o que foi roubado.",
-   "obra_mae": {
-    "titulo": "O Hobbit",
-    "autor": "J.R.R. Tolkien",
-    "tipo": "livro",
-    "idade": "10+"
-   },
-   "valores": [
-    "Coragem"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/ze-candeia.webp",
-   "lancamento": true,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "a-ilha-das-regras",
-   "titulo": "A Ilha das Regras",
-   "sinopse": "Cinco crianças sozinhas em uma ilha precisam inventar as próprias regras.",
-   "obra_mae": {
-    "titulo": "Senhor das Moscas",
-    "autor": "William Golding",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Honestidade",
-    "Amizade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/a-ilha-das-regras.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "a-turma-do-mucuripe",
-   "titulo": "A Turma do Mucuripe",
-   "sinopse": "Quatro amigos da beira-mar de Fortaleza que se protegem como irmãos e guardam, cada um, um sonho.",
-   "obra_mae": {
-    "titulo": "Capitães da Areia",
-    "autor": "Jorge Amado",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Amizade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/a-turma-do-mucuripe.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "robinson-crusoe",
-   "titulo": "Robinson Crusoé",
-   "sinopse": "Sozinho em uma ilha, Robinson aprende a construir tudo a partir do nada, até o dia em que encontra Sexta-Feira.",
-   "obra_mae": {
-    "titulo": "Robinson Crusoé",
-    "autor": "Daniel Defoe",
-    "tipo": "livro",
-    "idade": "10+"
-   },
-   "valores": [
-    "Perseverança"
-   ],
-   "caminhos": [
-    "Empreender"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/robinson-crusoe.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "a-banda-da-garagem",
-   "titulo": "A Banda da Garagem",
-   "sinopse": "Quatro amigos de uma cidade do interior ouvem a música deles tocar no rádio pela primeira vez.",
-   "obra_mae": {
-    "titulo": "The Wonders: O Sonho Não Acabou (1996)",
-    "autor": "Tom Hanks",
-    "tipo": "filme",
-    "idade": "10+"
-   },
-   "valores": [
-    "Amizade"
-   ],
-   "caminhos": [
-    "Música"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Do cinema e das séries",
-    "Raízes do Brasil"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/a-banda-da-garagem.webp",
-   "lancamento": true,
-   "box": null,
-   "colecoes": [
-    "colecao-ritmo"
-   ]
-  },
-  {
-   "id": "as-baquetas-do-bento",
-   "titulo": "As Baquetas do Bento",
-   "sinopse": "Todo dia, depois da escola, Bento treina na bateria até o braço cansar. Ele quer ser o melhor.",
-   "obra_mae": {
-    "titulo": "Whiplash: Em Busca da Perfeição (2014)",
-    "autor": "Damien Chazelle",
-    "tipo": "filme",
-    "idade": "16+"
-   },
-   "valores": [
-    "Perseverança"
-   ],
-   "caminhos": [
-    "Música"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Do cinema e das séries"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/as-baquetas-do-bento.webp",
-   "lancamento": true,
-   "box": null,
-   "colecoes": [
-    "colecao-ritmo"
-   ]
-  },
-  {
-   "id": "a-cozinha-de-giz",
-   "titulo": "A Cozinha de Giz",
-   "sinopse": "Dois irmãos desenham com giz a cozinha mais rápida do mundo. Um dia, chega um vendedor com um sonho enorme.",
-   "obra_mae": {
-    "titulo": "Fome de Poder (2016)",
-    "autor": "John Lee Hancock",
-    "tipo": "filme",
-    "idade": "14+"
-   },
-   "valores": [
-    "Honestidade"
-   ],
-   "caminhos": [
-    "Empreender"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Do cinema e das séries"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/a-cozinha-de-giz.webp",
-   "lancamento": true,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "a-familia-1-enzo-chega-a-santos",
-   "titulo": "Enzo Chega a Santos",
-   "sinopse": "Enzo desembarca sozinho no porto de Santos, com uma mala e muita coragem.",
-   "obra_mae": {
-    "titulo": "O Poderoso Chefão",
-    "autor": "Mario Puzo",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Família"
-   ],
-   "caminhos": [
-    "Empreender"
-   ],
-   "volume": 1,
-   "fileiras": [
-    "Do cinema e das séries",
-    "Raízes do Brasil"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/a-familia-1-enzo-chega-a-santos.webp",
-   "lancamento": false,
-   "box": "box-a-familia",
-   "colecoes": []
-  },
-  {
-   "id": "a-familia-2-pietro-e-a-venda",
-   "titulo": "Pietro e a Venda da Família",
-   "sinopse": "Pietro queria ser professor. Quando o pai adoece, ele assume a venda da família só por um tempo.",
-   "obra_mae": {
-    "titulo": "O Poderoso Chefão",
-    "autor": "Mario Puzo",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Família"
-   ],
-   "caminhos": [
-    "Empreender"
-   ],
-   "volume": 2,
-   "fileiras": [
-    "Do cinema e das séries"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/a-familia-2-pietro-e-a-venda.webp",
-   "lancamento": false,
-   "box": "box-a-familia",
-   "colecoes": []
-  },
-  {
-   "id": "a-familia-3-a-chave-do-vovo-pietro",
-   "titulo": "A Chave do Vovô Pietro",
-   "sinopse": "Já velho, Pietro quer entregar aos netos algo melhor do que recebeu.",
-   "obra_mae": {
-    "titulo": "O Poderoso Chefão",
-    "autor": "Mario Puzo",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Família"
-   ],
-   "caminhos": [
-    "Empreender"
-   ],
-   "volume": 3,
-   "fileiras": [
-    "Do cinema e das séries"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/a-familia-3-a-chave-do-vovo-pietro.webp",
-   "lancamento": false,
-   "box": "box-a-familia",
-   "colecoes": []
-  },
-  {
-   "id": "o-bombeiro",
-   "titulo": "O Bombeiro",
-   "sinopse": "O alarme toca no quartel. Em casa, um filho espera o pai voltar.",
-   "obra_mae": {
-    "titulo": "Brigada 49 (2004)",
-    "autor": "Jay Russell",
-    "tipo": "filme",
-    "idade": "14+"
-   },
-   "valores": [
-    "Coragem",
-    "Família"
-   ],
-   "caminhos": [
-    "Servir e proteger"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Do cinema e das séries"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/o-bombeiro.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-herois-de-farda"
-   ]
-  },
-  {
-   "id": "a-causa-de-caio",
-   "titulo": "A Causa de Caio",
-   "sinopse": "Caio resolve todas as brigas da escola com bons argumentos. Até o melhor amigo pedir ajuda para ganhar com uma mentirinha.",
-   "obra_mae": {
-    "titulo": "Suits",
-    "autor": "Aaron Korsh",
-    "tipo": "série",
-    "idade": "14+"
-   },
-   "valores": [
-    "Honestidade"
-   ],
-   "caminhos": [
-    "Direito"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Do cinema e das séries"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/a-causa-de-caio.webp",
-   "lancamento": true,
-   "box": null,
-   "colecoes": [
-    "colecao-justica"
-   ]
-  },
-  {
-   "id": "lia-e-o-julgamento",
-   "titulo": "Lia e o Julgamento",
-   "sinopse": "A cidade inteira já condenou aquele homem. O pai de Lia resolve defendê-lo.",
-   "obra_mae": {
-    "titulo": "O Sol é para Todos",
-    "autor": "Harper Lee",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Coragem"
-   ],
-   "caminhos": [
-    "Direito"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/lia-e-o-julgamento.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-justica"
-   ]
-  },
-  {
-   "id": "shackleton-e-o-navio-no-gelo",
-   "titulo": "Shackleton e o Navio no Gelo",
-   "sinopse": "O navio ficou preso no gelo do fim do mundo, e a tripulação não desistiu.",
-   "obra_mae": {
-    "titulo": "A Incrível Viagem de Shackleton",
-    "autor": "Alfred Lansing",
-    "tipo": "livro",
-    "idade": "12+"
-   },
-   "valores": [
-    "Perseverança"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Histórias reais"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/shackleton-e-o-navio-no-gelo.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "santos-dumont-e-o-sonho-de-voar",
-   "titulo": "Santos Dumont e o Sonho de Voar",
-   "sinopse": "Em Paris, um brasileiro monta uma máquina frágil e tenta fazer o homem voar.",
-   "obra_mae": {
-    "titulo": "Os Meus Balões",
-    "autor": "Santos Dumont",
-    "tipo": "livro",
-    "idade": "10+"
-   },
-   "valores": [
-    "Curiosidade"
-   ],
-   "caminhos": [
-    "Ciência e Inovação"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Histórias reais",
-    "Raízes do Brasil"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/santos-dumont-e-o-sonho-de-voar.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "florence-a-dama-da-lampada",
-   "titulo": "Florence, a Dama da Lâmpada",
-   "sinopse": "Todas as noites, uma enfermeira atravessava o hospital com uma lâmpada na mão.",
-   "obra_mae": {
-    "titulo": "A Dama da Lâmpada (1951)",
-    "autor": "Herbert Wilcox",
-    "tipo": "filme",
-    "idade": "10+"
-   },
-   "valores": [
-    "Curiosidade"
-   ],
-   "caminhos": [
-    "Medicina"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Histórias reais"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/florence-a-dama-da-lampada.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "rui-barbosa",
-   "titulo": "Rui Barbosa, a Águia de Haia",
-   "sinopse": "O menino de Salvador que vivia nos livros cresceu e defendeu o Brasil diante do mundo.",
-   "obra_mae": {
-    "titulo": "Oração aos Moços",
-    "autor": "Rui Barbosa",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Curiosidade"
-   ],
-   "caminhos": [
-    "Direito"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Histórias reais",
-    "Raízes do Brasil"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/rui-barbosa.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-justica"
-   ]
-  },
-  {
-   "id": "william-wallace-1",
-   "titulo": "William Wallace: Parte 1",
-   "sinopse": "Nas colinas da Escócia, um menino com uma espada de madeira sonha em proteger o seu povo.",
-   "obra_mae": {
-    "titulo": "Coração Valente (1995)",
-    "autor": "Mel Gibson",
-    "tipo": "filme",
-    "idade": "16+"
-   },
-   "valores": [
-    "Coragem"
-   ],
-   "caminhos": [
-    "Servir e proteger"
-   ],
-   "volume": 1,
-   "fileiras": [
-    "Histórias reais"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/william-wallace.webp",
-   "lancamento": false,
-   "box": "box-william-wallace",
-   "colecoes": []
-  },
-  {
-   "id": "davi-e-o-gigante",
-   "titulo": "Davi e o Gigante",
-   "sinopse": "O menor dos irmãos escolhe cinco pedras no riacho e vai enfrentar o gigante que todos temiam.",
-   "obra_mae": {
-    "titulo": "Bíblia, 1 Samuel 16 e 17",
-    "autor": "",
-    "tipo": "livro",
-    "idade": "livre"
-   },
-   "valores": [
-    "Fé",
-    "Coragem"
-   ],
-   "caminhos": [],
-   "volume": 2,
-   "fileiras": [
-    "Histórias de fé"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/davi-e-o-gigante.webp",
-   "lancamento": true,
-   "box": "box-herois-de-israel",
-   "colecoes": [
-    "colecao-historias-biblicas"
-   ]
-  },
-  {
-   "id": "sao-tomas-de-aquino",
-   "titulo": "São Tomás de Aquino",
-   "sinopse": "Tomás era quieto e grandão, e os colegas riam dele. Até o dia em que ele resolveu falar.",
-   "obra_mae": {
-    "titulo": "Santo Tomás de Aquino",
-    "autor": "G.K. Chesterton",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Fé",
-    "Curiosidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Histórias de fé"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/sao-tomas-de-aquino.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-santos-da-igreja"
-   ]
-  },
-  {
-   "id": "o-balcao-de-irineu",
-   "titulo": "O Barão de Mauá",
-   "sinopse": "Atrás do balcão de uma venda no Rio antigo, Irineu anota tudo e sonha grande. Ele vai virar o Barão de Mauá.",
-   "obra_mae": {
-    "titulo": "Mauá: Empresário do Império",
-    "autor": "Jorge Caldeira",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Perseverança"
-   ],
-   "caminhos": [
-    "Empreender"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Histórias reais",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/o-balcao-de-irineu.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "os-tres-amigos-1",
-   "titulo": "Os Três Amigos: o Presente",
-   "sinopse": "Três amigos encontram uma bússola dourada que facilita tudo.",
-   "obra_mae": {
-    "titulo": "O Senhor dos Anéis",
-    "autor": "J.R.R. Tolkien",
-    "tipo": "livro",
-    "idade": "12+"
-   },
-   "valores": [
-    "Amizade"
-   ],
-   "caminhos": [],
-   "volume": 1,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/os-tres-amigos-1.webp",
-   "lancamento": false,
-   "box": "box-os-tres-amigos",
-   "colecoes": []
-  },
-  {
-   "id": "os-tres-amigos-2",
-   "titulo": "Os Três Amigos: a Floresta",
-   "sinopse": "Com a bússola na mão, um deles começa a mudar. Os outros dois não desistem dele.",
-   "obra_mae": {
-    "titulo": "O Senhor dos Anéis",
-    "autor": "J.R.R. Tolkien",
-    "tipo": "livro",
-    "idade": "12+"
-   },
-   "valores": [
-    "Amizade"
-   ],
-   "caminhos": [],
-   "volume": 2,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/os-tres-amigos-2.webp",
-   "lancamento": false,
-   "box": "box-os-tres-amigos",
-   "colecoes": []
-  },
-  {
-   "id": "os-tres-amigos-3",
-   "titulo": "Os Três Amigos: a Montanha",
-   "sinopse": "No alto da montanha, ele escolhe abrir mão do presente.",
-   "obra_mae": {
-    "titulo": "O Senhor dos Anéis",
-    "autor": "J.R.R. Tolkien",
-    "tipo": "livro",
-    "idade": "12+"
-   },
-   "valores": [
-    "Amizade"
-   ],
-   "caminhos": [],
-   "volume": 3,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/os-tres-amigos-3.webp",
-   "lancamento": false,
-   "box": "box-os-tres-amigos",
-   "colecoes": []
-  },
-  {
-   "id": "william-wallace-2",
-   "titulo": "William Wallace: Parte 2",
-   "sinopse": "O menino cresceu, e agora o povo das colinas espera por ele.",
-   "obra_mae": {
-    "titulo": "Coração Valente (1995)",
-    "autor": "Mel Gibson",
-    "tipo": "filme",
-    "idade": "16+"
-   },
-   "valores": [
-    "Coragem"
-   ],
-   "caminhos": [
-    "Servir e proteger"
-   ],
-   "volume": 2,
-   "fileiras": [
-    "Histórias reais"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/william-wallace-2.webp",
-   "lancamento": false,
-   "box": "box-william-wallace",
-   "colecoes": []
-  },
-  {
-   "id": "dante-1-inferno",
-   "titulo": "A Grande Viagem de Dante: o Inferno",
-   "sinopse": "Com uma lanterna na mão, o velho poeta Virgílio guia Dante pelo lugar de quem escolheu errado.",
-   "obra_mae": {
-    "titulo": "A Divina Comédia",
-    "autor": "Dante Alighieri",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Curiosidade",
-    "Fé"
-   ],
-   "caminhos": [],
-   "volume": 1,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/dante-1-inferno.webp",
-   "lancamento": false,
-   "box": "box-a-grande-viagem-de-dante",
-   "colecoes": []
-  },
-  {
-   "id": "dante-3-paraiso",
-   "titulo": "A Grande Viagem de Dante: o Paraíso",
-   "sinopse": "No alto do céu, entre anéis de luz, Beatriz espera Dante de braços abertos.",
-   "obra_mae": {
-    "titulo": "A Divina Comédia",
-    "autor": "Dante Alighieri",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Curiosidade",
-    "Fé"
-   ],
-   "caminhos": [],
-   "volume": 3,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/dante-3-paraiso.webp",
-   "lancamento": false,
-   "box": "box-a-grande-viagem-de-dante",
-   "colecoes": []
-  },
-  {
-   "id": "sansao",
-   "titulo": "Sansão",
-   "sinopse": "O homem mais forte do mundo carrega os portões da cidade nas costas.",
-   "obra_mae": {
-    "titulo": "Bíblia, Juízes 13 a 16",
-    "autor": "",
-    "tipo": "livro",
-    "idade": "livre"
-   },
-   "valores": [
-    "Fé",
-    "Coragem"
-   ],
-   "caminhos": [],
-   "volume": 1,
-   "fileiras": [
-    "Histórias de fé"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/sansao.webp",
-   "lancamento": false,
-   "box": "box-herois-de-israel",
-   "colecoes": [
-    "colecao-historias-biblicas"
-   ]
-  },
-  {
-   "id": "salomao",
-   "titulo": "Salomão",
-   "sinopse": "O jovem rei pediu sabedoria em vez de riqueza.",
-   "obra_mae": {
-    "titulo": "Bíblia, 1 Reis e Provérbios",
-    "autor": "",
-    "tipo": "livro",
-    "idade": "livre"
-   },
-   "valores": [
-    "Fé",
-    "Curiosidade"
-   ],
-   "caminhos": [],
-   "volume": 3,
-   "fileiras": [
-    "Histórias de fé"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/salomao.webp",
-   "lancamento": false,
-   "box": "box-herois-de-israel",
-   "colecoes": [
-    "colecao-historias-biblicas"
-   ]
-  },
-  {
-   "id": "jesus-1-o-nascimento",
-   "titulo": "Jesus: o Nascimento",
-   "sinopse": "Em uma noite estrelada, um bebê nasce em um estábulo.",
-   "obra_mae": {
-    "titulo": "Os Evangelhos",
-    "autor": "",
-    "tipo": "livro",
-    "idade": "livre"
-   },
-   "valores": [
-    "Fé",
-    "Família"
-   ],
-   "caminhos": [],
-   "volume": 1,
-   "fileiras": [
-    "Histórias de fé"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/jesus-1-o-nascimento.webp",
-   "lancamento": false,
-   "box": "box-jesus",
-   "colecoes": [
-    "colecao-historias-biblicas"
-   ]
-  },
-  {
-   "id": "jesus-2-os-milagres",
-   "titulo": "Jesus: os Milagres",
-   "sinopse": "Um menino oferece cinco pães e dois peixes, e ninguém fica com fome.",
-   "obra_mae": {
-    "titulo": "Os Evangelhos",
-    "autor": "",
-    "tipo": "livro",
-    "idade": "livre"
-   },
-   "valores": [
-    "Fé"
-   ],
-   "caminhos": [],
-   "volume": 2,
-   "fileiras": [
-    "Histórias de fé"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/jesus-2-os-milagres.webp",
-   "lancamento": false,
-   "box": "box-jesus",
-   "colecoes": [
-    "colecao-historias-biblicas"
-   ]
-  },
-  {
-   "id": "jesus-3-a-paixao-e-a-ressurreicao",
-   "titulo": "Jesus: a Paixão e a Ressurreição",
-   "sinopse": "Na manhã de domingo, a pedra do túmulo amanhece rolada.",
-   "obra_mae": {
-    "titulo": "Os Evangelhos e Jesus de Nazaré (1977)",
-    "autor": "",
-    "tipo": "livro",
-    "idade": "livre"
-   },
-   "valores": [
-    "Fé"
-   ],
-   "caminhos": [],
-   "volume": 4,
-   "fileiras": [
-    "Histórias de fé"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/jesus-3-a-paixao-e-a-ressurreicao.webp",
-   "lancamento": false,
-   "box": "box-jesus",
-   "colecoes": [
-    "colecao-historias-biblicas"
-   ]
-  },
-  {
-   "id": "as-parabolas-de-jesus",
-   "titulo": "Jesus: as Parábolas",
-   "sinopse": "A ovelha perdida, o semeador e o filho que voltou para casa.",
-   "obra_mae": {
-    "titulo": "Evangelho de Lucas",
-    "autor": "",
-    "tipo": "livro",
-    "idade": "livre"
-   },
-   "valores": [
-    "Fé"
-   ],
-   "caminhos": [],
-   "volume": 3,
-   "fileiras": [
-    "Histórias de fé"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/as-parabolas-de-jesus.webp",
-   "lancamento": false,
-   "box": "box-jesus",
-   "colecoes": [
-    "colecao-historias-biblicas"
-   ]
-  },
-  {
-   "id": "memorias-de-bras-cubas",
-   "titulo": "Memórias de Brás Cubas",
-   "sinopse": "Brás Cubas conta a própria vida começando pelo fim.",
-   "obra_mae": {
-    "titulo": "Memórias Póstumas de Brás Cubas",
-    "autor": "Machado de Assis",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Curiosidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/memorias-de-bras-cubas.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-machado-de-assis"
-   ]
-  },
-  {
-   "id": "cinco-minutos",
-   "titulo": "Cinco Minutos",
-   "sinopse": "Por cinco minutos de atraso, um rapaz perde o ônibus e encontra Carlota, a moça misteriosa de véu.",
-   "obra_mae": {
-    "titulo": "Cinco Minutos",
-    "autor": "José de Alencar",
-    "tipo": "livro",
-    "idade": "12+"
-   },
-   "valores": [
-    "Curiosidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/cinco-minutos.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-jose-de-alencar"
-   ]
-  },
-  {
-   "id": "santo-agostinho",
-   "titulo": "Santo Agostinho",
-   "sinopse": "Na praia, um menino tenta colocar o mar inteiro em um buraco na areia.",
-   "obra_mae": {
-    "titulo": "Confissões",
-    "autor": "Santo Agostinho",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Fé",
-    "Curiosidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Histórias de fé"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/santo-agostinho.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-santos-da-igreja"
-   ]
-  },
-  {
-   "id": "o-policial",
-   "titulo": "O Policial",
-   "sinopse": "Ninguém estava olhando. Ele recusou o envelope mesmo assim.",
-   "obra_mae": {
-    "titulo": "Tropa de Elite (2007)",
-    "autor": "José Padilha",
-    "tipo": "filme",
-    "idade": "16+"
-   },
-   "valores": [
-    "Honestidade",
-    "Coragem"
-   ],
-   "caminhos": [
-    "Servir e proteger"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Do cinema e das séries",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/o-policial.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-herois-de-farda"
-   ]
-  },
-  {
-   "id": "o-cajueiro-do-quintal",
-   "titulo": "O Cajueiro do Quintal",
-   "sinopse": "Um cajueiro centenário viu quatro gerações da família brincarem na sombra dele.",
-   "obra_mae": {
-    "titulo": "A Casa",
-    "autor": "Natércia Campos",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Família"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/o-cajueiro-do-quintal.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "a-vila-de-muitas-portas",
-   "titulo": "O Cortiço de João Romão",
-   "sinopse": "Na vila de São Romão, dezenas de famílias moram lado a lado, e cada porta guarda uma história.",
-   "obra_mae": {
-    "titulo": "O Cortiço",
-    "autor": "Aluísio Azevedo",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Amizade",
-    "Família"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/a-vila-de-muitas-portas.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "o-anel-de-giges",
-   "titulo": "O Anel de Giges",
-   "sinopse": "Um pastor encontra um anel que o deixa invisível. O que ele faria se ninguém visse?",
-   "obra_mae": {
-    "titulo": "A República",
-    "autor": "Platão",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Honestidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/o-anel-de-giges.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "santa-joana-darc",
-   "titulo": "Santa Joana d'Arc",
-   "sinopse": "Joana era uma menina do campo que cuidava das ovelhas. Um dia, ouviu um chamado que mudou a história do seu país.",
-   "obra_mae": {
-    "titulo": "Joana d'Arc",
-    "autor": "Régine Pernoud",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Fé",
-    "Coragem"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Histórias de fé"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/santa-joana-darc.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-santos-da-igreja"
-   ]
-  },
-  {
-   "id": "ivanhoe-e-o-escudeiro",
-   "titulo": "Ivanhoé e o Escudeiro Gurth",
-   "sinopse": "No torneio de Ashby, o pequeno Gurth segura o capacete de Ivanhoé, o cavaleiro que ninguém reconhece.",
-   "obra_mae": {
-    "titulo": "Ivanhoé",
-    "autor": "Walter Scott",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Coragem",
-    "Honestidade"
-   ],
-   "caminhos": [
-    "Servir e proteger"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/ivanhoe-e-o-escudeiro.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "irma-dulce",
-   "titulo": "Irmã Dulce",
-   "sinopse": "Em um galinheiro de Salvador, uma freira pequenininha abre o maior hospital da Bahia.",
-   "obra_mae": {
-    "titulo": "Irmã Dulce (2014)",
-    "autor": "Vicente Amorim",
-    "tipo": "filme",
-    "idade": "12+"
-   },
-   "valores": [
-    "Fé",
-    "Família"
-   ],
-   "caminhos": [
-    "Medicina"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Histórias de fé",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/irma-dulce.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-santos-da-igreja"
-   ]
-  },
-  {
-   "id": "padre-pio",
-   "titulo": "Padre Pio",
-   "sinopse": "Desde pequeno, o menino Francesco queria ser padre.",
-   "obra_mae": {
-    "titulo": "Padre Pio (2000)",
-    "autor": "Carlo Carlei",
-    "tipo": "filme",
-    "idade": "12+"
-   },
-   "valores": [
-    "Fé"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Histórias de fé"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/padre-pio.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-santos-da-igreja"
-   ]
-  },
-  {
-   "id": "pasteur",
-   "titulo": "Louis Pasteur",
-   "sinopse": "Louis Pasteur, um cientista, e um menino de mão enfaixada que veio de longe pedir ajuda.",
-   "obra_mae": {
-    "titulo": "A História de Louis Pasteur (1936)",
-    "autor": "William Dieterle",
-    "tipo": "filme",
-    "idade": "12+"
-   },
-   "valores": [
-    "Curiosidade"
-   ],
-   "caminhos": [
-    "Medicina",
-    "Ciência e Inovação"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Histórias reais"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/pasteur.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "oswaldo-cruz",
-   "titulo": "Oswaldo Cruz",
-   "sinopse": "Um jovem médico procura mosquitos nas poças do Rio de Janeiro.",
-   "obra_mae": {
-    "titulo": "Sonhos Tropicais",
-    "autor": "Moacyr Scliar",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Curiosidade"
-   ],
-   "caminhos": [
-    "Medicina"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Histórias reais",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/oswaldo-cruz.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "doutora-clara-investiga",
-   "titulo": "Doutora Clara Investiga",
-   "sinopse": "A Doutora Clara resolve doenças como mistérios, pista por pista.",
-   "obra_mae": {
-    "titulo": "Sherlock Holmes e House",
-    "autor": "Arthur Conan Doyle",
-    "tipo": "livro",
-    "idade": "12+"
-   },
-   "valores": [
-    "Curiosidade"
-   ],
-   "caminhos": [
-    "Medicina"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Do cinema e das séries"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/doutora-clara-investiga.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "samuel-repara-em-tudo",
-   "titulo": "Samuel Repara em Tudo",
-   "sinopse": "Na sala de espera do hospital, Samuel percebe detalhes que ninguém mais vê.",
-   "obra_mae": {
-    "titulo": "The Good Doctor",
-    "autor": "David Shore",
-    "tipo": "série",
-    "idade": "14+"
-   },
-   "valores": [
-    "Curiosidade",
-    "Perseverança"
-   ],
-   "caminhos": [
-    "Medicina"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Do cinema e das séries"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/samuel-repara-em-tudo.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "lucio-e-o-gladiador",
-   "titulo": "Lúcio e o Gladiador",
-   "sinopse": "Lúcio vende pão perto do Coliseu e fica amigo de um gladiador enorme que só pensa em voltar para casa.",
-   "obra_mae": {
-    "titulo": "Gladiador (2000)",
-    "autor": "Ridley Scott",
-    "tipo": "filme",
-    "idade": "16+"
-   },
-   "valores": [
-    "Coragem",
-    "Família"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Do cinema e das séries"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/lucio-e-o-gladiador.webp",
-   "lancamento": true,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "julio-cesar",
-   "titulo": "Júlio César",
-   "sinopse": "Júlio César, o general mais famoso de Roma, e Bruto, o melhor amigo dele. Mas em quem ele podia confiar?",
-   "obra_mae": {
-    "titulo": "Júlio César",
-    "autor": "William Shakespeare",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Amizade",
-    "Honestidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/julio-cesar.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-shakespeare"
-   ]
-  },
-  {
-   "id": "hamlet",
-   "titulo": "Hamlet",
-   "sinopse": "O rei morreu, o tio Cláudio assumiu o trono, e o jovem príncipe Hamlet desconfia de que algo está errado na Dinamarca.",
-   "obra_mae": {
-    "titulo": "Hamlet",
-    "autor": "William Shakespeare",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Coragem",
-    "Honestidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/hamlet.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-shakespeare"
-   ]
-  },
-  {
-   "id": "rei-lear",
-   "titulo": "Rei Lear e as Três Filhas",
-   "sinopse": "Goneril e Regana fizeram discursos lindos para o pai. Cordélia, a caçula, disse só a verdade.",
-   "obra_mae": {
-    "titulo": "Rei Lear",
-    "autor": "William Shakespeare",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Honestidade",
-    "Família"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/rei-lear.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-shakespeare"
-   ]
-  },
-  {
-   "id": "os-lusiadas",
-   "titulo": "Os Lusíadas: a Viagem de Vasco da Gama",
-   "sinopse": "Os navios de Vasco da Gama vão para onde ninguém tinha ido, e no Cabo das Tormentas o gigante Adamastor se levanta do mar.",
-   "obra_mae": {
-    "titulo": "Os Lusíadas",
-    "autor": "Luís de Camões",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Coragem",
-    "Perseverança"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/os-lusiadas.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "o-vaso-da-vovo",
-   "titulo": "Ródia e o Vaso da Vovó",
-   "sinopse": "Ninguém descobriu quem quebrou o vaso da vovó. Então por que Ródia não consegue mais dormir? Só a amiga Sônia percebe.",
-   "obra_mae": {
-    "titulo": "Crime e Castigo",
-    "autor": "Fiódor Dostoiévski",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Honestidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/o-vaso-da-vovo.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-dostoievski"
-   ]
-  },
-  {
-   "id": "iliucha-e-o-cachorro",
-   "titulo": "Aliócha, Iliúcha e o Cachorro",
-   "sinopse": "Com a ajuda de Aliócha Karamázov, os colegas que provocavam Iliúcha viram seus amigos e procuram Jútchka, o cachorro que ele achava ter perdido para sempre.",
-   "obra_mae": {
-    "titulo": "Os Irmãos Karamázov",
-    "autor": "Fiódor Dostoiévski",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Amizade",
-    "Família"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/iliucha-e-o-cachorro.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-dostoievski"
-   ]
-  },
-  {
-   "id": "paulo-e-o-naufragio",
-   "titulo": "Paulo e o Naufrágio",
-   "sinopse": "Uma luz no caminho de Damasco mudou a vida de Paulo. Anos depois, o navio dele naufraga perto de uma ilha.",
-   "obra_mae": {
-    "titulo": "Epístolas de São Paulo e Atos dos Apóstolos",
-    "autor": "",
-    "tipo": "livro",
-    "idade": "livre"
-   },
-   "valores": [
-    "Fé",
-    "Coragem"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Histórias de fé"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/paulo-e-o-naufragio.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-santos-da-igreja",
-    "colecao-historias-biblicas"
-   ]
-  },
-  {
-   "id": "ben-hur",
-   "titulo": "Ben-Hur: a Corrida de Bigas",
-   "sinopse": "Judá Ben-Hur é traído pelo melhor amigo e perde tudo. Anos depois, os dois se reencontram na grande corrida do circo.",
-   "obra_mae": {
-    "titulo": "Ben-Hur",
-    "autor": "Lew Wallace",
-    "tipo": "livro",
-    "idade": "12+"
-   },
-   "valores": [
-    "Perseverança",
-    "Fé"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": true,
-   "capa": "images/capas/ben-hur.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "orgulho-e-preconceito",
-   "titulo": "Orgulho e Preconceito",
-   "sinopse": "Elizabeth Bennet acha o Sr. Darcy metido. O Sr. Darcy acha a família Bennet barulhenta. Os dois vão descobrir que julgaram rápido demais.",
-   "obra_mae": {
-    "titulo": "Orgulho e Preconceito",
-    "autor": "Jane Austen",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Honestidade",
-    "Família"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/orgulho-e-preconceito.webp",
-   "lancamento": true,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "o-conde-de-monte-cristo",
-   "titulo": "O Conde de Monte Cristo",
-   "sinopse": "Edmond Dantès é preso sem ter feito nada. Na cela vizinha, o velho Faria, um homem muito sábio, ensina tudo o que sabe e mostra o caminho de um tesouro escondido.",
-   "obra_mae": {
-    "titulo": "O Conde de Monte Cristo",
-    "autor": "Alexandre Dumas",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Perseverança",
-    "Fé"
-   ],
-   "caminhos": [
-    "Direito"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/o-conde-de-monte-cristo.webp",
-   "lancamento": true,
-   "box": null,
-   "colecoes": [
-    "colecao-alexandre-dumas"
-   ]
-  },
-  {
-   "id": "os-tres-mosqueteiros",
-   "titulo": "Os Três Mosqueteiros",
-   "sinopse": "D'Artagnan chega a Paris querendo ser mosqueteiro e acaba amigo de Athos, Porthos e Aramis: um por todos, todos por um.",
-   "obra_mae": {
-    "titulo": "Os Três Mosqueteiros",
-    "autor": "Alexandre Dumas",
-    "tipo": "livro",
-    "idade": "12+"
-   },
-   "valores": [
-    "Amizade",
-    "Coragem"
-   ],
-   "caminhos": [
-    "Servir e proteger"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/os-tres-mosqueteiros.webp",
-   "lancamento": true,
-   "box": null,
-   "colecoes": [
-    "colecao-alexandre-dumas"
-   ]
-  },
-  {
-   "id": "alice-no-pais-das-maravilhas",
-   "titulo": "Alice no País das Maravilhas",
-   "sinopse": "Alice segue um Coelho Branco apressado, cai em um buraco sem fundo e vai parar em um mundo onde nada faz sentido, nem o chá do Chapeleiro.",
-   "obra_mae": {
-    "titulo": "Alice no País das Maravilhas",
-    "autor": "Lewis Carroll",
-    "tipo": "livro",
-    "idade": "8+"
-   },
-   "valores": [
-    "Curiosidade",
-    "Coragem"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/alice-no-pais-das-maravilhas.webp",
-   "lancamento": true,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "policarpo-quaresma",
-   "titulo": "Policarpo Quaresma",
-   "sinopse": "Policarpo ama tudo o que é do Brasil: as cantigas no violão, as frutas do quintal e até a língua dos indígenas tupis. No sítio do Sossego, ele resolve plantar o país inteiro.",
-   "obra_mae": {
-    "titulo": "Triste Fim de Policarpo Quaresma",
-    "autor": "Lima Barreto",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Perseverança",
-    "Curiosidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/policarpo-quaresma.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "senhora",
-   "titulo": "Senhora",
-   "sinopse": "Aurélia ganhou uma herança enorme, e de repente todo mundo queria ser amigo dela. Mas amizade de verdade se compra?",
-   "obra_mae": {
-    "titulo": "Senhora",
-    "autor": "José de Alencar",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Honestidade",
-    "Amizade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/senhora.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-jose-de-alencar"
-   ]
-  },
-  {
-   "id": "o-sertanejo-e-um-forte",
-   "titulo": "O Sertanejo é um Forte",
-   "sinopse": "Na seca do sertão, Zé e a família cuidam do pouco que têm, dividem a água com os vizinhos e esperam a chuva sem perder a fé.",
-   "obra_mae": {
-    "titulo": "Os Sertões",
-    "autor": "Euclides da Cunha",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Perseverança",
-    "Fé",
-    "Família"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/o-sertanejo-e-um-forte.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "fernando-e-os-amigos-de-muitos-nomes",
-   "titulo": "Fernando e os Amigos de Muitos Nomes",
-   "sinopse": "Fernando era um menino de Lisboa que inventava amigos: Alberto cuidava das ovelhas, Ricardo gostava de flores e Álvaro adorava máquinas. Todos moravam na imaginação dele.",
-   "obra_mae": {
-    "titulo": "Poemas de Fernando Pessoa",
-    "autor": "Fernando Pessoa",
-    "tipo": "livro",
-    "idade": "12+"
-   },
-   "valores": [
-    "Curiosidade",
-    "Amizade"
-   ],
-   "caminhos": [
-    "Música"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/fernando-e-os-amigos-de-muitos-nomes.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "frankenstein",
-   "titulo": "Frankenstein",
-   "sinopse": "Victor monta no laboratório uma criatura enorme e foge de medo. Só que a criatura só queria um amigo.",
-   "obra_mae": {
-    "titulo": "Frankenstein",
-    "autor": "Mary Shelley",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Amizade",
-    "Honestidade"
-   ],
-   "caminhos": [
-    "Ciência e Inovação"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/frankenstein.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "os-miseraveis",
-   "titulo": "Os Miseráveis: Jean Valjean e os Castiçais",
-   "sinopse": "Jean Valjean leva os castiçais de prata do bispo. Em vez de castigo, ganha uma segunda chance, e decide usá-la para cuidar da pequena Cosette.",
-   "obra_mae": {
-    "titulo": "Os Miseráveis",
-    "autor": "Victor Hugo",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Honestidade",
-    "Fé",
-    "Família"
-   ],
-   "caminhos": [
-    "Direito"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/os-miseraveis.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "sherlock-holmes",
-   "titulo": "Sherlock Holmes e o Dr. Watson",
-   "sinopse": "Sherlock repara no que ninguém vê: um botão, uma pegada, um fio de lã. Com o amigo Watson, ele desvenda os mistérios da Baker Street.",
-   "obra_mae": {
-    "titulo": "As Aventuras de Sherlock Holmes",
-    "autor": "Arthur Conan Doyle",
-    "tipo": "livro",
-    "idade": "12+"
-   },
-   "valores": [
-    "Curiosidade",
-    "Amizade"
-   ],
-   "caminhos": [
-    "Servir e proteger"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/sherlock-holmes.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "dom-quixote",
-   "titulo": "Dom Quixote e Sancho Pança",
-   "sinopse": "Dom Quixote leu tantas histórias de cavaleiros que virou um. No cavalo Rocinante e com o fiel Sancho Pança, enfrenta gigantes que talvez sejam moinhos de vento.",
-   "obra_mae": {
-    "titulo": "Dom Quixote",
-    "autor": "Miguel de Cervantes",
-    "tipo": "livro",
-    "idade": "12+"
-   },
-   "valores": [
-    "Coragem",
-    "Amizade",
-    "Curiosidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/dom-quixote.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "romeu-e-julieta",
-   "titulo": "Romeu e Julieta",
-   "sinopse": "Os Montéquios e os Capuletos brigam há tanto tempo que ninguém lembra o motivo. Romeu e Julieta vão mostrar que as duas famílias podem viver em paz.",
-   "obra_mae": {
-    "titulo": "Romeu e Julieta",
-    "autor": "William Shakespeare",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Família",
-    "Amizade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/romeu-e-julieta.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-shakespeare"
-   ]
-  },
-  {
-   "id": "noite-na-taverna",
-   "titulo": "Noite na Taverna",
-   "sinopse": "Em uma noite de chuva, cinco amigos se reúnem perto da lareira e cada um conta a história mais misteriosa que já ouviu. Quem conta a melhor?",
-   "obra_mae": {
-    "titulo": "Noite na Taverna",
-    "autor": "Álvares de Azevedo",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Amizade",
-    "Curiosidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura",
-    "Raízes do Brasil"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/noite-na-taverna.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "os-maias",
-   "titulo": "Os Maias: Carlos e o Avô Afonso",
-   "sinopse": "No casarão do Ramalhete, em Lisboa, o menino Carlos cresce ao lado do avô Afonso, que ensina que estudar e ser bom vale mais que qualquer fortuna.",
-   "obra_mae": {
-    "titulo": "Os Maias",
-    "autor": "Eça de Queirós",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Família",
-    "Honestidade"
-   ],
-   "caminhos": [
-    "Medicina"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/os-maias.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-eca-de-queiros"
-   ]
-  },
-  {
-   "id": "o-primo-basilio",
-   "titulo": "Luísa e o Primo Basílio",
-   "sinopse": "O primo Basílio chega de Paris cheio de histórias e presentes. Luísa descobre que quem brilha mais nem sempre é quem cuida melhor da gente.",
-   "obra_mae": {
-    "titulo": "O Primo Basílio",
-    "autor": "Eça de Queirós",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Honestidade",
-    "Família"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/o-primo-basilio.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-eca-de-queiros"
-   ]
-  },
-  {
-   "id": "o-caderno-do-desassossego",
-   "titulo": "O Caderno do Desassossego",
-   "sinopse": "Bernardo trabalha em um escritório da Rua dos Douradores, mas pela janela ele viaja o mundo inteiro, e escreve tudo em um caderno.",
-   "obra_mae": {
-    "titulo": "Livro do Desassossego",
-    "autor": "Fernando Pessoa",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Curiosidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/o-caderno-do-desassossego.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "amor-de-perdicao",
-   "titulo": "Simão e Teresa",
-   "sinopse": "As famílias de Simão e Teresa vivem brigadas em Viseu. Os dois são amigos e vão mostrar que a amizade pode ser mais forte que a briga dos adultos.",
-   "obra_mae": {
-    "titulo": "Amor de Perdição",
-    "autor": "Camilo Castelo Branco",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Amizade",
-    "Coragem"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/amor-de-perdicao.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "dracula",
-   "titulo": "O Conde Drácula e a Luz",
-   "sinopse": "No castelo da Transilvânia, o Conde Drácula vive no escuro e tem medo da luz. O jovem Jonathan Harker e a professora Van Helsing vão ajudá-lo a descobrir o sol.",
-   "obra_mae": {
-    "titulo": "Drácula",
-    "autor": "Bram Stoker",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Coragem",
-    "Amizade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/dracula.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "guerra-e-paz",
-   "titulo": "Natacha e Pedro",
-   "sinopse": "Em Moscou, a alegre Natacha e o atrapalhado Pedro descobrem que, mesmo quando o mundo lá fora está agitado, a amizade dá coragem para recomeçar.",
-   "obra_mae": {
-    "titulo": "Guerra e Paz",
-    "autor": "Liev Tolstói",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Amizade",
-    "Família",
-    "Perseverança"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/guerra-e-paz.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-tolstoi"
-   ]
-  },
-  {
-   "id": "anna-karienina",
-   "titulo": "Liévin e a Plantação",
-   "sinopse": "No campo, Liévin trabalha a terra junto com os camponeses e descobre que a felicidade mora nas coisas simples: a colheita, a família e a mesa cheia.",
-   "obra_mae": {
-    "titulo": "Anna Kariênina",
-    "autor": "Liev Tolstói",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Família",
-    "Fé"
-   ],
-   "caminhos": [
-    "Empreender"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/anna-karienina.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-tolstoi"
-   ]
-  },
-  {
-   "id": "a-metamorfose",
-   "titulo": "Gregor Acordou Diferente",
-   "sinopse": "Um dia Gregor acordou diferente de todo mundo. A irmã Grete aprende que a gente continua amando quem muda.",
-   "obra_mae": {
-    "titulo": "A Metamorfose",
-    "autor": "Franz Kafka",
-    "tipo": "livro",
-    "idade": "14+"
-   },
-   "valores": [
-    "Família",
-    "Amizade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/a-metamorfose.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-kafka"
-   ]
-  },
-  {
-   "id": "o-processo",
-   "titulo": "Josef K. e a Porta da Lei",
-   "sinopse": "Josef K. quer entender as regras de um tribunal cheio de portas e corredores. Ele descobre que perguntar é o primeiro passo para fazer justiça.",
-   "obra_mae": {
-    "titulo": "O Processo",
-    "autor": "Franz Kafka",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Curiosidade",
-    "Perseverança"
-   ],
-   "caminhos": [
-    "Direito"
-   ],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/o-processo.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-kafka"
-   ]
-  },
-  {
-   "id": "dorian-gray",
-   "titulo": "O Retrato de Dorian Gray",
-   "sinopse": "Dorian ganha um retrato mágico: cada vez que ele mente, quem muda é a pintura. Até o dia em que ele resolve consertar tudo.",
-   "obra_mae": {
-    "titulo": "O Retrato de Dorian Gray",
-    "autor": "Oscar Wilde",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Honestidade"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/dorian-gray.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": []
-  },
-  {
-   "id": "macbeth",
-   "titulo": "Macbeth e a Coroa",
-   "sinopse": "Três bruxas dizem a Macbeth que ele vai ser rei. Ele aprende que querer demais o que é dos outros só traz preocupação.",
-   "obra_mae": {
-    "titulo": "Macbeth",
-    "autor": "William Shakespeare",
-    "tipo": "livro",
-    "idade": "16+"
-   },
-   "valores": [
-    "Honestidade",
-    "Coragem"
-   ],
-   "caminhos": [],
-   "volume": null,
-   "fileiras": [
-    "Clássicos da literatura"
-   ],
-   "vitrine": false,
-   "capa": "images/capas/macbeth.webp",
-   "lancamento": false,
-   "box": null,
-   "colecoes": [
-    "colecao-shakespeare"
-   ]
-  }
- ],
  "grupos": [
   {
    "id": "box-a-familia",
@@ -2691,6 +403,10 @@
   }
  ],
  "lancamentos_ordem": [
+  "shackleton-e-o-navio-no-gelo",
+  "santos-dumont-e-o-sonho-de-voar",
+  "o-balcao-de-irineu",
+  "o-diamante-da-gi",
   "as-baquetas-do-bento",
   "moby-dick",
   "ze-candeia",
@@ -2700,5 +416,2409 @@
   "lucio-e-o-gladiador",
   "davi-e-o-gigante",
   "bentinho-e-capitu"
+ ],
+ "titulos": [
+  {
+   "id": "moby-dick",
+   "titulo": "Moby Dick",
+   "sinopse": "Ismael, o menino mais novo a bordo do navio Peregrino, atravessa o mar com o capitão Amaro atrás de Moby Dick, a baleia branca que ninguém consegue alcançar.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Herman Melville",
+    "idade": "14+",
+    "titulo": "Moby Dick"
+   },
+   "valores": [
+    "Coragem",
+    "Perseverança",
+    "Curiosidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/moby-dick.webp?v=2a3f4cd5",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [],
+   "em_breve": false
+  },
+  {
+   "id": "bentinho-e-capitu",
+   "titulo": "Bentinho e Capitu",
+   "sinopse": "Dois vizinhos crescendo juntos no Rio antigo, e uma menina de olhos grandes que ninguém esquece.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Machado de Assis",
+    "idade": "14+",
+    "titulo": "Dom Casmurro"
+   },
+   "valores": [
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/bentinho-e-capitu.webp?v=42c622d6",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [
+    "colecao-machado-de-assis"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "iracema",
+   "titulo": "Iracema",
+   "sinopse": "Com a jandaia, um passarinho verde, no ombro, a guerreira das lagoas do Ceará guarda uma terra que ainda não tinha nome.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "José de Alencar",
+    "idade": "12+",
+    "titulo": "Iracema"
+   },
+   "valores": [
+    "Coragem"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/iracema.webp?v=d033e4f7",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-jose-de-alencar"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "dante-2-purgatorio",
+   "titulo": "A Grande Viagem de Dante: o Purgatório",
+   "sinopse": "Dante e Virgílio sobem a montanha mais alta do mundo em busca da luz.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Dante Alighieri",
+    "idade": "16+",
+    "titulo": "A Divina Comédia"
+   },
+   "valores": [
+    "Curiosidade",
+    "Fé"
+   ],
+   "caminhos": [],
+   "volume": 2,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/a-grande-viagem-de-dante.webp",
+   "lancamento": false,
+   "box": "box-a-grande-viagem-de-dante",
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "ze-candeia",
+   "titulo": "Zé Candeia e a Travessia da Serra",
+   "sinopse": "Zé Candeia tem medo de tudo. Mesmo assim, pega a lamparina e atravessa a serra para devolver o que foi roubado.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "J.R.R. Tolkien",
+    "idade": "10+",
+    "titulo": "O Hobbit"
+   },
+   "valores": [
+    "Coragem"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/ze-candeia.webp?v=431b8046",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "a-ilha-das-regras",
+   "titulo": "A Ilha das Regras",
+   "sinopse": "Cinco crianças sozinhas em uma ilha precisam inventar as próprias regras.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "William Golding",
+    "idade": "14+",
+    "titulo": "Senhor das Moscas"
+   },
+   "valores": [
+    "Honestidade",
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/a-ilha-das-regras.webp?v=aa56a46e",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "a-turma-do-mucuripe",
+   "titulo": "A Turma do Mucuripe",
+   "sinopse": "Quatro amigos da beira-mar de Fortaleza que se protegem como irmãos e guardam, cada um, um sonho.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Jorge Amado",
+    "idade": "14+",
+    "titulo": "Capitães da Areia"
+   },
+   "valores": [
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/a-turma-do-mucuripe.webp?v=f1380b26",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "robinson-crusoe",
+   "titulo": "Robinson Crusoé",
+   "sinopse": "Sozinho em uma ilha, Robinson aprende a construir tudo a partir do nada, até o dia em que encontra Sexta-Feira.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Daniel Defoe",
+    "idade": "10+",
+    "titulo": "Robinson Crusoé"
+   },
+   "valores": [
+    "Perseverança"
+   ],
+   "caminhos": [
+    "Empreender"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/robinson-crusoe.webp?v=22a75af4",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "a-banda-da-garagem",
+   "titulo": "A Banda da Garagem",
+   "sinopse": "Quatro amigos de uma cidade do interior ouvem a música deles tocar no rádio pela primeira vez.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "Tom Hanks",
+    "idade": "10+",
+    "titulo": "The Wonders: O Sonho Não Acabou (1996)"
+   },
+   "valores": [
+    "Amizade"
+   ],
+   "caminhos": [
+    "Música"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Do cinema e das séries",
+    "Raízes do Brasil"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/a-banda-da-garagem.webp?v=7dea95e0",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [
+    "colecao-ritmo"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "as-baquetas-do-bento",
+   "titulo": "As Baquetas do Bento",
+   "sinopse": "Todo dia, depois da escola, Bento treina na bateria até o braço cansar. Ele quer ser o melhor.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "Damien Chazelle",
+    "idade": "16+",
+    "titulo": "Whiplash: Em Busca da Perfeição (2014)"
+   },
+   "valores": [
+    "Perseverança"
+   ],
+   "caminhos": [
+    "Música"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Do cinema e das séries"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/as-baquetas-do-bento.webp?v=66f50d54",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [
+    "colecao-ritmo"
+   ],
+   "em_breve": false
+  },
+  {
+   "id": "a-cozinha-de-giz",
+   "titulo": "A Cozinha de Giz",
+   "sinopse": "Dois irmãos desenham com giz a cozinha mais rápida do mundo. Um dia, chega um vendedor com um sonho enorme.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "John Lee Hancock",
+    "idade": "14+",
+    "titulo": "Fome de Poder (2016)"
+   },
+   "valores": [
+    "Honestidade"
+   ],
+   "caminhos": [
+    "Empreender"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Do cinema e das séries"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/a-cozinha-de-giz.webp?v=cd68ecc9",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "a-familia-1-enzo-chega-a-santos",
+   "titulo": "Enzo Chega a Santos",
+   "sinopse": "Enzo desembarca sozinho no porto de Santos, com uma mala e muita coragem.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Mario Puzo",
+    "idade": "16+",
+    "titulo": "O Poderoso Chefão"
+   },
+   "valores": [
+    "Família"
+   ],
+   "caminhos": [
+    "Empreender"
+   ],
+   "volume": 1,
+   "fileiras": [
+    "Do cinema e das séries",
+    "Raízes do Brasil"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/a-familia-1-enzo-chega-a-santos.webp?v=a8913613",
+   "lancamento": false,
+   "box": "box-a-familia",
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "a-familia-2-pietro-e-a-venda",
+   "titulo": "Pietro e a Venda da Família",
+   "sinopse": "Pietro queria ser professor. Quando o pai adoece, ele assume a venda da família só por um tempo.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Mario Puzo",
+    "idade": "16+",
+    "titulo": "O Poderoso Chefão"
+   },
+   "valores": [
+    "Família"
+   ],
+   "caminhos": [
+    "Empreender"
+   ],
+   "volume": 2,
+   "fileiras": [
+    "Do cinema e das séries"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/a-familia-2-pietro-e-a-venda.webp?v=fc7572a1",
+   "lancamento": false,
+   "box": "box-a-familia",
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "a-familia-3-a-chave-do-vovo-pietro",
+   "titulo": "A Chave do Vovô Pietro",
+   "sinopse": "Já velho, Pietro quer entregar aos netos algo melhor do que recebeu.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Mario Puzo",
+    "idade": "16+",
+    "titulo": "O Poderoso Chefão"
+   },
+   "valores": [
+    "Família"
+   ],
+   "caminhos": [
+    "Empreender"
+   ],
+   "volume": 3,
+   "fileiras": [
+    "Do cinema e das séries"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/a-familia-3-a-chave-do-vovo-pietro.webp?v=4f7265dd",
+   "lancamento": false,
+   "box": "box-a-familia",
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "o-bombeiro",
+   "titulo": "O Bombeiro",
+   "sinopse": "O alarme toca no quartel. Em casa, um filho espera o pai voltar.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "Jay Russell",
+    "idade": "14+",
+    "titulo": "Brigada 49 (2004)"
+   },
+   "valores": [
+    "Coragem",
+    "Família"
+   ],
+   "caminhos": [
+    "Servir e proteger"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Do cinema e das séries"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/o-bombeiro.webp?v=c9deb9a7",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-herois-de-farda"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "a-causa-de-caio",
+   "titulo": "A Causa de Caio",
+   "sinopse": "Caio resolve todas as brigas da escola com bons argumentos. Até o melhor amigo pedir ajuda para ganhar com uma mentirinha.",
+   "obra_mae": {
+    "tipo": "série",
+    "autor": "Aaron Korsh",
+    "idade": "14+",
+    "titulo": "Suits"
+   },
+   "valores": [
+    "Honestidade"
+   ],
+   "caminhos": [
+    "Direito"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Do cinema e das séries"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/a-causa-de-caio.webp?v=8d448994",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [
+    "colecao-justica"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "lia-e-o-julgamento",
+   "titulo": "Lia e o Julgamento",
+   "sinopse": "A cidade inteira já condenou aquele homem. O pai de Lia resolve defendê-lo.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Harper Lee",
+    "idade": "14+",
+    "titulo": "O Sol é para Todos"
+   },
+   "valores": [
+    "Coragem"
+   ],
+   "caminhos": [
+    "Direito"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/lia-e-o-julgamento.webp?v=ca2c364c",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-justica"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "shackleton-e-o-navio-no-gelo",
+   "titulo": "Shackleton e o Navio no Gelo",
+   "sinopse": "O navio Endurance ficou preso no gelo da Antártida. Com coragem, amizade e um banjo, Shackleton e seus homens aguentaram firme, e nenhum ficou para trás.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Alfred Lansing",
+    "idade": "12+",
+    "titulo": "A Incrível Viagem de Shackleton"
+   },
+   "valores": [
+    "Coragem",
+    "Perseverança",
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Histórias reais"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/shackleton-e-o-navio-no-gelo.webp?v=0a0bdbd5",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [],
+   "em_breve": false
+  },
+  {
+   "id": "santos-dumont-e-o-sonho-de-voar",
+   "titulo": "Santos Dumont e o Sonho de Voar",
+   "sinopse": "Na brincadeira de Passarinho voa, o menino Alberto sempre levantava o dedo para \"Homem voa?\", e todos riam. Anos depois, em Paris, ele fez essa resposta ficar certa.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Santos Dumont",
+    "idade": "10+",
+    "titulo": "Os Meus Balões"
+   },
+   "valores": [
+    "Curiosidade",
+    "Perseverança"
+   ],
+   "caminhos": [
+    "Ciência e Inovação"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Histórias reais",
+    "Raízes do Brasil"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/santos-dumont-e-o-sonho-de-voar.webp?v=a797a00e",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [],
+   "em_breve": false
+  },
+  {
+   "id": "florence-a-dama-da-lampada",
+   "titulo": "Florence, a Dama da Lâmpada",
+   "sinopse": "Todas as noites, uma enfermeira atravessava o hospital com uma lâmpada na mão.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "Herbert Wilcox",
+    "idade": "10+",
+    "titulo": "A Dama da Lâmpada (1951)"
+   },
+   "valores": [
+    "Curiosidade"
+   ],
+   "caminhos": [
+    "Medicina"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Histórias reais"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/florence-a-dama-da-lampada.webp?v=8d2970fc",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "rui-barbosa",
+   "titulo": "Rui Barbosa, a Águia de Haia",
+   "sinopse": "O menino de Salvador que vivia nos livros cresceu e defendeu o Brasil diante do mundo.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Rui Barbosa",
+    "idade": "14+",
+    "titulo": "Oração aos Moços"
+   },
+   "valores": [
+    "Curiosidade"
+   ],
+   "caminhos": [
+    "Direito"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Histórias reais",
+    "Raízes do Brasil"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/rui-barbosa.webp?v=397c21fb",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-justica"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "william-wallace-1",
+   "titulo": "William Wallace: Parte 1",
+   "sinopse": "Nas colinas da Escócia, um menino com uma espada de madeira sonha em proteger o seu povo.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "Mel Gibson",
+    "idade": "16+",
+    "titulo": "Coração Valente (1995)"
+   },
+   "valores": [
+    "Coragem"
+   ],
+   "caminhos": [
+    "Servir e proteger"
+   ],
+   "volume": 1,
+   "fileiras": [
+    "Histórias reais"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/william-wallace.webp",
+   "lancamento": false,
+   "box": "box-william-wallace",
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "davi-e-o-gigante",
+   "titulo": "Davi e o Gigante",
+   "sinopse": "O menor dos irmãos escolhe cinco pedras no riacho e vai enfrentar o gigante que todos temiam.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "",
+    "idade": "livre",
+    "titulo": "Bíblia, 1 Samuel 16 e 17"
+   },
+   "valores": [
+    "Fé",
+    "Coragem"
+   ],
+   "caminhos": [],
+   "volume": 2,
+   "fileiras": [
+    "Histórias de fé"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/davi-e-o-gigante.webp?v=49777191",
+   "lancamento": true,
+   "box": "box-herois-de-israel",
+   "colecoes": [
+    "colecao-historias-biblicas"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "sao-tomas-de-aquino",
+   "titulo": "São Tomás de Aquino",
+   "sinopse": "Tomás era quieto e grandão, e os colegas riam dele. Até o dia em que ele resolveu falar.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "G.K. Chesterton",
+    "idade": "16+",
+    "titulo": "Santo Tomás de Aquino"
+   },
+   "valores": [
+    "Fé",
+    "Curiosidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Histórias de fé"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/sao-tomas-de-aquino.webp?v=d826dfd4",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-santos-da-igreja"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "o-balcao-de-irineu",
+   "titulo": "O Barão de Mauá",
+   "sinopse": "Atrás do balcão de um armazém no Rio antigo, o menino Irineu anota tudo em um caderninho e sonha grande. Um dia, ele vai virar o Barão de Mauá.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Jorge Caldeira",
+    "idade": "16+",
+    "titulo": "Mauá: Empresário do Império"
+   },
+   "valores": [
+    "Perseverança",
+    "Honestidade"
+   ],
+   "caminhos": [
+    "Empreender"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Histórias reais",
+    "Raízes do Brasil"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/o-balcao-de-irineu.webp?v=64232b49",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [],
+   "em_breve": false
+  },
+  {
+   "id": "os-tres-amigos-1",
+   "titulo": "Os Três Amigos: o Presente",
+   "sinopse": "Três amigos encontram uma bússola dourada que facilita tudo.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "J.R.R. Tolkien",
+    "idade": "12+",
+    "titulo": "O Senhor dos Anéis"
+   },
+   "valores": [
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": 1,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/os-tres-amigos-1.webp?v=507dfe6a",
+   "lancamento": false,
+   "box": "box-os-tres-amigos",
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "os-tres-amigos-2",
+   "titulo": "Os Três Amigos: a Floresta",
+   "sinopse": "Com a bússola na mão, um deles começa a mudar. Os outros dois não desistem dele.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "J.R.R. Tolkien",
+    "idade": "12+",
+    "titulo": "O Senhor dos Anéis"
+   },
+   "valores": [
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": 2,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/os-tres-amigos-2.webp?v=29ea5655",
+   "lancamento": false,
+   "box": "box-os-tres-amigos",
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "os-tres-amigos-3",
+   "titulo": "Os Três Amigos: a Montanha",
+   "sinopse": "No alto da montanha, ele escolhe abrir mão do presente.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "J.R.R. Tolkien",
+    "idade": "12+",
+    "titulo": "O Senhor dos Anéis"
+   },
+   "valores": [
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": 3,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/os-tres-amigos-3.webp?v=b68e0bab",
+   "lancamento": false,
+   "box": "box-os-tres-amigos",
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "william-wallace-2",
+   "titulo": "William Wallace: Parte 2",
+   "sinopse": "O menino cresceu, e agora o povo das colinas espera por ele.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "Mel Gibson",
+    "idade": "16+",
+    "titulo": "Coração Valente (1995)"
+   },
+   "valores": [
+    "Coragem"
+   ],
+   "caminhos": [
+    "Servir e proteger"
+   ],
+   "volume": 2,
+   "fileiras": [
+    "Histórias reais"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/william-wallace-2.webp?v=9f33a408",
+   "lancamento": false,
+   "box": "box-william-wallace",
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "dante-1-inferno",
+   "titulo": "A Grande Viagem de Dante: o Inferno",
+   "sinopse": "Com uma lanterna na mão, o velho poeta Virgílio guia Dante pelo lugar de quem escolheu errado.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Dante Alighieri",
+    "idade": "16+",
+    "titulo": "A Divina Comédia"
+   },
+   "valores": [
+    "Curiosidade",
+    "Fé"
+   ],
+   "caminhos": [],
+   "volume": 1,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/dante-1-inferno.webp?v=b01758e7",
+   "lancamento": false,
+   "box": "box-a-grande-viagem-de-dante",
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "dante-3-paraiso",
+   "titulo": "A Grande Viagem de Dante: o Paraíso",
+   "sinopse": "No alto do céu, entre anéis de luz, Beatriz espera Dante de braços abertos.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Dante Alighieri",
+    "idade": "16+",
+    "titulo": "A Divina Comédia"
+   },
+   "valores": [
+    "Curiosidade",
+    "Fé"
+   ],
+   "caminhos": [],
+   "volume": 3,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/dante-3-paraiso.webp?v=50f13091",
+   "lancamento": false,
+   "box": "box-a-grande-viagem-de-dante",
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "sansao",
+   "titulo": "Sansão",
+   "sinopse": "O homem mais forte do mundo carrega os portões da cidade nas costas.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "",
+    "idade": "livre",
+    "titulo": "Bíblia, Juízes 13 a 16"
+   },
+   "valores": [
+    "Fé",
+    "Coragem"
+   ],
+   "caminhos": [],
+   "volume": 1,
+   "fileiras": [
+    "Histórias de fé"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/sansao.webp?v=35fa8d30",
+   "lancamento": false,
+   "box": "box-herois-de-israel",
+   "colecoes": [
+    "colecao-historias-biblicas"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "salomao",
+   "titulo": "Salomão",
+   "sinopse": "O jovem rei pediu sabedoria em vez de riqueza.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "",
+    "idade": "livre",
+    "titulo": "Bíblia, 1 Reis e Provérbios"
+   },
+   "valores": [
+    "Fé",
+    "Curiosidade"
+   ],
+   "caminhos": [],
+   "volume": 3,
+   "fileiras": [
+    "Histórias de fé"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/salomao.webp?v=b1d354d6",
+   "lancamento": false,
+   "box": "box-herois-de-israel",
+   "colecoes": [
+    "colecao-historias-biblicas"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "jesus-1-o-nascimento",
+   "titulo": "Jesus: o Nascimento",
+   "sinopse": "Em uma noite estrelada, um bebê nasce em um estábulo.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "",
+    "idade": "livre",
+    "titulo": "Os Evangelhos"
+   },
+   "valores": [
+    "Fé",
+    "Família"
+   ],
+   "caminhos": [],
+   "volume": 1,
+   "fileiras": [
+    "Histórias de fé"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/jesus-1-o-nascimento.webp?v=ca3bbcbd",
+   "lancamento": false,
+   "box": "box-jesus",
+   "colecoes": [
+    "colecao-historias-biblicas"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "jesus-2-os-milagres",
+   "titulo": "Jesus: os Milagres",
+   "sinopse": "Um menino oferece cinco pães e dois peixes, e ninguém fica com fome.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "",
+    "idade": "livre",
+    "titulo": "Os Evangelhos"
+   },
+   "valores": [
+    "Fé"
+   ],
+   "caminhos": [],
+   "volume": 2,
+   "fileiras": [
+    "Histórias de fé"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/jesus-2-os-milagres.webp?v=9fd9be23",
+   "lancamento": false,
+   "box": "box-jesus",
+   "colecoes": [
+    "colecao-historias-biblicas"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "jesus-3-a-paixao-e-a-ressurreicao",
+   "titulo": "Jesus: a Paixão e a Ressurreição",
+   "sinopse": "Na manhã de domingo, a pedra do túmulo amanhece rolada.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "",
+    "idade": "livre",
+    "titulo": "Os Evangelhos e Jesus de Nazaré (1977)"
+   },
+   "valores": [
+    "Fé"
+   ],
+   "caminhos": [],
+   "volume": 4,
+   "fileiras": [
+    "Histórias de fé"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/jesus-3-a-paixao-e-a-ressurreicao.webp?v=af0d4aa2",
+   "lancamento": false,
+   "box": "box-jesus",
+   "colecoes": [
+    "colecao-historias-biblicas"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "as-parabolas-de-jesus",
+   "titulo": "Jesus: as Parábolas",
+   "sinopse": "A ovelha perdida, o semeador e o filho que voltou para casa.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "",
+    "idade": "livre",
+    "titulo": "Evangelho de Lucas"
+   },
+   "valores": [
+    "Fé"
+   ],
+   "caminhos": [],
+   "volume": 3,
+   "fileiras": [
+    "Histórias de fé"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/as-parabolas-de-jesus.webp?v=9020b57d",
+   "lancamento": false,
+   "box": "box-jesus",
+   "colecoes": [
+    "colecao-historias-biblicas"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "memorias-de-bras-cubas",
+   "titulo": "Memórias de Brás Cubas",
+   "sinopse": "Brás Cubas conta a própria vida começando pelo fim.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Machado de Assis",
+    "idade": "16+",
+    "titulo": "Memórias Póstumas de Brás Cubas"
+   },
+   "valores": [
+    "Curiosidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/memorias-de-bras-cubas.webp?v=ad236028",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-machado-de-assis"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "cinco-minutos",
+   "titulo": "Cinco Minutos",
+   "sinopse": "Por cinco minutos de atraso, um rapaz perde o ônibus e encontra Carlota, a moça misteriosa de véu.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "José de Alencar",
+    "idade": "12+",
+    "titulo": "Cinco Minutos"
+   },
+   "valores": [
+    "Curiosidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/cinco-minutos.webp?v=ec2e34d0",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-jose-de-alencar"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "santo-agostinho",
+   "titulo": "Santo Agostinho",
+   "sinopse": "Na praia, um menino tenta colocar o mar inteiro em um buraco na areia.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Santo Agostinho",
+    "idade": "16+",
+    "titulo": "Confissões"
+   },
+   "valores": [
+    "Fé",
+    "Curiosidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Histórias de fé"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/santo-agostinho.webp?v=dc54b485",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-santos-da-igreja"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "o-policial",
+   "titulo": "O Policial",
+   "sinopse": "Ninguém estava olhando. Ele recusou o envelope mesmo assim.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "José Padilha",
+    "idade": "16+",
+    "titulo": "Tropa de Elite (2007)"
+   },
+   "valores": [
+    "Honestidade",
+    "Coragem"
+   ],
+   "caminhos": [
+    "Servir e proteger"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Do cinema e das séries",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/o-policial.webp?v=ca021b87",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-herois-de-farda"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "o-cajueiro-do-quintal",
+   "titulo": "O Cajueiro do Quintal",
+   "sinopse": "Um cajueiro centenário viu quatro gerações da família brincarem na sombra dele.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Natércia Campos",
+    "idade": "14+",
+    "titulo": "A Casa"
+   },
+   "valores": [
+    "Família"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/o-cajueiro-do-quintal.webp?v=7f20b326",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "a-vila-de-muitas-portas",
+   "titulo": "O Cortiço de João Romão",
+   "sinopse": "Na vila de São Romão, dezenas de famílias moram lado a lado, e cada porta guarda uma história.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Aluísio Azevedo",
+    "idade": "16+",
+    "titulo": "O Cortiço"
+   },
+   "valores": [
+    "Amizade",
+    "Família"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/a-vila-de-muitas-portas.webp?v=248b5229",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "o-anel-de-giges",
+   "titulo": "O Anel de Giges",
+   "sinopse": "Um pastor encontra um anel que o deixa invisível. O que ele faria se ninguém visse?",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Platão",
+    "idade": "16+",
+    "titulo": "A República"
+   },
+   "valores": [
+    "Honestidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/o-anel-de-giges.webp?v=4835420d",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "santa-joana-darc",
+   "titulo": "Santa Joana d'Arc",
+   "sinopse": "Joana era uma menina do campo que cuidava das ovelhas. Um dia, ouviu um chamado que mudou a história do seu país.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Régine Pernoud",
+    "idade": "14+",
+    "titulo": "Joana d'Arc"
+   },
+   "valores": [
+    "Fé",
+    "Coragem"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Histórias de fé"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/santa-joana-darc.webp?v=a545d896",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-santos-da-igreja"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "ivanhoe-e-o-escudeiro",
+   "titulo": "Ivanhoé e o Escudeiro Gurth",
+   "sinopse": "No torneio de Ashby, o pequeno Gurth segura o capacete de Ivanhoé, o cavaleiro que ninguém reconhece.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Walter Scott",
+    "idade": "14+",
+    "titulo": "Ivanhoé"
+   },
+   "valores": [
+    "Coragem",
+    "Honestidade"
+   ],
+   "caminhos": [
+    "Servir e proteger"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/ivanhoe-e-o-escudeiro.webp?v=f723f2ce",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "irma-dulce",
+   "titulo": "Irmã Dulce",
+   "sinopse": "Em um galinheiro de Salvador, uma freira pequenininha abre o maior hospital da Bahia.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "Vicente Amorim",
+    "idade": "12+",
+    "titulo": "Irmã Dulce (2014)"
+   },
+   "valores": [
+    "Fé",
+    "Família"
+   ],
+   "caminhos": [
+    "Medicina"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Histórias de fé",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/irma-dulce.webp?v=51758639",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-santos-da-igreja"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "padre-pio",
+   "titulo": "Padre Pio",
+   "sinopse": "Desde pequeno, o menino Francesco queria ser padre.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "Carlo Carlei",
+    "idade": "12+",
+    "titulo": "Padre Pio (2000)"
+   },
+   "valores": [
+    "Fé"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Histórias de fé"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/padre-pio.webp?v=67038f20",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-santos-da-igreja"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "pasteur",
+   "titulo": "Louis Pasteur",
+   "sinopse": "Louis Pasteur, um cientista, e um menino de mão enfaixada que veio de longe pedir ajuda.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "William Dieterle",
+    "idade": "12+",
+    "titulo": "A História de Louis Pasteur (1936)"
+   },
+   "valores": [
+    "Curiosidade"
+   ],
+   "caminhos": [
+    "Medicina",
+    "Ciência e Inovação"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Histórias reais"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/pasteur.webp?v=0adf0968",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "oswaldo-cruz",
+   "titulo": "Oswaldo Cruz",
+   "sinopse": "Um jovem médico procura mosquitos nas poças do Rio de Janeiro.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Moacyr Scliar",
+    "idade": "14+",
+    "titulo": "Sonhos Tropicais"
+   },
+   "valores": [
+    "Curiosidade"
+   ],
+   "caminhos": [
+    "Medicina"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Histórias reais",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/oswaldo-cruz.webp?v=a04a956b",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "doutora-clara-investiga",
+   "titulo": "Doutora Clara Investiga",
+   "sinopse": "A Doutora Clara resolve doenças como mistérios, pista por pista.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Arthur Conan Doyle",
+    "idade": "12+",
+    "titulo": "Sherlock Holmes e House"
+   },
+   "valores": [
+    "Curiosidade"
+   ],
+   "caminhos": [
+    "Medicina"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Do cinema e das séries"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/doutora-clara-investiga.webp?v=dd70dc33",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "samuel-repara-em-tudo",
+   "titulo": "Samuel Repara em Tudo",
+   "sinopse": "Na sala de espera do hospital, Samuel percebe detalhes que ninguém mais vê.",
+   "obra_mae": {
+    "tipo": "série",
+    "autor": "David Shore",
+    "idade": "14+",
+    "titulo": "The Good Doctor"
+   },
+   "valores": [
+    "Curiosidade",
+    "Perseverança"
+   ],
+   "caminhos": [
+    "Medicina"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Do cinema e das séries"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/samuel-repara-em-tudo.webp?v=5d4230c9",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "lucio-e-o-gladiador",
+   "titulo": "Lúcio e o Gladiador",
+   "sinopse": "Lúcio vende pão perto do Coliseu e fica amigo de um gladiador enorme que só pensa em voltar para casa.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "Ridley Scott",
+    "idade": "16+",
+    "titulo": "Gladiador (2000)"
+   },
+   "valores": [
+    "Coragem",
+    "Família"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Do cinema e das séries"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/lucio-e-o-gladiador.webp?v=9a255e2e",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "julio-cesar",
+   "titulo": "Júlio César",
+   "sinopse": "Júlio César, o general mais famoso de Roma, e Bruto, o melhor amigo dele. Mas em quem ele podia confiar?",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "William Shakespeare",
+    "idade": "14+",
+    "titulo": "Júlio César"
+   },
+   "valores": [
+    "Amizade",
+    "Honestidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/julio-cesar.webp?v=ba1f4c57",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-shakespeare"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "hamlet",
+   "titulo": "Hamlet",
+   "sinopse": "O rei morreu, o tio Cláudio assumiu o trono, e o jovem príncipe Hamlet desconfia de que algo está errado na Dinamarca.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "William Shakespeare",
+    "idade": "14+",
+    "titulo": "Hamlet"
+   },
+   "valores": [
+    "Coragem",
+    "Honestidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/hamlet.webp?v=4655af06",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-shakespeare"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "rei-lear",
+   "titulo": "Rei Lear e as Três Filhas",
+   "sinopse": "Goneril e Regana fizeram discursos lindos para o pai. Cordélia, a caçula, disse só a verdade.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "William Shakespeare",
+    "idade": "14+",
+    "titulo": "Rei Lear"
+   },
+   "valores": [
+    "Honestidade",
+    "Família"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/rei-lear.webp?v=0792e2f2",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-shakespeare"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "os-lusiadas",
+   "titulo": "Os Lusíadas: a Viagem de Vasco da Gama",
+   "sinopse": "Os navios de Vasco da Gama vão para onde ninguém tinha ido, e no Cabo das Tormentas o gigante Adamastor se levanta do mar.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Luís de Camões",
+    "idade": "14+",
+    "titulo": "Os Lusíadas"
+   },
+   "valores": [
+    "Coragem",
+    "Perseverança"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/os-lusiadas.webp?v=2b58ff86",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "o-vaso-da-vovo",
+   "titulo": "Ródia e o Vaso da Vovó",
+   "sinopse": "Ninguém descobriu quem quebrou o vaso da vovó. Então por que Ródia não consegue mais dormir? Só a amiga Sônia percebe.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Fiódor Dostoiévski",
+    "idade": "16+",
+    "titulo": "Crime e Castigo"
+   },
+   "valores": [
+    "Honestidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/o-vaso-da-vovo.webp?v=0c6d534f",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-dostoievski"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "iliucha-e-o-cachorro",
+   "titulo": "Aliócha, Iliúcha e o Cachorro",
+   "sinopse": "Com a ajuda de Aliócha Karamázov, os colegas que provocavam Iliúcha viram seus amigos e procuram Jútchka, o cachorro que ele achava ter perdido para sempre.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Fiódor Dostoiévski",
+    "idade": "16+",
+    "titulo": "Os Irmãos Karamázov"
+   },
+   "valores": [
+    "Amizade",
+    "Família"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/iliucha-e-o-cachorro.webp?v=aa7da947",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-dostoievski"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "paulo-e-o-naufragio",
+   "titulo": "Paulo e o Naufrágio",
+   "sinopse": "Uma luz no caminho de Damasco mudou a vida de Paulo. Anos depois, o navio dele naufraga perto de uma ilha.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "",
+    "idade": "livre",
+    "titulo": "Epístolas de São Paulo e Atos dos Apóstolos"
+   },
+   "valores": [
+    "Fé",
+    "Coragem"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Histórias de fé"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/paulo-e-o-naufragio.webp?v=6eebde58",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-santos-da-igreja",
+    "colecao-historias-biblicas"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "ben-hur",
+   "titulo": "Ben-Hur: a Corrida de Bigas",
+   "sinopse": "Judá Ben-Hur é traído pelo melhor amigo e perde tudo. Anos depois, os dois se reencontram na grande corrida do circo.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Lew Wallace",
+    "idade": "12+",
+    "titulo": "Ben-Hur"
+   },
+   "valores": [
+    "Perseverança",
+    "Fé"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/ben-hur.webp?v=085ccaab",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "orgulho-e-preconceito",
+   "titulo": "Orgulho e Preconceito",
+   "sinopse": "Elizabeth Bennet acha o Sr. Darcy metido. O Sr. Darcy acha a família Bennet barulhenta. Os dois vão descobrir que julgaram rápido demais.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Jane Austen",
+    "idade": "14+",
+    "titulo": "Orgulho e Preconceito"
+   },
+   "valores": [
+    "Honestidade",
+    "Família"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/orgulho-e-preconceito.webp?v=7e88f02d",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "o-conde-de-monte-cristo",
+   "titulo": "O Conde de Monte Cristo",
+   "sinopse": "Edmond Dantès é preso sem ter feito nada. Na cela vizinha, o velho Faria, um homem muito sábio, ensina tudo o que sabe e mostra o caminho de um tesouro escondido.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Alexandre Dumas",
+    "idade": "14+",
+    "titulo": "O Conde de Monte Cristo"
+   },
+   "valores": [
+    "Perseverança",
+    "Fé"
+   ],
+   "caminhos": [
+    "Direito"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/o-conde-de-monte-cristo.webp?v=a4fe5929",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [
+    "colecao-alexandre-dumas"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "os-tres-mosqueteiros",
+   "titulo": "Os Três Mosqueteiros",
+   "sinopse": "D'Artagnan chega a Paris querendo ser mosqueteiro e acaba amigo de Athos, Porthos e Aramis: um por todos, todos por um.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Alexandre Dumas",
+    "idade": "12+",
+    "titulo": "Os Três Mosqueteiros"
+   },
+   "valores": [
+    "Amizade",
+    "Coragem"
+   ],
+   "caminhos": [
+    "Servir e proteger"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/os-tres-mosqueteiros.webp?v=1aaf540e",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [
+    "colecao-alexandre-dumas"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "alice-no-pais-das-maravilhas",
+   "titulo": "Alice no País das Maravilhas",
+   "sinopse": "Alice segue um Coelho Branco apressado, cai em um buraco sem fundo e vai parar em um mundo onde nada faz sentido, nem o chá do Chapeleiro.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Lewis Carroll",
+    "idade": "8+",
+    "titulo": "Alice no País das Maravilhas"
+   },
+   "valores": [
+    "Curiosidade",
+    "Coragem"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/alice-no-pais-das-maravilhas.webp?v=1f5e4243",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "policarpo-quaresma",
+   "titulo": "Policarpo Quaresma",
+   "sinopse": "Policarpo ama tudo o que é do Brasil: as cantigas no violão, as frutas do quintal e até a língua dos indígenas tupis. No sítio do Sossego, ele resolve plantar o país inteiro.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Lima Barreto",
+    "idade": "14+",
+    "titulo": "Triste Fim de Policarpo Quaresma"
+   },
+   "valores": [
+    "Perseverança",
+    "Curiosidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/policarpo-quaresma.webp?v=35917e7d",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "senhora",
+   "titulo": "Senhora",
+   "sinopse": "Aurélia ganhou uma herança enorme, e de repente todo mundo queria ser amigo dela. Mas amizade de verdade se compra?",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "José de Alencar",
+    "idade": "14+",
+    "titulo": "Senhora"
+   },
+   "valores": [
+    "Honestidade",
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/senhora.webp?v=e5dedca4",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-jose-de-alencar"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "o-sertanejo-e-um-forte",
+   "titulo": "O Sertanejo é um Forte",
+   "sinopse": "Na seca do sertão, Zé e a família cuidam do pouco que têm, dividem a água com os vizinhos e esperam a chuva sem perder a fé.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Euclides da Cunha",
+    "idade": "16+",
+    "titulo": "Os Sertões"
+   },
+   "valores": [
+    "Perseverança",
+    "Fé",
+    "Família"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/o-sertanejo-e-um-forte.webp?v=9a9374b3",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "fernando-e-os-amigos-de-muitos-nomes",
+   "titulo": "Fernando e os Amigos de Muitos Nomes",
+   "sinopse": "Fernando era um menino de Lisboa que inventava amigos: Alberto cuidava das ovelhas, Ricardo gostava de flores e Álvaro adorava máquinas. Todos moravam na imaginação dele.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Fernando Pessoa",
+    "idade": "12+",
+    "titulo": "Poemas de Fernando Pessoa"
+   },
+   "valores": [
+    "Curiosidade",
+    "Amizade"
+   ],
+   "caminhos": [
+    "Música"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/fernando-e-os-amigos-de-muitos-nomes.webp?v=b77c2736",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "frankenstein",
+   "titulo": "Frankenstein",
+   "sinopse": "Victor monta no laboratório uma criatura enorme e foge de medo. Só que a criatura só queria um amigo.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Mary Shelley",
+    "idade": "14+",
+    "titulo": "Frankenstein"
+   },
+   "valores": [
+    "Amizade",
+    "Honestidade"
+   ],
+   "caminhos": [
+    "Ciência e Inovação"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/frankenstein.webp?v=715dec85",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "os-miseraveis",
+   "titulo": "Os Miseráveis: Jean Valjean e os Castiçais",
+   "sinopse": "Jean Valjean leva os castiçais de prata do bispo. Em vez de castigo, ganha uma segunda chance, e decide usá-la para cuidar da pequena Cosette.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Victor Hugo",
+    "idade": "14+",
+    "titulo": "Os Miseráveis"
+   },
+   "valores": [
+    "Honestidade",
+    "Fé",
+    "Família"
+   ],
+   "caminhos": [
+    "Direito"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/os-miseraveis.webp?v=1fa50e45",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "sherlock-holmes",
+   "titulo": "Sherlock Holmes e o Dr. Watson",
+   "sinopse": "Sherlock repara no que ninguém vê: um botão, uma pegada, um fio de lã. Com o amigo Watson, ele desvenda os mistérios da Baker Street.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Arthur Conan Doyle",
+    "idade": "12+",
+    "titulo": "As Aventuras de Sherlock Holmes"
+   },
+   "valores": [
+    "Curiosidade",
+    "Amizade"
+   ],
+   "caminhos": [
+    "Servir e proteger"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/sherlock-holmes.webp?v=4abc77d7",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "dom-quixote",
+   "titulo": "Dom Quixote e Sancho Pança",
+   "sinopse": "Dom Quixote leu tantas histórias de cavaleiros que virou um. No cavalo Rocinante e com o fiel Sancho Pança, enfrenta gigantes que talvez sejam moinhos de vento.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Miguel de Cervantes",
+    "idade": "12+",
+    "titulo": "Dom Quixote"
+   },
+   "valores": [
+    "Coragem",
+    "Amizade",
+    "Curiosidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/dom-quixote.webp?v=6b071f1e",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "romeu-e-julieta",
+   "titulo": "Romeu e Julieta",
+   "sinopse": "Os Montéquios e os Capuletos brigam há tanto tempo que ninguém lembra o motivo. Romeu e Julieta vão mostrar que as duas famílias podem viver em paz.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "William Shakespeare",
+    "idade": "14+",
+    "titulo": "Romeu e Julieta"
+   },
+   "valores": [
+    "Família",
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/romeu-e-julieta.webp?v=a3411380",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-shakespeare"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "noite-na-taverna",
+   "titulo": "Noite na Taverna",
+   "sinopse": "Em uma noite de chuva, cinco amigos se reúnem perto da lareira e cada um conta a história mais misteriosa que já ouviu. Quem conta a melhor?",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Álvares de Azevedo",
+    "idade": "16+",
+    "titulo": "Noite na Taverna"
+   },
+   "valores": [
+    "Amizade",
+    "Curiosidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura",
+    "Raízes do Brasil"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/noite-na-taverna.webp?v=4b21de50",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "os-maias",
+   "titulo": "Os Maias: Carlos e o Avô Afonso",
+   "sinopse": "No casarão do Ramalhete, em Lisboa, o menino Carlos cresce ao lado do avô Afonso, que ensina que estudar e ser bom vale mais que qualquer fortuna.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Eça de Queirós",
+    "idade": "16+",
+    "titulo": "Os Maias"
+   },
+   "valores": [
+    "Família",
+    "Honestidade"
+   ],
+   "caminhos": [
+    "Medicina"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/os-maias.webp?v=6f6e5fc5",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-eca-de-queiros"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "o-primo-basilio",
+   "titulo": "Luísa e o Primo Basílio",
+   "sinopse": "O primo Basílio chega de Paris cheio de histórias e presentes. Luísa descobre que quem brilha mais nem sempre é quem cuida melhor da gente.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Eça de Queirós",
+    "idade": "16+",
+    "titulo": "O Primo Basílio"
+   },
+   "valores": [
+    "Honestidade",
+    "Família"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/o-primo-basilio.webp?v=ea99e646",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-eca-de-queiros"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "o-caderno-do-desassossego",
+   "titulo": "O Caderno do Desassossego",
+   "sinopse": "Bernardo trabalha em um escritório da Rua dos Douradores, mas pela janela ele viaja o mundo inteiro, e escreve tudo em um caderno.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Fernando Pessoa",
+    "idade": "16+",
+    "titulo": "Livro do Desassossego"
+   },
+   "valores": [
+    "Curiosidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/o-caderno-do-desassossego.webp?v=565d737b",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "amor-de-perdicao",
+   "titulo": "Simão e Teresa",
+   "sinopse": "As famílias de Simão e Teresa vivem brigadas em Viseu. Os dois são amigos e vão mostrar que a amizade pode ser mais forte que a briga dos adultos.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Camilo Castelo Branco",
+    "idade": "16+",
+    "titulo": "Amor de Perdição"
+   },
+   "valores": [
+    "Amizade",
+    "Coragem"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/amor-de-perdicao.webp?v=19415483",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "dracula",
+   "titulo": "O Conde Drácula e a Luz",
+   "sinopse": "No castelo da Transilvânia, o Conde Drácula vive no escuro e tem medo da luz. O jovem Jonathan Harker e a professora Van Helsing vão ajudá-lo a descobrir o sol.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Bram Stoker",
+    "idade": "16+",
+    "titulo": "Drácula"
+   },
+   "valores": [
+    "Coragem",
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/dracula.webp?v=80259eb7",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "guerra-e-paz",
+   "titulo": "Natacha e Pedro",
+   "sinopse": "Em Moscou, a alegre Natacha e o atrapalhado Pedro descobrem que, mesmo quando o mundo lá fora está agitado, a amizade dá coragem para recomeçar.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Liev Tolstói",
+    "idade": "16+",
+    "titulo": "Guerra e Paz"
+   },
+   "valores": [
+    "Amizade",
+    "Família",
+    "Perseverança"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/guerra-e-paz.webp?v=c8cf52a0",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-tolstoi"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "anna-karienina",
+   "titulo": "Liévin e a Plantação",
+   "sinopse": "No campo, Liévin trabalha a terra junto com os camponeses e descobre que a felicidade mora nas coisas simples: a colheita, a família e a mesa cheia.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Liev Tolstói",
+    "idade": "16+",
+    "titulo": "Anna Kariênina"
+   },
+   "valores": [
+    "Família",
+    "Fé"
+   ],
+   "caminhos": [
+    "Empreender"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/anna-karienina.webp?v=0e2b7032",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-tolstoi"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "a-metamorfose",
+   "titulo": "Gregor Acordou Diferente",
+   "sinopse": "Um dia Gregor acordou diferente de todo mundo. A irmã Grete aprende que a gente continua amando quem muda.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Franz Kafka",
+    "idade": "14+",
+    "titulo": "A Metamorfose"
+   },
+   "valores": [
+    "Família",
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/a-metamorfose.webp?v=e8bafe72",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-kafka"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "o-processo",
+   "titulo": "Josef K. e a Porta da Lei",
+   "sinopse": "Josef K. quer entender as regras de um tribunal cheio de portas e corredores. Ele descobre que perguntar é o primeiro passo para fazer justiça.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Franz Kafka",
+    "idade": "16+",
+    "titulo": "O Processo"
+   },
+   "valores": [
+    "Curiosidade",
+    "Perseverança"
+   ],
+   "caminhos": [
+    "Direito"
+   ],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/o-processo.webp?v=4d6476ab",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-kafka"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "dorian-gray",
+   "titulo": "O Retrato de Dorian Gray",
+   "sinopse": "Dorian ganha um retrato mágico: cada vez que ele mente, quem muda é a pintura. Até o dia em que ele resolve consertar tudo.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Oscar Wilde",
+    "idade": "16+",
+    "titulo": "O Retrato de Dorian Gray"
+   },
+   "valores": [
+    "Honestidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/dorian-gray.webp?v=d0a0739d",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [],
+   "em_breve": true
+  },
+  {
+   "id": "macbeth",
+   "titulo": "Macbeth e a Coroa",
+   "sinopse": "Três bruxas dizem a Macbeth que ele vai ser rei. Ele aprende que querer demais o que é dos outros só traz preocupação.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "William Shakespeare",
+    "idade": "16+",
+    "titulo": "Macbeth"
+   },
+   "valores": [
+    "Honestidade",
+    "Coragem"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": false,
+   "capa": "images/capas/macbeth.webp?v=ed9061aa",
+   "lancamento": false,
+   "box": null,
+   "colecoes": [
+    "colecao-shakespeare"
+   ],
+   "em_breve": true
+  },
+  {
+   "id": "o-diamante-da-gi",
+   "titulo": "O Diamante da Gi",
+   "sinopse": "No dia do festival do Aladim, a Gi esfrega uma lâmpada velha do cenário e vai parar dentro do conto de verdade.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "As Mil e Uma Noites",
+    "idade": "10+",
+    "titulo": "Aladim e a Lâmpada Maravilhosa"
+   },
+   "valores": [
+    "Coragem",
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/o-diamante-da-gi.webp?v=39770f2c",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [],
+   "em_breve": false
+  }
  ]
 }
