@@ -113,12 +113,7 @@ export default function Estante() {
                           <span><Icon name="star" size={16} />Reencontrado em {mes(o.reencontrado_em)}</span>
                           <button className="tlink sm" onClick={() => marcar(o, false)}>Desfazer</button>
                         </div>
-                      ) : (
-                        <div className="tl-rodape">
-                          <button className="tlink sm" onClick={() => marcar(o, true)}><Icon name="check" size={16} />Marcar como reencontrado</button>
-                          <span className="muted sm">quando {profile.name} {filme ? 'assistir a' : 'ler'} {o.obra} de verdade</span>
-                        </div>
-                      )}
+                      ) : null}
                     </article>
                   )
                 })}
