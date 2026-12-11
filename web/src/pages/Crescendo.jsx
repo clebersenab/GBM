@@ -13,7 +13,7 @@ import { TipoObra } from './Estante'
 import { quando } from './Inicio'
 import { Card, Carregando, Empty, PageHead } from '../ds'
 import { api } from '../api'
-import { CAMINHOS, VALORES, byId, thumb, valorImg, caminhoImg } from '../catalog'
+import { CAMINHOS, VALORES, byId, valorImg, caminhoImg } from '../catalog'
 import { emphasis } from '../recommend'
 
 export default function Crescendo() {
@@ -81,9 +81,11 @@ function EstanteCard({ entries, profile }) {
         <button className="est-prox" onClick={() => nav('/estante')} aria-label={`Abrir a estante: ${obras.length} clássicos guardados`}>
           {obras.slice(0, 3).map(({ t, idade }) => (
             <span key={t.id} className="est-prox-i">
-              <img src={thumb(t.capa)} alt="" loading="lazy" />
+              {t.obra_mae.imagem
+                ? <img src={t.obra_mae.imagem} alt="" loading="lazy" />
+                : <span className={`tl-sem-img mini ${t.obra_mae.tipo && t.obra_mae.tipo !== 'livro' ? 'filme' : 'livro'}`}><TipoObra tipo={t.obra_mae.tipo} rotulo=" " /></span>}
               <span className="est-prox-txt"><TipoObra tipo={t.obra_mae.tipo} /><b>{t.obra_mae.titulo}</b></span>
-              <span className="est-prox-ano"><b>{nasc ? nasc + idade : `${idade}+`}</b>{nasc && <small>aos {idade}</small>}</span>
+              <span className="est-prox-ano"><b>{`aos ${idade}`}</b>{nasc && <small>em {nasc + idade}</small>}</span>
             </span>
           ))}
           <span className="muted sm">{obras.length > 3 ? `e mais ${obras.length - 3} na estante` : `${obras.length} ${obras.length === 1 ? 'clássico guardado' : 'clássicos guardados'}`}</span>

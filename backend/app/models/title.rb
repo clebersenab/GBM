@@ -36,9 +36,17 @@ class Title < ApplicationRecord
   def published? = status == "publicado"
   def capa_url(base) = cover_image_id ? StoredImage.url_de(cover_image_id, base) : capa_path.presence
 
+  # Obra semente para fora: com o endereço da imagem do clássico (capa do livro ou pôster do filme), quando houver.
+  def self.obra_view(o, base)
+    return nil unless o.is_a?(Hash) && o.present?
+    id = o["imagem_id"].presence
+    id ? o.except("imagem_id").merge("imagem" => StoredImage.url_de(id, base)) : o.except("imagem_id")
+  end
+  def obra_mae_view(base) = Title.obra_view(obra_mae, base)
+
   # Mesmo formato do antigo data/catalogo.json, para a plataforma.
   def catalog_view(base)
-    { id: slug, titulo: title, sinopse: sinopse.to_s, obra_mae: obra_mae.presence, valores: valores, caminhos: caminhos,
+    { id: slug, titulo: title, sinopse: sinopse.to_s, obra_mae: obra_mae_view(base), valores: valores, caminhos: caminhos,
       volume: volume, fileiras: fileiras, vitrine: vitrine, capa: capa_url(base), lancamento: lancamento,
       box: box.presence, colecoes: colecoes, em_breve: !published? }.merge(folhear_view(base))
   end
@@ -57,7 +65,7 @@ class Title < ApplicationRecord
   def reader_view(base, amostra: false)
     list = pages.map { |p| { imagem: p.image_url(base), texto: p.text, pergunta: p.parent_question.presence } }
     { slug: slug, titulo: title, capa: capa_url(base), amostra: amostra, paginas: list.presence,
-      vocabulario: vocabulario, quiz: quiz, quando_crescer: obra_mae.presence }
+      vocabulario: vocabulario, quiz: quiz, quando_crescer: obra_mae_view(base) }
   end
 
   # Teste grátis: as primeiras páginas do livro, sem palavras novas, quiz e indicação do fim.

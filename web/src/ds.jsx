@@ -4,6 +4,7 @@ import { thumb } from './catalog'
 
 // Ícones de traço (24×24), um só estilo para toda a plataforma.
 const P = {
+  heart: 'M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z',
   home: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
   compass: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z',
   bookmark: 'M6 3h12v18l-6-4-6 4z',

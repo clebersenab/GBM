@@ -1,5 +1,6 @@
 // Estante do futuro: uma linha do tempo que desce de hoje até os anos em que a criança poderá ler
-// (ou assistir) cada clássico de verdade. Cada parada mostra a capa da história do GBM que plantou a semente.
+// (ou assistir) cada clássico de verdade. Cada card liga o livro do GBM que a criança leu e gostou (à esquerda,
+// menor) ao clássico que espera por ela (à direita, com a capa do livro ou o pôster do filme).
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
@@ -12,14 +13,14 @@ const mes = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { month: '
 const daqui = (n) => (n <= 0 ? 'já pode' : n === 1 ? 'daqui a 1 ano' : `daqui a ${n} anos`)
 
 // Livro e filme com ícones diferentes (livro aberto e claquete), sempre com o nome escrito.
-export function TipoObra({ tipo }) {
+export function TipoObra({ tipo, rotulo }) {
   const filme = tipo && tipo !== 'livro'
   return (
     <span className={`tipo-obra ${filme ? 'filme' : 'livro'}`}>
       {filme
         ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v10H4z" /><path d="M4 9l2.5-4.5L20 6l-1 3" /><path d="M8.5 5l2 3.5M13 5.5l2 3.5" /></svg>
         : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z" /><path d="M12 6v14" /></svg>}
-      {filme ? 'Filme' : 'Livro'}
+      {rotulo || (filme ? 'Filme' : 'Livro')}
     </span>
   )
 }
@@ -28,7 +29,6 @@ export default function Estante() {
   const { profile } = useSession()
   const { openTitle } = useShell()
   const [d, setD] = useState(null)
-  const [aberto, setAberto] = useState(null)
   const [erro, setErro] = useState(null)
 
   useEffect(() => {
@@ -76,40 +76,47 @@ export default function Estante() {
           {paradas.map((p) => (
             <li key={p.idade} className="tl-parada">
               <div className="tl-marca">
-                <b>{p.ano || `${p.idade} anos`}</b>
-                <small>{p.ano ? `aos ${p.idade} anos · ${daqui(p.ano - hoje)}` : `a partir dos ${p.idade} anos`}</small>
+                <b>{`Aos ${p.idade} anos`}</b>
+                {p.ano && <small>{`em ${p.ano} · ${daqui(p.ano - hoje)}`}</small>}
               </div>
               <div className="tl-obras">
                 {p.obras.map((o) => {
-                  const on = aberto === o.slug
                   const t = byId[o.slug]
+                  const filme = o.tipo && o.tipo !== 'livro'
                   return (
-                    <article key={o.slug} className={`tl-obra${o.reencontrado_em ? ' ok' : ''}${on ? ' on' : ''}`}>
-                      <button className="tl-obra-h" onClick={() => setAberto(on ? null : o.slug)} aria-expanded={on}>
-                        <img src={thumb(t?.capa || o.capa)} alt="" loading="lazy" />
-                        <span className="tl-obra-txt">
-                          <TipoObra tipo={o.tipo} />
-                          <b>{o.obra}</b>
-                          {o.autor && <small>de {o.autor}</small>}
-                        </span>
-                        {o.reencontrado_em ? <span className="tl-selo"><Icon name="star" size={16} />Reencontrado</span> : <Icon name="chev" size={18} />}
-                      </button>
-                      {on && (
-                        <div className="tl-obra-c">
-                          <button className="est-semente" onClick={() => t && openTitle(t)}>
-                            <Icon name="sprout" size={20} /><span>Semente plantada por <b>{o.livro}</b>{o.lido_em && <>, lido em {mes(o.lido_em)}</>}</span>
-                          </button>
-                          {o.reencontrado_em ? (
-                            <div className="est-reenc">
-                              <p><Icon name="star" size={18} />Reencontrado em {mes(o.reencontrado_em)}. Lembra de <b>{o.livro}</b>?</p>
-                              <button className="tlink sm" onClick={() => marcar(o, false)}>Desfazer</button>
-                            </div>
-                          ) : (
-                            <div className="tl-reenc">
-                              <button className="btn btn-ghost btn-sm" onClick={() => marcar(o, true)}><Icon name="check" size={16} />Marcar como reencontrado</button>
-                              <span className="muted sm">Quando {profile.name} {o.tipo === 'livro' ? 'ler' : 'assistir a'} {o.obra} de verdade.</span>
-                            </div>
-                          )}
+                    <article key={o.slug} className={`tl-obra${o.reencontrado_em ? ' ok' : ''}`}>
+                      <div className="tl-par">
+                        <button className="tl-gbm" onClick={() => t && openTitle(t)}>
+                          <span className="tl-lbl"><Icon name="heart" size={14} />Leu e gostou</span>
+                          <span className="tl-gbm-l">
+                            <img src={thumb(t?.capa || o.capa)} alt="" loading="lazy" />
+                            <span><b>{o.livro}</b>{o.lido_em && <small>lido em {mes(o.lido_em)}</small>}</span>
+                          </span>
+                        </button>
+                        <span className="tl-seta" aria-hidden="true"><Icon name="chev" size={22} /></span>
+                        <div className="tl-classico">
+                          <TipoObra tipo={o.tipo} rotulo={filme ? 'Quando crescer, assista' : 'Quando crescer, leia'} />
+                          <div className="tl-classico-l">
+                            {o.imagem
+                              ? <img src={o.imagem} alt={`${filme ? 'Pôster' : 'Capa'} de ${o.obra}`} loading="lazy" />
+                              : <span className={`tl-sem-img ${filme ? 'filme' : 'livro'}`}><TipoObra tipo={o.tipo} rotulo=" " /></span>}
+                            <span className="tl-classico-txt">
+                              <b>{o.obra}</b>
+                              {o.autor && <small>de {o.autor}</small>}
+                              {o.sobre && <p>{o.sobre}</p>}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      {o.reencontrado_em ? (
+                        <div className="tl-rodape ok">
+                          <span><Icon name="star" size={16} />Reencontrado em {mes(o.reencontrado_em)}</span>
+                          <button className="tlink sm" onClick={() => marcar(o, false)}>Desfazer</button>
+                        </div>
+                      ) : (
+                        <div className="tl-rodape">
+                          <button className="tlink sm" onClick={() => marcar(o, true)}><Icon name="check" size={16} />Marcar como reencontrado</button>
+                          <span className="muted sm">quando {profile.name} {filme ? 'assistir a' : 'ler'} {o.obra} de verdade</span>
                         </div>
                       )}
                     </article>
