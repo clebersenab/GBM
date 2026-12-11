@@ -66,6 +66,9 @@ export default function Estante() {
         <Card><Empty icon="book" title="A estante ainda está vazia">Quando vocês terminarem um livro e marcarem que gostaram, o clássico que ele prepara aparece aqui.</Empty></Card>
       ) : (
         <ol className="tl">
+          <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+            <defs><linearGradient id="tl-grad" x1="0" y1="0" x2="72" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="var(--orange)" /><stop offset="1" stopColor="var(--blue)" /></linearGradient></defs>
+          </svg>
           <li className="tl-hoje">
             <div className="tl-marca"><b>Hoje</b>{idadeHoje != null && <small>{profile.name} tem {idadeHoje} {idadeHoje === 1 ? 'ano' : 'anos'}</small>}</div>
             <p className="tl-hoje-txt">{d.obras.length} {d.obras.length === 1 ? 'clássico esperando' : 'clássicos esperando'} por {profile.name} no futuro.</p>
@@ -90,10 +93,9 @@ export default function Estante() {
                             <span><b>{o.livro}</b>{o.lido_em && <small>lido em {mes(o.lido_em)}</small>}</span>
                           </span>
                         </button>
-                        <svg className="tl-seta" viewBox="0 0 64 28" aria-hidden="true">
-                          <path className="tl-seta-l" d="M4 18 C 18 4, 36 4, 52 13" />
-                          <path className="tl-seta-p" d="M45 7.5 L 54 13.6 L 44.5 17.5" />
-                          <circle className="tl-seta-o" cx="4" cy="18" r="2.6" />
+<svg className="tl-seta" viewBox="0 0 72 24" aria-hidden="true">
+                          <path className="tl-seta-l" d="M3 15 C 20 3, 40 3, 58 11" />
+                          <path className="tl-seta-p" d="M55.5 4.8 L 66 12.2 L 53.6 15.6 Q 57.6 10.6 55.5 4.8 Z" />
                         </svg>
                         <div className="tl-classico">
                           <TipoObra tipo={o.tipo} rotulo={filme ? 'Quando crescer, assista' : 'Quando crescer, leia'} />
