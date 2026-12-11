@@ -134,7 +134,7 @@ module Admin
       t.volume = t.box ? params[:volume].presence&.to_i : nil if params.key?(:volume) || params.key?(:box)
       LISTS.each { |k| t[k] = Array(params[k]).map(&:to_s).map(&:strip).reject(&:blank?).uniq if params.key?(k) }
       if params.key?(:obra_mae)
-        o = params[:obra_mae].respond_to?(:permit) ? params[:obra_mae].permit(:titulo, :autor, :tipo, :idade).to_h : {}
+        o = params[:obra_mae].respond_to?(:permit) ? params[:obra_mae].permit(:titulo, :autor, :tipo, :idade, :sobre, :imagem_id).to_h : {}
         t.obra_mae = o.transform_values { |v| v.to_s.strip }.reject { |_, v| v.blank? }
       end
       if params.key?(:arquivos)

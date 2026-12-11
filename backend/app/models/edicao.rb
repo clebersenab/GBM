@@ -77,7 +77,9 @@ class Edicao < ApplicationRecord
   # Copia a edição para o título. A versão no ar só muda aqui.
   def publicar!
     transaction do
-      title.assign_attributes(title: titulo, sinopse: sinopse, obra_mae: obra_mae, valores: valores, caminhos: caminhos,
+      # Imagem e frase do clássico ficam no título se a edição não trouxer as suas.
+      obra = (title.obra_mae || {}).slice("imagem_id", "sobre").merge(obra_mae || {})
+      title.assign_attributes(title: titulo, sinopse: sinopse, obra_mae: obra, valores: valores, caminhos: caminhos,
                               quiz: quiz, vocabulario: vocabulario, cover_image_id: capa_image_id, status: "publicado", em_breve: false)
       title.published_at ||= Time.current
       title.save!
@@ -114,7 +116,7 @@ class Edicao < ApplicationRecord
   def reader_view(base)
     { slug: title.slug, titulo: titulo, capa: StoredImage.url_de(capa_image_id, base) || title.capa_url(base), amostra: true,
       paginas: paginas.map { |p| { imagem: StoredImage.url_de(p["image_id"], base), texto: p["texto"], pergunta: p["pergunta"].presence } }.presence,
-      vocabulario: vocabulario, quiz: quiz, quando_crescer: obra_mae.presence }
+      vocabulario: vocabulario, quiz: quiz, quando_crescer: Title.obra_view(obra_mae, base) }
   end
 
   private

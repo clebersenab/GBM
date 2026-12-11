@@ -8,6 +8,7 @@ import { useSession } from '../../session'
 import { Icon } from '../../ds'
 import { CAMINHOS, CATEGORIAS, GRUPOS_TODOS, VALORES, atualizarCatalogo } from '../../catalog'
 import { Escolha, ImagemUpload, StatusChip, enviarImagem } from './comum'
+import { API_BASE } from '../../api'
 
 const VAZIA = {
   titulo: '', sinopse: '', capa: null, cover_image_id: null, obra_mae: { titulo: '', autor: '', tipo: 'livro', idade: '' },
@@ -213,6 +214,12 @@ export default function Historia() {
                     <option value="livro">Livro</option><option value="filme">Filme</option><option value="serie">Série</option>
                   </select></label>
                 <label className="ad-campo"><span>Idade</span><input value={h.obra_mae.idade} disabled={!admin} onChange={(e) => setObra({ idade: e.target.value })} placeholder="14+" /></label>
+              </div>
+              <div className="ad-linha">
+                <div className="ad-campo"><span>{h.obra_mae.tipo === 'livro' ? 'Capa do livro' : 'Pôster'} <small>aparece na Estante do futuro</small></span>
+                  <ImagemUpload className="capa obra" url={h.obra_mae.imagem_id ? `${API_BASE}/images/${h.obra_mae.imagem_id}` : null} disabled={!admin} max={800} label="Enviar imagem"
+                    onChange={(img) => setObra({ imagem_id: String(img.id) })} /></div>
+                <label className="ad-campo g2"><span>Do que se trata <small>uma frase, sem contar o fim</small></span><textarea rows={3} value={h.obra_mae.sobre || ''} disabled={!admin} onChange={(e) => setObra({ sobre: e.target.value })} placeholder="Um capitão persegue a baleia branca que lhe tirou a perna." /></label>
               </div>
             </fieldset>
             <div className="ad-campo"><span>Valores</span><Escolha cor="v" opcoes={VALORES} valor={h.valores} disabled={!admin} onChange={(valores) => set({ valores })} /></div>

@@ -154,7 +154,7 @@ module Admin
       e.titulo = params[:titulo].to_s.strip if params.key?(:titulo) && params[:titulo].present?
       e.briefing = params[:briefing].to_s.strip.presence if params.key?(:briefing)
       if params.key?(:obra_mae)
-        o = params[:obra_mae].respond_to?(:permit) ? params[:obra_mae].permit(:titulo, :autor, :tipo, :idade).to_h : {}
+        o = params[:obra_mae].respond_to?(:permit) ? params[:obra_mae].permit(:titulo, :autor, :tipo, :idade, :sobre, :imagem_id).to_h : {}
         e.obra_mae = o.transform_values { |v| v.to_s.strip }.reject { |_, v| v.blank? }
       end
       %i[valores caminhos].each { |k| e[k] = Array(params[k]).map(&:to_s).map(&:strip).reject(&:blank?).uniq if params.key?(k) }
