@@ -426,7 +426,9 @@
     "tipo": "livro",
     "autor": "Herman Melville",
     "idade": "14+",
-    "titulo": "Moby Dick"
+    "sobre": "O capitão Ahab cruza os mares atrás da baleia branca que lhe tirou a perna, e o jovem Ismael conta a viagem.",
+    "titulo": "Moby Dick",
+    "imagem": "https://gbm-api-dly2.onrender.com/images/199"
    },
    "valores": [
     "Coragem",
@@ -670,7 +672,9 @@
     "tipo": "filme",
     "autor": "Damien Chazelle",
     "idade": "16+",
-    "titulo": "Whiplash: Em Busca da Perfeição (2014)"
+    "sobre": "Um jovem baterista entra em uma escola de música e enfrenta um professor que exige dele muito mais do que ele imaginava.",
+    "titulo": "Whiplash: Em Busca da Perfeição (2014)",
+    "imagem": "https://gbm-api-dly2.onrender.com/images/198"
    },
    "valores": [
     "Perseverança"
@@ -897,7 +901,9 @@
     "tipo": "livro",
     "autor": "Alfred Lansing",
     "idade": "12+",
-    "titulo": "A Incrível Viagem de Shackleton"
+    "sobre": "A história real da tripulação do Endurance, presa no gelo da Antártida, lutando para voltar para casa.",
+    "titulo": "A Incrível Viagem de Shackleton",
+    "imagem": "https://gbm-api-dly2.onrender.com/images/200"
    },
    "valores": [
     "Coragem",
@@ -924,7 +930,9 @@
     "tipo": "livro",
     "autor": "Santos Dumont",
     "idade": "10+",
-    "titulo": "Os Meus Balões"
+    "sobre": "O próprio Santos Dumont conta como construiu e pilotou seus balões e dirigíveis em Paris.",
+    "titulo": "Os Meus Balões",
+    "imagem": "https://gbm-api-dly2.onrender.com/images/201"
    },
    "valores": [
     "Curiosidade",
@@ -1093,7 +1101,9 @@
     "tipo": "livro",
     "autor": "Jorge Caldeira",
     "idade": "16+",
-    "titulo": "Mauá: Empresário do Império"
+    "sobre": "A biografia do menino que começou como caixeiro e se tornou o maior empresário do Brasil no tempo do Império.",
+    "titulo": "Mauá: Empresário do Império",
+    "imagem": "https://gbm-api-dly2.onrender.com/images/203"
    },
    "valores": [
     "Perseverança",
@@ -2802,7 +2812,9 @@
     "tipo": "livro",
     "autor": "As Mil e Uma Noites",
     "idade": "10+",
-    "titulo": "Aladim e a Lâmpada Maravilhosa"
+    "sobre": "Um menino pobre encontra uma lâmpada mágica, um gênio que realiza desejos e um feiticeiro que quer tudo para si.",
+    "titulo": "Aladim e a Lâmpada Maravilhosa",
+    "imagem": "https://gbm-api-dly2.onrender.com/images/202"
    },
    "valores": [
     "Coragem",
@@ -2814,7 +2826,7 @@
     "Clássicos da literatura"
    ],
    "vitrine": true,
-   "capa": "images/capas/o-diamante-da-gi.webp?v=39770f2c",
+   "capa": "images/capas/o-diamante-da-gi.webp?v=cfd74ffd",
    "lancamento": true,
    "box": null,
    "colecoes": [],
