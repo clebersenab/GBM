@@ -30,6 +30,7 @@ export default function Estante() {
   const { openTitle } = useShell()
   const [d, setD] = useState(null)
   const [erro, setErro] = useState(null)
+  const [verMais, setVerMais] = useState({})
 
   useEffect(() => {
     let vivo = true
@@ -55,10 +56,6 @@ export default function Estante() {
   if (erro) return <div className="page"><Card><Empty icon="book" title="Não conseguimos abrir a estante agora">{erro}</Empty></Card></div>
   if (!d) return <Carregando texto="Abrindo a estante…" />
 
-  async function marcar(o, v) {
-    const r = await api(`/profiles/${profile.id}/estante/${o.slug}`, { method: 'PUT', body: { reencontrado: v } })
-    setD((x) => ({ ...x, obras: x.obras.map((y) => (y.slug === o.slug ? { ...y, reencontrado_em: r.reencontrado_em } : y)) }))
-  }
 
   return (
     <div className="page estante-pg">
@@ -84,7 +81,7 @@ export default function Estante() {
                   const t = byId[o.slug]
                   const filme = o.tipo && o.tipo !== 'livro'
                   return (
-                    <article key={o.slug} className={`tl-obra${o.reencontrado_em ? ' ok' : ''}`}>
+                    <article key={o.slug} className="tl-obra">
                       <div className="tl-par">
                         <button className="tl-gbm" onClick={() => t && openTitle(t)}>
                           <span className="tl-lbl"><Icon name="heart" size={14} />Leu e gostou</span>
@@ -93,7 +90,11 @@ export default function Estante() {
                             <span><b>{o.livro}</b>{o.lido_em && <small>lido em {mes(o.lido_em)}</small>}</span>
                           </span>
                         </button>
-                        <span className="tl-seta" aria-hidden="true"><Icon name="chev" size={22} /></span>
+                        <svg className="tl-seta" viewBox="0 0 64 28" aria-hidden="true">
+                          <path className="tl-seta-l" d="M4 18 C 18 4, 36 4, 52 13" />
+                          <path className="tl-seta-p" d="M45 7.5 L 54 13.6 L 44.5 17.5" />
+                          <circle className="tl-seta-o" cx="4" cy="18" r="2.6" />
+                        </svg>
                         <div className="tl-classico">
                           <TipoObra tipo={o.tipo} rotulo={filme ? 'Quando crescer, assista' : 'Quando crescer, leia'} />
                           <div className="tl-classico-l">
@@ -103,17 +104,16 @@ export default function Estante() {
                             <span className="tl-classico-txt">
                               <b>{o.obra}</b>
                               {o.autor && <small>de {o.autor}</small>}
-                              {o.sobre && <p>{o.sobre}</p>}
+                              {o.sobre && (
+                                <>
+                                  <p className={verMais[o.slug] ? 'aberto' : ''}>{o.sobre}</p>
+                                  <button className="tl-vermais" onClick={() => setVerMais((v) => ({ ...v, [o.slug]: !v[o.slug] }))}>{verMais[o.slug] ? 'ver menos' : 'ver mais'}</button>
+                                </>
+                              )}
                             </span>
                           </div>
                         </div>
                       </div>
-                      {o.reencontrado_em ? (
-                        <div className="tl-rodape ok">
-                          <span><Icon name="star" size={16} />Reencontrado em {mes(o.reencontrado_em)}</span>
-                          <button className="tlink sm" onClick={() => marcar(o, false)}>Desfazer</button>
-                        </div>
-                      ) : null}
                     </article>
                   )
                 })}
