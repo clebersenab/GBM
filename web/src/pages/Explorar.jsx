@@ -41,7 +41,7 @@ export default function Explorar() {
           <Rail>{r.itens.map((t) => <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
         </Card>
       ))}
-      <Card title="Boxes" sub="Uma história contada em volumes. Leia na ordem." pad={false}>
+      {GRUPOS.some((g) => g.tipo === 'box') && <Card title="Boxes" sub="Uma história contada em volumes. Leia na ordem." pad={false}>
         <Rail>
           {GRUPOS.filter((g) => g.tipo === 'box').map((g) => (
             <button key={g.id} className="grp" onClick={() => openGroup(g)}>
@@ -50,8 +50,8 @@ export default function Explorar() {
             </button>
           ))}
         </Rail>
-      </Card>
-      <Card title="Coleções" sub="Livros independentes reunidos por autor ou tema. Leia em qualquer ordem." pad={false}>
+      </Card>}
+      {GRUPOS.some((g) => g.tipo === 'colecao') && <Card title="Coleções" sub="Livros independentes reunidos por autor ou tema. Leia em qualquer ordem." pad={false}>
         <Rail>
           {GRUPOS.filter((g) => g.tipo === 'colecao').map((g) => (
             <button key={g.id} className="grp" onClick={() => openGroup(g)}>
@@ -60,7 +60,7 @@ export default function Explorar() {
             </button>
           ))}
         </Rail>
-      </Card>
+      </Card>}
     </div>
   )
 }

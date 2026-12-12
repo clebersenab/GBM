@@ -983,8 +983,8 @@ function rows(){
  const boxes=G.filter(g=>g.vitrine&&g.tipo=="box"&&g.titulos.length), cols=G.filter(g=>g.vitrine&&g.tipo=="colecao"&&g.titulos.length);
  $("#rows").innerHTML=row("Lançamentos","var(--orange)",`${lan.length} títulos`,lan.map(x=>cover(x,'<span class="badge b-new">Novo</span>')).join(""))
   +cat.fileiras_landing.filter(n=>!["Histórias reais","Histórias de fé","Histórias reais e de fé"].includes(n)).map(n=>{const l=vit.filter(x=>x.fileiras.includes(n));return row(n,COL[n]||"var(--ink)",`${l.length} títulos`,l.map(x=>cover(x)).join(""))}).join("")
-  +row("Boxes","var(--purple)",`${boxes.length} boxes`,boxes.map(boxCard).join(""),"Histórias com continuação: um volume depende do outro, e a leitura segue em ordem.")
-  +row("Coleções","var(--blue)",`${cols.length} coleções`,cols.map(colCard).join(""),"Histórias do mesmo tema, para ler em qualquer ordem.");
+  +(boxes.length?row("Boxes","var(--purple)",`${boxes.length} ${boxes.length==1?"box":"boxes"}`,boxes.map(boxCard).join(""),"Histórias com continuação: um volume depende do outro, e a leitura segue em ordem."):"")
+  +(cols.length?row("Coleções","var(--blue)",`${cols.length} ${cols.length==1?"coleção":"coleções"}`,cols.map(colCard).join(""),"Histórias do mesmo tema, para ler em qualquer ordem."):"");
  /* três livros publicados: um clássico, um filme e uma história real; se algum sair, entra outro publicado */
  const PAR=["moby-dick","as-baquetas-do-bento","santos-dumont-e-o-sonho-de-voar"];
  const pares=[...PAR.map(byId).filter(x=>x&&!x.em_breve&&x.obra_mae),...T.filter(x=>!x.em_breve&&x.obra_mae&&x.capa&&!PAR.includes(x.id))].slice(0,3);
