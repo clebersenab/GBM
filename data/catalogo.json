@@ -24,23 +24,22 @@
  ],
  "grupos": [
   {
-   "id": "colecao-historias-reais",
-   "titulo": "Histórias Reais",
+   "id": "colecao-herois-do-brasil",
+   "titulo": "Heróis do Brasil",
    "tipo": "colecao",
    "obra_mae": {
-    "titulo": "Os Meus Balões, Mauá: Empresário do Império e A Incrível Viagem de Shackleton",
+    "titulo": "Os Meus Balões e Mauá: Empresário do Império",
     "autor": "",
     "tipo": "livro",
     "idade": "10+"
    },
-   "arte": "images/boxes/colecao-historias-reais.webp",
+   "arte": "images/boxes/colecao-herois-do-brasil.webp",
    "vitrine": true,
    "titulos": [
     "santos-dumont-e-o-sonho-de-voar",
-    "o-balcao-de-irineu",
-    "shackleton-e-o-navio-no-gelo"
+    "o-balcao-de-irineu"
    ],
-   "descricao": "Pessoas que existiram de verdade e fizeram coisas incríveis: o menino que queria voar, o caixeiro que virou o maior empresário do Brasil e o capitão que não deixou ninguém para trás."
+   "descricao": "Brasileiros que fizeram coisas incríveis: o menino que queria voar e o caixeiro que virou o maior empresário do Brasil."
   }
  ],
  "lancamentos_ordem": [
@@ -138,9 +137,7 @@
    "capa": "images/capas/shackleton-e-o-navio-no-gelo.webp?v=0a0bdbd5",
    "lancamento": true,
    "box": null,
-   "colecoes": [
-    "colecao-historias-reais"
-   ],
+   "colecoes": [],
    "em_breve": false
   },
   {
@@ -172,7 +169,7 @@
    "lancamento": true,
    "box": null,
    "colecoes": [
-    "colecao-historias-reais"
+    "colecao-herois-do-brasil"
    ],
    "em_breve": false
   },
@@ -205,7 +202,7 @@
    "lancamento": true,
    "box": null,
    "colecoes": [
-    "colecao-historias-reais"
+    "colecao-herois-do-brasil"
    ],
    "em_breve": false
   },

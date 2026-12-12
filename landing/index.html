@@ -975,8 +975,8 @@ const U=p=>/^https?:/.test(p||"")?p:A+(p||""), UT=p=>U(T_(p));
 const cover=(x,badge="")=>`<button class="cover" data-id="${x.id}"><img loading="lazy" decoding="async" src="${UT(x.capa)}" alt="">${badge}<b>${x.titulo}</b></button>`;
 const rail=(inner,c="")=>`<div class="rail rv${c}"><button class="arr prev" aria-label="Anteriores" disabled>${ARR}</button><div class="track st">${inner}</div><button class="arr next" aria-label="Próximos"><span style="display:grid;transform:scaleX(-1)">${ARR}</span></button></div>`;
 const row=(title,color,count,inner,sub="")=>`<div class="row"><div class="row-h"><h3><i style="background:${color}"></i>${title}</h3><span>${count}</span></div>${sub?`<p class="row-sub">${sub}</p>`:""}${rail(inner,sub?" grps":"")}</div>`;
-const boxCard=g=>{const n=g.titulos.length;return `<button class="grp box" data-grp="${g.id}"><div class="art"><img loading="lazy" src="${UT(g.arte)}" alt=""><span class="badge b-box">${n} volumes · em ordem</span></div><b>${g.titulo}</b><span class="vols-mini">${g.titulos.map((_,i)=>`<i>${i+1}</i>`).join("<em>›</em>")}</span><small>${g.descricao}</small></button>`};
-const colCard=g=>`<button class="grp col" data-grp="${g.id}"><div class="art"><img loading="lazy" src="${UT(g.arte)}" alt=""><span class="badge b-col">Coleção · ${g.titulos.length} títulos</span></div><b>${g.titulo}</b><small>${g.descricao}</small></button>`;
+const boxCard=g=>{const n=g.titulos.length;return `<button class="grp box" data-grp="${g.id}"><div class="art"><img loading="lazy" src="${UT(g.arte)}" alt=""><span class="badge b-box">${n} volumes · em ordem</span></div><b>${g.titulo}</b><span class="vols-mini">${g.titulos.map((_,i)=>`<i>${i+1}</i>`).join("<em>›</em>")}</span></button>`};
+const colCard=g=>`<button class="grp col" data-grp="${g.id}"><div class="art"><img loading="lazy" src="${UT(g.arte)}" alt=""><span class="badge b-col">Coleção · ${g.titulos.length} títulos</span></div><b>${g.titulo}</b></button>`;
 function rows(){
  const vit=T.filter(x=>x.vitrine&&x.capa);
  const lan=pubPrimeiro((cat.lancamentos_ordem||[]).map(byId).filter(x=>x&&x.capa));
