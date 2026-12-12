@@ -54,7 +54,7 @@ export async function atualizarCatalogo() {
   return true
 }
 // Lançamentos com ilustração larga em images/destaques (usada no banner do Início).
-export const DESTAQUE_IMG = new Set(['moby-dick', 'ze-candeia', 'a-banda-da-garagem', 'a-ilha-das-regras', 'a-turma-do-mucuripe', 'bentinho-e-capitu', 'lia-e-o-julgamento'])
+export const DESTAQUE_IMG = new Set(['moby-dick'])
 
 // minúsculas e sem acento: "Fé" -> "fe"
 export const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()

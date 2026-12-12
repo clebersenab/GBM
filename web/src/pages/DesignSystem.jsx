@@ -81,7 +81,7 @@ export default function DesignSystem() {
         <Card title="Capa" sub="Com status e linha de apoio">
           <div className="ds-row">
             {byId['moby-dick'] && <Cover t={byId['moby-dick']} status="lido" note="Cultiva Coragem" onClick={() => {}} />}
-            {byId['ze-candeia'] && <Cover t={byId['ze-candeia']} status="lendo" note="Próximo do box" onClick={() => {}} />}
+            {byId['as-baquetas-do-bento'] && <Cover t={byId['as-baquetas-do-bento']} status="lendo" note="Cultiva Perseverança" onClick={() => {}} />}
           </div>
         </Card>
         <Card title="Estado vazio"><Empty icon="bookmark" title="A lista está vazia" action={<button className="btn btn-sm btn-main">Explorar</button>}>Uma frase curta dizendo o que fazer.</Empty></Card>
