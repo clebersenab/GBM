@@ -6,6 +6,11 @@ services:
     runtime: ruby
     plan: free
     rootDir: backend
+    # rootDir sozinho ignora mudanças fora de backend/; a API também lê data/catalogo.json
+    buildFilter:
+      paths:
+        - backend/**
+        - data/**
     buildCommand: bundle install
     startCommand: bin/render-start
     healthCheckPath: /up
