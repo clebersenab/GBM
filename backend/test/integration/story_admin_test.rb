@@ -99,13 +99,16 @@ class StoryAdminTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_equal %w[sinopse capa], response.parsed_body["missing"]
 
-    box = Catalog.static["grupos"].find { |g| g["tipo"] == "box" }["id"]
+    # O catálogo pode não ter nenhum box no momento: cria um só para o teste.
+    box = "box-teste"
+    Catalog.static["grupos"] << { "id" => box, "tipo" => "box", "titulo" => "Box teste", "titulos" => [] }
     %w[2 1].each do |v|
       Title.create!(slug: "vol-#{v}", title: "Vol #{v}", sinopse: "x", capa_path: "images/x.webp", status: "publicado", box: box, volume: v.to_i)
     end
     get "/catalog"
     g = response.parsed_body["grupos"].find { |x| x["id"] == box }
     assert_equal %w[vol-1 vol-2], g["titulos"]
+    Catalog.static["grupos"].reject! { |x| x["id"] == box }
 
     delete "/admin/titles/#{id}", headers: auth
     assert_response :no_content
