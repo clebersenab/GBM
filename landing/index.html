@@ -981,8 +981,8 @@ function rows(){
  const vit=T.filter(x=>x.vitrine&&x.capa);
  const lan=pubPrimeiro((cat.lancamentos_ordem||[]).map(byId).filter(x=>x&&x.capa));
  const boxes=G.filter(g=>g.vitrine&&g.tipo=="box"&&g.titulos.length), cols=G.filter(g=>g.vitrine&&g.tipo=="colecao"&&g.titulos.length);
- $("#rows").innerHTML=row("Lançamentos","var(--orange)",`${lan.length} títulos`,lan.map(x=>cover(x,'<span class="badge b-new">Novo</span>')).join(""))
-  +cat.fileiras_landing.filter(n=>!["Histórias reais","Histórias de fé","Histórias reais e de fé"].includes(n)).map(n=>{const l=vit.filter(x=>x.fileiras.includes(n));return row(n,COL[n]||"var(--ink)",`${l.length} títulos`,l.map(x=>cover(x)).join(""))}).join("")
+ $("#rows").innerHTML=row("Lançamentos","var(--orange)",`${lan.length} ${lan.length==1?"título":"títulos"}`,lan.map(x=>cover(x,'<span class="badge b-new">Novo</span>')).join(""))
+  +cat.fileiras_landing.filter(n=>!["Histórias reais","Histórias de fé","Histórias reais e de fé"].includes(n)).map(n=>{const l=vit.filter(x=>x.fileiras.includes(n));return l.length?row(n,COL[n]||"var(--ink)",`${l.length} ${l.length==1?"título":"títulos"}`,l.map(x=>cover(x)).join("")):""}).join("")
   +(boxes.length?row("Boxes","var(--purple)",`${boxes.length} ${boxes.length==1?"box":"boxes"}`,boxes.map(boxCard).join(""),"Histórias com continuação: um volume depende do outro, e a leitura segue em ordem."):"")
   +(cols.length?row("Coleções","var(--blue)",`${cols.length} ${cols.length==1?"coleção":"coleções"}`,cols.map(colCard).join(""),"Histórias do mesmo tema, para ler em qualquer ordem."):"");
  /* três livros publicados: um clássico, um filme e uma história real; se algum sair, entra outro publicado */
