@@ -43,6 +43,7 @@
   }
  ],
  "lancamentos_ordem": [
+  "alice-no-pais-das-maravilhas",
   "shackleton-e-o-navio-no-gelo",
   "santos-dumont-e-o-sonho-de-voar",
   "o-balcao-de-irineu",
@@ -229,6 +230,34 @@
    ],
    "vitrine": true,
    "capa": "images/capas/o-diamante-da-gi.webp?v=cfd74ffd",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [],
+   "em_breve": false
+  },
+  {
+   "id": "alice-no-pais-das-maravilhas",
+   "titulo": "Alice no País das Maravilhas",
+   "sinopse": "Em uma tarde quente, Alice corre atrás de um coelho de colete e relógio, cai na toca e chega a um mundo onde tudo muda de tamanho: um gato que some e deixa o sorriso, um chá que nunca acaba e uma Rainha de Copas que grita com todo mundo.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Lewis Carroll",
+    "idade": "8+",
+    "sobre": "Uma menina cai na toca de um coelho e encontra um mundo absurdo, de chás malucos, gatos que somem e uma rainha de baralho.",
+    "titulo": "Alice no País das Maravilhas",
+    "imagem": "https://gbm-api-dly2.onrender.com/images/236"
+   },
+   "valores": [
+    "Curiosidade",
+    "Coragem"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/alice-no-pais-das-maravilhas.webp?v=de1a7ab3",
    "lancamento": true,
    "box": null,
    "colecoes": [],
