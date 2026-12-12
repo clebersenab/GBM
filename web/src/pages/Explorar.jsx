@@ -18,7 +18,7 @@ export default function Explorar() {
   const rows = useMemo(() => [
     { nome: 'Lançamentos', itens: LANCAMENTOS.map((id) => byId[id]).filter(Boolean) },
     ...CATEGORIAS.map((nome) => ({ nome, itens: TITULOS.filter((t) => t.fileiras?.includes(nome)) })),
-  ], [])
+  ].filter((r) => r.itens.length > 0), [])
 
   if (results) {
     return (
@@ -37,7 +37,7 @@ export default function Explorar() {
     <div className="page">
       <PageHead title="Explorar" sub={`${TITULOS.length} livros, das grandes obras às histórias de fé`} />
       {rows.map((r) => (
-        <Card key={r.nome} title={r.nome} sub={r.nome === 'Lançamentos' ? null : `${r.itens.length} livros`} pad={false}>
+        <Card key={r.nome} title={r.nome} sub={r.nome === 'Lançamentos' ? null : `${r.itens.length} ${r.itens.length === 1 ? 'livro' : 'livros'}`} pad={false}>
           <Rail>{r.itens.map((t) => <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
         </Card>
       ))}
