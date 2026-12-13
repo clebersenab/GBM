@@ -6,7 +6,7 @@ import { useShell } from '../Shell'
 import Rail from '../Rail'
 import BookAnim from '../BookAnim'
 import PlantBlock from '../PlantBlock'
-import { Card, Cover, EmBreve, Icon, Progress, Stat, StatusTag, Tag } from '../ds'
+import { Card, Cover, EmBreve, Icon, Stat, StatusTag, Tag } from '../ds'
 import { api } from '../api'
 import { src, thumb, DESTAQUE_IMG, GRUPOS, LANCAMENTOS, TITULOS, byId, publicadosPrimeiro } from '../catalog'
 import { emphasis, recommend } from '../recommend'
@@ -33,8 +33,12 @@ export default function Inicio() {
     api('/titles/em-alta').then((r) => setAlta(ler(r))).catch(() => {})
   }, [])
 
-  const boxes = GRUPOS.filter((g) => g.tipo === 'box').map((g) => ({ g, lidos: g.titulos.filter((id) => bySlug[id]?.status === 'lido').length,
-    started: g.titulos.some((id) => bySlug[id]) })).filter((b) => b.started)
+  // Boxes começados e não terminados: o próximo volume entra em "Continue lendo", com a posição no box.
+  const boxes = GRUPOS.filter((g) => g.tipo === 'box' && g.titulos.some((id) => bySlug[id])).map((g) => {
+    const i = g.titulos.findIndex((id) => bySlug[id]?.status !== 'lido')
+    return i < 0 || !byId[g.titulos[i]] ? null : { g, t: byId[g.titulos[i]], k: i }
+  }).filter(Boolean)
+  const doBox = new Set(boxes.map((b) => b.t.id))
   // Banner: um lançamento em destaque (o primeiro da ordem de lançamentos).
   const destaque = byId[LANCAMENTOS.find((id) => byId[id] && !byId[id].em_breve)] || byId[LANCAMENTOS[0]]
 
@@ -84,22 +88,15 @@ export default function Inicio() {
           .map((t) => <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
       </Card>
 
-      {lendo.length > 0 && (
+      {(lendo.length > 0 || boxes.length > 0) && (
         <Card title="Continue lendo" pad={false}>
-          <Rail>{lendo.map((e) => byId[e.slug] && <Cover key={e.slug} t={byId[e.slug]} status="lendo" onClick={openTitle} />)}</Rail>
-        </Card>
-      )}
-
-      {boxes.length > 0 && (
-        <Card title="Boxes em andamento" sub="A ordem certa faz diferença">
-          <div className="stack">
-            {boxes.map(({ g, lidos: n }) => (
-              <button key={g.id} className="box-p" onClick={() => openTitle(byId[g.titulos.find((id) => bySlug[id]?.status !== 'lido') || g.titulos[0]])}>
-                <img src={thumb(g.arte)} alt="" />
-                <Progress value={n} max={g.titulos.length} tone="purple" label={g.titulo} right={`${n}/${g.titulos.length}`} />
-              </button>
+          <Rail>
+            {boxes.map(({ g, t, k }) => (
+              <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle}
+                note={<><span className="bx-dots" aria-hidden="true">{g.titulos.map((id, i) => <i key={id} className={i < k ? 'on' : i === k ? 'agora' : ''} />)}</span>Box {g.titulo} · volume {k + 1}</>} />
             ))}
-          </div>
+            {lendo.filter((e) => !doBox.has(e.slug)).map((e) => byId[e.slug] && <Cover key={e.slug} t={byId[e.slug]} status="lendo" onClick={openTitle} />)}
+          </Rail>
         </Card>
       )}
 
