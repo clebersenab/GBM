@@ -191,6 +191,10 @@ textarea:focus{outline:0;border-color:var(--blue)}
 .cv-rank{display:inline-block;margin-right:6px;vertical-align:1px;background:var(--orange);color:var(--on-orange);font:800 11.5px/1 Poppins,sans-serif;padding:3px 6px;border-radius:999px}
 .cv-tag .tag{backdrop-filter:blur(6px);background:color-mix(in srgb,var(--tone) 82%,#000);color:#fff}
 .cv-note{color:var(--mute);font-size:12.5px;font-weight:700;line-height:1.3;padding:0 2px}
+.bx-dots{display:inline-flex;gap:4px;margin-right:6px;vertical-align:1px}
+.bx-dots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--purple) 28%,transparent)}
+.bx-dots i.on{background:var(--purple)}
+.bx-dots i.agora{background:transparent;box-shadow:inset 0 0 0 2px var(--purple)}
 .cover-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:20px 16px}
 .cover-grid .cv{flex:none}
 /* ============ shell: menu superior ============ */
