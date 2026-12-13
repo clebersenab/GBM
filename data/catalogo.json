@@ -40,9 +40,28 @@
     "o-balcao-de-irineu"
    ],
    "descricao": "Brasileiros que fizeram coisas incríveis: o menino que queria voar e o caixeiro que virou o maior empresário do Brasil."
+  },
+  {
+   "id": "box-alice",
+   "titulo": "Alice",
+   "tipo": "box",
+   "obra_mae": {
+    "titulo": "Alice no País das Maravilhas e Alice através do Espelho",
+    "autor": "Lewis Carroll",
+    "tipo": "livro",
+    "idade": "8+"
+   },
+   "arte": "images/boxes/box-alice.webp",
+   "vitrine": true,
+   "titulos": [
+    "alice-no-pais-das-maravilhas",
+    "alice-atraves-do-espelho"
+   ],
+   "descricao": "Os dois sonhos de Alice: no verão, ela cai na toca do coelho; no inverno, atravessa o espelho da sala."
   }
  ],
  "lancamentos_ordem": [
+  "alice-atraves-do-espelho",
   "alice-no-pais-das-maravilhas",
   "shackleton-e-o-navio-no-gelo",
   "santos-dumont-e-o-sonho-de-voar",
@@ -252,14 +271,42 @@
     "Coragem"
    ],
    "caminhos": [],
-   "volume": null,
+   "volume": 1,
    "fileiras": [
     "Clássicos da literatura"
    ],
    "vitrine": true,
    "capa": "images/capas/alice-no-pais-das-maravilhas.webp?v=de1a7ab3",
    "lancamento": true,
-   "box": null,
+   "box": "box-alice",
+   "colecoes": [],
+   "em_breve": false
+  },
+  {
+   "id": "alice-atraves-do-espelho",
+   "titulo": "Alice através do Espelho",
+   "sinopse": "Em uma tarde de neve, Alice atravessa o espelho da sala e chega a um mundo ao contrário, onde o campo é um tabuleiro de xadrez gigante: flores que falam, uma rainha que corre sem sair do lugar, um ovo de gravata em cima do muro e um cavaleiro que vive caindo do cavalo. Se chegar à última fileira, Alice vira rainha.",
+   "obra_mae": {
+    "tipo": "livro",
+    "autor": "Lewis Carroll",
+    "idade": "8+",
+    "sobre": "Alice atravessa o espelho da sala e vira peão em um tabuleiro de xadrez gigante, onde tudo acontece ao contrário.",
+    "titulo": "Alice através do Espelho",
+    "imagem": "https://gbm-api-dly2.onrender.com/images/254"
+   },
+   "valores": [
+    "Perseverança",
+    "Amizade"
+   ],
+   "caminhos": [],
+   "volume": 2,
+   "fileiras": [
+    "Clássicos da literatura"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/alice-atraves-do-espelho.webp?v=4e019ec1",
+   "lancamento": true,
+   "box": "box-alice",
    "colecoes": [],
    "em_breve": false
   }
