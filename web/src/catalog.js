@@ -67,6 +67,9 @@ export const valorImg = (v) => `/images/t/cards/valor-${slug(v)}.webp`
 export const caminhoImg = (c) => `/images/t/cards/caminho-${slug(c)}.webp`
 export const avatarImg = (a) => `/images/avatares/avatar-${a}.webp`
 
+// Coleções de que o título faz parte (ficam em title.colecoes; a ordem de leitura é livre).
+export const colecoesOf = (t) => (t.colecoes || []).map((id) => grupoById[id]).filter((g) => g && g.tipo === 'colecao')
+
 // Box de um título e a posição dele na ordem de leitura.
 export function boxOf(t) {
   const g = t.box && grupoById[t.box]
