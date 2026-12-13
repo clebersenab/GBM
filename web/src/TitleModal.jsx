@@ -7,7 +7,7 @@ import { useLibrary } from './library'
 import { useSession } from './session'
 import { useShell } from './Shell'
 import { EmBreve, Icon, Modal, STATUS } from './ds'
-import { src, thumb, boxOf, byId, grupoById, valorImg, caminhoImg } from './catalog'
+import { src, thumb, boxOf, colecoesOf, byId, valorImg, caminhoImg } from './catalog'
 
 export default function TitleModal({ t, onClose, back }) {
   const { bySlug, save, remove } = useLibrary()
@@ -20,7 +20,7 @@ export default function TitleModal({ t, onClose, back }) {
   const nav = useNavigate()
   const o = t.obra_mae
   const box = boxOf(t)
-  const colecoes = (t.colecoes || []).map((id) => grupoById[id]).filter(Boolean)
+  const colecoes = colecoesOf(t)
 
   async function setStatus(status) {
     setMsg(null)
@@ -95,10 +95,18 @@ export default function TitleModal({ t, onClose, back }) {
             </div>
           )}
           {colecoes.map((g) => (
-            <p key={g.id} className="tm-col">
-              Coleção <b>{g.titulo}</b> · {g.titulos.length} {g.titulos.length === 1 ? 'livro' : 'livros'} para ler em qualquer ordem.{' '}
-              <button className="tlink" onClick={() => pushGroup(g)}>Ver a coleção</button>
-            </p>
+            <div key={g.id} className="tm-box tm-col">
+              <small>Faz parte da coleção <b>{g.titulo}</b>, para ler em qualquer ordem</small>
+              <div className="tm-vols">
+                {g.titulos.map((id) => byId[id] && (
+                  <button key={id} className={id === t.id ? 'atual' : ''} onClick={() => id !== t.id && pushTitle(byId[id])} title={byId[id].titulo}>
+                    <img src={thumb(byId[id].capa)} alt="" className={byId[id].em_breve ? 'eb-img' : ''} />
+                    {bySlug[id]?.status === 'lido' && <i><Icon name="check" size={12} /></i>}
+                  </button>
+                ))}
+              </div>
+              <button className="tlink sm" onClick={() => pushGroup(g)}>Ver a coleção</button>
+            </div>
           ))}
 
           {(t.valores?.length > 0 || t.caminhos?.length > 0) && (

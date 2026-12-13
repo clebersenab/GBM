@@ -380,6 +380,8 @@ textarea:focus{outline:0;border-color:var(--blue)}
 .titulo{grid-template-columns:190px minmax(0,1fr)}
 .tm-box{background:var(--card);border-radius:var(--r-md);padding:12px 14px;display:grid;gap:10px;border-left:4px solid var(--purple)}
 .tm-box small b{color:var(--ink)}
+.tm-box.tm-col{border-left-color:var(--blue)}
+.tm-col .tm-vols button.atual{box-shadow:0 0 0 2px var(--blue)}
 .tm-vols{display:flex;gap:8px;flex-wrap:wrap}
 .tm-vols button{position:relative;width:46px;border:0;padding:0;background:none;border-radius:6px;opacity:.7;transition:opacity .2s,transform .2s}
 .tm-vols button:hover{opacity:1;transform:translateY(-2px)}
