@@ -33,7 +33,7 @@ export default function Inicio() {
     api('/titles/em-alta').then((r) => setAlta(ler(r))).catch(() => {})
   }, [])
 
-  // Boxes começados e não terminados: o próximo volume entra em "Continue lendo", com a posição no box.
+  // Boxes começados e não terminados: o próximo volume abre os Recomendados, com a posição no box.
   const boxes = GRUPOS.filter((g) => g.tipo === 'box' && g.titulos.some((id) => bySlug[id])).map((g) => {
     const i = g.titulos.findIndex((id) => bySlug[id]?.status !== 'lido')
     return i < 0 || !byId[g.titulos[i]] ? null : { g, t: byId[g.titulos[i]], k: i }
@@ -88,15 +88,9 @@ export default function Inicio() {
           .map((t) => <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
       </Card>
 
-      {(lendo.length > 0 || boxes.length > 0) && (
+      {lendo.length > 0 && (
         <Card title="Continue lendo" pad={false}>
-          <Rail>
-            {boxes.map(({ g, t, k }) => (
-              <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle}
-                note={<><span className="bx-dots" aria-hidden="true">{g.titulos.map((id, i) => <i key={id} className={i < k ? 'on' : i === k ? 'agora' : ''} />)}</span>Box {g.titulo} · volume {k + 1}</>} />
-            ))}
-            {lendo.filter((e) => !doBox.has(e.slug)).map((e) => byId[e.slug] && <Cover key={e.slug} t={byId[e.slug]} status="lendo" onClick={openTitle} />)}
-          </Rail>
+          <Rail>{lendo.map((e) => byId[e.slug] && <Cover key={e.slug} t={byId[e.slug]} status="lendo" onClick={openTitle} />)}</Rail>
         </Card>
       )}
 
@@ -108,7 +102,13 @@ export default function Inicio() {
 
       <Card title={`Recomendados para ${profile.name}`} sub="Com base no que vocês leram, gostaram e querem cultivar" pad={false}
         action={<Tag tone="purple" icon="sparkle">Para você</Tag>}>
-        {ready && <Rail>{recs.map((r) => <Cover key={r.t.id} t={r.t} status={bySlug[r.t.id]?.status} note={r.reason} onClick={openTitle} />)}</Rail>}
+        {ready && <Rail>
+          {boxes.map(({ g, t, k }) => (
+            <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle}
+              note={<><span className="bx-dots" aria-hidden="true">{g.titulos.map((id, i) => <i key={id} className={i < k ? 'on' : i === k ? 'agora' : ''} />)}</span>Box {g.titulo} · vol. {k + 1}</>} />
+          ))}
+          {recs.filter((r) => !doBox.has(r.t.id)).map((r) => <Cover key={r.t.id} t={r.t} status={bySlug[r.t.id]?.status} note={r.reason} onClick={openTitle} />)}
+        </Rail>}
       </Card>
 
       {top.length > 0 && (
