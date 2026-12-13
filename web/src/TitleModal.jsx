@@ -81,7 +81,7 @@ export default function TitleModal({ t, onClose, back }) {
               <small>Volume {box.index + 1} de {box.total} do box <b>{box.grupo.titulo}</b></small>
               <div className="tm-vols">
                 {box.grupo.titulos.map((id, k) => byId[id] && (
-                  <button key={id} className={id === t.id ? 'now' : ''} onClick={() => id !== t.id && pushTitle(byId[id])} title={byId[id].titulo}>
+                  <button key={id} className={id === t.id ? 'atual' : ''} onClick={() => id !== t.id && pushTitle(byId[id])} title={byId[id].titulo}>
                     <img src={thumb(byId[id].capa)} alt="" className={byId[id].em_breve ? 'eb-img' : ''} />
                     <span>{k + 1}</span>
                     {bySlug[id]?.status === 'lido' && <i><Icon name="check" size={12} /></i>}
