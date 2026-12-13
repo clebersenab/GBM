@@ -383,7 +383,7 @@ textarea:focus{outline:0;border-color:var(--blue)}
 .tm-vols{display:flex;gap:8px;flex-wrap:wrap}
 .tm-vols button{position:relative;width:46px;border:0;padding:0;background:none;border-radius:6px;opacity:.7;transition:opacity .2s,transform .2s}
 .tm-vols button:hover{opacity:1;transform:translateY(-2px)}
-.tm-vols button.now{opacity:1;box-shadow:0 0 0 2px var(--purple);cursor:default}
+.tm-vols button.atual{opacity:1;box-shadow:0 0 0 2px var(--purple);cursor:default}
 .tm-vols img{width:46px;aspect-ratio:2/3;object-fit:cover;border-radius:6px}
 .tm-vols span{position:absolute;bottom:3px;left:3px;font:800 11px Poppins,sans-serif;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 5px}
 .tm-vols i{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:var(--green);color:#062a16;display:grid;place-items:center}
