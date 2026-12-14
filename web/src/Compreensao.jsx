@@ -64,7 +64,7 @@ export default function Compreensao({ profile, versao, dados, meia }) {
                     {t && t !== 'igual' && <em className="delta" style={{ left: `${Math.round(lo * 100)}%`, width: `${Math.round((hi - lo) * 100)}%` }} />}
                     {t === 'igual' && <em className="base" style={{ left: `${Math.round(lo * 100)}%`, width: `${Math.round((hi - lo) * 100)}%` }} />}
                   </i>
-                  <small>{t ? ROTULO[t] : nv ? nv[0] : '—'}</small>
+                  <small className={nv ? `nv-${nv[1]}` : ''}>{nv ? nv[0] : '—'}</small>
                 </li>
               )
             })}
