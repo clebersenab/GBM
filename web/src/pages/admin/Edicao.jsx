@@ -447,8 +447,8 @@ export default function Edicao() {
         <>
           <section className="ad-sec">
             <h2>Sinopse</h2>
-            <label className="ad-campo"><span>Usada no catálogo e na página pública <Contador n={rasc.sinopse.length} max={280} /></span>
-              <textarea rows={3} value={rasc.sinopse} disabled={!podeProposta} onChange={(ev) => set({ sinopse: ev.target.value })} /></label>
+            <label className="ad-campo"><span>Usada no catálogo e na página pública <Contador n={rasc.sinopse.length} max={260} /></span>
+              <textarea rows={3} value={rasc.sinopse} disabled={!podeProposta} maxLength={260} onChange={(ev) => set({ sinopse: ev.target.value })} /></label>
           </section>
           <section className="ad-sec">
             <h2>Perguntas para conversar <small className="muted">{rasc.paginas.filter((p) => p.pergunta).length} de {rasc.paginas.length} páginas</small></h2>
