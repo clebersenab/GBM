@@ -27,6 +27,11 @@ const MENU = [
   { to: '/admin/planos', icon: 'card', label: 'Planos', admin: true },
   { to: '/admin/fluxo', icon: 'edit', label: 'Fluxo editorial' },
   { to: '/admin/historias', icon: 'book', label: 'Histórias', admin: true },
+  { grupo: 'Catálogo', icon: 'compass', admin: true, itens: [
+    { to: '/admin/colecoes', label: 'Coleções e boxes' },
+    { to: '/admin/fileiras', label: 'Fileiras' },
+    { to: '/admin/vitrine', label: 'Vitrine' },
+  ] },
 ]
 
 export function AdminLayout() {

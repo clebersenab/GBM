@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api'
 import { useSession } from '../../session'
 import { Icon } from '../../ds'
-import { CAMINHOS, CATEGORIAS, GRUPOS_TODOS, VALORES, atualizarCatalogo } from '../../catalog'
+import { CAMINHOS, GRUPOS_TODOS, VALORES, atualizarCatalogo, byId } from '../../catalog'
 import { Escolha, ImagemUpload, StatusChip, enviarImagem } from './comum'
 import { API_BASE } from '../../api'
 
@@ -51,8 +51,6 @@ export default function Historia() {
     return () => window.removeEventListener('beforeunload', aviso)
   }, [sujo])
 
-  const boxes = useMemo(() => GRUPOS_TODOS.filter((g) => g.tipo === 'box').map((g) => ({ id: g.id, nome: g.titulo })), [])
-  const colecoes = useMemo(() => GRUPOS_TODOS.filter((g) => g.tipo !== 'box').map((g) => ({ id: g.id, nome: g.titulo })), [])
 
   if (!h) return msg ? <p className="form-error">{msg.text}</p> : <p className="muted">Carregando…</p>
 
@@ -70,8 +68,7 @@ export default function Historia() {
     if (!admin) return conteudo
     return {
       ...conteudo, title: h.titulo, sinopse: h.sinopse, cover_image_id: h.cover_image_id, obra_mae: h.obra_mae,
-      valores: h.valores, caminhos: h.caminhos, fileiras: h.fileiras, colecoes: h.colecoes, box: h.box || null,
-      volume: h.box ? h.volume || null : null, lancamento: h.lancamento, mostrar_em_breve: h.mostrar_em_breve, editor_id: h.editor?.id || null,
+      valores: h.valores, caminhos: h.caminhos, lancamento: h.lancamento, mostrar_em_breve: h.mostrar_em_breve, editor_id: h.editor?.id || null,
     }
   }
 
@@ -227,16 +224,7 @@ export default function Historia() {
             {admin && (
               <details className="ad-grupo" open={nova || undefined}>
                 <summary>Organização no catálogo</summary>
-                <div className="ad-campo"><span>Categorias</span><Escolha opcoes={CATEGORIAS} valor={h.fileiras} onChange={(fileiras) => set({ fileiras })} /></div>
-                <div className="ad-linha">
-                  <label className="ad-campo g2"><span>Box</span>
-                    <select value={h.box} onChange={(e) => set({ box: e.target.value })}>
-                      <option value="">Não faz parte de um box</option>
-                      {boxes.map((b) => <option key={b.id} value={b.id}>{b.nome}</option>)}
-                    </select></label>
-                  {h.box && <label className="ad-campo"><span>Volume</span><input type="number" min="1" value={h.volume} onChange={(e) => set({ volume: e.target.value })} /></label>}
-                </div>
-                <div className="ad-campo"><span>Coleções</span><Escolha opcoes={colecoes} valor={h.colecoes} onChange={(c) => set({ colecoes: c })} /></div>
+                <OndeAparece slug={h.slug} />
                 <label className="ad-check"><input type="checkbox" checked={h.lancamento} onChange={(e) => set({ lancamento: e.target.checked })} />Mostrar em Lançamentos</label>
                 {h.status !== 'publicado' && <label className="ad-check"><input type="checkbox" checked={h.mostrar_em_breve} onChange={(e) => set({ mostrar_em_breve: e.target.checked })} />Mostrar no catálogo como “Em breve” enquanto não é publicada</label>}
               </details>
@@ -356,6 +344,23 @@ export default function Historia() {
         </div>
       )}
       {!(podeConteudo || nova) && msg && <p className={msg.ok ? 'form-ok' : 'form-error'}>{msg.text}</p>}
+    </div>
+  )
+}
+
+// Onde a história aparece no catálogo. Coleções, boxes, fileiras e vitrine são cadastrados nas telas próprias do menu.
+function OndeAparece({ slug }) {
+  const t = slug && byId[slug]
+  const grupos = t ? GRUPOS_TODOS.filter((g) => g.titulos?.includes(slug)) : []
+  return (
+    <div className="ad-campo"><span>Onde aparece</span>
+      {!t ? <small className="muted">Aparece aqui depois de publicada ou marcada como “Em breve”.</small> : (
+        <ul className="ad-onde">
+          <li><b>Fileiras:</b> {t.fileiras?.length ? t.fileiras.join(', ') : 'nenhuma'} <Link to="/admin/fileiras">Editar fileiras</Link></li>
+          <li><b>Coleções e boxes:</b> {grupos.length ? grupos.map((g) => g.tipo === 'box' ? `${g.titulo} (box, volume ${g.titulos.indexOf(slug) + 1})` : g.titulo).join(', ') : 'nenhum'} <Link to="/admin/colecoes">Editar coleções e boxes</Link></li>
+          <li><b>Vitrine da landing:</b> {t.vitrine ? 'sim' : 'não'} <Link to="/admin/vitrine">Editar vitrine</Link></li>
+        </ul>
+      )}
     </div>
   )
 }
