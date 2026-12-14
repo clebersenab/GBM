@@ -932,7 +932,7 @@ button.stat:hover .stat-go{color:var(--tone)}
 .comp-tipos i em.base{background:var(--blue)}
 :root[data-theme=light] .comp-tipos i em.base{background:var(--j-ink)}
 .comp-tipos i em.delta{background:var(--tom)}
-.comp-tipos small{color:var(--tom,var(--mute))}
+.comp-tipos small{color:var(--ink2);font-weight:700}
 .cmp-lg{display:inline-block;flex:none;width:14px;height:8px;border-radius:2px;margin-right:6px;background:var(--tom,var(--blue))}
 .comp-leg{margin:0;display:flex;flex-wrap:wrap;gap:6px 16px}.comp-leg>span{display:inline-flex;align-items:center}
 @media(max-width:900px){.comp-corpo{grid-template-columns:1fr}}
