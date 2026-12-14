@@ -68,18 +68,20 @@ export default function Crescendo() {
   )
 }
 
-// Estante do futuro (resumo), só com os livros lidos de que a criança gostou: os próximos reencontros, com a capa da história que plantou cada semente.
+// Estante do futuro (resumo): os 4 últimos livros lidos de que a criança gostou: os próximos reencontros, com a capa da história que plantou cada semente.
 function EstanteCard({ entries, profile }) {
   const nav = useNavigate()
   const nasc = profile.birth_date ? Number(profile.birth_date.slice(0, 4)) : profile.birth_year
-  const obras = entries.filter((e) => e.status === 'lido' && e.liked === true).map((e) => byId[e.slug]).filter((t) => t?.obra_mae?.titulo)
-    .map((t) => ({ t, idade: Number(String(t.obra_mae.idade || '').match(/\d+/)?.[0] || 0) }))
+  const todas = entries.filter((e) => e.status === 'lido' && e.liked === true && byId[e.slug]?.obra_mae?.titulo)
+  // Só os 4 últimos livros lidos e gostados: as recomendações mais frescas, na ordem das idades.
+  const obras = [...todas].sort((a, b) => String(b.finished_at || b.updated_at || '').localeCompare(String(a.finished_at || a.updated_at || ''))).slice(0, 4)
+    .map((e) => byId[e.slug]).map((t) => ({ t, idade: Number(String(t.obra_mae.idade || '').match(/\d+/)?.[0] || 0) }))
     .sort((a, b) => a.idade - b.idade)
   return (
     <Card title="Estante do futuro" sub={`Os clássicos que esperam ${profile.name} crescer`} action={<button className="tlink sm" onClick={() => nav('/estante')}>Ver a estante</button>}>
       {obras.length ? (
-        <button className="est-prox" onClick={() => nav('/estante')} aria-label={`Abrir a estante: ${obras.length} clássicos guardados`}>
-          {obras.slice(0, 5).map(({ t, idade }) => (
+        <button className="est-prox" onClick={() => nav('/estante')} aria-label={`Abrir a estante: ${todas.length} clássicos guardados`}>
+          {obras.map(({ t, idade }) => (
             <span key={t.id} className="est-prox-i">
               {t.obra_mae.imagem
                 ? <img src={t.obra_mae.imagem} alt="" loading="lazy" />
@@ -88,7 +90,7 @@ function EstanteCard({ entries, profile }) {
               <span className="est-prox-ano"><b>{`aos ${idade}`}</b>{nasc && <small>em {nasc + idade}</small>}</span>
             </span>
           ))}
-          <span className="muted sm">{obras.length > 5 ? `e mais ${obras.length - 5} na estante` : `${obras.length} ${obras.length === 1 ? 'clássico guardado' : 'clássicos guardados'}`}</span>
+          <span className="muted sm">{todas.length > obras.length ? `e mais ${todas.length - obras.length} na estante` : `${todas.length} ${todas.length === 1 ? 'clássico guardado' : 'clássicos guardados'}`}</span>
         </button>
       ) : <Empty icon="book" title="A estante ainda está vazia">Quando vocês terminarem um livro e marcarem que gostaram, o clássico que ele prepara aparece aqui.</Empty>}
     </Card>
