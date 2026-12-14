@@ -28,7 +28,7 @@
    "titulo": "Heróis do Brasil",
    "tipo": "colecao",
    "obra_mae": {
-    "titulo": "Os Meus Balões e Mauá: Empresário do Império",
+    "titulo": "Os Meus Balões, Mauá: Empresário do Império e Senna",
     "autor": "",
     "tipo": "livro",
     "idade": "10+"
@@ -37,9 +37,10 @@
    "vitrine": true,
    "titulos": [
     "santos-dumont-e-o-sonho-de-voar",
-    "o-balcao-de-irineu"
+    "o-balcao-de-irineu",
+    "ayrton-senna"
    ],
-   "descricao": "Brasileiros que fizeram coisas incríveis: o menino que queria voar e o caixeiro que virou o maior empresário do Brasil."
+   "descricao": "Brasileiros que fizeram coisas incríveis: o menino que queria voar, o caixeiro que virou o maior empresário do Brasil e o piloto que aprendeu a gostar da chuva."
   },
   {
    "id": "box-alice",
@@ -61,6 +62,7 @@
   }
  ],
  "lancamentos_ordem": [
+  "ayrton-senna",
   "alice-atraves-do-espelho",
   "alice-no-pais-das-maravilhas",
   "shackleton-e-o-navio-no-gelo",
@@ -252,6 +254,35 @@
    "lancamento": true,
    "box": null,
    "colecoes": [],
+   "em_breve": false
+  },
+  {
+   "id": "ayrton-senna",
+   "titulo": "Ayrton Senna",
+   "sinopse": "Beco era um menino desajeitado até sentar no kart que o pai montou. Ele perdeu uma corrida na chuva e decidiu treinar justamente quando chovia, até a chuva virar sua amiga. Virou Ayrton Senna, o piloto do capacete amarelo, que disputou cada curva com o rival Alain Prost e venceu em casa, em Interlagos, debaixo de chuva.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "Asif Kapadia",
+    "idade": "12+",
+    "sobre": "Documentário feito só com imagens reais e entrevistas, que acompanha Ayrton Senna nas pistas da Fórmula 1.",
+    "titulo": "Senna"
+   },
+   "valores": [
+    "Perseverança",
+    "Coragem"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Histórias reais"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/ayrton-senna.webp?v=cdc86fa2",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [
+    "colecao-herois-do-brasil"
+   ],
    "em_breve": false
   },
   {
