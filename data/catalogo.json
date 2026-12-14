@@ -265,7 +265,8 @@
     "autor": "Asif Kapadia",
     "idade": "12+",
     "sobre": "Documentário feito só com imagens reais e entrevistas, que acompanha Ayrton Senna nas pistas da Fórmula 1.",
-    "titulo": "Senna"
+    "titulo": "Senna",
+    "imagem": "https://gbm-api-dly2.onrender.com/images/287"
    },
    "valores": [
     "Perseverança",
