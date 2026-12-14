@@ -31,6 +31,9 @@ const Painel = lazy(() => import('./pages/admin/Painel'))
 const Pais = lazy(() => import('./pages/admin/Pais'))
 const Pai = lazy(() => import('./pages/admin/Pai'))
 const Planos = lazy(() => import('./pages/admin/Planos'))
+const Colecoes = lazy(() => import('./pages/admin/Colecoes'))
+const Fileiras = lazy(() => import('./pages/admin/Fileiras'))
+const Vitrine = lazy(() => import('./pages/admin/Vitrine'))
 const Fluxo = lazy(() => import('./pages/admin/Fluxo'))
 const Edicao = lazy(() => import('./pages/admin/Edicao'))
 const PerfilAdmin = lazy(() => import('./pages/admin/Perfil'))
@@ -106,6 +109,9 @@ createRoot(document.getElementById('root')).render(
             <Route path="pais" element={<Suspense fallback={carregandoAdmin}><Pais /></Suspense>} />
             <Route path="pais/:id" element={<Suspense fallback={carregandoAdmin}><Pai /></Suspense>} />
             <Route path="planos" element={<Suspense fallback={carregandoAdmin}><Planos /></Suspense>} />
+            <Route path="colecoes" element={<Suspense fallback={carregandoAdmin}><Colecoes /></Suspense>} />
+            <Route path="fileiras" element={<Suspense fallback={carregandoAdmin}><Fileiras /></Suspense>} />
+            <Route path="vitrine" element={<Suspense fallback={carregandoAdmin}><Vitrine /></Suspense>} />
             <Route path="historias" element={<Suspense fallback={carregandoAdmin}><Historias /></Suspense>} />
             <Route path="historia/:id" element={<Suspense fallback={carregandoAdmin}><Historia /></Suspense>} />
             <Route path="equipe" element={<Suspense fallback={carregandoAdmin}><Editores /></Suspense>} />

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_04_000001) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_14_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -52,6 +52,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_04_000001) do
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_activation_codes_on_code", unique: true
     t.index ["redeemed_by_id"], name: "index_activation_codes_on_redeemed_by_id"
+  end
+
+  create_table "ajustes", force: :cascade do |t|
+    t.string "chave", null: false
+    t.jsonb "valor", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chave"], name: "index_ajustes_on_chave", unique: true
   end
 
   create_table "book_pages", force: :cascade do |t|
@@ -145,6 +153,36 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_04_000001) do
     t.index ["ilustrador_id"], name: "index_edicoes_on_ilustrador_id"
     t.index ["title_id"], name: "index_edicoes_on_title_id"
     t.index ["title_id"], name: "index_edicoes_uma_aberta_por_titulo", unique: true, where: "((etapa)::text <> ALL (ARRAY[('publicada'::character varying)::text, ('cancelada'::character varying)::text]))"
+  end
+
+  create_table "fileiras", force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "nome", null: false
+    t.text "descricao"
+    t.jsonb "regra", default: {}, null: false
+    t.string "incluidos", default: [], null: false, array: true
+    t.string "excluidos", default: [], null: false, array: true
+    t.boolean "landing", default: true, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_fileiras_on_slug", unique: true
+  end
+
+  create_table "grupos", force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "tipo", default: "colecao", null: false
+    t.string "titulo", null: false
+    t.text "descricao"
+    t.jsonb "obra_mae", default: {}, null: false
+    t.bigint "arte_image_id"
+    t.string "arte_path"
+    t.boolean "vitrine", default: true, null: false
+    t.string "titulos", default: [], null: false, array: true
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_grupos_on_slug", unique: true
   end
 
   create_table "login_codes", force: :cascade do |t|

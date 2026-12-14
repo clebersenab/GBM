@@ -359,3 +359,37 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 .ad-arquivo{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;background:var(--bg)}
 .ad-arquivo:hover{border-color:var(--blue)}.ad-arquivo span{display:grid;gap:2px}.ad-arquivo small{color:var(--mute);font-size:12.5px}
 .fx-arquivos{margin-bottom:16px}
+
+/* Catálogo: coleções e boxes, fileiras, vitrine */
+.org-capa{display:inline-grid;place-items:center;width:36px;height:54px;border-radius:5px;overflow:hidden;background:var(--line);flex:none}
+.org-capa img{width:100%;height:100%;object-fit:cover}
+.org-capa i{font:800 16px Poppins,sans-serif;color:var(--mute);font-style:normal}
+.org-capas{display:flex;flex-wrap:wrap;gap:6px}
+.org-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.org-grupo{display:grid;gap:8px;text-align:left;cursor:pointer;font:inherit;color:inherit;padding:14px}
+.org-grupo img,.org-sem-arte{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--line)}
+.org-grupo .ad-status{justify-self:start}
+.org-grupo:hover{border-color:var(--blue)}
+.org-membros{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.org-membros li{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.org-membros .org-membro-t{flex:1;font-weight:700}
+.org-membros .tlink span,.org-fileira .tlink span{font-size:18px;font-weight:800}
+.org-vol{font:800 13px Poppins,sans-serif;color:var(--blue);min-width:44px}
+.org-arte .ad-img-box{width:240px;aspect-ratio:16/9}
+.org-apagar{margin-left:auto;color:var(--red)}
+.org-fileira{display:grid;gap:12px}
+.org-fileira-t{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.org-fileira-t p{margin:4px 0 0}
+.org-escolha{display:grid;gap:8px}
+.org-livros{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.org-livro button{width:100%;display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.org-livro-t{flex:1;display:grid;min-width:0}
+.org-livro-t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.org-livro-t small{font-size:12px;color:var(--mute);font-weight:700}
+.org-livro.st-auto button{border-color:color-mix(in srgb,var(--blue) 60%,transparent)}
+.org-livro.st-manual button{border-color:var(--green)}
+.org-livro.st-manual small{color:var(--green)}
+.org-livro.st-tirado button,.org-livro.st-fora button{opacity:.6}
+.org-livro.st-tirado small{color:var(--red)}
+.ad-onde{margin:0;padding-left:18px;display:grid;gap:4px}
+.ad-onde a{font-size:13px;margin-left:6px}
