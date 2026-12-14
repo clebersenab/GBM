@@ -22,6 +22,7 @@ class Edicao < ApplicationRecord
   scope :abertas, -> { where(etapa: ABERTAS) }
 
   validates :titulo, presence: true
+  validates :sinopse, length: { maximum: 260, message: "pode ter no máximo 260 caracteres" }, allow_blank: true
   validates :etapa, inclusion: { in: ETAPAS }
 
   before_save { self.etapa_desde = Time.current if etapa_changed? || etapa_desde.nil? }

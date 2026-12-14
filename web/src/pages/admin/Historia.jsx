@@ -203,7 +203,7 @@ export default function Historia() {
           </div>
           <div className="ad-campos">
             <label className="ad-campo"><span>Título</span><input value={h.titulo} disabled={!admin} onChange={(e) => set({ titulo: e.target.value })} /></label>
-            <label className="ad-campo"><span>Sinopse</span><textarea rows={3} value={h.sinopse} disabled={!admin} onChange={(e) => set({ sinopse: e.target.value })} placeholder="Uma ou duas frases para o cartão do livro." /></label>
+            <label className="ad-campo"><span>Sinopse <small className="muted">{(h.sinopse || '').length}/260</small></span><textarea rows={3} maxLength={260} value={h.sinopse} disabled={!admin} onChange={(e) => set({ sinopse: e.target.value })} placeholder="Uma ou duas frases para o cartão do livro." /></label>
             <fieldset className="ad-grupo">
               <legend>Obra semente</legend>
               <div className="ad-linha">

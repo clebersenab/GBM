@@ -18,6 +18,7 @@ class Title < ApplicationRecord
   scope :visible, -> { where(status: "publicado").or(where(em_breve: true)) }
 
   validates :slug, :title, presence: true
+  validates :sinopse, length: { maximum: 260, message: "pode ter no máximo 260 caracteres" }, allow_blank: true
   validates :slug, uniqueness: true, format: { with: /\A[a-z0-9][a-z0-9-]*\z/, message: "só pode ter letras minúsculas, números e hífen" }
   validates :status, inclusion: { in: STATUSES }
   validate :quiz_shape, :vocabulario_shape
