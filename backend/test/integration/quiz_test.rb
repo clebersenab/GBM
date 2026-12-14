@@ -25,6 +25,10 @@ class QuizTest < ActionDispatch::IntegrationTest
     assert_equal({ "acertos" => 0, "total" => 1 }, c["por_tipo"]["porque"])
     assert_equal({ "acertos" => 1, "total" => 1 }, c["por_tipo"]["lembrar"])
     assert_equal 1, c["releituras"]
+    assert_equal({ "acertos" => 2, "total" => 5 }, c["historico"])
+    assert_equal({ "acertos" => 5, "total" => 5 }, c["depois_de_reler"])
+    assert_equal({ "acertos" => 0, "total" => 1 }, c["por_tipo_historico"]["porque"])
+    assert_equal [[2, 5]], c["serie"].map { |l| l.values_at("acertos", "melhor") }
     livro = c["livros"].first
     assert_equal [2, 5], livro.values_at("acertos", "melhor")
     assert_equal({ "pagina" => 4, "tipo" => "porque" }, livro["reler"])
