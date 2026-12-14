@@ -1,6 +1,6 @@
 // Card de compreensão do perfil (para o adulto): resultado da primeira tentativa do quiz nos livros mais recentes,
-// em duas leituras: o histórico completo e os últimos livros (tendência), mais a evolução livro a livro,
-// o que cada tipo de pergunta mede e uma página para reler.
+// simples: quanto acerta desde o início (azul) e se os últimos livros estão acima ou abaixo disso (verde ou laranja),
+// no geral e em cada tipo de pergunta, mais uma página para reler.
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { Card, Icon } from './ds'
@@ -27,64 +27,50 @@ export default function Compreensao({ profile, versao, dados, meia }) {
 
   const hist = pct(c.historico)
   const atual = pct(c.recentes)
-  const antes = pct(c.anteriores)
-  const reler = pct(c.depois_de_reler)
-  const dif = atual != null && antes != null ? atual - antes : null
-  const tend = dif == null ? null : dif > 0.07 ? 'subiu' : dif < -0.07 ? 'caiu' : 'estável'
-  const dica = c.livros.find((l) => l.reler && l.melhor < l.total)
-  const n = c.livros_com_quiz
   const jan = c.janela || 5
+  const n = c.livros_com_quiz
+  const comTend = n > jan
+  const dica = c.livros.find((l) => l.reler && l.melhor < l.total)
   const p100 = (x) => `${Math.round(x * 100)}%`
-  const serie = c.serie || []
+  // Tendência: os últimos livros comparados com a média de sempre.
+  const rumo = (h, r) => (h == null || r == null ? null : r - h > 0.05 ? 'sobe' : h - r > 0.05 ? 'desce' : 'igual')
+  const ROTULO = { sobe: '▲ melhorando', desce: '▼ caindo', igual: '= estável' }
+  const geral = comTend ? rumo(hist, atual) : null
 
   return (
     <Card className={`comp${meia ? ' meia' : ' span-2'}`} title="Compreensão da leitura"
-      sub={hist == null ? 'Aparece depois do primeiro quiz' : 'Acertos na primeira tentativa de cada quiz'}
-      action={<span className="comp-pai" title="O quiz mede a leitura feita juntos, não a criança sozinha. Conta a primeira tentativa, porque depois dela as respostas certas já foram vistas.">Para o adulto</span>}>
+      sub={hist == null ? 'Aparece depois do primeiro quiz' : `Acertos no quiz, em ${n} ${n === 1 ? 'livro' : 'livros'}`}
+      action={<span className="comp-pai" title="O quiz mede a leitura feita juntos, não a criança sozinha. Vale a primeira tentativa de cada livro.">Para o adulto</span>}>
       {hist == null ? (
         <p className="muted">Quando {profile.name} terminar o quiz de um livro, o resultado aparece aqui.</p>
       ) : (
         <div className="comp-corpo">
-          <div className="comp-esq">
-            <div className="comp-nums">
-              <p className="comp-num grande"><small>Desde o início</small><b>{p100(hist)}</b><span>{n} {n === 1 ? 'livro' : 'livros'}</span></p>
-              {n > jan && <p className="comp-num"><small>Últimos {jan} livros</small><b>{p100(atual)}</b>
-                {tend && <span className={`comp-t ${tend}`}>{tend === 'subiu' ? '▲ subiu' : tend === 'caiu' ? '▼ caiu' : '= estável'}</span>}</p>}
-              {reler != null && reler > hist && <p className="comp-num"><small>Depois de reler</small><b>{p100(reler)}</b><span>{c.releituras} {c.releituras === 1 ? 'livro relido' : 'livros relidos'}</span></p>}
-            </div>
-            {serie.length > 1 && (
-              <figure className="comp-serie" aria-label={`Acertos de primeira em cada livro, do mais antigo ao mais recente`}>
-                <div className="comp-barras">
-                  {serie.map((l, i) => (
-                    <span key={i} className={i >= serie.length - jan && n > jan ? 'rec' : ''} title={`${l.titulo}: ${l.acertos} de ${l.total} de primeira${l.melhor > l.acertos ? `, ${l.melhor} depois de reler` : ''}`}>
-                      {l.melhor > l.acertos && <i className="releu" style={{ height: `${(l.melhor / l.total) * 100}%` }} />}
-                      <i style={{ height: `${Math.max(4, (l.acertos / l.total) * 100)}%` }} />
-                    </span>
-                  ))}
-                </div>
-                <div className="comp-eixo"><span>mais antigo</span><span>mais recente</span></div>
-                <figcaption className="comp-leg muted sm">{n > jan && <span><span className="cmp-lg rec" />últimos {jan} livros</span>}<span><span className="cmp-lg releu" />depois de reler</span></figcaption>
-              </figure>
-            )}
-            {dica && <p className="comp-dica"><Icon name="book" size={16} /><span>Releiam <b>{dica.titulo}</b>, página {dica.reler.pagina}</span></p>}
+          <div className="comp-topo">
+            <p className="comp-num"><b>{p100(hist)}</b><span>de acertos<br />desde o início</span></p>
+            {geral && <p className={`comp-rumo ${geral}`}><b>{ROTULO[geral]}</b><span>{p100(atual)} nos últimos {jan} livros</span></p>}
           </div>
-          <div className="comp-dir">
-            <ul className="comp-tipos">
-              {TIPOS.map(([k, label]) => {
-                const ph = pct(c.por_tipo_historico?.[k])
-                const pr = pct(c.por_tipo[k])
-                const nv = nivel(ph)
-                return (
-                  <li key={k} className={nv ? nv[1] : 'sem'}>
-                    <span>{label}</span>
-                    <i aria-hidden="true"><em style={{ width: `${Math.round((ph ?? 0) * 100)}%` }} />{n > jan && pr != null && <b className="marca" style={{ left: `${Math.round(pr * 100)}%` }} title={`Últimos ${jan} livros: ${p100(pr)}`} />}</i>
-                    <small>{nv ? nv[0] : '—'}</small>
-                  </li>
-                )
-              })}
-            </ul>
-            {n > jan && <p className="comp-leg muted sm"><span><span className="cmp-lg barra" />desde o início</span><span><span className="cmp-lg marca" />últimos {jan} livros</span></p>}
-          </div>
+          <ul className="comp-tipos">
+            {TIPOS.map(([k, label]) => {
+              const h = pct(c.por_tipo_historico?.[k])
+              const r = comTend ? pct(c.por_tipo?.[k]) : null
+              const t = rumo(h, r)
+              const lo = Math.min(h ?? 0, r ?? h ?? 0), hi = Math.max(h ?? 0, r ?? h ?? 0)
+              const nv = nivel(h)
+              return (
+                <li key={k} className={t || 'sem'}>
+                  <span>{label}</span>
+                  <i aria-hidden="true">
+                    <em className="base" style={{ width: `${Math.round(lo * 100)}%` }} />
+                    {t && t !== 'igual' && <em className="delta" style={{ left: `${Math.round(lo * 100)}%`, width: `${Math.round((hi - lo) * 100)}%` }} />}
+                    {t === 'igual' && <em className="base" style={{ left: `${Math.round(lo * 100)}%`, width: `${Math.round((hi - lo) * 100)}%` }} />}
+                  </i>
+                  <small>{t ? ROTULO[t] : nv ? nv[0] : '—'}</small>
+                </li>
+              )
+            })}
+          </ul>
+          {comTend && <p className="comp-leg muted sm"><span><span className="cmp-lg base" />desde o início</span><span><span className="cmp-lg sobe" />subiu nos últimos {jan}</span><span><span className="cmp-lg desce" />caiu nos últimos {jan}</span></p>}
+          {dica && <p className="comp-dica"><Icon name="book" size={16} /><span>Releiam <b>{dica.titulo}</b>, página {dica.reler.pagina}</span></p>}
         </div>
       )}
     </Card>
