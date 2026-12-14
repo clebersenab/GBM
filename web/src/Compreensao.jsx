@@ -12,6 +12,14 @@ const TIPOS = [
   ['palavra', 'Palavras novas'],
   ['sentimento', 'Sentimentos e valores'],
 ]
+// O que cada tipo de pergunta pede, para a dica ao passar o mouse.
+const SOBRE = {
+  lembrar: 'Perguntas sobre o que aconteceu na história.',
+  ordem: 'Perguntas sobre o que veio antes e o que veio depois.',
+  porque: 'Perguntas sobre por que um personagem fez o que fez.',
+  palavra: 'Perguntas sobre o sentido das palavras novas do livro.',
+  sentimento: 'Perguntas sobre o que os personagens sentiram.',
+}
 const pct = (r) => (r && r.total ? r.acertos / r.total : null)
 const nivel = (p) => (p == null ? null : p >= 0.8 ? ['firme', 'ok'] : p >= 0.5 ? ['indo bem', 'meio'] : ['em construção', 'cresce'])
 
@@ -46,8 +54,10 @@ export default function Compreensao({ profile, versao, dados, meia }) {
       ) : (
         <div className="comp-corpo">
           <div className="comp-topo">
-            <p className="comp-num"><b>{p100(hist)}</b><span>de acertos<br />desde o início</span></p>
-            {geral && <p className={`comp-rumo ${geral}`}><b>{ROTULO[geral]}</b><span>{p100(atual)} nos últimos {jan} livros</span></p>}
+            <p className="comp-num tem-dica" tabIndex={0}><b>{p100(hist)}</b><span>de acertos<br />desde o início</span>
+              <span className="comp-tip" role="tooltip"><b>Desde o início</b><span>{c.historico.acertos} de {c.historico.total} perguntas certas na primeira tentativa, em {n} {n === 1 ? 'livro' : 'livros'}.</span></span></p>
+            {geral && <p className={`comp-rumo ${geral} tem-dica`} tabIndex={0}><b>{ROTULO[geral]}</b><span>{p100(atual)} nos últimos {jan} livros</span>
+              <span className="comp-tip" role="tooltip"><b>Últimos {jan} livros</b><span>{c.recentes.acertos} de {c.recentes.total} certas ({p100(atual)}), contra {p100(hist)} desde o início: {Math.abs(Math.round((atual - hist) * 100))} {Math.abs(Math.round((atual - hist) * 100)) === 1 ? 'ponto' : 'pontos'} {atual >= hist ? 'acima' : 'abaixo'}.</span></span></p>}
           </div>
           <ul className="comp-tipos">
             {TIPOS.map(([k, label]) => {
@@ -56,8 +66,10 @@ export default function Compreensao({ profile, versao, dados, meia }) {
               const t = rumo(h, r)
               const lo = Math.min(h ?? 0, r ?? h ?? 0), hi = Math.max(h ?? 0, r ?? h ?? 0)
               const nv = nivel(h)
+              const ch = c.por_tipo_historico?.[k], cr = c.por_tipo?.[k]
+              const pts = h != null && r != null ? Math.abs(Math.round((r - h) * 100)) : 0
               return (
-                <li key={k} className={t || 'sem'}>
+                <li key={k} className={`${t || 'sem'} tem-dica`} tabIndex={0}>
                   <span>{label}</span>
                   <i aria-hidden="true">
                     <em className="base" style={{ width: `${Math.round(lo * 100)}%` }} />
@@ -65,6 +77,12 @@ export default function Compreensao({ profile, versao, dados, meia }) {
                     {t === 'igual' && <em className="base" style={{ left: `${Math.round(lo * 100)}%`, width: `${Math.round((hi - lo) * 100)}%` }} />}
                   </i>
                   <small className={nv ? `nv-${nv[1]}` : ''}>{nv ? nv[0] : '—'}</small>
+                  <span className="comp-tip" role="tooltip">
+                    <b>{label}</b>
+                    <span className="muted">{SOBRE[k]}</span>
+                    {ch ? <span><span className="cmp-lg base" />Desde o início: <b>{p100(h)}</b> ({ch.acertos} de {ch.total})</span> : <span>Ainda sem perguntas deste tipo.</span>}
+                    {cr && comTend && <span><span className={`cmp-lg ${t === 'sobe' ? 'sobe' : t === 'desce' ? 'desce' : 'base'}`} />Últimos {jan} livros: <b>{p100(r)}</b> ({cr.acertos} de {cr.total}){t === 'sobe' ? `, ${pts} pontos acima` : t === 'desce' ? `, ${pts} pontos abaixo` : ', igual à média'}</span>}
+                  </span>
                 </li>
               )
             })}
