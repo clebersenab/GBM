@@ -79,7 +79,7 @@ function EstanteCard({ entries, profile }) {
     <Card title="Estante do futuro" sub={`Os clássicos que esperam ${profile.name} crescer`} action={<button className="tlink sm" onClick={() => nav('/estante')}>Ver a estante</button>}>
       {obras.length ? (
         <button className="est-prox" onClick={() => nav('/estante')} aria-label={`Abrir a estante: ${obras.length} clássicos guardados`}>
-          {obras.slice(0, 3).map(({ t, idade }) => (
+          {obras.slice(0, 5).map(({ t, idade }) => (
             <span key={t.id} className="est-prox-i">
               {t.obra_mae.imagem
                 ? <img src={t.obra_mae.imagem} alt="" loading="lazy" />
@@ -88,7 +88,7 @@ function EstanteCard({ entries, profile }) {
               <span className="est-prox-ano"><b>{`aos ${idade}`}</b>{nasc && <small>em {nasc + idade}</small>}</span>
             </span>
           ))}
-          <span className="muted sm">{obras.length > 3 ? `e mais ${obras.length - 3} na estante` : `${obras.length} ${obras.length === 1 ? 'clássico guardado' : 'clássicos guardados'}`}</span>
+          <span className="muted sm">{obras.length > 5 ? `e mais ${obras.length - 5} na estante` : `${obras.length} ${obras.length === 1 ? 'clássico guardado' : 'clássicos guardados'}`}</span>
         </button>
       ) : <Empty icon="book" title="A estante ainda está vazia">Quando vocês terminarem um livro e marcarem que gostaram, o clássico que ele prepara aparece aqui.</Empty>}
     </Card>
