@@ -28,40 +28,41 @@
    "titulo": "Heróis do Brasil",
    "tipo": "colecao",
    "obra_mae": {
-    "titulo": "Os Meus Balões, Mauá: Empresário do Império e Senna",
-    "autor": "",
     "tipo": "livro",
-    "idade": "10+"
+    "autor": "",
+    "idade": "10+",
+    "titulo": "Os Meus Balões, Mauá: Empresário do Império e Senna"
    },
    "arte": "images/boxes/colecao-herois-do-brasil.webp",
    "vitrine": true,
+   "descricao": "Brasileiros que fizeram coisas incríveis: o menino que queria voar, o caixeiro que virou o maior empresário do Brasil e o piloto que aprendeu a gostar da chuva.",
    "titulos": [
     "santos-dumont-e-o-sonho-de-voar",
     "o-balcao-de-irineu",
     "ayrton-senna"
-   ],
-   "descricao": "Brasileiros que fizeram coisas incríveis: o menino que queria voar, o caixeiro que virou o maior empresário do Brasil e o piloto que aprendeu a gostar da chuva."
+   ]
   },
   {
    "id": "box-alice",
    "titulo": "Alice",
    "tipo": "box",
    "obra_mae": {
-    "titulo": "Alice no País das Maravilhas e Alice através do Espelho",
-    "autor": "Lewis Carroll",
     "tipo": "livro",
-    "idade": "8+"
+    "autor": "Lewis Carroll",
+    "idade": "8+",
+    "titulo": "Alice no País das Maravilhas e Alice através do Espelho"
    },
    "arte": "images/boxes/box-alice.webp",
    "vitrine": true,
+   "descricao": "Os dois sonhos de Alice: no verão, ela cai na toca do coelho; no inverno, atravessa o espelho da sala.",
    "titulos": [
     "alice-no-pais-das-maravilhas",
     "alice-atraves-do-espelho"
-   ],
-   "descricao": "Os dois sonhos de Alice: no verão, ela cai na toca do coelho; no inverno, atravessa o espelho da sala."
+   ]
   }
  ],
  "lancamentos_ordem": [
+  "gi-olha",
   "ayrton-senna",
   "alice-atraves-do-espelho",
   "alice-no-pais-das-maravilhas",
@@ -128,9 +129,7 @@
    "capa": "images/capas/as-baquetas-do-bento.webp?v=66f50d54",
    "lancamento": true,
    "box": null,
-   "colecoes": [
-    "colecao-ritmo"
-   ],
+   "colecoes": [],
    "em_breve": false
   },
   {
@@ -339,6 +338,34 @@
    "capa": "images/capas/alice-atraves-do-espelho.webp?v=4e019ec1",
    "lancamento": true,
    "box": "box-alice",
+   "colecoes": [],
+   "em_breve": false
+  },
+  {
+   "id": "gi-olha",
+   "titulo": "Gi, olha!",
+   "sinopse": "Quando o tédio chegava, a Gi pegava o celular. E a cada \"Gi, olha!\" respondia \"Já vou…\", enquanto a vida passava sem ela. Como no conto O fio mágico, em que um menino pula as partes chatas e perde o melhor, a vida não espera a gente tirar os olhos da tela.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "Frank Coraci",
+    "idade": "14+",
+    "sobre": "Um pai sempre ocupado ganha um controle remoto que pula as partes chatas da vida. O filme recria o conto O fio mágico.",
+    "titulo": "Click",
+    "imagem": "https://gbm-api-dly2.onrender.com/images/300"
+   },
+   "valores": [
+    "Família",
+    "Curiosidade"
+   ],
+   "caminhos": [],
+   "volume": null,
+   "fileiras": [
+    "Do cinema e das séries"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/gi-olha.webp?v=73b09568",
+   "lancamento": true,
+   "box": null,
    "colecoes": [],
    "em_breve": false
   }
