@@ -404,3 +404,10 @@
 .lt-assine-txt{font-size:calc(19px * var(--esc,1));line-height:1.5;margin:0}
 .lt-assine-lista{margin:0;padding:0 0 0 1.1em;display:grid;gap:6px;font-size:calc(17px * var(--esc,1))}
 .lt-assine-lista li::marker{color:var(--l-ink)}
+
+/* Compartilhar no fim do livro, logo abaixo do "Gostaram?" */
+.lt-share{margin:-4px 0 4px}
+.lt-share .tlink{color:inherit;font-size:16px;font-weight:700;gap:8px}
+.lt-share .share-op{margin-top:8px}
+.lt-share .share-op a,.lt-share .share-op button{background:transparent;color:inherit;border:1.5px solid color-mix(in srgb,currentColor 25%,transparent);font-family:inherit}
+.lt-share .share-op small{color:inherit;opacity:.7}
