@@ -93,9 +93,9 @@ ${topo()}
       ${o?.titulo ? `<p class="semente"><small>Quando crescer, ${verbo}</small><b>${esc(o.titulo)}</b>${o.autor ? `, de ${esc(o.autor)}` : ''}${o.idade ? ` · ${esc(o.idade)}` : ''}<em>Cada história do GBM prepara a criança para, anos depois, reconhecer um clássico.</em></p>` : ''}
       <div class="acts">
         <a class="btn btn-main" href="${ler}">Ler agora</a>
-        <a class="btn btn-ghost" href="/#preco">Conhecer a assinatura</a>
+        <a class="btn btn-ghost so-sem-assinatura" href="/#preco">Conhecer a assinatura</a>
       </div>
-      <p class="fino">${t.paginas_total ? `${t.paginas_total} páginas ilustradas, com perguntas para conversar e um quiz no fim. ` : ''}Faz parte da assinatura do GBM.</p>
+      <p class="fino">${t.paginas_total ? `${t.paginas_total} páginas ilustradas, com perguntas para conversar e um quiz no fim. ` : ''}<span class="so-sem-assinatura">Faz parte da assinatura do GBM.</span></p>
     </div>
   </article>
 

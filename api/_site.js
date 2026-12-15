@@ -55,6 +55,7 @@ body{margin:0;background:var(--bg) var(--sky) repeat;background-size:1100px;colo
 a{color:inherit}img{max-width:100%;height:auto;display:block}
 h1,h2,h3{font-family:Poppins,sans-serif;line-height:1.15;margin:0}
 nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);background:var(--glass);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.so-logado{display:none!important}.logado .so-logado{display:inline-flex!important}.logado .so-visitante,.assinante .so-sem-assinatura{display:none!important}
 nav .logo{height:40px;width:auto}nav .links{display:flex;gap:10px;align-items:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:99px;font:700 15px Poppins,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
 .btn-main{background:var(--orange);color:var(--on)}.btn-ghost{border-color:var(--line);color:var(--ink);background:transparent}
@@ -142,6 +143,10 @@ footer a{color:var(--mute)}
 `
 
 // Tema: o mesmo cookie da landing (gbm-tema=claro). Aplicado no navegador para a página poder ficar em cache para todos.
+// Quem já entrou na plataforma (token no mesmo domínio) não vê "Entrar"; quem é assinante também não vê "Assinar".
+// A marca vem antes do primeiro desenho da página para não piscar; depois o /me confirma (token vencido volta a visitante).
+const CONTA = `<script>(function(){var h=document.documentElement,t;try{t=localStorage.getItem('gbm-token')}catch(e){}if(!t)return;h.classList.add('logado');try{if(sessionStorage.getItem('gbm-assinante')==='1')h.classList.add('assinante')}catch(e){}
+fetch(${JSON.stringify(API)}+'/me',{headers:{Authorization:'Bearer '+t,Accept:'application/json'}}).then(function(r){if(r.status===401){h.classList.remove('logado','assinante');return null}return r.ok?r.json():null}).then(function(m){if(!m)return;var a=!!(m.access&&m.access.full_access);h.classList.toggle('assinante',a);try{sessionStorage.setItem('gbm-assinante',a?'1':'0')}catch(e){}}).catch(function(){})})()</script>`
 const TEMA = `<script>try{if(/(?:^|; )gbm-tema=claro/.test(document.cookie)||(!/gbm-tema=/.test(document.cookie)&&localStorage.getItem('gbm-tema-app')==='light'))document.documentElement.dataset.theme='light'}catch(e){}</script>`
 
 function cabeca({ titulo, descricao, url, imagem, imagemW = 1200, imagemH = 630, tipo = 'website', extra = '' }) {
@@ -172,6 +177,7 @@ function cabeca({ titulo, descricao, url, imagem, imagemW = 1200, imagemH = 630,
 <meta name="twitter:description" content="${esc(descricao)}">
 <meta name="twitter:image" content="${esc(imagem)}">
 ${TEMA}
+${CONTA}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&family=Andika&display=swap" rel="stylesheet">
 <style>${CSS}</style>
@@ -184,8 +190,9 @@ function topo() {
   <a href="/" aria-label="Página inicial do GBM"><img class="logo" src="/images/marca/logo-nav.png" alt="GBM" width="120" height="40"></a>
   <div class="links">
     <a class="btn btn-ghost ghost-m" href="/#catalogo">Histórias</a>
-    <a class="btn btn-ghost" href="/plataforma/">Entrar</a>
-    <a class="btn btn-main" href="/#preco">Assinar</a>
+    <a class="btn btn-ghost so-visitante" href="/plataforma/">Entrar</a>
+    <a class="btn btn-ghost so-logado" href="/plataforma/">Plataforma</a>
+    <a class="btn btn-main so-sem-assinatura" href="/#preco">Assinar</a>
   </div>
 </nav>`
 }
