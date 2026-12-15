@@ -12,6 +12,7 @@ import { api } from '../api'
 import { useLibrary } from '../library'
 import { Icon } from '../ds'
 import { boxOf, byId, src } from '../catalog'
+import Compartilhar from '../Compartilhar'
 
 const ESCALAS = [0.9, 1, 1.15, 1.3]
 const pref = (k, v) => { try { const s = localStorage.getItem(k); return s == null ? v : JSON.parse(s) } catch { return v } }
@@ -683,6 +684,7 @@ function Fim({ book, entry, save, recomecar, fechar, nav }) {
         <button aria-pressed={liked === true} onClick={() => gostou(true)}><Icon name="up" size={20} />Gostamos</button>
         <button aria-pressed={liked === false} onClick={() => gostou(false)}><Icon name="down" size={20} />Não muito</button>
       </div>
+      {t && !book.amostra && <Compartilhar t={t} className="lt-share" />}
       {o && (
         <p className="lt-crescer"><small>Quando crescer, {o.tipo === 'livro' ? 'leia' : 'assista'}</small><b>{o.titulo}</b>{o.autor && <span>de {o.autor}</span>}{!book.amostra && <em className="lt-guardado">Guardado na estante do futuro</em>}</p>
       )}
