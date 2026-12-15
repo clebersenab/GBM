@@ -8,6 +8,18 @@ import { ThemeProvider } from './theme'
 import { LibraryProvider } from './library'
 import { atualizarCatalogo } from './catalog'
 import Shell from './Shell'
+
+// Depois de um deploy, uma aba aberta com a versão antiga tenta baixar telas (admin, leitor) que não existem mais,
+// e a tela fica em branco. Nesse caso, recarrega uma vez para pegar a versão nova (no máximo a cada 30 s, para não entrar em laço).
+window.addEventListener('vite:preloadError', (e) => {
+  try {
+    const ultimo = Number(sessionStorage.getItem('gbm-recarga') || 0)
+    if (Date.now() - ultimo < 30000) return
+    sessionStorage.setItem('gbm-recarga', String(Date.now()))
+  } catch { /* sem storage: recarrega mesmo assim */ }
+  e.preventDefault()
+  location.reload()
+})
 import Entrar from './pages/Entrar'
 import Cadastro from './pages/Cadastro'
 import Esqueci from './pages/Esqueci'
