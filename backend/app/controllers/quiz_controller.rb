@@ -6,6 +6,8 @@ class QuizController < ApplicationController
   def create
     title = Title.published.find_by!(slug: params.require(:slug))
     a = QuizAttempt.registrar!(@profile, title, params[:respostas])
+    return render(json: { ignorada: true, motivo: "nenhuma pergunta respondida" }) unless a
+
     entry = @profile.reading_entries.find_or_initialize_by(title: title)
     entry.status ||= "lendo"
     entry.update!(quiz_score: a.acertos, quiz_total: a.total)
