@@ -357,7 +357,8 @@ function OndeAparece({ slug }) {
       {!t ? <small className="muted">Aparece aqui depois de publicada ou marcada como “Em breve”.</small> : (
         <ul className="ad-onde">
           <li><b>Fileiras:</b> {t.fileiras?.length ? t.fileiras.join(', ') : 'nenhuma'} <Link to="/admin/fileiras">Editar fileiras</Link></li>
-          <li><b>Coleções e boxes:</b> {grupos.length ? grupos.map((g) => g.tipo === 'box' ? `${g.titulo} (box, volume ${g.titulos.indexOf(slug) + 1})` : g.titulo).join(', ') : 'nenhum'} <Link to="/admin/colecoes">Editar coleções e boxes</Link></li>
+          <li><b>Coleções:</b> {grupos.filter((g) => g.tipo !== 'box').map((g) => g.titulo).join(', ') || 'nenhuma'} <Link to="/admin/colecoes">Editar coleções</Link></li>
+          <li><b>Box:</b> {grupos.filter((g) => g.tipo === 'box').map((g) => `${g.titulo}, volume ${g.titulos.indexOf(slug) + 1}`).join('; ') || 'nenhum'} <Link to="/admin/boxes">Editar boxes</Link></li>
           <li><b>Vitrine da landing:</b> {t.vitrine ? 'sim' : 'não'} <Link to="/admin/vitrine">Editar vitrine</Link></li>
         </ul>
       )}
