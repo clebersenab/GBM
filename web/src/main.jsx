@@ -109,7 +109,8 @@ createRoot(document.getElementById('root')).render(
             <Route path="pais" element={<Suspense fallback={carregandoAdmin}><Pais /></Suspense>} />
             <Route path="pais/:id" element={<Suspense fallback={carregandoAdmin}><Pai /></Suspense>} />
             <Route path="planos" element={<Suspense fallback={carregandoAdmin}><Planos /></Suspense>} />
-            <Route path="colecoes" element={<Suspense fallback={carregandoAdmin}><Colecoes /></Suspense>} />
+            <Route path="colecoes" element={<Suspense fallback={carregandoAdmin}><Colecoes tipo="colecao" /></Suspense>} />
+            <Route path="boxes" element={<Suspense fallback={carregandoAdmin}><Colecoes tipo="box" /></Suspense>} />
             <Route path="fileiras" element={<Suspense fallback={carregandoAdmin}><Fileiras /></Suspense>} />
             <Route path="vitrine" element={<Suspense fallback={carregandoAdmin}><Vitrine /></Suspense>} />
             <Route path="historias" element={<Suspense fallback={carregandoAdmin}><Historias /></Suspense>} />

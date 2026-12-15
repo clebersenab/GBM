@@ -28,7 +28,8 @@ const MENU = [
   { to: '/admin/fluxo', icon: 'edit', label: 'Fluxo editorial' },
   { to: '/admin/historias', icon: 'book', label: 'Histórias', admin: true },
   { grupo: 'Catálogo', icon: 'compass', admin: true, itens: [
-    { to: '/admin/colecoes', label: 'Coleções e boxes' },
+    { to: '/admin/colecoes', label: 'Coleções' },
+    { to: '/admin/boxes', label: 'Boxes' },
     { to: '/admin/fileiras', label: 'Fileiras' },
     { to: '/admin/vitrine', label: 'Vitrine' },
   ] },
