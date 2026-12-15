@@ -27,6 +27,22 @@ export function SessionProvider({ children }) {
 
   useEffect(() => { refresh() }, [refresh])
 
+  // A liberação ou a assinatura pode mudar com a plataforma aberta (o admin libera a conta, o pagamento cai).
+  // Ao voltar para a aba, e a cada 5 minutos, confere o /me de novo, para o aviso de teste grátis não ficar velho.
+  useEffect(() => {
+    let ultimo = Date.now()
+    const conferir = () => {
+      if (document.visibilityState !== 'visible' || !getToken() || Date.now() - ultimo < 30000) return
+      ultimo = Date.now()
+      // só atualiza quando a resposta vem; uma falha de rede não tira a pessoa da plataforma
+      api('/me').then((data) => data && setMe(data)).catch(() => {})
+    }
+    document.addEventListener('visibilitychange', conferir)
+    window.addEventListener('focus', conferir)
+    const t = setInterval(conferir, 5 * 60000)
+    return () => { document.removeEventListener('visibilitychange', conferir); window.removeEventListener('focus', conferir); clearInterval(t) }
+  }, [refresh])
+
   const signIn = (token, account) => { setToken(token); setMe(account) }
   const signOut = async () => {
     try { await api('/auth/session', { method: 'DELETE' }) } catch { /* já expirada */ }
