@@ -152,6 +152,7 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
   const tentativa = useRef(0)
   useEffect(() => {
     if (folha !== 'resultado' || book.amostra || !quiz) return
+    if (resp.every((r) => r == null)) return // passou pelo quiz sem responder: não é tentativa
     const chave = `${tentativa.current}:${resp.join(',')}`
     if (quizSalvo.current === chave) return
     quizSalvo.current = chave

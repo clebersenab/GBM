@@ -36,6 +36,20 @@ class QuizTest < ActionDispatch::IntegrationTest
     assert_equal 5, @kid.reading_entries.first.quiz_score
   end
 
+  test "passar pelo quiz sem responder nada não vira tentativa nem muda o placar" do
+    post "/profiles/#{@kid.id}/quiz", params: { slug: "moby-dick", respostas: [nil, nil, nil, nil, nil] }, headers: auth, as: :json
+    assert_response :ok
+    assert response.parsed_body["ignorada"]
+    assert_equal 0, QuizAttempt.count
+    post "/profiles/#{@kid.id}/quiz", params: { slug: "moby-dick", respostas: [0, 1, 2, 0, 1] }, headers: auth, as: :json
+    assert_equal [1, 5], response.parsed_body.values_at("numero", "acertos")
+    post "/profiles/#{@kid.id}/quiz", params: { slug: "moby-dick", respostas: [] }, headers: auth, as: :json
+    assert_equal 1, QuizAttempt.count
+    assert_equal [5, 5], @kid.reading_entries.find_by(title: @t).slice(:quiz_score, :quiz_total).values
+    get "/profiles/#{@kid.id}/compreensao", headers: auth
+    assert_equal({ "acertos" => 5, "total" => 5 }, response.parsed_body["historico"])
+  end
+
   test "não mede perfil de outra família nem aceita tipo inventado" do
     outro = Account.create!(email: "x@y.com", name: "X", password: "senha-segura").child_profiles.create!(name: "Z")
     get "/profiles/#{outro.id}/compreensao", headers: auth
