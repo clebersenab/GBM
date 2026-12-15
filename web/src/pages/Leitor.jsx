@@ -540,14 +540,21 @@ const Estrela = ({ estado, delay = 0, size = 22 }) => (
 
 // Resultado do quiz: cada pergunta é uma estrela no céu do livro.
 // Acerto acende a estrela; erro deixa uma "estrela para buscar no livro", com a resposta certa ao lado.
+// Quem passa pelo quiz sem responder nada não vê o gabarito, a menos que já tenha respondido este quiz antes.
 // parte: 'ceu' (céu + frase), 'resumo' (pergunta por pergunta + botões) ou as duas (celular).
 function Resultado({ qs, resp, entry, denovo, seguir, parte }) {
   const total = qs.length
   const acertos = resp.filter((r, n) => r === qs[n].certa).length
   const puladas = resp.filter((r) => r == null).length
   const tudo = acertos === total
-  const frase = tudo ? 'Constelação completa!' : acertos >= total / 2 ? 'Que céu bonito vocês acenderam!' : 'O céu de vocês está começando a brilhar!'
-  const sub = tudo ? 'Vocês acertaram todas. Leitores atentos de verdade.'
+  const vazio = puladas === total
+  const jaRespondeu = entry?.quiz_total > 0
+  const esconder = vazio && !jaRespondeu // a resposta certa só aparece depois da primeira tentativa de verdade
+  const frase = vazio ? 'As estrelas estão esperando!' : tudo ? 'Constelação completa!' : acertos >= total / 2 ? 'Que céu bonito vocês acenderam!' : 'O céu de vocês está começando a brilhar!'
+  const sub = vazio
+    ? (esconder ? 'Vocês passaram pelas perguntas sem responder. As respostas aparecem depois que vocês responderem.'
+      : `Vocês passaram pelas perguntas sem responder. Da última vez, acenderam ${entry.quiz_score} de ${entry.quiz_total}.`)
+    : tudo ? 'Vocês acertaram todas. Leitores atentos de verdade.'
     : `Vocês acenderam ${acertos} de ${total} ${total === 1 ? 'estrela' : 'estrelas'}.${puladas ? ` ${puladas === 1 ? 'Ficou uma' : `Ficaram ${puladas}`} sem resposta.` : ''} As apagadas estão escondidas nas páginas: que tal procurar juntos?`
   // estrelas em arco sobre o livro
   const pos = qs.map((_, n) => {
@@ -577,7 +584,7 @@ function Resultado({ qs, resp, entry, denovo, seguir, parte }) {
               </g>
             )
           })}
-          <text x="160" y="128" textAnchor="middle" className="lt-placar"><tspan className="n">{acertos}</tspan><tspan dx="6" className="de">de {total}</tspan></text>
+          <text x="160" y="128" textAnchor="middle" className="lt-placar"><tspan className="n">{vazio ? '?' : acertos}</tspan><tspan dx="6" className="de">de {total}</tspan></text>
           <g className="lt-ceu-livro" transform="translate(160 178)">
             <path d="M-70 -18 Q-35 -32 0 -18 Q35 -32 70 -18 L70 6 Q35 -8 0 6 Q-35 -8 -70 6 Z" />
             <path d="M0 -18 L0 6" className="lt-livro-meio" />
@@ -596,7 +603,7 @@ function Resultado({ qs, resp, entry, denovo, seguir, parte }) {
           return (
             <li key={n} className={ok ? 'ok' : pulou ? 'pulada' : 'busca'}>
               <Estrela estado={ok ? 'acesa' : pulou ? 'pulada' : 'apagada'} size={20} />
-              <span><b>{x.pergunta}</b>{ok ? <small>Vocês acertaram: {x.opcoes[x.certa]}</small>
+              <span><b>{x.pergunta}</b>{esconder ? <small><em>Ainda sem resposta.</em></small> : ok ? <small>Vocês acertaram: {x.opcoes[x.certa]}</small>
                 : pulou ? <small><em>Ficou sem resposta.</em> A resposta é “{x.opcoes[x.certa]}”</small>
                 : <small>Para buscar no livro: a resposta é “{x.opcoes[x.certa]}”</small>}</span>
             </li>
@@ -604,11 +611,18 @@ function Resultado({ qs, resp, entry, denovo, seguir, parte }) {
         })}
       </ul>
       {/* Seguir é o caminho principal; responder de novo fica como opção discreta. */}
-      <div className="lt-acoes">
-        <button className="lt-btn" onClick={seguir}>Continuar <Icon name="chev" size={20} /></button>
-        <button className="lt-link" onClick={denovo}>Responder de novo</button>
-      </div>
-      {entry?.quiz_total > 0 && <p className="lt-mudo lt-ultima">Da última vez: {entry.quiz_score} de {entry.quiz_total}</p>}
+      {vazio ? (
+        <div className="lt-acoes">
+          <button className="lt-btn" onClick={denovo}>Responder agora <Icon name="chev" size={20} /></button>
+          <button className="lt-link" onClick={seguir}>Continuar sem responder</button>
+        </div>
+      ) : (
+        <div className="lt-acoes">
+          <button className="lt-btn" onClick={seguir}>Continuar <Icon name="chev" size={20} /></button>
+          <button className="lt-link" onClick={denovo}>Responder de novo</button>
+        </div>
+      )}
+      {jaRespondeu && !vazio && <p className="lt-mudo lt-ultima">Da última vez: {entry.quiz_score} de {entry.quiz_total}</p>}
       </>}
       {tudo && parte !== 'resumo' && <div className="lt-chuva" aria-hidden="true">{Array.from({ length: 18 }, (_, n) => <i key={n} style={{ left: `${(n * 53) % 100}%`, animationDelay: `${1800 + (n % 6) * 180}ms`, animationDuration: `${2.4 + (n % 4) * 0.5}s` }}>★</i>)}</div>}
     </div>
