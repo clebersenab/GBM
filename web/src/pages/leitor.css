@@ -394,3 +394,10 @@
 .lt-pp.lado.img-esq .lt-pp-num{left:50%;justify-content:flex-end;padding-right:4%}
 /* folhas da história: a página ocupa o espaço inteiro (o papel vem da própria página) */
 .leitor.modo-livro .lt-ab-pag:has(>.lt-pp){background-image:none;overflow:hidden}
+
+/* celular deitado: aviso para virar em pé, por cima de tudo */
+.lt-gire{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--l-bg);color:var(--l-ink)}
+.lt-gire svg{width:64px;height:64px;fill:none;stroke:var(--l-acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:lt-gire 2.4s ease-in-out infinite}
+.lt-gire p{margin:0;font-size:17px;line-height:1.4}.lt-gire b{display:block;font-size:21px;margin-bottom:2px}
+@keyframes lt-gire{0%,30%{transform:rotate(90deg)}55%,100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.lt-gire svg{animation:none}}
