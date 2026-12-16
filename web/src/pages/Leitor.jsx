@@ -461,6 +461,18 @@ function Capa({ book, comecar, soTexto }) {
 const CORTE_MAX = 0.25
 const TOPO_MAX = 200
 const PAGINA_MIN = 300
+const TOPO_LINHAS = 3
+const PAGINA_LINHAS = 6
+// Tamanho do texto da página, pelos caracteres e pelas linhas (cada quebra de linha ocupa uma linha inteira:
+// um diálogo de poucas palavras e muitas falas ocupa tanto espaço quanto um texto comprido).
+// curto: até 200 caracteres e até 3 linhas; longo: mais de 300 caracteres ou 6 linhas ou mais; médio: o resto.
+export function tamanhoDoTexto(texto) {
+  const t = semMarcasTxt(texto || '').trim()
+  const linhas = t.split('\n').filter((l) => l.trim()).length
+  if (t.length <= TOPO_MAX && linhas <= TOPO_LINHAS) return 'curto'
+  if (t.length > PAGINA_MIN || linhas >= PAGINA_LINHAS) return 'longo'
+  return 'medio'
+}
 const semMarcasTxt = (t) => t.replace(/\*([^*\n]+)\*/g, '$1').replace(/!!([^!\n]+)!!/g, '$1')
 const LADOS_MAX = 0.18
 const PROT_PADRAO = [0.1, 0.9, 0.08, 0.92]
@@ -573,10 +585,10 @@ function Pagina({ p, n, perguntas, escala }) {
       const podeCortar = (nat, alvo) => nat - alvo <= Math.min((y0 + 1 - y1) * nat, nat * CORTE_MAX)
       const base = { modo: 'lado', amp, seed }
       // topo: a ilustração ocupa a largura quase toda; o texto fica embaixo, na página da esquerda ou da direita
-      // Só para texto curto: até 200 caracteres (cerca de 15% das páginas do acervo; a mediana é 262)
-      // e que caiba embaixo com a ilustração ocupando pelo menos 62% da altura do livro.
+      // Só para texto curto (veja tamanhoDoTexto) e que caiba embaixo com a ilustração ocupando pelo menos
+      // 62% da altura do livro.
       const topo = (fs) => {
-        if (semMarcasTxt(texto).length > TOPO_MAX || conversa) return null
+        if (tamanhoDoTexto(texto) !== 'curto' || conversa) return null
         // tenta a ilustração o mais larga possível (cortando em cima e embaixo, só fora da área protegida)
         const larguras = (alvo) => [W - mg * 2, (W - mg * 2) * 0.88, alvo * 1.5].map((x) => Math.min(W - mg * 2, x))
         for (const [frac, iw] of [0.72, 0.67, 0.62].flatMap((f) => larguras(H * f).map((x) => [f, x]))) {
@@ -629,10 +641,10 @@ function Pagina({ p, n, perguntas, escala }) {
           img: { left: imgDir ? W * 0.75 - iw / 2 : W * 0.25 - iw / 2, top: (H - ih) / 2, width: iw, height: ih },
           txt: { left: imgDir ? pad : W / 2 + pad, width: tw, top: pad * 0.6, bottom: 40 } }
       }
-      // critério pelo tamanho do texto, com base no acervo (mediana 262 caracteres; 75% das páginas até 300):
-      // até 200, topo; acima de 300, página só de texto; no meio, atravessa
-      const tamanho = semMarcasTxt(texto).length
-      if (tamanho > PAGINA_MIN || conversa) return (tamanho <= PAGINA_MIN && atravessa(fs0)) || pagina(fs0)
+      // critério pelo tamanho do texto (caracteres e linhas), com base no acervo (mediana 262 caracteres;
+      // 75% das páginas até 300): curto, topo; longo, página só de texto; médio, atravessa
+      const tamanho = tamanhoDoTexto(texto)
+      if (tamanho === 'longo' || conversa) return (tamanho !== 'longo' && atravessa(fs0)) || pagina(fs0)
       return topo(fs0) || atravessa(fs0) || pagina(fs0)
     }
     // em pé: imagem na largura inteira, alternando em cima (A) e embaixo (B)
