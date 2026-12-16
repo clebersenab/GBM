@@ -22,7 +22,7 @@
 .lt-palco{position:relative;overflow:hidden;touch-action:pan-y;user-select:none}
 .lt-mesa{position:absolute;inset:0}
 .lt-folhas{position:absolute;inset:0;perspective:2200px}
-.lt-folha{position:absolute;inset:0;overflow:auto;background:var(--l-bg)}
+.lt-folha{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:var(--l-bg)}
 .lt-papel{background:linear-gradient(90deg,#efe3c8,var(--l-bg) 12%)}
 
 /* Página: imagem em cima e texto embaixo, no celular e na tela larga (onde a página fica em pé sobre a mesa). */
@@ -365,10 +365,11 @@
 /* ===== Página da história (Pagina em Leitor.jsx): pergaminho tingido pela cor da ilustração, imagem com
    recorte ondulado e nada sobre a imagem. Tamanhos e posições vêm do componente, que mede a página. ===== */
 .lt-pp{position:relative;min-height:100%;height:100%;box-sizing:border-box;overflow:hidden;color:#3a2c1c;
-  background:color-mix(in srgb,var(--cor,#f2e4c6) 13%,#f2e4c6)}
+  background:color-mix(in srgb,var(--cor,#f2e4c6) 12%,#fcf7ec)}
 .lt-pp.pe{height:auto;display:flex;flex-direction:column;overflow:visible}
-.lt-pp::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;mix-blend-mode:multiply;
-  background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 58%,rgba(120,80,30,.2) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .18 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23m)'/%3E%3C/svg%3E")}
+/* papel novo: só uma trama fina e uniforme de fibras, sem manchas nem bordas escurecidas */
+.lt-pp::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;mix-blend-mode:multiply;opacity:.55;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23f)'/%3E%3C/svg%3E")}
 .lt-pp-ilu{position:relative;flex:none;width:100%}
 .lt-pp-ilu img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0;max-width:none;max-height:none}
 .lt-pp.lado .lt-pp-ilu{position:absolute}
@@ -379,7 +380,7 @@
 .lt-pp.pe.a .lt-pp-txt{padding-bottom:40px}
 .lt-pp.pe.b .lt-pp-txt{padding-top:40px}
 .lt-pp.lado .lt-pp-txt{position:absolute;justify-content:safe center;overflow:auto}
-.lt-pp.lado .lt-pp-txt>:first-child{margin-top:auto}.lt-pp.lado .lt-pp-txt>:last-child{margin-bottom:auto}
+.lt-pp.lado.topo .lt-pp-txt{justify-content:flex-start}.lt-pp.lado:not(.topo) .lt-pp-txt>:first-child{margin-top:auto}.lt-pp.lado .lt-pp-txt>:last-child{margin-bottom:auto}
 .lt-pp-medida{position:absolute!important;visibility:hidden;pointer-events:none;left:0;top:0;bottom:auto!important;height:auto!important;overflow:visible!important;padding:12px 20px 18px}
 .lt-pp.lado .lt-pp-medida{padding:0}
 .lt-pp .lt-conversa{max-width:none;margin:0;font-size:.72em}
@@ -387,11 +388,11 @@
 .lt-refrao{color:#b4520c;font-weight:700;font-size:1.08em}
 .lt-som{font-weight:700;font-size:1.22em;letter-spacing:.06em;color:#b4520c;display:inline-block;transform:rotate(-2deg)}
 /* número da página com uma estrela de cada lado, no tom escuro da cor da ilustração */
-.lt-pp-num{position:absolute;left:0;right:0;bottom:12px;z-index:3;display:flex;justify-content:center;align-items:center;gap:7px;font:700 14px "Nunito Sans",system-ui,sans-serif;color:var(--dest,#7a4a1e)}
-.lt-pp-num svg{width:11px;height:11px;fill:var(--dest,#7a4a1e);opacity:.8}
+.lt-pp-num{position:absolute;left:0;right:0;bottom:12px;z-index:3;display:flex;justify-content:center;align-items:center;gap:8px;font:700 15px "Nunito Sans",system-ui,sans-serif;color:var(--dest,#7a4a1e)}
+.lt-pp-num svg{width:15px;height:15px;fill:var(--dest,#7a4a1e);opacity:.8}
 .lt-pp.pe.b .lt-pp-num{bottom:auto;top:14px}
-.lt-pp.lado.img-dir .lt-pp-num{right:50%;justify-content:flex-start;padding-left:4%}
-.lt-pp.lado.img-esq .lt-pp-num{left:50%;justify-content:flex-end;padding-right:4%}
+.lt-pp.lado.num-esq .lt-pp-num{right:50%;justify-content:flex-start;padding-left:4%}
+.lt-pp.lado.num-dir .lt-pp-num{left:50%;justify-content:flex-end;padding-right:4%}
 /* folhas da história: a página ocupa o espaço inteiro (o papel vem da própria página) */
 .leitor.modo-livro .lt-ab-pag:has(>.lt-pp){background-image:none;overflow:hidden}
 
@@ -401,3 +402,6 @@
 .lt-gire p{margin:0;font-size:17px;line-height:1.4}.lt-gire b{display:block;font-size:21px;margin-bottom:2px}
 @keyframes lt-gire{0%,30%{transform:rotate(90deg)}55%,100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){.lt-gire svg{animation:none}}
+/* iPhone: uma área que só passa a ter rolagem depois de montada (a página mede e cresce depois de aparecer)
+   às vezes não rola até receber um toque. Com a página sempre 1px mais alta que a tela, a área já nasce rolável. */
+.lt-folha>.lt-pp.pe{min-height:calc(100% + 1px)}

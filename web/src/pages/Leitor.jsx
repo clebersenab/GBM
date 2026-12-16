@@ -211,7 +211,9 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
     const mov = (e) => {
       if (!t0) return
       const dx = e.touches[0].clientX - t0.x, dy = e.touches[0].clientY - t0.y
-      if (!t0.dir && Math.hypot(dx, dy) > 8) t0.dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+      // só vira a página quando o gesto é claramente de lado; na dúvida é rolagem do texto (gesto meio na diagonal
+      // em página de texto longo era lido como virar e travava a rolagem)
+      if (!t0.dir && Math.hypot(dx, dy) > 10) t0.dir = Math.abs(dx) > Math.abs(dy) * 1.6 ? 'x' : 'y'
       if (t0.dir === 'x' && e.cancelable) e.preventDefault()
     }
     const fim = (e) => {
@@ -457,6 +459,9 @@ function Capa({ book, comecar, soTexto }) {
 //   atravessa o vinco; diminui até o texto caber na outra coluna.
 // A área protegida e as cores vêm da API (o navegador não pode ler os pixels de imagens de outro domínio).
 const CORTE_MAX = 0.25
+const TOPO_MAX = 200
+const PAGINA_MIN = 300
+const semMarcasTxt = (t) => t.replace(/\*([^*\n]+)\*/g, '$1').replace(/!!([^!\n]+)!!/g, '$1')
 const LADOS_MAX = 0.18
 const PROT_PADRAO = [0.1, 0.9, 0.08, 0.92]
 
@@ -556,22 +561,80 @@ function Pagina({ p, n, perguntas, escala }) {
     const { w: W, h: H } = tam
     const seed = n * 11 + 7
     if (W >= H * 1.15) {
-      // deitada: ilustração de um lado, texto do outro
-      const ladoImg = n % 2 === 0 ? 'dir' : 'esq'
+      // Deitada (livro aberto em duas páginas): quatro diagramações, escolhidas pelo tamanho do texto e
+      // alternadas ao longo do livro para a leitura não ficar repetitiva:
+      // - "topo" (texto curto): ilustração grande sobre as duas páginas e o texto embaixo, em uma das páginas;
+      // - "atravessa" (texto médio): ilustração de um lado, passando pelo vinco, e o texto do outro;
+      // - "pagina" (texto longo): ilustração inteira em uma página e a outra só de texto.
       const pad = Math.max(18, W * 0.033), mg = Math.max(12, W * 0.021)
       const fs0 = Math.max(15, Math.min(W / 44, H / 22, 28)) * esc
-      for (const fs of [fs0, fs0 - 1]) {
-        for (let iw = W * 0.81; iw >= W * 0.5; iw -= W * 0.012) {
+      const amp = Math.min(16, Math.max(9, W / 66))
+      const par = n % 2 === 0
+      const podeCortar = (nat, alvo) => nat - alvo <= Math.min((y0 + 1 - y1) * nat, nat * CORTE_MAX)
+      const base = { modo: 'lado', amp, seed }
+      // topo: a ilustração ocupa a largura quase toda; o texto fica embaixo, na página da esquerda ou da direita
+      // Só para texto curto: até 200 caracteres (cerca de 15% das páginas do acervo; a mediana é 262)
+      // e que caiba embaixo com a ilustração ocupando pelo menos 62% da altura do livro.
+      const topo = (fs) => {
+        if (semMarcasTxt(texto).length > TOPO_MAX || conversa) return null
+        const tw = W / 2 - pad * 2
+        const h1 = mede(fs, tw)
+        // tenta a ilustração o mais larga possível (cortando em cima e embaixo, só fora da área protegida)
+        const larguras = (alvo) => [W - mg * 2, (W - mg * 2) * 0.88, alvo * 1.5].map((x) => Math.min(W - mg * 2, x))
+        for (const [frac, iw] of [0.72, 0.67, 0.62].flatMap((f) => larguras(H * f).map((x) => [f, x]))) {
+          const alvo = H * frac
+          const nat = iw / 1.5
+          if (nat > alvo && !podeCortar(nat, alvo)) continue
+          const ih = Math.min(nat, alvo)
+          const topoTxt = mg + ih + 10
+          if (h1 <= H - topoTxt - 40) {
+            const txtEsq = par
+            return { ...base, variante: 'topo', fs, corte: nat - ih, cor: 'base', num: txtEsq ? 'esq' : 'dir',
+              img: { left: (W - iw) / 2, top: mg, width: iw, height: ih },
+              txt: { left: txtEsq ? pad : W / 2 + pad, width: tw, top: topoTxt, bottom: 40 } }
+          }
+        }
+        return null
+      }
+      // atravessa: a ilustração diminui até o texto caber na outra coluna, sem deixar de passar pelo vinco
+      const atravessa = (fs) => {
+        const imgDir = par
+        for (let iw = W * 0.81; iw >= W * 0.66; iw -= W * 0.012) {
           const tw = W - iw - pad * 2 - mg
           if (tw < W * 0.2) continue
-          const HM = H - mg * 2
-          let ih = iw / 1.5, corte = 0
-          if (ih > HM) { corte = ih - HM; if (corte > Math.min((y0 + 1 - y1) * ih, ih * CORTE_MAX)) continue; ih = HM }
-          if (mede(fs, tw) <= H - pad * 0.6 - 40) return { modo: 'lado', ladoImg, fs, iw, ih, tw, pad, mg, corte, amp: Math.min(16, Math.max(9, W / 66)), seed }
+          const HM = H - mg * 2, nat = iw / 1.5
+          if (nat > HM && !podeCortar(nat, HM)) continue
+          const ih = Math.min(nat, HM)
+          if (mede(fs, tw) <= H - pad * 0.6 - 40) {
+            return { ...base, variante: 'atravessa', fs, corte: nat - ih, cor: imgDir ? 'esq' : 'dir', num: imgDir ? 'esq' : 'dir',
+              img: { left: imgDir ? W - mg - iw : mg, top: (H - ih) / 2, width: iw, height: ih },
+              txt: { left: imgDir ? pad : W - pad - tw, width: tw, top: pad * 0.6, bottom: 40 } }
+          }
         }
+        return null
       }
-      const iw = W / 2 - pad * 1.2
-      return { modo: 'lado', ladoImg, fs: fs0 - 1, iw, ih: Math.min(iw / 1.5, H - mg * 2), tw: W / 2 - pad * 2, pad, mg: pad * 0.6, corte: 0, amp: Math.min(16, Math.max(9, W / 66)), seed, metade: true }
+      // pagina: a ilustração inteira em uma página; a outra página é só do texto (rola se ainda faltar espaço)
+      const pagina = (fs) => {
+        const imgDir = !par
+        let iw = W / 2 - pad * 1.2, ih = iw / 1.5
+        // a página inteira é dela: fica mais alta cortando um pouco dos lados (até 18%, só fora da área protegida)
+        const lados = x0 + (1 - x1)
+        const corteX = Math.min(LADOS_MAX, lados)
+        ih = Math.min(H - mg * 2, ih / (1 - corteX))
+        const posX = lados > 0 ? `${(x0 / lados) * 100}%` : '50%'
+        const tw = W / 2 - pad * 2
+        // a outra página é só do texto: a letra cresce até 25% enquanto couber
+        let f = fs
+        for (const k of [1.25, 1.15, 1.08]) { if (mede(fs * k, tw) <= H - pad * 0.6 - 40) { f = fs * k; break } }
+        return { ...base, variante: 'pagina', fs: f, corte: 0, posX, cor: imgDir ? 'esq' : 'dir', num: imgDir ? 'esq' : 'dir',
+          img: { left: imgDir ? W * 0.75 - iw / 2 : W * 0.25 - iw / 2, top: (H - ih) / 2, width: iw, height: ih },
+          txt: { left: imgDir ? pad : W / 2 + pad, width: tw, top: pad * 0.6, bottom: 40 } }
+      }
+      // critério pelo tamanho do texto, com base no acervo (mediana 262 caracteres; 75% das páginas até 300):
+      // até 200, topo; acima de 300, página só de texto; no meio, atravessa
+      const tamanho = semMarcasTxt(texto).length
+      if (tamanho > PAGINA_MIN || conversa) return (tamanho <= PAGINA_MIN && atravessa(fs0)) || pagina(fs0)
+      return topo(fs0) || atravessa(fs0) || pagina(fs0)
     }
     // em pé: imagem na largura inteira, alternando em cima (A) e embaixo (B)
     const emCima = n % 2 === 0
@@ -635,17 +698,16 @@ function Pagina({ p, n, perguntas, escala }) {
     const txt = <div className="lt-pp-txt" style={{ fontSize: lay.fs }}>{corpo}</div>
     conteudo = lay.emCima ? <>{ilu}{txt}{numero}</> : <>{numero}{txt}{ilu}</>
   } else if (lay?.modo === 'lado') {
-    const dir = lay.ladoImg === 'dir'
-    cls += ` lado ${dir ? 'img-dir' : 'img-esq'}`
-    estiloRaiz = cores(p, dir ? 'esq' : 'dir')
-    const top = (tam.h - lay.ih) / 2
-    const posY = lay.corte ? `50% ${(y0 / Math.max(0.01, y0 + 1 - y1)) * 100}%` : '50% 50%'
+    cls += ` lado ${lay.variante} num-${lay.num}`
+    estiloRaiz = cores(p, lay.cor)
+    // corte vertical (quando a ilustração é mais alta que o espaço): só fora da área protegida
+    const posY = `${lay.posX || '50%'} ${lay.corte > 0.5 ? `${(y0 / Math.max(0.01, y0 + 1 - y1)) * 100}%` : '50%'}`
     conteudo = (
       <>
-        <div className="lt-pp-ilu" style={{ [dir ? 'right' : 'left']: lay.metade ? lay.pad * 0.6 : lay.mg, width: lay.iw, top, height: lay.ih }}>
+        <div className="lt-pp-ilu" style={lay.img}>
           {img({ objectPosition: posY, clipPath: tesouraQuatro(lay.seed, lay.amp) })}
         </div>
-        <div className="lt-pp-txt" style={{ fontSize: lay.fs, [dir ? 'left' : 'right']: lay.pad, width: lay.tw, top: lay.pad * 0.6, bottom: 40 }}>{corpo}</div>
+        <div className="lt-pp-txt" style={{ fontSize: lay.fs, ...lay.txt }}>{corpo}</div>
         {numero}
       </>
     )
