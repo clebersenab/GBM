@@ -577,8 +577,6 @@ function Pagina({ p, n, perguntas, escala }) {
       // e que caiba embaixo com a ilustração ocupando pelo menos 62% da altura do livro.
       const topo = (fs) => {
         if (semMarcasTxt(texto).length > TOPO_MAX || conversa) return null
-        const tw = W / 2 - pad * 2
-        const h1 = mede(fs, tw)
         // tenta a ilustração o mais larga possível (cortando em cima e embaixo, só fora da área protegida)
         const larguras = (alvo) => [W - mg * 2, (W - mg * 2) * 0.88, alvo * 1.5].map((x) => Math.min(W - mg * 2, x))
         for (const [frac, iw] of [0.72, 0.67, 0.62].flatMap((f) => larguras(H * f).map((x) => [f, x]))) {
@@ -587,11 +585,12 @@ function Pagina({ p, n, perguntas, escala }) {
           if (nat > alvo && !podeCortar(nat, alvo)) continue
           const ih = Math.min(nat, alvo)
           const topoTxt = mg + ih + 10
-          if (h1 <= H - topoTxt - 40) {
-            const txtEsq = par
-            return { ...base, variante: 'topo', fs, corte: nat - ih, cor: 'base', num: txtEsq ? 'esq' : 'dir',
+          // o texto corre pela largura das duas páginas (sem parar no vinco), alinhado às bordas da ilustração
+          const tw = Math.max(W * 0.6, iw - amp * 2)
+          if (mede(fs, tw) <= H - topoTxt - 40) {
+            return { ...base, variante: 'topo', fs, corte: nat - ih, cor: 'base', num: par ? 'esq' : 'dir',
               img: { left: (W - iw) / 2, top: mg, width: iw, height: ih },
-              txt: { left: txtEsq ? pad : W / 2 + pad, width: tw, top: topoTxt, bottom: 40 } }
+              txt: { left: (W - tw) / 2, width: tw, top: topoTxt, bottom: 40 } }
           }
         }
         return null
