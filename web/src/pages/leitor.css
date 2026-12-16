@@ -26,11 +26,6 @@
 .lt-papel{background:linear-gradient(90deg,#efe3c8,var(--l-bg) 12%)}
 
 /* Página: imagem em cima e texto embaixo, no celular e na tela larga (onde a página fica em pé sobre a mesa). */
-.lt-pag{min-height:100%;display:grid;grid-template-rows:auto 1fr}
-.lt-pag figure{margin:0;padding:16px 16px 0;display:grid;place-items:center}
-.lt-pag img{width:100%;max-height:48vh;max-height:48dvh;object-fit:contain;border-radius:14px;display:block}
-.lt-texto{padding:20px 24px 28px;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px}
-.lt-texto p{margin:0;font-size:calc(var(--l-fs) * var(--esc,1));line-height:1.5;max-width:30em}
 
 .lt-conversa{font-size:calc(17px * var(--esc,1));line-height:1.45;color:var(--l-ink);background:var(--l-panel);border:1px dashed var(--l-acc);border-left:5px solid var(--l-acc);border-radius:12px;padding:12px 16px;max-width:30em}
 .lt-conversa small{display:block;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--l-acc);margin-bottom:4px}
@@ -265,60 +260,15 @@
 /* a imagem fica com o espaço que o texto deixa: texto curto, imagem enorme; texto longo, a imagem cede um pouco
    em vez de a página rolar ou a letra diminuir (com letra bem grande, a imagem para em 45% e a página rola) */
 /* celular deitado: imagem em cima e texto embaixo (como antes) */
-.leitor.modo-livro .lt-ab-pag .lt-pag{height:100%;min-height:0;display:flex;flex-direction:column}
-.leitor.modo-livro .lt-ab-pag .lt-pag figure{flex:1 1 0;min-height:45%;padding:3% 3.5% 0;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.leitor.modo-livro .lt-ab-pag .lt-pag img{width:auto;height:auto;max-width:100%;max-height:100%;border-radius:10px}
-.leitor.modo-livro .lt-ab-pag .lt-texto{flex:0 0 auto;padding:2.6% 5% 3.4%;justify-content:safe center;gap:12px}
-.leitor.modo-livro .lt-ab-pag .lt-texto p{max-width:none}
-.leitor.modo-livro.esc-0 .lt-ab-pag .lt-texto p{font-size:min(calc(var(--l-fs) * .9),2.35cqw)}
-.leitor.modo-livro.esc-1 .lt-ab-pag .lt-texto p{font-size:min(var(--l-fs),2.6cqw)}
-.leitor.modo-livro.esc-2 .lt-ab-pag .lt-texto p{font-size:min(calc(var(--l-fs) * 1.15),3cqw)}
-.leitor.modo-livro.esc-3 .lt-ab-pag .lt-texto p{font-size:min(calc(var(--l-fs) * 1.3),3.4cqw)}
-.leitor.modo-livro .lt-ab-pag .lt-conversa{max-width:none;font-size:min(calc(17px * var(--esc,1)),1.95cqw)}
-/* página = ilustração inteira (3:2, a mesma proporção das imagens); o texto fica sobre ela, em uma faixa
-   clara translúcida de ponta a ponta na parte de baixo. Texto longo ou letra grande: a faixa cresce até 60% e rola. */
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag{position:relative;height:100%;min-height:0;display:block}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag figure{position:absolute;inset:0;margin:0;padding:0}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0;display:block}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(40,25,8,.22),rgba(40,25,8,0) 3.5%)}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-texto{position:absolute;left:0;right:0;bottom:0;z-index:2;max-height:60%;overflow:auto;padding:1.8% 4% 2.2%;gap:10px;justify-content:flex-start;
-  background:color-mix(in srgb,var(--l-bg) 58%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);box-shadow:0 -10px 24px -18px rgba(0,0,0,.35)}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-texto p{max-width:none;margin:0;text-shadow:0 0 6px var(--l-bg),0 0 2px var(--l-bg)}
-/* A−/A+: o tamanho-base (proporcional à página) fica em .lt-texto e não muda; o A−/A+ só multiplica em "em".
-   O Safari não recalcula cqw quando a classe esc-N muda; em ele recalcula sempre. */
-.leitor.modo-livro.sobre .lt-ab-pag .lt-texto{font-size:min(var(--l-fs),2.3cqw)}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-texto p{font-size:1em}
-.leitor.modo-livro.sobre.esc-0 .lt-ab-pag .lt-texto p{font-size:.9em}
-.leitor.modo-livro.sobre.esc-2 .lt-ab-pag .lt-texto p{font-size:1.15em}
-.leitor.modo-livro.sobre.esc-3 .lt-ab-pag .lt-texto p{font-size:1.3em}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-conversa{max-width:none;margin:0;font-size:.76em}
-.leitor.modo-livro.sobre.esc-0 .lt-ab-pag .lt-conversa{font-size:.68em}
-.leitor.modo-livro.sobre.esc-2 .lt-ab-pag .lt-conversa{font-size:.87em}
-.leitor.modo-livro.sobre.esc-3 .lt-ab-pag .lt-conversa{font-size:.99em}
 .leitor.modo-livro .lt-ab-pag .lt-capa{grid-template-columns:auto auto;justify-content:center;align-content:center;gap:5cqw;text-align:left;min-height:100%;padding:5%;box-sizing:border-box}
 .leitor.modo-livro .lt-ab-pag .lt-capa div{justify-items:start}
 .leitor.modo-livro .lt-ab-pag .lt-capa img{max-height:min(70cqw,calc(100cqh - 80px));width:auto;max-width:42cqw;height:auto;justify-self:center}
 
-/* quebras de linha e recuos do texto, como a escritora escreveu (todas as telas) */
-.lt-texto p{white-space:pre-wrap}
-
-/* ===== Tela grande deitada, texto longo: ilustração à esquerda, texto à direita ===== */
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);height:100%}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa::after{z-index:3}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa figure{position:relative;inset:auto;height:100%;min-height:0;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;padding:7% 7% 7% 8%}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa img{position:relative;width:100%;height:auto;max-height:100%;object-fit:contain;border-radius:4px}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa .lt-texto:not(.lt-medida){position:relative;left:auto;right:auto;bottom:auto;max-height:none;height:100%;box-sizing:border-box;overflow:auto;
-  padding:7% 9% 7% 8%;justify-content:safe center;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;font-size:min(var(--l-fs),2.3cqw);display:flex;flex-direction:column}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-pag.longa .lt-texto:not(.lt-medida) p{text-shadow:none}
-/* cópia invisível da faixa, só para medir; fora da tela grande deitada ela não existe */
-.lt-medida{display:none}
-.leitor.modo-livro.sobre .lt-ab-pag .lt-texto.lt-medida{display:flex;visibility:hidden;max-height:none;overflow:visible;pointer-events:none;z-index:-1}
 
 /* ===== Tela grande deitada: livro aberto em duas páginas, vinco no meio ===== */
 .leitor.modo-livro.sobre{--ab-faixa:0}
 .leitor.modo-livro.sobre .lt-duplo{grid-template-columns:1fr;border-radius:14px}
 .leitor.modo-livro.sobre .lt-duplo .lt-ab-pag{background-image:none}
-.leitor.modo-livro.sobre .lt-duplo .lt-ab-pag .lt-pag::after{content:none}
 /* vinco discreto: leve sombra dos dois lados da dobra e uma linha clara no centro; fica por cima de tudo,
    inclusive da ilustração que ocupa as duas páginas */
 .lt-vinco{position:absolute;top:0;bottom:0;left:50%;width:6%;transform:translateX(-50%);z-index:7;pointer-events:none;
@@ -411,3 +361,36 @@
 .lt-share .share-op{margin-top:8px}
 .lt-share .share-op a,.lt-share .share-op button{background:transparent;color:inherit;border:1.5px solid color-mix(in srgb,currentColor 25%,transparent);font-family:inherit}
 .lt-share .share-op small{color:inherit;opacity:.7}
+
+/* ===== Página da história (Pagina em Leitor.jsx): pergaminho tingido pela cor da ilustração, imagem com
+   recorte ondulado e nada sobre a imagem. Tamanhos e posições vêm do componente, que mede a página. ===== */
+.lt-pp{position:relative;min-height:100%;height:100%;box-sizing:border-box;overflow:hidden;color:#3a2c1c;
+  background:color-mix(in srgb,var(--cor,#f2e4c6) 13%,#f2e4c6)}
+.lt-pp.pe{height:auto;display:flex;flex-direction:column;overflow:visible}
+.lt-pp::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;mix-blend-mode:multiply;
+  background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 58%,rgba(120,80,30,.2) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .18 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23m)'/%3E%3C/svg%3E")}
+.lt-pp-ilu{position:relative;flex:none;width:100%}
+.lt-pp-ilu img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0;max-width:none;max-height:none}
+.lt-pp.lado .lt-pp-ilu{position:absolute}
+.lt-pp-ilu.menor{align-self:center;margin-top:10px}.lt-pp.pe.b .lt-pp-ilu.menor{margin:0 0 10px}
+.lt-pp-txt{position:relative;z-index:2;box-sizing:border-box;display:flex;flex-direction:column;gap:.8em;line-height:1.5;font-family:Andika,"Nunito Sans",system-ui,sans-serif}
+.lt-pp-txt p{margin:0;white-space:pre-wrap;font-size:1em}
+.lt-pp.pe .lt-pp-txt{flex:1 0 auto;padding:12px 20px 18px;justify-content:center}
+.lt-pp.pe.a .lt-pp-txt{padding-bottom:40px}
+.lt-pp.pe.b .lt-pp-txt{padding-top:40px}
+.lt-pp.lado .lt-pp-txt{position:absolute;justify-content:safe center;overflow:auto}
+.lt-pp.lado .lt-pp-txt>:first-child{margin-top:auto}.lt-pp.lado .lt-pp-txt>:last-child{margin-bottom:auto}
+.lt-pp-medida{position:absolute!important;visibility:hidden;pointer-events:none;left:0;top:0;bottom:auto!important;height:auto!important;overflow:visible!important;padding:12px 20px 18px}
+.lt-pp.lado .lt-pp-medida{padding:0}
+.lt-pp .lt-conversa{max-width:none;margin:0;font-size:.72em}
+/* destaques escolhidos à mão no texto: refrão (*...*) e som (!!...!!) */
+.lt-refrao{color:#b4520c;font-weight:700;font-size:1.08em}
+.lt-som{font-weight:700;font-size:1.22em;letter-spacing:.06em;color:#b4520c;display:inline-block;transform:rotate(-2deg)}
+/* número da página com uma estrela de cada lado, no tom escuro da cor da ilustração */
+.lt-pp-num{position:absolute;left:0;right:0;bottom:12px;z-index:3;display:flex;justify-content:center;align-items:center;gap:7px;font:700 14px "Nunito Sans",system-ui,sans-serif;color:var(--dest,#7a4a1e)}
+.lt-pp-num svg{width:11px;height:11px;fill:var(--dest,#7a4a1e);opacity:.8}
+.lt-pp.pe.b .lt-pp-num{bottom:auto;top:14px}
+.lt-pp.lado.img-dir .lt-pp-num{right:50%;justify-content:flex-start;padding-left:4%}
+.lt-pp.lado.img-esq .lt-pp-num{left:50%;justify-content:flex-end;padding-right:4%}
+/* folhas da história: a página ocupa o espaço inteiro (o papel vem da própria página) */
+.leitor.modo-livro .lt-ab-pag:has(>.lt-pp){background-image:none;overflow:hidden}
