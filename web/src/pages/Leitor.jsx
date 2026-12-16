@@ -275,6 +275,14 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
         </div>
       </header>
 
+      {/* Celular deitado não dá uma boa leitura (página pequena demais): pede para virar o aparelho em pé.
+          O livro continua montado por baixo, então a leitura volta exatamente onde estava. */}
+      {livro === true && celularDeitado() && (
+        <div className="lt-gire" role="status">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="5" width="18" height="32" rx="3.5" /><path d="M21 32h6" /><path d="M8 30a17 17 0 0 0 10 12" /><path d="M15 43l3-1-1-3" /></svg>
+          <p><b>Vire o celular em pé</b>A história fica bem melhor assim.</p>
+        </div>
+      )}
       <main className="lt-palco" ref={palco} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
         <div className="lt-mesa" aria-live="polite">
           {livro ? (
@@ -323,6 +331,9 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
 }
 
 const VIRAR_MS = 800
+
+// só celular (tela de toque e pequena): janela baixa de computador continua no livro aberto
+const celularDeitado = () => window.matchMedia('(pointer: coarse)').matches && Math.min(window.innerWidth, window.innerHeight) < 500
 
 // Livro aberto na tela deitada: duas páginas e a lombada no meio.
 // A decisão fica só aqui: o CSS segue a classe .modo-livro (e não uma media query própria), para os dois
