@@ -116,7 +116,8 @@ class Edicao < ApplicationRecord
 
   def reader_view(base)
     { slug: title.slug, titulo: titulo, capa: StoredImage.url_de(capa_image_id, base) || title.capa_url(base), amostra: true,
-      paginas: paginas.map { |p| { imagem: StoredImage.url_de(p["image_id"], base), texto: p["texto"], pergunta: p["pergunta"].presence } }.presence,
+      paginas: (lay = StoredImage.layout_por_id(paginas.map { |p| p["image_id"] })
+                paginas.map { |p| { imagem: StoredImage.url_de(p["image_id"], base), texto: p["texto"], pergunta: p["pergunta"].presence }.merge(lay[p["image_id"]] || {}) }.presence),
       vocabulario: vocabulario, quiz: quiz, quando_crescer: Title.obra_view(obra_mae, base) }
   end
 

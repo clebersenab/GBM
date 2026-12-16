@@ -35,6 +35,34 @@ class StoredImage < ApplicationRecord
     dados.bytesize
   end
 
+  LADOS = %w[base topo esq dir].freeze
+
+  # Área protegida: quatro frações entre 0 e 1, com x0 < x1 e y0 < y1.
+  def self.protegida_valida(v)
+    return nil if v.blank?
+    a = Array(v).map { |n| Float(n) }
+    raise ArgumentError, "protegida precisa de 4 números" unless a.size == 4
+    raise ArgumentError, "protegida fora de 0..1" unless a.all? { |n| n.between?(0, 1) } && a[0] < a[1] && a[2] < a[3]
+    a.map { |n| n.round(3) }
+  end
+
+  # Análise: cores por lado (texto hsl/hex curto) e movimento por faixa (até 20 números).
+  def self.analise_valida(v)
+    return nil if v.blank?
+    h = v.respond_to?(:to_unsafe_h) ? v.to_unsafe_h : v.to_h
+    cores = (h["cores"] || h[:cores] || {}).to_h.slice(*LADOS, *LADOS.map(&:to_sym)).transform_keys(&:to_s)
+    cores.each_value { |c| raise ArgumentError, "cor inválida" unless c.to_s.match?(/\A(hsl\(\d{1,3} \d{1,3}% \d{1,3}%\)|#[0-9a-f]{6})\z/i) }
+    mov = ->(k) { Array(h[k] || h[k.to_sym]).first(20).map { |n| Float(n).round(1) } }
+    { "cores" => cores, "mov_y" => mov.("mov_y"), "mov_x" => mov.("mov_x") }
+  end
+
+  # O que o leitor recebe por página (nil quando a imagem ainda não foi analisada).
+  def self.layout_por_id(ids)
+    ids = ids.compact.uniq
+    return {} if ids.empty?
+    where(id: ids).pluck(:id, :protegida, :analise).to_h { |id, pr, an| [id, { protegida: pr, analise: an }] }
+  end
+
   def url(base) = StoredImage.url_de(id, base)
   def self.url_de(id, base) = id && "#{base}/images/#{id}"
 
