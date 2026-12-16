@@ -64,7 +64,8 @@ class Title < ApplicationRecord
 
   # Conteúdo do leitor. paginas = nil enquanto a história não tem páginas.
   def reader_view(base, amostra: false)
-    list = pages.map { |p| { imagem: p.image_url(base), texto: p.text, pergunta: p.parent_question.presence } }
+    lay = StoredImage.layout_por_id(pages.map(&:image_id))
+    list = pages.map { |p| pagina_leitor(p, base, lay) }
     { slug: slug, titulo: title, capa: capa_url(base), amostra: amostra, paginas: list.presence,
       vocabulario: vocabulario, quiz: quiz, quando_crescer: obra_mae_view(base) }
   end
@@ -72,9 +73,16 @@ class Title < ApplicationRecord
   # Teste grátis: as primeiras páginas do livro, sem palavras novas, quiz e indicação do fim.
   def preview_view(base, n)
     return reader_view(base) unless pages.any?
-    list = pages.first(n).map { |p| { imagem: p.image_url(base), texto: p.text, pergunta: p.parent_question.presence } }
+    ps = pages.first(n)
+    lay = StoredImage.layout_por_id(ps.map(&:image_id))
+    list = ps.map { |p| pagina_leitor(p, base, lay) }
     { slug: slug, titulo: title, capa: capa_url(base), amostra: false, degustacao: true, paginas_total: pages.size,
       paginas: list, vocabulario: [], quiz: [], quando_crescer: nil }
+  end
+
+  # Uma página no leitor, com os dados de diagramação da ilustração (área protegida, cores e movimento).
+  def pagina_leitor(p, base, lay)
+    { imagem: p.image_url(base), texto: p.text, pergunta: p.parent_question.presence }.merge(lay[p.image_id] || {})
   end
 
   # Página pública do título (sem login): ficha, as 2 primeiras páginas como amostra e títulos parecidos. Nunca o quiz.
