@@ -28,6 +28,14 @@ class DiagramacaoTest < ActionDispatch::IntegrationTest
     assert_equal "#a1b2c3", pg["analise"]["cores"]["topo"]
   end
 
+  test "destaques do texto só aparecem no leitor" do
+    t = title("gi-olha")
+    t.pages.create!(position: 1, text: "— *Gi, olha!* E !!Tum!!!")
+    assert_equal "— Gi, olha! E Tum!", Title.sem_marcas(t.pages.first.text)
+    assert_equal "— Gi, olha! E Tum!", t.public_view("http://x")[:amostra].first[:texto]
+    assert_equal "— *Gi, olha!* E !!Tum!!!", t.reader_view("http://x")[:paginas].first[:texto]
+  end
+
   test "quem não é da equipe não grava" do
     login("pai@exemplo.com")
     img = StoredImage.create!(content_type: "image/webp", data: "x" * 40, byte_size: 40)

@@ -59,7 +59,7 @@ class Title < ApplicationRecord
     ps = pages.where.not(image_id: nil).reorder(:position).pluck(:image_id, :text)
     return {} if ps.size < 3
     idx = [0, ps.size / 3, (2 * ps.size) / 3].uniq
-    { folhear: idx.map { |i| { imagem: "#{base}/images/#{ps[i][0]}", texto: ps[i][1].to_s.truncate(170, separator: " ", omission: "…"), pagina: i + 1 } } }
+    { folhear: idx.map { |i| { imagem: "#{base}/images/#{ps[i][0]}", texto: Title.sem_marcas(ps[i][1]).truncate(170, separator: " ", omission: "…"), pagina: i + 1 } } }
   end
 
   # Conteúdo do leitor. paginas = nil enquanto a história não tem páginas.
@@ -80,6 +80,9 @@ class Title < ApplicationRecord
       paginas: list, vocabulario: [], quiz: [], quando_crescer: nil }
   end
 
+  # Destaques escolhidos à mão no texto (*refrão* e !!som!!): só o leitor os mostra; fora dele saem as marcas.
+  def self.sem_marcas(t) = t.to_s.gsub(/\*([^*\n]+)\*/, '\\1').gsub(/!!([^!\n]+)!!/, '\\1')
+
   # Uma página no leitor, com os dados de diagramação da ilustração (área protegida, cores e movimento).
   def pagina_leitor(p, base, lay)
     { imagem: p.image_url(base), texto: p.text, pergunta: p.parent_question.presence }.merge(lay[p.image_id] || {})
@@ -88,7 +91,7 @@ class Title < ApplicationRecord
   # Página pública do título (sem login): ficha, as 2 primeiras páginas como amostra e títulos parecidos. Nunca o quiz.
   AMOSTRA = 2
   def public_view(base)
-    amostra = pages.first(AMOSTRA).map { |p| { imagem: p.image_url(base), texto: p.text } }
+    amostra = pages.first(AMOSTRA).map { |p| { imagem: p.image_url(base), texto: Title.sem_marcas(p.text) } }
     catalog_view(base).except(:folhear, :fileiras, :vitrine, :lancamento).merge(
       paginas_total: pages.size, amostra: amostra, publicado_em: published_at, atualizado_em: updated_at,
       parecidos: parecidos.map { |t| t.catalog_view(base).slice(:id, :titulo, :capa, :valores, :caminhos) }

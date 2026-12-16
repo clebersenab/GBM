@@ -250,7 +250,7 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
   const extras = { recomecar: () => ir(() => 0), fechar, nav }
   function unica(f) {
     if (f === 'capa') return <Capa book={book} comecar={prox} />
-    if (typeof f === 'number') return <Pagina p={book.paginas[f]} perguntas={perguntas} />
+    if (typeof f === 'number') return <Pagina p={book.paginas[f]} n={f} perguntas={perguntas} escala={escala} />
     if (f === 'vocab') return <Vocabulario itens={book.vocabulario} />
     if (quizK(f) >= 0) return <QuizPergunta qs={book.quiz} k={quizK(f)} resp={resp} escolher={escolher} prox={prox} />
     if (f === 'resultado') return <Resultado qs={book.quiz} resp={resp} entry={entry} denovo={deNovo} seguir={prox} />
@@ -436,42 +436,213 @@ function Capa({ book, comecar, soTexto }) {
   )
 }
 
-// Na tela grande deitada, o texto fica em uma faixa sobre a ilustração. Quando, nessa faixa, o texto
-// passaria de LIMITE_LINHAS linhas (depende da tela, do tamanho da letra e das quebras de linha),
-// a folha vira duas páginas: ilustração à esquerda e texto à direita. A medida usa uma cópia
-// invisível da faixa, que nunca muda de modelo, para a decisão não ficar indo e voltando.
-const LIMITE_LINHAS = 5
+// Página da história: ilustração com recorte ondulado e texto em papel de pergaminho, sem nada sobre a imagem.
+// A página mede o próprio espaço (e o texto) e escolhe a diagramação sozinha, sempre do mesmo jeito para o mesmo
+// tamanho: a virada da página dupla desenha a mesma folha mais de uma vez e as cópias precisam ser idênticas.
+// - Em pé (celular): imagem na largura inteira, alternando em cima e embaixo ao longo do livro. Se faltar altura,
+//   corta até 25% da imagem só fora da área protegida (rostos e ação principal), do lado mais calmo; depois
+//   diminui a letra 1 ponto. Se sobrar, a imagem cresce e corta até 18% dos lados, também fora da área protegida.
+// - Deitada (computador, iPad, celular deitado): a ilustração fica de um lado (alternando) e, na página dupla,
+//   atravessa o vinco; diminui até o texto caber na outra coluna.
+// A área protegida e as cores vêm da API (o navegador não pode ler os pixels de imagens de outro domínio).
+const CORTE_MAX = 0.25
+const LADOS_MAX = 0.18
+const PROT_PADRAO = [0.1, 0.9, 0.08, 0.92]
 
-function Pagina({ p, perguntas }) {
+function rnd(s) { return () => { s = (s * 9301 + 49297) % 233280; return s / 233280 } }
+// borda ondulada orgânica: soma de três ondas suaves com fases sorteadas (sempre as mesmas para a mesma página)
+function ondaFn(r, amp) {
+  const a = [[amp * 0.6, 1 + r() * 1.2, r() * 6.3], [amp * 0.32, 2.6 + r() * 1.6, r() * 6.3], [amp * 0.08, 5 + r() * 2, r() * 6.3]]
+  return (t) => amp + a.reduce((s, [A, f, ph]) => s + A * Math.sin((f * t * Math.PI * 2) / 100 + ph), 0)
+}
+function tesoura(seed, lado, amp) {
+  const f = ondaFn(rnd(seed), amp), pts = []
+  if (lado === 'base') { pts.push('0 0', '100% 0'); for (let t = 100; t >= 0; t -= 1.25) pts.push(`${t}% calc(100% - ${Math.max(0, f(t)).toFixed(1)}px)`) }
+  else { for (let t = 0; t <= 100; t += 1.25) pts.push(`${t}% ${Math.max(0, f(t)).toFixed(1)}px`); pts.push('100% 100%', '0 100%') }
+  return `polygon(${pts.join(',')})`
+}
+function tesouraQuatro(seed, A) {
+  const r = rnd(seed), fs = [ondaFn(r, A), ondaFn(r, A), ondaFn(r, A), ondaFn(r, A)], pts = []
+  const v = (f, t) => Math.max(0, A + (f(t) - A) * Math.sqrt(Math.sin((Math.PI * t) / 100))).toFixed(1)
+  const pos = (t) => (t <= 0 ? `${A}px` : t >= 100 ? `calc(100% - ${A}px)` : `${t}%`) // nos cantos, os lados se encontram no mesmo ponto
+  for (let t = 0; t <= 100; t += 1.25) pts.push(`${pos(t)} ${v(fs[0], t)}px`)
+  for (let t = 0; t <= 100; t += 1.25) pts.push(`calc(100% - ${v(fs[1], t)}px) ${pos(t)}`)
+  for (let t = 100; t >= 0; t -= 1.25) pts.push(`${pos(t)} calc(100% - ${v(fs[2], t)}px)`)
+  for (let t = 100; t >= 0; t -= 1.25) pts.push(`${v(fs[3], t)}px ${pos(t)}`)
+  return `polygon(${pts.join(',')})`
+}
+// cor do papel: a cor dominante da borda da ilustração que encosta no texto; o tom escuro dela marca o número
+function cores(p, lado) {
+  const c = p.analise?.cores?.[lado] || 'hsl(36 40% 55%)'
+  const m = /hsl\((\d+) (\d+)% /.exec(c)
+  return { '--cor': c, '--dest': m ? `hsl(${m[1]} ${Math.max(45, +m[2])}% 32%)` : '#7a4a1e' }
+}
+// movimento médio (detalhe) de uma faixa da imagem, para cortar do lado mais calmo
+function movimento(lista, a, b) {
+  if (!lista?.length) return 0
+  const n = lista.length, i0 = Math.floor(a * n), i1 = Math.max(i0 + 1, Math.ceil(b * n))
+  const sel = lista.slice(i0, i1)
+  return sel.reduce((s, x) => s + x, 0) / sel.length
+}
+
+// Destaques escolhidos à mão no texto: *refrão* (laranja e negrito) e !!som!! (letra maior, de cartaz).
+function TextoRico({ texto }) {
+  const partes = texto.split(/(\*[^*\n]+\*|!![^!\n]+!!)/g)
+  return partes.map((t, k) => {
+    if (/^\*[^*]+\*$/.test(t)) return <b key={k} className="lt-refrao">{t.slice(1, -1)}</b>
+    if (/^!![^!]+!!$/.test(t)) return <b key={k} className="lt-som">{t.slice(2, -2)}</b>
+    return t
+  })
+}
+
+// estrela pequena de cada lado do número da página (a mesma linguagem do céu do quiz e da Estante)
+function EstrelaNum() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.8 6.1 6.7.7-5 4.5 1.4 6.6L12 17l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7z" /></svg>
+}
+
+function Pagina({ p, n, perguntas, escala }) {
   const texto = (p.texto || '').replace(/\s+$/, '')
-  const pag = useRef(null)
-  const medida = useRef(null)
-  const [longa, setLonga] = useState(false)
-  // mede antes de pintar: a página já nasce no modelo certo (sem um quadro no modelo errado durante a virada)
+  const raiz = useRef(null)
+  const medidor = useRef(null)
+  const [tam, setTam] = useState(null)
+  const [fontes, setFontes] = useState(0)
   useLayoutEffect(() => {
-    const el = pag.current, m = medida.current
-    if (!el || !m || typeof ResizeObserver === 'undefined') return
-    const conferir = () => {
-      const t = m.querySelector('p')
-      const lh = t ? parseFloat(getComputedStyle(t).lineHeight) : 0
-      setLonga(lh > 0 && t.offsetHeight > 0 && Math.round(t.offsetHeight / lh) > LIMITE_LINHAS)
-    }
-    conferir()
-    const ro = new ResizeObserver(conferir)
-    ro.observe(el); ro.observe(m)
+    const el = raiz.current
+    if (!el) return
+    const ler = () => { const w = el.clientWidth, h = el.parentElement?.clientHeight || el.clientHeight; setTam((t) => (t && t.w === w && t.h === h ? t : { w, h })) }
+    ler()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(ler)
+    ro.observe(el.parentElement || el)
     return () => ro.disconnect()
-  }, [texto, perguntas])
-  const conversa = perguntas && p.pergunta && (
-    <aside className="lt-conversa"><small>Para conversar</small>{p.pergunta}</aside>
+  }, [])
+  useEffect(() => {
+    // a letra Andika pode chegar depois da primeira medida: mede de novo quando qualquer fonte terminar de carregar
+    let vivo = true
+    const mais = () => vivo && setFontes((v) => v + 1)
+    const f = document.fonts
+    f?.ready.then(mais)
+    f?.addEventListener?.('loadingdone', mais)
+    return () => { vivo = false; f?.removeEventListener?.('loadingdone', mais) }
+  }, [])
+
+  const prot = p.protegida?.length === 4 ? p.protegida : PROT_PADRAO
+  const [x0, x1, y0, y1] = prot
+  const esc = ESCALAS[escala] ?? 1
+  const conversa = perguntas && p.pergunta
+
+  // mede a altura do bloco de texto em uma cópia invisível, com a mesma letra e a mesma largura
+  const mede = (fs, larg) => {
+    const m = medidor.current
+    if (!m) return 0
+    m.style.width = `${larg}px`
+    m.style.fontSize = `${fs}px`
+    return m.offsetHeight
+  }
+
+  const lay = useMemo(() => {
+    if (!tam || !tam.w || !tam.h || !medidor.current) return null
+    const { w: W, h: H } = tam
+    const seed = n * 11 + 7
+    if (W >= H * 1.15) {
+      // deitada: ilustração de um lado, texto do outro
+      const ladoImg = n % 2 === 0 ? 'dir' : 'esq'
+      const pad = Math.max(18, W * 0.033), mg = Math.max(12, W * 0.021)
+      const fs0 = Math.max(15, Math.min(W / 44, H / 22, 28)) * esc
+      for (const fs of [fs0, fs0 - 1]) {
+        for (let iw = W * 0.81; iw >= W * 0.5; iw -= W * 0.012) {
+          const tw = W - iw - pad * 2 - mg
+          if (tw < W * 0.2) continue
+          const HM = H - mg * 2
+          let ih = iw / 1.5, corte = 0
+          if (ih > HM) { corte = ih - HM; if (corte > Math.min((y0 + 1 - y1) * ih, ih * CORTE_MAX)) continue; ih = HM }
+          if (mede(fs, tw) <= H - pad * 0.6 - 40) return { modo: 'lado', ladoImg, fs, iw, ih, tw, pad, mg, corte, amp: Math.min(16, Math.max(9, W / 66)), seed }
+        }
+      }
+      const iw = W / 2 - pad * 1.2
+      return { modo: 'lado', ladoImg, fs: fs0 - 1, iw, ih: Math.min(iw / 1.5, H - mg * 2), tw: W / 2 - pad * 2, pad, mg: pad * 0.6, corte: 0, amp: Math.min(16, Math.max(9, W / 66)), seed, metade: true }
+    }
+    // em pé: imagem na largura inteira, alternando em cima (A) e embaixo (B)
+    const emCima = n % 2 === 0
+    const natural = W / 1.5
+    const reserva = 34 // número da página
+    let fs = Math.round(Math.max(17, Math.min(W / 17, 26)) * esc)
+    let tH = mede(fs, W) + reserva
+    const podeTopo = y0 * natural, podeBase = (1 - y1) * natural
+    const teto = Math.min(natural * CORTE_MAX, podeTopo + podeBase)
+    let precisa = Math.max(0, natural - (H - tH))
+    if (precisa > teto) { fs -= 1; tH = mede(fs, W) + reserva; precisa = Math.max(0, natural - (H - tH)) }
+    const corte = Math.min(precisa, teto)
+    let cT = 0, cB = 0, pos = '50% 50%'
+    if (corte > 0) {
+      const fr = corte / natural, mv = p.analise?.mov_y
+      const prefTopo = movimento(mv, 0, fr) <= movimento(mv, 1 - fr, 1)
+      if (prefTopo) { cT = Math.min(corte, podeTopo); cB = corte - cT } else { cB = Math.min(corte, podeBase); cT = corte - cB }
+      pos = `50% ${(cT / (cT + cB)) * 100}%`
+    }
+    let altura = natural - corte
+    const sobra = H - tH - altura
+    if (corte === 0 && sobra > 40) {
+      const lados = x0 + (1 - x1)
+      const nova = Math.min(altura + sobra - 24, altura / (1 - Math.min(LADOS_MAX, lados)))
+      if (nova > altura + 8) {
+        const sx = nova / altura - 1
+        pos = `${lados > 0 ? (x0 / lados) * 100 : 50}% 50%`
+        if (sx > 0) altura = nova
+      }
+    }
+    // texto longo demais mesmo com o corte máximo: em vez de a página rolar (e a ilustração sumir da tela),
+    // a ilustração diminui inteira, com a mesma área protegida, e fica centrada com a borda ondulada nos 4 lados
+    const livre = H - tH - 14
+    if (precisa > teto && livre >= altura * 0.5) {
+      const esc2 = livre / altura
+      return { modo: 'pe', emCima, fs, altura: Math.round(livre), largura: Math.round(W * esc2), pos, amp: 10, seed, menor: true }
+    }
+    return { modo: 'pe', emCima, fs, altura: Math.round(altura), pos, amp: 15, seed }
+  }, [tam, n, esc, x0, x1, y0, y1, texto, conversa, fontes, p.analise]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const corpo = (
+    <>
+      <p><TextoRico texto={texto} /></p>
+      {conversa && <aside className="lt-conversa"><small>Para conversar</small>{p.pergunta}</aside>}
+    </>
   )
-  return (
-    <div ref={pag} className={`lt-pag${longa ? ' longa' : ''}`}>
-      <div ref={medida} className="lt-texto lt-medida" aria-hidden="true"><p>{texto}</p>{conversa}</div>
-      <figure><img src={src(p.imagem)} alt={p.alt || ''} draggable="false" decoding="sync" /></figure>
-      <div className="lt-texto">
-        <p>{texto}</p>
-        {conversa}
+  const numero = (
+    <div className="lt-pp-num"><EstrelaNum /><span>{n + 1}</span><EstrelaNum /></div>
+  )
+  const img = (estilo) => <img src={src(p.imagem)} alt={p.alt || ''} draggable="false" decoding="sync" style={estilo} />
+
+  let conteudo = null, estiloRaiz = {}, cls = 'lt-pp'
+  if (lay?.modo === 'pe') {
+    cls += lay.emCima ? ' pe a' : ' pe b'
+    estiloRaiz = cores(p, lay.emCima ? 'base' : 'topo')
+    const ilu = (
+      <div className={`lt-pp-ilu${lay.menor ? ' menor' : ''}`} style={{ height: lay.altura, ...(lay.menor ? { width: lay.largura } : {}) }}>
+        {img({ objectPosition: lay.pos, clipPath: lay.menor ? tesouraQuatro(lay.seed, lay.amp) : tesoura(lay.seed, lay.emCima ? 'base' : 'topo', lay.amp) })}
       </div>
+    )
+    const txt = <div className="lt-pp-txt" style={{ fontSize: lay.fs }}>{corpo}</div>
+    conteudo = lay.emCima ? <>{ilu}{txt}{numero}</> : <>{numero}{txt}{ilu}</>
+  } else if (lay?.modo === 'lado') {
+    const dir = lay.ladoImg === 'dir'
+    cls += ` lado ${dir ? 'img-dir' : 'img-esq'}`
+    estiloRaiz = cores(p, dir ? 'esq' : 'dir')
+    const top = (tam.h - lay.ih) / 2
+    const posY = lay.corte ? `50% ${(y0 / Math.max(0.01, y0 + 1 - y1)) * 100}%` : '50% 50%'
+    conteudo = (
+      <>
+        <div className="lt-pp-ilu" style={{ [dir ? 'right' : 'left']: lay.metade ? lay.pad * 0.6 : lay.mg, width: lay.iw, top, height: lay.ih }}>
+          {img({ objectPosition: posY, clipPath: tesouraQuatro(lay.seed, lay.amp) })}
+        </div>
+        <div className="lt-pp-txt" style={{ fontSize: lay.fs, [dir ? 'left' : 'right']: lay.pad, width: lay.tw, top: lay.pad * 0.6, bottom: 40 }}>{corpo}</div>
+        {numero}
+      </>
+    )
+  }
+  return (
+    <div ref={raiz} className={cls} style={estiloRaiz}>
+      <div ref={medidor} className="lt-pp-txt lt-pp-medida" aria-hidden="true">{corpo}</div>
+      {conteudo}
     </div>
   )
 }
