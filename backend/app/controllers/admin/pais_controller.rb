@@ -26,6 +26,51 @@ module Admin
       render json: ficha(a)
     end
 
+    # GET /admin/pais/:id/perfis/:perfil_id/atividade
+    # O comportamento de um perfil de criança: cada obra (situação, página, datas, avaliação e quiz), o quiz
+    # por tipo de pergunta e o interesse em valores e jornadas. O diário da família não vem: é dela.
+    def atividade
+      a = Account.pais.find(params[:id])
+      p = a.child_profiles.find(params[:perfil_id])
+      entradas = p.reading_entries.includes(:title).order(updated_at: :desc)
+      tentativas = p.quiz_attempts.includes(:title).order(:created_at).to_a
+      por_titulo = tentativas.group_by(&:title_id)
+      obras = entradas.map do |e|
+        ts = por_titulo[e.title_id] || []
+        prim = ts.find { |t| t.numero == 1 }
+        ult = ts.last
+        { slug: e.title.slug, titulo: e.title.title, status: e.status, pagina: e.page, paginas: e.pages_total,
+          comecou: e.started_at, terminou: e.finished_at, atualizado: e.updated_at,
+          avaliacao: e.liked.nil? ? nil : (e.liked ? "gostou" : "nao_gostou"),
+          quiz_primeira: prim && { acertos: prim.acertos, total: prim.total, em: prim.created_at },
+          quiz_ultima: ult && ult != prim ? { acertos: ult.acertos, total: ult.total, em: ult.created_at } : nil,
+          tentativas: ts.size }
+      end
+      # quiz sem entrada na estante (raro): entra também
+      (por_titulo.keys - entradas.map(&:title_id)).each do |tid|
+        ts = por_titulo[tid]; prim = ts.find { |t| t.numero == 1 } || ts.first
+        obras << { slug: prim.title.slug, titulo: prim.title.title, status: nil, tentativas: ts.size,
+                   quiz_primeira: { acertos: prim.acertos, total: prim.total, em: prim.created_at } }
+      end
+      respostas = tentativas.flat_map { |t| Array(t.detalhes).map { |d| d.merge("primeira" => t.numero == 1) } }.reject { |d| d["resposta"].nil? }
+      prim = respostas.select { |d| d["primeira"] }
+      conta = ->(lista) { { respondidas: lista.size, acertos: lista.count { |d| d["acertou"] }, erros: lista.count { |d| !d["acertou"] } } }
+      render json: {
+        perfil: { id: p.id, nome: p.name },
+        resumo: { lidos: entradas.count { |e| e.status == "lido" }, lendo: entradas.count { |e| e.status == "lendo" },
+                  quero_ler: entradas.count { |e| e.status == "quero_ler" },
+                  gostou: entradas.count { |e| e.liked == true }, nao_gostou: entradas.count { |e| e.liked == false },
+                  lidos_sem_avaliacao: entradas.count { |e| e.status == "lido" && e.liked.nil? },
+                  noites: p.reading_nights.count, primeira_noite: p.reading_nights.minimum(:noite), ultima_noite: p.reading_nights.maximum(:noite),
+                  quizzes: tentativas.count { |t| t.numero == 1 }, refeitos: tentativas.count { |t| t.numero > 1 } },
+        perguntas: { primeira: conta.(prim), todas: conta.(respostas),
+                     por_tipo: Title::TIPOS_QUIZ.to_h { |tp| [tp, conta.(prim.select { |d| d["tipo"] == tp })] } },
+        interesses: p.profile_signals.order(count: :desc).map { |s| { tipo: s.kind, chave: s.key, vezes: s.count, ultima: s.last_at } },
+        foco: { valores: p.focus_valores, caminhos: p.focus_caminhos },
+        obras: obras
+      }
+    end
+
     # POST /admin/pais/:id/pagamentos { plano, valor, pago_em, observacao, estender }
     # Registra o pagamento e, se pedido, estende a assinatura pela periodicidade do plano.
     def pagamento
