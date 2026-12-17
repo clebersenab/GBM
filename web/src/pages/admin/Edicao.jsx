@@ -272,7 +272,7 @@ export default function Edicao() {
           )}
           {(admin && ['ilustracao', 'aprovacao'].includes(e.etapa)) || ilustrando ? <button className="btn btn-ghost btn-sm" onClick={() => { setAcaoAberta('devolver'); setPara('escrita') }}>Devolver com observação</button> : null}
           {(escrevendo || ilustrando) && <button className="tlink sm" onClick={() => window.confirm('Devolver para a fila? Outra pessoa poderá pegar.') && acao('soltar')}>Devolver para a fila</button>}
-          {admin && <button className="tlink sm fx-cancelar" onClick={() => setAcaoAberta('cancelar')}>Cancelar no fluxo</button>}
+          {admin && <button className="tlink sm fx-cancelar" onClick={() => setAcaoAberta('cancelar')}>Reprovar</button>}
         </div>
       )}
       {acaoAberta === 'devolver' && (
@@ -292,7 +292,7 @@ export default function Edicao() {
         <div className="ad-sec fx-devolver">
           <h3>Cancelar esta história no fluxo?</h3>
           <p className="muted sm">{e.publicada ? 'A versão que está no ar continua igual.' : 'A história sai do fluxo e não é publicada.'}</p>
-          <div className="fx-linha"><button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => acao('cancelar', { nota })}>Cancelar no fluxo</button><button className="tlink sm" onClick={() => setAcaoAberta(null)}>Voltar</button></div>
+          <div className="fx-linha"><button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => acao('cancelar', { nota })}>Reprovar</button><button className="tlink sm" onClick={() => setAcaoAberta(null)}>Voltar</button></div>
         </div>
       )}
       {erro && <p className="form-error">{erro}</p>}

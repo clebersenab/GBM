@@ -100,4 +100,30 @@ class FluxoEditorialTest < ActionDispatch::IntegrationTest
     assert_includes e.problemas_publicar.join, "quiz"
     refute_includes e.problemas_texto.join, "pergunta"
   end
+
+  test "o quadro mostra as aprovadas e as reprovadas, e a reprovada volta ao fluxo" do
+    _, adm = entrar("adm@x.com", admin: true)
+    no_ar = title("hamlet"); no_ar.update!(status: "publicado")
+    outra = title("moby-dick"); outra.update!(status: "publicado")
+    post "/admin/edicoes", params: { title_id: outra.id }, headers: adm, as: :json
+    nova = response.parsed_body["id"]
+    post "/admin/edicoes", params: { titulo: "O Farol", obra_mae: { titulo: "Ao Farol" }, valores: ["coragem"] }, headers: adm, as: :json
+    farol = response.parsed_body["id"]
+    post "/admin/edicoes/#{farol}/acao", params: { acao: "cancelar", nota: "Fugiu da obra semente" }, headers: adm, as: :json
+    assert_equal "cancelada", response.parsed_body["etapa"]
+
+    get "/admin/edicoes", headers: adm
+    d = response.parsed_body
+    assert_equal ["hamlet"], d["aprovadas"].map { |t| t["slug"] }, "a que tem versão nova no fluxo aparece só na etapa dela"
+    assert_equal [farol], d["reprovadas"].map { |e| e["id"] }
+    assert_equal "Fugiu da obra semente", d["reprovadas"][0]["motivo"]
+    assert_equal [nova], d["items"].map { |e| e["id"] }
+
+    post "/admin/edicoes/#{farol}/acao", params: { acao: "reabrir", para: "escrita" }, headers: adm, as: :json
+    assert_equal "escrita", response.parsed_body["etapa"]
+    get "/admin/edicoes", headers: adm
+    assert_empty response.parsed_body["reprovadas"]
+    post "/admin/edicoes/#{farol}/acao", params: { acao: "reabrir", para: "escrita" }, headers: adm, as: :json
+    assert_response :forbidden
+  end
 end
