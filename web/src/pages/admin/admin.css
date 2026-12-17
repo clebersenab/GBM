@@ -182,7 +182,7 @@
 .ad-tabela td small{display:block;color:var(--mute);font-size:13px}
 .ad-tabela tbody tr[tabindex]{cursor:pointer}.ad-tabela tbody tr[tabindex]:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .ad-grade4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.ad-grade2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.ad-grade2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
 .ad-num{font:800 34px/1 Poppins,sans-serif}
 .ad-mini{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}.ad-mini li{display:flex;justify-content:space-between;gap:8px;color:var(--ink2)}
 .ad-pag{display:flex;align-items:center;justify-content:center;gap:14px}
@@ -394,40 +394,55 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 .ad-onde{margin:0;padding-left:18px;display:grid;gap:4px}
 .ad-onde a{font-size:13px;margin-left:6px}
 
-/* crianças da família: cards com o essencial e detalhes abaixo */
-.ad-filhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.ad-filho{display:grid;gap:14px;padding:16px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
-@media(hover:hover){.ad-filho:hover{border-color:color-mix(in srgb,var(--orange) 50%,var(--line))}}
+/* padrões do admin: métrica centralizada, dica no mouse sobre e no foco (ver comum.jsx) */
+.ad-metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.ad-metrica{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;padding:14px 10px;border-radius:12px;background:var(--bg);text-align:center}
+.ad-metrica b{font:800 24px/1.1 Poppins,sans-serif;color:var(--ink)}
+.ad-metrica span{font-size:13px;color:var(--ink2);font-weight:600}
+.ad-metrica small{font-size:12px;color:var(--mute)}
+.ad-dica-txt,.ad-dica{text-decoration:underline dotted color-mix(in srgb,var(--mute) 70%,transparent);text-underline-offset:3px;cursor:help}
+[data-dica]{position:relative}
+[data-dica]:focus{outline:none}[data-dica]:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+[data-dica]::after{content:attr(data-dica);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);width:max-content;max-width:240px;padding:8px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font:600 12.5px/1.4 "Nunito Sans",sans-serif;text-align:center;text-transform:none;letter-spacing:0;white-space:normal;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;z-index:40}
+[data-dica]:focus-visible::after,[data-dica]:focus::after{opacity:1;transform:translate(-50%,0)}
+@media(hover:hover){[data-dica]:hover::after{opacity:1;transform:translate(-50%,0)}}
+
+/* crianças da família: cards com o essencial; os detalhes abrem abaixo */
+.ad-filhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:stretch}
+.ad-filho{display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding:18px 16px 12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:center;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+@media(hover:hover){.ad-filho:hover{border-color:color-mix(in srgb,var(--orange) 55%,var(--line));box-shadow:0 4px 16px rgba(0,0,0,.18)}}
 .ad-filho.on{border-color:var(--orange)}
-.ad-filho-topo{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px}
-.ad-filho-topo img{width:44px;height:44px;border-radius:50%}
-.ad-filho-topo>span:nth-child(2){display:grid;gap:2px;min-width:0}
-.ad-filho-topo b{font-size:17px}.ad-filho small{color:var(--mute);font-size:12.5px;line-height:1.3}
-.ad-filho-ver{display:inline-flex;align-items:center;gap:4px;color:var(--mute);font-weight:700;font-size:13px}
-.ad-filho-ns{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
-.ad-filho-ns>span{display:grid;gap:2px;align-content:start}
-.ad-filho-ns b{font:800 22px Poppins,sans-serif;line-height:1.1}
+.ad-filho:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.ad-filho-topo{display:grid;justify-items:center;gap:4px}
+.ad-filho-topo img{width:52px;height:52px;border-radius:50%;margin-bottom:4px}
+.ad-filho-topo b{font:800 18px Poppins,sans-serif}.ad-filho-topo small{color:var(--mute);font-size:12.5px}
+.ad-filho .ad-metricas{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ad-filho-ver{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding-top:10px;border-top:1px solid var(--line);color:var(--mute);font-weight:700;font-size:13px}
+@media(hover:hover){.ad-filho:hover .ad-filho-ver{color:var(--ink)}}
+.ad-filho-ver svg{transform:rotate(90deg);transition:transform .15s}.ad-filho.on .ad-filho-ver svg{transform:rotate(-90deg)}
 .ad-detalhe{display:grid;gap:16px;margin-top:4px;padding:18px;border-radius:16px;border:1.5px solid var(--orange);background:var(--bg)}
 .ad-detalhe-topo{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:14px}
 .ad-detalhe-topo img{width:52px;height:52px;border-radius:50%}
 .ad-detalhe-topo h3{margin:0;font-size:20px}
 .ad-detalhe-acoes{display:flex;align-items:center;gap:8px}
 .ad-atividade{display:grid;gap:12px}
-.ad-atividade h4{font-size:15px;margin:4px 0 0}
+.ad-atividade>h4{font-size:15px;margin:6px 0 0}
 .ad-atividade p{margin:0}
-.ad-blocos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.ad-bloco{display:grid;gap:6px;align-content:start;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14.5px;line-height:1.45}
-.ad-bloco h4{margin:0 0 2px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.ad-barras{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
-.ad-barras li{display:grid;grid-template-columns:1fr 70px auto;align-items:center;gap:8px;font-size:13px}
-.ad-barras i{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
-.ad-barras em{display:block;height:100%;background:var(--ink2);border-radius:3px}
-.ad-barras small{color:var(--mute);min-width:44px;text-align:right}
+.ad-bloco{display:grid;gap:8px;align-content:start;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14.5px}
+.ad-bloco h4{margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.ad-bloco h4 small{text-transform:none;letter-spacing:0;font-weight:600}
+.ad-bloco .ad-dl{grid-template-columns:110px minmax(0,1fr)}
+.ad-barras{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ad-barras li{display:grid;grid-template-columns:minmax(0,1fr) 110px 52px;align-items:center;gap:10px;font-size:14px}
+.ad-barras i{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.ad-barras em{display:block;height:100%;background:var(--ink2);border-radius:4px}
+.ad-barras small{color:var(--mute);text-align:right}
 .ad-obras{list-style:none;margin:0;padding:0;display:grid}
-.ad-obras li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:10px 2px;border-top:1px solid var(--line)}
+.ad-obras li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:10px 8px;border-top:1px solid var(--line);border-radius:8px}
+@media(hover:hover){.ad-obras li:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
 .ad-obras li>div:first-child{display:grid;gap:2px;min-width:0}
+.ad-obras a{color:inherit;text-decoration:none}@media(hover:hover){.ad-obras a:hover{text-decoration:underline}}
 .ad-obras small{font-size:13px}
 .ad-obra-fim{display:flex;align-items:center;gap:12px}
 .ad-interesses{display:flex;flex-wrap:wrap;gap:6px;margin:0}
-@media(max-width:560px){.ad-filhos{grid-template-columns:1fr}.ad-detalhe{padding:14px}.ad-detalhe-topo{grid-template-columns:44px 1fr}.ad-detalhe-topo img{width:44px;height:44px}.ad-detalhe-acoes{grid-column:1/-1}}
-.ad-filho-ver svg{transform:rotate(90deg);transition:transform .15s}.ad-filho.on .ad-filho-ver svg{transform:rotate(-90deg)}
+@media(max-width:560px){.ad-filhos{grid-template-columns:1fr}.ad-detalhe{padding:14px}.ad-detalhe-topo{grid-template-columns:44px 1fr}.ad-detalhe-topo img{width:44px;height:44px}.ad-detalhe-acoes{grid-column:1/-1}.ad-bloco .ad-dl{grid-template-columns:1fr;gap:2px}}

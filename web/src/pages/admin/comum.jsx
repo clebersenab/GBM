@@ -8,6 +8,25 @@ import { Logo, ThemeToggle } from '../../theme'
 import { prepararImagem } from './imagem'
 import './admin.css'
 
+// Padrões visuais do admin (valem para todas as telas):
+// - Número de resumo usa <Metrica>: valor e rótulo centralizados no bloco; a explicação de como se conta vai em `dica`.
+// - Explicação curta usa <Dica> (ou o atributo data-dica): aparece no mouse sobre e no foco do teclado ou do toque.
+//   Rótulo com dica ganha sublinhado pontilhado; sem dica, nada muda no mouse sobre.
+// - Mudança de cor ou borda no mouse sobre só em elemento clicável, e só em @media(hover:hover).
+// - Cards na mesma linha têm a mesma altura (.ad-grade2 estica); nada de rolagem lateral dentro de card:
+//   tabela larga vira lista ou cards, e o detalhe abre em "Detalhes".
+export function Dica({ texto, children, as: Tag = 'span', className = '' }) {
+  if (!texto) return <Tag className={className}>{children}</Tag>
+  return <Tag className={`ad-dica ${className}`} data-dica={texto} tabIndex={0}>{children}</Tag>
+}
+export function Metrica({ n, rotulo, dica, sub }) {
+  return (
+    <div className="ad-metrica" data-dica={dica || undefined} tabIndex={dica ? 0 : undefined}>
+      <b>{n}</b><span className={dica ? 'ad-dica-txt' : undefined}>{rotulo}</span>{sub && <small>{sub}</small>}
+    </div>
+  )
+}
+
 export const STATUS = {
   rascunho: { label: 'Rascunho', tone: 'mute' },
   em_edicao: { label: 'Em edição', tone: 'blue' },
