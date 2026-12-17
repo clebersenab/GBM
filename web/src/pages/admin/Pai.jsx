@@ -7,7 +7,7 @@ import { avatarImg } from '../../catalog'
 import { Carregando, Icon } from '../../ds'
 import { brl } from './Painel'
 import { Situacao, data } from './Pais'
-import { SenhaInicial } from './comum'
+import { SenhaInicial, Metrica, Dica } from './comum'
 
 const ORIGEM = { admin: 'Ativada pela administração', gateway: 'Pagamento online', codigo: 'Código de loja' }
 const ORIGEM_PAG = { admin: 'Registrado pela administração', gateway: 'Pagamento online' }
@@ -99,11 +99,11 @@ export default function Pai() {
         </section>
         <section className="ad-card">
           <h2>Uso da plataforma</h2>
-          <div className="ad-uso">
-            <div><b>{u.lidos}</b><small>obras lidas</small></div>
-            <div><b>{u.noites}</b><small>noites de leitura</small></div>
-            <div><b>{u.quizzes}</b><small>obras com quiz feito</small></div>
-            <div><b>{f.pdfs_baixados}</b><small>PDFs baixados</small></div>
+          <div className="ad-metricas">
+            <Metrica n={u.lidos} rotulo="obras lidas" dica="Cada obra conta uma vez, mesmo que mais de uma criança da família tenha lido." />
+            <Metrica n={u.noites} rotulo="noites de leitura" dica="Noites em que alguém da família leu. São as estrelas do céu da família." />
+            <Metrica n={u.quizzes} rotulo="obras com quiz" dica="Obras em que pelo menos uma criança fez o quiz." />
+            <Metrica n={f.pdfs_baixados} rotulo="PDFs baixados" />
           </div>
           <dl>
             <Linha k="Último acesso" v={hora(f.ultimo_acesso)} />
@@ -289,15 +289,18 @@ function Filho({ p, aberto, onClick }) {
     <button type="button" className={`ad-filho${aberto ? ' on' : ''}`} onClick={onClick} aria-expanded={aberto}>
       <span className="ad-filho-topo">
         <img src={avatarImg(p.avatar)} alt="" />
-        <span><b>{p.nome}</b><small>{p.ultima_leitura ? `Última leitura em ${data(p.ultima_leitura)}` : 'Ainda não leu'}</small></span>
-        <span className="ad-filho-ver">{aberto ? 'Fechar' : 'Detalhes'}<Icon name="chev" size={16} /></span>
+        <b>{p.nome}</b>
+        <small>{p.ultima_leitura ? `Última leitura em ${data(p.ultima_leitura)}` : 'Ainda não leu'}</small>
       </span>
-      <span className="ad-filho-ns">
-        <span><b>{p.lidos}</b><small>{p.lidos === 1 ? 'obra lida' : 'obras lidas'}{p.lendo ? ` · ${p.lendo} lendo` : ''}</small></span>
-        <span><b>{p.noites}</b><small>{p.noites === 1 ? 'noite de leitura' : 'noites de leitura'}</small></span>
-        <span><b>{p.acerto != null ? `${p.acerto}%` : '—'}</b><small>{p.quizzes ? `de acerto na 1ª tentativa (${plural(p.quizzes, 'quiz', 'quizzes')})` : 'nenhum quiz feito'}</small></span>
-        <span><b>{pct(p.gostou, avaliadas)}</b><small>{avaliadas ? `gostou (${p.gostou} de ${avaliadas} avaliadas)` : 'nenhuma obra avaliada'}</small></span>
+      <span className="ad-metricas">
+        <Metrica n={p.lidos} rotulo={p.lidos === 1 ? 'obra lida' : 'obras lidas'} sub={p.lendo ? `${p.lendo} em andamento` : null} />
+        <Metrica n={p.noites} rotulo={p.noites === 1 ? 'noite' : 'noites'} dica="Noites em que esta criança leu." />
+        <Metrica n={p.acerto != null ? `${p.acerto}%` : '—'} rotulo="acerto no quiz" sub={p.quizzes ? plural(p.quizzes, 'quiz', 'quizzes') : 'nenhum feito'}
+          dica="Conta só a 1ª tentativa de cada quiz, que mede a leitura. As seguintes contam como releitura." />
+        <Metrica n={pct(p.gostou, avaliadas)} rotulo="gostou" sub={avaliadas ? `de ${plural(avaliadas, 'avaliada', 'avaliadas')}` : 'nenhuma avaliada'}
+          dica="Entre as obras que a criança avaliou depois de ler." />
       </span>
+      <span className="ad-filho-ver">{aberto ? 'Fechar detalhes' : 'Ver detalhes'}<Icon name="chev" size={16} /></span>
     </button>
   )
 }
@@ -331,28 +334,23 @@ function Atividade({ d }) {
   const obras = [...d.obras].sort((a, b) => (ordem[a.status] ?? 3) - (ordem[b.status] ?? 3) || String(b.terminou || b.atualizado || '').localeCompare(String(a.terminou || a.atualizado || '')))
   return (
     <div className="ad-atividade">
-      <div className="ad-blocos">
+      <div className="ad-grade2">
         <div className="ad-bloco">
-          <h4>Leitura</h4>
-          <p><b>{plural(r.lidos, 'obra lida', 'obras lidas')}</b>{r.lendo ? `, ${r.lendo} em andamento` : ''}{r.quero_ler ? `, ${r.quero_ler} na lista para ler` : ''}.</p>
-          <p className="muted">{r.noites ? `${plural(r.noites, 'noite', 'noites')} de leitura, de ${data(r.primeira_noite + 'T12:00:00')} a ${data(r.ultima_noite + 'T12:00:00')}.` : 'Nenhuma noite de leitura ainda.'}</p>
+          <h4>Resumo</h4>
+          <dl>
+            <Linha k="Leitura" v={`${plural(r.lidos, 'obra lida', 'obras lidas')}${r.lendo ? `, ${r.lendo} em andamento` : ''}${r.quero_ler ? `, ${r.quero_ler} na lista` : ''}`} />
+            <Linha k="Noites" v={r.noites ? `${r.noites}, de ${data(r.primeira_noite + 'T12:00:00')} a ${data(r.ultima_noite + 'T12:00:00')}` : 'nenhuma ainda'} />
+            <Linha k="Avaliações" v={avaliados ? `gostou de ${r.gostou} e não gostou de ${r.nao_gostou}${r.lidos_sem_avaliacao ? `; ${r.lidos_sem_avaliacao} sem avaliação` : ''}` : 'nenhuma ainda'} />
+            <Linha k={<Dica texto="A 1ª tentativa mede a leitura; as seguintes contam como releitura.">Quiz</Dica>} v={q1.respondidas
+              ? `${q1.acertos} de ${q1.respondidas} na 1ª tentativa${r.refeitos ? `; refez ${plural(r.refeitos, 'vez', 'vezes')} (${pct(qt.acertos, qt.respondidas)} somando tudo)` : ''}`
+              : 'nenhum feito'} />
+          </dl>
         </div>
         <div className="ad-bloco">
-          <h4>O que achou</h4>
-          {avaliados ? <>
-            <p><b>Gostou de {pct(r.gostou, avaliados)}</b> das obras avaliadas ({r.gostou} de {avaliados}).</p>
-            <p className="muted">{r.nao_gostou ? `Não gostou de ${plural(r.nao_gostou, 'obra', 'obras')}. ` : ''}{r.lidos_sem_avaliacao ? `${plural(r.lidos_sem_avaliacao, 'obra lida ficou', 'obras lidas ficaram')} sem avaliação.` : 'Avaliou todas as obras que leu.'}</p>
-          </> : <p className="muted">Ainda não avaliou nenhuma obra.</p>}
-        </div>
-        <div className="ad-bloco">
-          <h4>Quiz</h4>
-          {q1.respondidas ? <>
-            <p><b>{pct(q1.acertos, q1.respondidas)} de acerto</b> na 1ª tentativa ({q1.acertos} de {q1.respondidas} perguntas, {plural(r.quizzes, 'quiz', 'quizzes')}).</p>
-            <p className="muted">{r.refeitos ? `Refez ${plural(r.refeitos, 'vez', 'vezes')}; somando tudo, ${pct(qt.acertos, qt.respondidas)} de acerto.` : 'Não refez nenhum quiz.'}</p>
-            <ul className="ad-barras">{tipos.map(([t, v]) => (
-              <li key={t}><span>{TIPOS[t] || t}</span><i><em style={{ width: pct(v.acertos, v.respondidas) }} /></i><small>{v.acertos} de {v.respondidas}</small></li>
-            ))}</ul>
-          </> : <p className="muted">Ainda não fez nenhum quiz.</p>}
+          <h4>Acerto por tipo de pergunta <small className="muted">1ª tentativa</small></h4>
+          {tipos.length ? <ul className="ad-barras">{tipos.map(([t, v]) => (
+            <li key={t}><span>{TIPOS[t] || t}</span><i title={`${pct(v.acertos, v.respondidas)} de acerto`}><em style={{ width: pct(v.acertos, v.respondidas) }} /></i><small>{v.acertos} de {v.respondidas}</small></li>
+          ))}</ul> : <p className="muted">Ainda não fez nenhum quiz.</p>}
         </div>
       </div>
 
@@ -361,11 +359,11 @@ function Atividade({ d }) {
         <ul className="ad-obras">{obras.map((o) => (
           <li key={o.slug}>
             <div>
-              <b>{o.titulo}</b>
+              <b><a href={`/historias/${o.slug}/`} target="_blank" rel="noreferrer" title="Abrir a página pública da obra">{o.titulo}</a></b>
               <small className="muted">{STATUS[o.status] || 'Fez o quiz sem marcar a leitura'}{o.status === 'lendo' && o.paginas ? ` · página ${o.pagina} de ${o.paginas}` : ''}{o.terminou ? ` · terminou em ${data(o.terminou)}` : o.comecou ? ` · começou em ${data(o.comecou)}` : ''}</small>
             </div>
             <div className="ad-obra-fim">
-              {o.quiz_primeira ? <small>Quiz {o.quiz_primeira.acertos} de {o.quiz_primeira.total}{o.tentativas > 1 ? ` · refez ${o.tentativas - 1}×` : ''}</small> : <small className="muted">Sem quiz</small>}
+              {o.quiz_primeira ? <small title="Acertos na 1ª tentativa">Quiz {o.quiz_primeira.acertos} de {o.quiz_primeira.total}{o.tentativas > 1 ? ` · refez ${o.tentativas - 1}×` : ''}</small> : <small className="muted">Sem quiz</small>}
               {o.avaliacao === 'gostou' ? <Selo tom="green">Gostou</Selo> : o.avaliacao === 'nao_gostou' ? <Selo tom="orange">Não gostou</Selo> : <Selo tom="mute">Sem avaliação</Selo>}
             </div>
           </li>
