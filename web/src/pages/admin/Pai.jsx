@@ -117,14 +117,14 @@ export default function Pai() {
         <h2>Crianças <small className="muted">{f.perfis.length}</small></h2>
         {f.perfis.length ? (
           <div className="ad-tabela-wrap"><table className="ad-tabela ad-tabela-dados">
-            <thead><tr><th>Criança</th><th>Idade</th><th>Lidos</th><th>Lendo</th><th>Quero ler</th><th>Quizzes</th><th>Acerto na 1ª</th><th>Noites</th><th>Última leitura</th><th /></tr></thead>
+            <thead><tr><th>Criança</th><th>Idade</th><th>Lidos</th><th>Lendo</th><th>Quero ler</th><th>Quizzes</th><th>Acerto na 1ª</th><th>Gostou</th><th>Não gostou</th><th>Lidos sem avaliação</th><th>Noites</th><th>Última leitura</th><th /></tr></thead>
             <tbody>{f.perfis.map((p) => editando === p.id ? (
               <tr key={p.id}><td colSpan={10}><Crianca p={p} busy={busy} onCancelar={() => setEditando(null)} onSalvar={(b) => acao(() => api(`/admin/pais/${f.id}/perfis/${p.id}`, { method: 'PATCH', body: b }), 'Perfil salvo.').then((ok) => ok && setEditando(null))} /></td></tr>
             ) : (
               <tr key={p.id}>
                 <td><span className="ad-crianca"><img src={avatarImg(p.avatar)} alt="" /><b>{p.nome}</b></span></td>
                 <td>{idade(p)}</td><td>{p.lidos}</td><td>{p.lendo}</td><td>{p.quero_ler}</td><td>{p.quizzes}</td>
-                <td>{p.acerto != null ? `${p.acerto}%` : '—'}</td><td>{p.noites}</td><td>{p.ultima_leitura ? data(p.ultima_leitura) : '—'}</td>
+                <td>{p.acerto != null ? `${p.acerto}%` : '—'}</td><td>{p.gostou}</td><td>{p.nao_gostou}</td><td>{p.sem_avaliacao}</td><td>{p.noites}</td><td>{p.ultima_leitura ? data(p.ultima_leitura) : '—'}</td>
                 <td className="ad-acoes-linha"><button className="tlink sm" onClick={() => setVendo(vendo === p.id ? null : p.id)}>{vendo === p.id ? 'Fechar atividade' : 'Ver atividade'}</button> <button className="tlink sm" onClick={() => setEditando(p.id)}>Editar</button></td>
               </tr>
             ))}</tbody>
