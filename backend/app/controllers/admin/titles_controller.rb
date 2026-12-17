@@ -34,7 +34,13 @@ module Admin
       rows = rows.offset(([pagina, 1].max - 1) * POR_PAGINA).limit(POR_PAGINA) if pagina
       rows = rows.to_a
       paginas = BookPage.where(title_id: rows.map(&:id)).group(:title_id).count
-      fluxo = Edicao.abertas.where(title_id: rows.map(&:id)).pluck(:title_id, :etapa, :id).to_h { |t, e, i| [t, { etapa: e, id: i }] }
+      # Situação no fluxo editorial = a coluna do quadro em que a obra está: uma etapa de trabalho,
+      # ou o desfecho da última versão (aprovada / reprovada). Obra no ar sem versão no fluxo conta como aprovada.
+      ids = rows.map(&:id)
+      fluxo = Edicao.abertas.where(title_id: ids).pluck(:title_id, :etapa, :id).to_h { |t, e, i| [t, { etapa: e, id: i, aberta: true }] }
+      ultimas = Edicao.where(title_id: ids - fluxo.keys).order(:title_id, updated_at: :desc).select("DISTINCT ON (title_id) title_id, etapa, id")
+      ultimas.each { |e| fluxo[e.title_id] = { etapa: e.etapa == "cancelada" ? "reprovada" : "aprovada", id: e.id } if %w[cancelada publicada].include?(e.etapa) }
+      rows.each { |t| fluxo[t.id] ||= { etapa: "aprovada" } if t.published? }
       render json: {
         counts: counts, total: scope.count, pagina: pagina, por_pagina: (POR_PAGINA if pagina),
         items: rows.map do |t|
