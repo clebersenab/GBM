@@ -46,6 +46,7 @@ const DESTINOS = [...ETAPAS.map((e) => ({ id: e.id, nome: e.nome })), { id: 'apr
 
 function Cartao({ e, me, onPegar, onAcao, arraste, onMover }) {
   const [reprovando, setReprovando] = useState(false)
+  const [excluindo, setExcluindo] = useState(false)
   const [nota, setNota] = useState('')
   const [busy, setBusy] = useState(false)
   const resp = e.etapa === 'escrita' ? e.escritor : e.etapa === 'ilustracao' ? e.ilustrador : null
@@ -78,6 +79,15 @@ function Cartao({ e, me, onPegar, onAcao, arraste, onMover }) {
           <label className="ad-campo"><span>Por que foi reprovada?</span><textarea rows={2} required value={nota} onChange={(ev) => setNota(ev.target.value)} placeholder="Fica registrado no histórico da obra" /></label>
           <div className="fx-card-acoes"><button className="btn btn-main btn-sm" disabled={busy || !nota.trim()}>Reprovar</button><button type="button" className="tlink sm" onClick={() => setReprovando(false)}>Voltar</button></div>
         </form>
+      )}
+      {me.admin && e.excluivel && !excluindo && (
+        <button className="fx-excluir" onClick={() => setExcluindo(true)} data-dica="Ninguém escreveu nem ilustrou ainda: pode excluir"><Icon name="lixeira" size={15} />Excluir proposta</button>
+      )}
+      {excluindo && (
+        <div className="fx-card-form">
+          <small>Excluir de vez? Não dá para desfazer.</small>
+          <div className="fx-card-acoes"><button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => faz('excluir')}>Excluir</button><button className="tlink sm" onClick={() => setExcluindo(false)}>Voltar</button></div>
+        </div>
       )}
       <MoverPara de={e.etapa} onMover={onMover} opcoes={DESTINOS} />
     </li>
@@ -184,6 +194,7 @@ export default function Fluxo() {
   async function acaoCartao(e, acao, extra = {}) {
     setErro(null)
     try {
+      if (acao === 'excluir') { await api(`/admin/edicoes/${e.id}`, { method: 'DELETE' }); await carregar(); setAviso({ titulo: e.titulo, excluida: true }); return true }
       await api(`/admin/edicoes/${e.id}/acao`, { method: 'POST', body: { acao, ...extra } }); await carregar()
       const col = acao === 'publicar' ? 'aprovadas' : acao === 'cancelar' ? 'reprovadas' : null
       setAviso(col ? { titulo: e.titulo, col } : acao === 'reabrir' || acao === 'mover' ? { titulo: e.titulo, etapa: nomeEtapa(extra.para) } : null)
@@ -283,7 +294,7 @@ export default function Fluxo() {
           </div>
           {aviso && (
             <p className="fx-avisado" role="status">
-              <b>{aviso.titulo}</b> {aviso.col ? `foi para ${aviso.col === 'aprovadas' ? 'Aprovadas' : 'Reprovadas'}.` : `foi para ${aviso.etapa}.`}
+              <b>{aviso.titulo}</b> {aviso.excluida ? 'foi excluída.' : aviso.col ? `foi para ${aviso.col === 'aprovadas' ? 'Aprovadas' : 'Reprovadas'}.` : `foi para ${aviso.etapa}.`}
               {aviso.col && !ver[aviso.col] && <button className="tlink sm" onClick={() => { alternar(aviso.col); setAviso(null) }}>Mostrar a coluna</button>}
               <button className="fx-avisado-x" aria-label="Fechar aviso" onClick={() => setAviso(null)}><Icon name="x" size={14} /></button>
             </p>

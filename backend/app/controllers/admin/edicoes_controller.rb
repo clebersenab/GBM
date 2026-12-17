@@ -51,6 +51,19 @@ module Admin
       render json: e.view(request.base_url, completo: true), status: :created
     end
 
+    # DELETE /admin/edicoes/:id -> só a proposta que ainda não foi escrita nem ilustrada.
+    # Se a obra nasceu nesta proposta (rascunho sem outra versão), o título vai junto.
+    def destroy
+      return forbid unless admin?
+      return forbid("esta proposta já passou pela escrita ou pela ilustração; reprove em vez de excluir") unless @e.excluivel?
+      t = @e.title
+      Edicao.transaction do
+        @e.destroy!
+        t.destroy! if t.status == "rascunho" && !t.published? && !Edicao.exists?(title_id: t.id)
+      end
+      head :no_content
+    end
+
     # PATCH /admin/edicoes/:id -> cada perfil só altera a sua parte, na sua etapa
     def update
       if admin?
