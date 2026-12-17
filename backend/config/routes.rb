@@ -64,6 +64,7 @@ Rails.application.routes.draw do
         post :assinatura, to: "pais#assinatura_acao"
         post :contatos, to: "pais#contato"
         patch "perfis/:perfil_id", to: "pais#perfil"
+        get "perfis/:perfil_id/atividade", to: "pais#atividade"
       end
     end
     resources :equipe, only: %i[index create update destroy], controller: "equipe"

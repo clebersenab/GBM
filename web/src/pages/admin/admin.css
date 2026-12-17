@@ -393,3 +393,10 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 .org-livro.st-tirado small{color:var(--red)}
 .ad-onde{margin:0;padding-left:18px;display:grid;gap:4px}
 .ad-onde a{font-size:13px;margin-left:6px}
+
+/* acompanhamento individual do perfil de criança, na ficha da família */
+.ad-atividade{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.ad-atividade h4{font-size:15px;margin:6px 0 0}
+.ad-atividade .ad-uso{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.ad-interesses{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.ad-acoes-linha{white-space:nowrap}
