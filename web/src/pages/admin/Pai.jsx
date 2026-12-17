@@ -108,8 +108,8 @@ export default function Pai() {
       <section className="ad-card">
         <h2>Crianças <small className="muted">{f.perfis.length}</small></h2>
         {f.perfis.length ? (
-          <div className="ad-linhas" role="table" aria-label="Crianças">
-            <div className="ad-linha ad-linha-cab" role="row">
+          <div className="ad-tls" role="table" aria-label="Crianças">
+            <div className="ad-tl ad-tl-cab" role="row">
               <span role="columnheader">Criança</span>
               <span role="columnheader">Obras lidas</span>
               <span role="columnheader"><Dica texto="Noites em que a criança leu.">Noites</Dica></span>
@@ -121,14 +121,14 @@ export default function Pai() {
             {f.perfis.map((p) => {
               const avaliadas = p.gostou + p.nao_gostou
               return (
-                <Link key={p.id} to={`/admin/pais/${f.id}/crianca/${p.id}`} className="ad-linha ad-linha-item" role="row">
+                <Link key={p.id} to={`/admin/pais/${f.id}/crianca/${p.id}`} className="ad-tl ad-tl-item" role="row">
                   <span className="ad-crianca" role="cell"><img src={avatarImg(p.avatar)} alt="" /><b>{p.nome}</b></span>
                   <span role="cell" data-rot="Obras lidas">{p.lidos}{p.lendo ? <small> +{p.lendo} lendo</small> : null}</span>
                   <span role="cell" data-rot="Noites">{p.noites}</span>
                   <span role="cell" data-rot="Acerto no quiz">{p.acerto != null ? `${p.acerto}%` : '—'}</span>
                   <span role="cell" data-rot="Gostou">{avaliadas ? pct(p.gostou, avaliadas) : '—'}</span>
                   <span role="cell" data-rot="Última leitura">{p.ultima_leitura ? data(p.ultima_leitura) : '—'}</span>
-                  <span role="cell" className="ad-linha-ver">Detalhes<Icon name="chev" size={16} /></span>
+                  <span role="cell" className="ad-tl-ver">Detalhes<Icon name="chev" size={16} /></span>
                 </Link>
               )
             })}
