@@ -158,18 +158,17 @@ function ConviteCrescendo({ entries, lidos, name }) {
   )
 }
 
-// O ritmo da semana fica no Início porque é ele que convida a ler hoje; o céu inteiro mora no Crescendo.
+// A semana (estrelas acesas nesta semana, sem meta) fica no Início porque é ela que convida a ler hoje; o céu inteiro mora no Crescendo.
 function RitmoSemana() {
   const c = useCeu()
   const nav = useNavigate()
   if (c === false) return null
   if (!c) return <div className="ritmo esqueleto" aria-hidden="true" />
-  const n = Math.min(c.semana.noites, c.semana.meta)
-  const falta = c.semana.meta - n
+  const n = c.semana.noites
   return (
     <button className="ritmo" onClick={() => nav('/crescendo')} aria-label="Ver o céu da família no Crescendo">
       <span className="ritmo-txt">
-        <b>{falta ? (n === 0 ? 'Que tal acender a primeira estrela da semana hoje?' : `${n} de ${c.semana.meta} noites de leitura esta semana`) : 'Ritmo da semana completo'}</b>
+        <b>{n === 0 ? 'Que tal acender a primeira estrela da semana hoje?' : `Esta semana: ${n} ${n === 1 ? 'estrela acesa' : 'estrelas acesas'}`}</b>
         <small>{c.total ? `${c.total} ${c.total === 1 ? 'estrela' : 'estrelas'} no céu da família` : 'Cada noite de leitura acende uma estrela'}</small>
       </span>
       <Semana s={c.semana} />

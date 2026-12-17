@@ -32,7 +32,8 @@ class EstanteCeuTest < ActionDispatch::IntegrationTest
       c = response.parsed_body
       assert_equal 1, c["total"]
       assert_equal [1, 1], c["perfis"].map { |p| p["noites"] }
-      assert_equal 3, c["semana"]["meta"]
+      assert_nil c["semana"]["meta"], "a semana não tem meta"
+      assert_equal 1, c["semana"]["noites"]
       assert_equal 7, c["semana"]["dias"].size
       assert c["semana"]["dias"].first["lida"], "segunda, 30/11, foi lida"
       assert_nil c["marcos"].first["em"]
