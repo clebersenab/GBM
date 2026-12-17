@@ -255,9 +255,11 @@ module Admin
         cancelamentos: a.cancellations.order(created_at: :desc).map { |c| { em: c.created_at, nota: c.nps_score, motivo: c.reason, comentario: c.comment, desfeito_em: c.reverted_at } },
         perfis: a.child_profiles.order(:created_at).map { |p| uso_crianca(a, p) },
         uso: { logins: a.sessions.count, aparelhos_ativos: a.sessions.where(revoked_at: nil).where("expires_at > ?", Time.current).count,
-               noites: a.reading_nights.count, ultima_noite: a.reading_nights.maximum(:noite),
-               lidos: ReadingEntry.where(child_profile_id: a.child_profile_ids, status: "lido").count,
-               quizzes: QuizAttempt.where(child_profile_id: a.child_profile_ids).count },
+               # Visão da família: cada obra e cada noite contam uma vez, mesmo quando mais de uma criança leu
+               # (as noites batem com as estrelas do céu). O detalhe por criança fica na atividade de cada perfil.
+               noites: a.reading_nights.distinct.count(:noite), ultima_noite: a.reading_nights.maximum(:noite),
+               lidos: ReadingEntry.where(child_profile_id: a.child_profile_ids, status: "lido").distinct.count(:title_id),
+               quizzes: QuizAttempt.where(child_profile_id: a.child_profile_ids).distinct.count(:title_id) },
         google: a.google_sub.present?, observacoes: a.observacoes,
         cadastro_completo: [a.name, a.phone, a.terms_accepted_at].all?(&:present?) && a.child_profiles.any?,
         contatos: a.contatos.includes(:autor).map { |c| { id: c.id, em: c.created_at, canal: c.canal, texto: c.texto, por: c.autor&.name.presence || c.autor&.email } },
