@@ -1,6 +1,6 @@
 // Fluxo editorial: quadro com as histórias em cada etapa.
 // Escritor e ilustrador veem primeiro o que está com eles e a fila da sua etapa.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../../api'
 import { useSession } from '../../session'
@@ -185,9 +185,13 @@ export default function Fluxo() {
   // se ele recusar, o quadro volta como estava e o motivo aparece em cima.
   // Dentro de uma etapa, a ordem é a prioridade: o primeiro da coluna vem antes.
   const ETAPA_IDS = ETAPAS.map((x) => x.id)
+  const movimento = useRef(0)
+  // Compara cartões pelo id, nunca pela referência: se o quadro recarregar no meio de um arraste,
+  // o objeto arrastado deixa de ser o mesmo da lista, e comparar referência duplicava o cartão.
+  const mesmo = (a, b) => !!a && !!b && (a.id != null && b.id != null ? a.id === b.id : a.title_id === b.title_id)
   function moverLocal(d, { tipo, obj }, para, idx) {
     const agora = new Date().toISOString()
-    const sem = (lista, x) => (lista || []).filter((y) => y !== x)
+    const sem = (lista, x) => (lista || []).filter((y) => !mesmo(y, x))
     if (para === 'aprovadas') return { d: { ...d, items: sem(d.items, obj), aprovadas: [{ title_id: obj.title_id, titulo: obj.titulo, capa: obj.capa, obra_mae: obj.obra_mae, aprovada_em: agora }, ...(d.aprovadas || []).filter((t) => t.title_id !== obj.title_id)] } }
     if (para === 'reprovadas') return { d: { ...d, items: sem(d.items, obj), reprovadas: [{ ...obj, etapa: 'cancelada', reprovada_em: agora }, ...(d.reprovadas || [])] } }
     const novo = tipo === 'aprovada'
@@ -210,6 +214,7 @@ export default function Fluxo() {
     if (tipo === 'aprovada' && para === 'reprovadas') return setErro('Uma obra no ar não vai direto para Reprovadas: leve-a ao fluxo e reprove a versão nova.')
     if (tipo === 'reprovada' && para === 'aprovadas') return setErro('Uma obra reprovada só vai para Aprovadas depois de passar por Para aprovação.')
     const antes = dados
+    const meu = ++movimento.current
     const { d, novo } = moverLocal(dados, item, para, idx)
     setDados(d)
     if (tipo === 'edicao' && para === 'reprovadas') { setMotivo(''); return setReprovar({ obj, antes }) }
@@ -221,16 +226,22 @@ export default function Fluxo() {
       else if (tipo === 'aprovada') id = (await api('/admin/edicoes', { method: 'POST', body: { title_id: obj.title_id, para } })).id
       else if (tipo === 'reprovada') await api(`/admin/edicoes/${obj.id}/acao`, { method: 'POST', body: { acao: 'reabrir', para } })
       if (ETAPA_IDS.includes(para)) {
-        const ids = d.items.filter((e) => e.etapa === para).map((e) => (e === novo ? id : e.id))
+        const ids = d.items.filter((e) => e.etapa === para).map((e) => (mesmo(e, novo) ? id : e.id))
         await api('/admin/edicoes/ordenar', { method: 'POST', body: { ids } })
       }
-      await carregar()
+      // Vários movimentos seguidos: só o último a terminar redesenha o quadro com a resposta do servidor,
+      // para uma resposta antiga não desfazer um movimento mais novo.
+      const atual = await api(`/admin/edicoes${q ? `?q=${encodeURIComponent(q)}` : ''}`)
+      if (meu === movimento.current) setDados(atual)
       if (para !== de) setAviso(para === 'aprovadas' ? { titulo: obj.titulo, col: 'aprovadas' } : { titulo: obj.titulo, etapa: nomeEtapa(para) })
-    } catch (err) { setDados(antes); setErro(`${obj.titulo}: ${err.message}`) }
+    } catch (err) {
+      setErro(`${obj.titulo}: ${err.message}`)
+      if (meu === movimento.current) setDados(antes); else carregar()
+    }
   }
   const arraste = (tipo, obj, de) => (me.admin ? {
     draggable: true,
-    className: `fx-card${arrastando?.obj === obj ? ' arrastando' : ''}`,
+    className: `fx-card${arrastando && mesmo(arrastando.obj, obj) ? ' arrastando' : ''}`,
     onDragStart: (ev) => {
       ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', obj.titulo)
       // Sai da coluna de origem logo depois de o navegador tirar a imagem do arraste.
@@ -260,7 +271,7 @@ export default function Fluxo() {
     const vaga = sobre?.col === col && arrastando ? <li key="vaga" className="fx-vaga" aria-hidden="true">{arrastando.obj.titulo}</li> : null
     if (!vaga) return lista.map(render)
     const out = []; let n = 0
-    lista.forEach((x) => { if (x !== arrastando.obj) { if (n === sobre.idx) out.push(vaga); n++ } out.push(render(x)) })
+    lista.forEach((x) => { if (!mesmo(x, arrastando.obj)) { if (n === sobre.idx) out.push(vaga); n++ } out.push(render(x)) })
     if (sobre.idx >= n) out.push(vaga)
     return out
   }
@@ -335,7 +346,7 @@ export default function Fluxo() {
                 const col = itens.filter((e) => e.etapa === et.id)
                 return (
                   <section key={et.id} className={`fx-col${et.id === 'aprovacao' ? ' decide' : ''}${colClasse(et.id)}`} aria-label={et.nome} {...alvo(et.id)}>
-                    <header><b>{et.nome}</b><span className="fx-n">{col.filter((e) => e !== arrastando?.obj).length + (sobre?.col === et.id && arrastando && arrastando.de !== et.id ? 1 : 0)}</span><small>{et.quem}: {et.faz.toLowerCase()}</small></header>
+                    <header><b>{et.nome}</b><span className="fx-n">{col.filter((e) => !(arrastando && mesmo(e, arrastando.obj))).length + (sobre?.col === et.id && arrastando && arrastando.de !== et.id ? 1 : 0)}</span><small>{et.quem}: {et.faz.toLowerCase()}</small></header>
                     {col.length === 0 && sobre?.col !== et.id && <p className="fx-vazio">Nenhuma</p>}
                     <ul className="fx-lista">{comVaga(et.id, col, (e) => <Cartao key={e.id} e={e} me={me} onPegar={pegar} onAcao={acaoCartao} arraste={arraste('edicao', e, et.id)} onMover={me.admin ? (para) => mover({ tipo: 'edicao', obj: e, de: et.id }, para) : null} />)}</ul>
                   </section>
