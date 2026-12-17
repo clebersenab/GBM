@@ -307,13 +307,7 @@ export default function Edicao() {
       )}
       {erro && <p className="form-error">{erro}</p>}
 
-      {admin && e.arquivos && Object.keys(e.arquivos).length > 0 && (
-        <div className="ad-arquivos fx-arquivos">
-          {[['digital', 'PDF digital (no ar)'], ['miolo', 'Miolo para gráfica'], ['capa', 'Capa para gráfica']].map(([k, n]) => e.arquivos[k] && (
-            <a key={k} href={e.arquivos[k]} target="_blank" rel="noreferrer" className="ad-arquivo"><Icon name="download" size={18} /><span><b>{n}</b></span></a>
-          ))}
-        </div>
-      )}
+      {admin && e.etapa === 'aprovacao' && <ArquivosPdf e={e} onSalvo={(n) => setE(n)} />}
 
       <div className="ad-abas fx-abas" role="tablist">
         {ABAS.map(([k, n]) => <button key={k} role="tab" aria-pressed={aba === k} onClick={() => setAba(k)}>{n}{k === 'texto' && totalErros > 0 && <b className="fx-badge">{totalErros}</b>}</button>)}
@@ -328,6 +322,7 @@ export default function Edicao() {
             <label className="ad-campo g2"><span>Obra semente <small>vai em “Quando crescer”, nunca no texto</small></span><input value={rasc.obra_mae.titulo || ''} disabled={!podeProposta} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, titulo: ev.target.value } })} /></label>
             <label className="ad-campo"><span>Autor ou diretor</span><input value={rasc.obra_mae.autor || ''} disabled={!podeProposta} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, autor: ev.target.value } })} /></label>
             <label className="ad-campo"><span>Tipo</span><select value={rasc.obra_mae.tipo || 'livro'} disabled={!podeProposta} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, tipo: ev.target.value } })}><option value="livro">Livro</option><option value="filme">Filme</option><option value="serie">Série</option></select></label>
+            <label className="ad-campo"><span>Direitos <small>decide o que a escritora pode usar</small></span><select value={rasc.obra_mae.direitos || ''} disabled={!podeProposta} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, direitos: ev.target.value } })}><option value="">Não informado</option><option value="publico">Domínio público</option><option value="protegida">Protegida (direitos autorais)</option></select></label>
           </div>
           <div className="ad-campo"><span>Valores</span><Escolha cor="v" opcoes={VALORES} valor={rasc.valores} disabled={!podeProposta} onChange={(valores) => set({ valores })} /></div>
           <div className="ad-campo"><span>Jornadas</span><Escolha cor="j" opcoes={CAMINHOS} valor={rasc.caminhos} disabled={!podeProposta} onChange={(caminhos) => set({ caminhos })} /></div>
@@ -352,23 +347,7 @@ export default function Edicao() {
 
       {aba === 'texto' && (
         <>
-          <details className="ad-sec fx-guia" open={escrevendo && e.etapa === 'escrita'}>
-            <summary>Como escrever <small className="muted">· limite de {lim.texto} caracteres por página</small></summary>
-            <div className="fx-guia-g">
-              <div>
-                <b>Obra semente</b><p>{e.obra_mae?.titulo || 'não informada'}{e.obra_mae?.autor ? `, ${e.obra_mae.autor}` : ''}. Preserve a essência; o nome da obra não aparece no texto.</p>
-                <b>Trabalhar</b><p>{[...e.valores, ...e.caminhos].join(', ') || 'não informado'}</p>
-                {e.briefing && <><b>Orientação</b><p>{e.briefing}</p></>}
-              </div>
-              <ul>
-                <li>De {lim.paginas_min} a {lim.paginas_max} páginas, cada uma com até {lim.texto} caracteres. A pergunta para conversar, o quiz e o glossário são gerados depois, a partir do seu texto.</li>
-                <li>Nunca “pra”, “pro”, “num”, “numa”: escreva “para”, “em um”, “em uma”.</li>
-                <li>Só palavras que um pai saiba explicar. Palavra difícil: explique no próprio texto.</li>
-                <li>Mostre o valor em uma cena antes de dizê-lo. O fim retoma o começo.</li>
-                <li>Uma ideia por vez; tudo o que aparece foi apresentado antes.</li>
-              </ul>
-            </div>
-          </details>
+          <ComoEscrever e={e} lim={lim} aberto={escrevendo && e.etapa === 'escrita'} />
           <p className="muted sm fx-resumo">{[`${nPag} páginas`, foraDaFaixa, vazias ? `${vazias} sem texto` : null, totalErros ? `${totalErros} ${totalErros === 1 ? 'problema' : 'problemas'} para corrigir` : null].filter(Boolean).join(' · ')}{!vazias && !totalErros && !foraDaFaixa && ' · pronto para enviar'}</p>
           {rasc.paginas.length === 0 && podeTexto && <button className="btn btn-ghost" onClick={() => inserir(-1)}>Criar a primeira página</button>}
           <ol className="fx-paginas">
@@ -509,5 +488,116 @@ export default function Edicao() {
         </section>
       )}
     </div>
+  )
+}
+
+// Guia da escrita dentro da obra: o que é desta obra em destaque (semente, direitos, valores, orientação)
+// e as regras do GBM, as mesmas do guia enviado às escritoras.
+function ComoEscrever({ e, lim, aberto }) {
+  const o = e.obra_mae || {}
+  const dir = o.direitos
+  const tipo = { livro: 'Livro', filme: 'Filme', serie: 'Série' }[o.tipo] || 'Obra'
+  return (
+    <details className="ad-sec fx-guia" open={aberto}>
+      <summary><Icon name="chev" size={18} />Como escrever esta história</summary>
+      <div className="fx-guia-obra">
+        <div className="fx-semente-card">
+          <small className="fx-rot">Obra semente · {tipo}</small>
+          <b className="fx-semente-tit">{o.titulo || 'Não informada na proposta'}</b>
+          {o.autor && <span className="muted">{o.autor}</span>}
+          <p className="muted sm">Fica fora do texto: aparece para a família como “Semente para”.</p>
+          {dir === 'publico' && <div className="fx-direito ok"><Icon name="check" size={16} /><span><b>Domínio público.</b> Pode usar à vontade: título, nomes, personagens, cenas e falas da obra.</span></div>}
+          {dir === 'protegida' && <div className="fx-direito nao"><Icon name="x" size={16} /><span><b>Obra protegida.</b> Não pode usar nada que remeta à obra: nem título, nem nomes, nem personagens, nem cenas, nem falas. Só o tema, com uma história totalmente nova.</span></div>}
+          {!dir && <div className="fx-direito"><Icon name="book" size={16} /><span>Direitos não informados. <b>Domínio público:</b> pode usar tudo da obra. <b>Protegida:</b> só o tema, com uma história nova.</span></div>}
+        </div>
+        <div className="fx-guia-lado">
+          {(e.valores.length > 0 || e.caminhos.length > 0) && (
+            <div>
+              <small className="fx-rot">A história cultiva</small>
+              <p className="fx-chips">{e.valores.map((v) => <span key={v} className="chip v">{v}</span>)}{e.caminhos.map((c) => <span key={c} className="chip j">{c}</span>)}</p>
+              <p className="muted sm">Aparece no que os personagens fazem, nunca dito em uma frase.</p>
+            </div>
+          )}
+          <div className="fx-briefing">
+            <small className="fx-rot">Orientação da proposta</small>
+            {e.briefing ? <p>{e.briefing}</p> : <p className="muted">Sem orientação além da obra semente.</p>}
+          </div>
+        </div>
+      </div>
+
+      <div className="fx-regras">
+        <div><b>{lim.paginas_min} a {lim.paginas_max}</b><span>páginas</span></div>
+        <div><b>{lim.texto}</b><span>caracteres por página, contando espaços e quebras de linha</span></div>
+        <div><b>Sem lição</b><span>nenhuma frase diz o que se aprendeu</span></div>
+        <div><b>Para, em um</b><span>nunca “pra”, “pro”, “num”, “numa”</span></div>
+      </div>
+
+      <div className="fx-guia-g2">
+        <div>
+          <h4>Páginas curtas, médias e longas</h4>
+          <p className="muted sm">O leitor escolhe a diagramação pelo tamanho do texto. Um livro com os três tamanhos fica mais vivo.</p>
+          <table className="fx-tam">
+            <tbody>
+              <tr><th>Curta</th><td>até 240 caracteres <b>e</b> até 3 linhas</td><td className="muted">ilustração grande, texto embaixo; para quando a imagem é a protagonista</td></tr>
+              <tr><th>Média</th><td>até 300 caracteres e até 5 linhas</td><td className="muted">ilustração de um lado, texto do outro; a maior parte do livro</td></tr>
+              <tr><th>Longa</th><td>mais de 300 caracteres <b>ou</b> 6 linhas ou mais</td><td className="muted">ilustração em uma página, a outra só de texto; ação e diálogo</td></tr>
+            </tbody>
+          </table>
+          <p className="muted sm">Diálogo de poucas palavras e muitas falas conta como longo.</p>
+        </div>
+        <div>
+          <h4>Destaques</h4>
+          <p className="sm">De 0 a 2 por página, só quando merecem:</p>
+          <ul className="fx-dest">
+            <li><code>*Gi, olha!*</code><span>refrão que a criança fala junto, sai em <b className="fx-laranja">laranja</b></span></li>
+            <li><code>!!TUM-TÁ!!</code><span>som forte ou grito, sai em letra maior</span></li>
+          </ul>
+          <h4>O que entregar</h4>
+          <ul className="fx-entrega">
+            <li>Título, sinopse (até 260 caracteres) e obra semente</li>
+            <li>O texto de cada página, com as quebras de linha</li>
+          </ul>
+          <p className="muted sm">Pergunta para conversar, quiz, glossário, valores e jornadas ficam com a IA, a partir do texto.</p>
+        </div>
+      </div>
+    </details>
+  )
+}
+
+// PDFs desta versão: só na etapa Para aprovação. O digital é obrigatório para aprovar.
+function ArquivosPdf({ e, onSalvo }) {
+  const [enviando, setEnviando] = useState(null)
+  const [erro, setErro] = useState(null)
+  const tipos = [['digital', 'PDF digital', 'o que as famílias baixam', true], ['miolo', 'Miolo para gráfica', 'opcional', false], ['capa', 'Capa para gráfica', 'opcional', false]]
+  async function enviar(tipo, file) {
+    if (!file) return
+    setErro(null); setEnviando(tipo)
+    try { onSalvo(await upload(`/admin/edicoes/${e.id}/arquivo?tipo=${tipo}`, file, file.name)) }
+    catch (x) { setErro(x.message) } finally { setEnviando(null) }
+  }
+  return (
+    <section className="ad-sec fx-pdfs">
+      <h3>PDFs desta versão <small className="muted">enviados na aprovação; ao aprovar, substituem os que estão no ar</small></h3>
+      <div className="fx-pdf-g">
+        {tipos.map(([k, n, sub, obrig]) => {
+          const url = e.arquivos?.[k]
+          return (
+            <div key={k} className={`fx-pdf${url ? ' ok' : obrig ? ' falta' : ''}`}>
+              <div className="fx-pdf-t"><b>{n}</b>{obrig && <span className={`ad-status t-${url ? 'green' : 'red'}`}>{url ? 'Enviado' : 'Obrigatório'}</span>}{!obrig && url && <span className="ad-status t-green">Enviado</span>}</div>
+              <small className="muted">{sub}</small>
+              <div className="fx-pdf-acoes">
+                <label className="btn btn-ghost btn-sm">
+                  <Icon name="download" size={16} className="fx-subir" />{enviando === k ? 'Enviando…' : url ? 'Trocar' : 'Enviar PDF'}
+                  <input type="file" accept="application/pdf" hidden disabled={!!enviando} onChange={(ev) => { enviar(k, ev.target.files?.[0]); ev.target.value = '' }} />
+                </label>
+                {url && <a className="tlink sm" href={url} target="_blank" rel="noreferrer">Abrir</a>}
+                {!url && e.arquivos_no_ar?.[k] && <a className="tlink sm" href={e.arquivos_no_ar[k]} target="_blank" rel="noreferrer" title="Arquivo da versão que está no ar">Ver o que está no ar</a>}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      {erro && <p className="form-error">{erro}</p>}
+    </section>
   )
 }
