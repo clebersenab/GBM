@@ -394,9 +394,40 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 .ad-onde{margin:0;padding-left:18px;display:grid;gap:4px}
 .ad-onde a{font-size:13px;margin-left:6px}
 
-/* acompanhamento individual do perfil de criança, na ficha da família */
-.ad-atividade{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
-.ad-atividade h4{font-size:15px;margin:6px 0 0}
-.ad-atividade .ad-uso{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+/* crianças da família: cards com o essencial e detalhes abaixo */
+.ad-filhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ad-filho{display:grid;gap:14px;padding:16px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+@media(hover:hover){.ad-filho:hover{border-color:color-mix(in srgb,var(--orange) 50%,var(--line))}}
+.ad-filho.on{border-color:var(--orange)}
+.ad-filho-topo{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px}
+.ad-filho-topo img{width:44px;height:44px;border-radius:50%}
+.ad-filho-topo>span:nth-child(2){display:grid;gap:2px;min-width:0}
+.ad-filho-topo b{font-size:17px}.ad-filho small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.ad-filho-ver{display:inline-flex;align-items:center;gap:4px;color:var(--mute);font-weight:700;font-size:13px}
+.ad-filho-ns{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.ad-filho-ns>span{display:grid;gap:2px;align-content:start}
+.ad-filho-ns b{font:800 22px Poppins,sans-serif;line-height:1.1}
+.ad-detalhe{display:grid;gap:16px;margin-top:4px;padding:18px;border-radius:16px;border:1.5px solid var(--orange);background:var(--bg)}
+.ad-detalhe-topo{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:14px}
+.ad-detalhe-topo img{width:52px;height:52px;border-radius:50%}
+.ad-detalhe-topo h3{margin:0;font-size:20px}
+.ad-detalhe-acoes{display:flex;align-items:center;gap:8px}
+.ad-atividade{display:grid;gap:12px}
+.ad-atividade h4{font-size:15px;margin:4px 0 0}
+.ad-atividade p{margin:0}
+.ad-blocos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.ad-bloco{display:grid;gap:6px;align-content:start;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14.5px;line-height:1.45}
+.ad-bloco h4{margin:0 0 2px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.ad-barras{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.ad-barras li{display:grid;grid-template-columns:1fr 70px auto;align-items:center;gap:8px;font-size:13px}
+.ad-barras i{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.ad-barras em{display:block;height:100%;background:var(--ink2);border-radius:3px}
+.ad-barras small{color:var(--mute);min-width:44px;text-align:right}
+.ad-obras{list-style:none;margin:0;padding:0;display:grid}
+.ad-obras li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:10px 2px;border-top:1px solid var(--line)}
+.ad-obras li>div:first-child{display:grid;gap:2px;min-width:0}
+.ad-obras small{font-size:13px}
+.ad-obra-fim{display:flex;align-items:center;gap:12px}
 .ad-interesses{display:flex;flex-wrap:wrap;gap:6px;margin:0}
-.ad-acoes-linha{white-space:nowrap}
+@media(max-width:560px){.ad-filhos{grid-template-columns:1fr}.ad-detalhe{padding:14px}.ad-detalhe-topo{grid-template-columns:44px 1fr}.ad-detalhe-topo img{width:44px;height:44px}.ad-detalhe-acoes{grid-column:1/-1}}
+.ad-filho-ver svg{transform:rotate(90deg);transition:transform .15s}.ad-filho.on .ad-filho-ver svg{transform:rotate(-90deg)}
