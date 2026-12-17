@@ -42,6 +42,11 @@ module Admin
       end
       atribuir_proposta(e)
       e.registrar(current_account, "propôs")
+      # Obra aprovada levada de volta ao fluxo pelo quadro: entra na etapa escolhida (Proposta por padrão).
+      if params[:title_id].present? && Edicao::ABERTAS.include?(params[:para].to_s) && params[:para] != "proposta"
+        e.etapa = params[:para]
+        e.registrar(current_account, "levou para #{nome_etapa(e.etapa)}")
+      end
       e.save!
       render json: e.view(request.base_url, completo: true), status: :created
     end
@@ -125,6 +130,12 @@ module Admin
         return forbid unless admin? && Edicao::ABERTAS.include?(@e.etapa)
         @e.etapa = "cancelada"
         @e.registrar(current_account, "reprovou", nota)
+      when "mover"
+        # O administrador arrasta a obra no quadro para qualquer etapa de trabalho. Aprovar e reprovar têm ações próprias.
+        para = params[:para].to_s
+        return forbid unless admin? && Edicao::ABERTAS.include?(@e.etapa) && Edicao::ABERTAS.include?(para) && para != @e.etapa
+        @e.etapa = para
+        @e.registrar(current_account, "moveu para #{nome_etapa(para)}", nota)
       when "reabrir"
         para = params[:para].to_s
         return forbid unless admin? && @e.etapa == "cancelada" && Edicao::ABERTAS.include?(para)

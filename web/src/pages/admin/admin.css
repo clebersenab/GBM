@@ -477,3 +477,13 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 .ad-obra-fim{display:flex;align-items:center;gap:12px}
 .ad-interesses{display:flex;flex-wrap:wrap;gap:6px;margin:0}
 .fx-decidir .fx-nao[data-dica]::after{left:auto;right:0;transform:none!important}
+/* mover cartões no quadro: arrastar no computador, "Mover para" no toque */
+.fx-card[draggable="true"]{cursor:grab}
+.fx-card[draggable="true"]:active{cursor:grabbing}
+.fx-card.arrastando{opacity:.45}
+.fx-col.pode{outline:1.5px dashed color-mix(in srgb,var(--mute) 60%,transparent);outline-offset:-4px}
+.fx-col.soltar{outline:2px solid var(--orange);outline-offset:-4px;background:color-mix(in srgb,var(--orange) 8%,var(--card))}
+.fx-mover{display:none;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:600 13px "Nunito Sans",sans-serif}
+@media(hover:none){.fx-mover{display:block}.fx-ajuda{display:none}}
+.fx-ajuda{margin:-4px 0 10px;font-size:13px}
+.fx-motivo-form{align-items:flex-end}.fx-motivo-form .ad-campo{flex:1;min-width:240px;margin:0}

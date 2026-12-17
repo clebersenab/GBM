@@ -126,4 +126,19 @@ class FluxoEditorialTest < ActionDispatch::IntegrationTest
     post "/admin/edicoes/#{farol}/acao", params: { acao: "reabrir", para: "escrita" }, headers: adm, as: :json
     assert_response :forbidden
   end
+
+  test "no quadro, o administrador move entre etapas e leva uma aprovada de volta direto para uma etapa" do
+    _, adm = entrar("adm@x.com", admin: true)
+    t = title("hamlet"); t.update!(status: "publicado")
+    post "/admin/edicoes", params: { title_id: t.id, para: "ilustracao" }, headers: adm, as: :json
+    assert_equal "ilustracao", response.parsed_body["etapa"]
+    id = response.parsed_body["id"]
+    post "/admin/edicoes/#{id}/acao", params: { acao: "mover", para: "escrita" }, headers: adm, as: :json
+    assert_equal "escrita", response.parsed_body["etapa"]
+    post "/admin/edicoes/#{id}/acao", params: { acao: "mover", para: "publicada" }, headers: adm, as: :json
+    assert_response :forbidden
+    _, esc = entrar("esc@x.com", escritor: true)
+    post "/admin/edicoes/#{id}/acao", params: { acao: "mover", para: "aprovacao" }, headers: esc, as: :json
+    assert_response :forbidden
+  end
 end
