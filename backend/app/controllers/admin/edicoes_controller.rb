@@ -7,7 +7,7 @@ module Admin
   class EdicoesController < ApplicationController
     wrap_parameters false
     before_action :require_staff
-    before_action :load_edicao, except: %i[index create]
+    before_action :load_edicao, except: %i[index create ordenar]
 
     # GET /admin/edicoes?etapa=&minhas=1&q=
     def index
@@ -15,7 +15,7 @@ module Admin
       rows = params[:etapa].present? ? rows.where(etapa: params[:etapa]) : rows.abertas
       rows = rows.where("edicoes.escritor_id = :me OR edicoes.ilustrador_id = :me", me: current_account.id) if params[:minhas] == "1"
       rows = rows.where("edicoes.titulo ILIKE ?", "%#{Edicao.sanitize_sql_like(params[:q].to_s.strip)}%") if params[:q].present?
-      rows = rows.order(updated_at: :desc).limit(200)
+      rows = rows.order(Arel.sql("edicoes.prioridade ASC NULLS LAST"), updated_at: :desc).limit(200)
       render json: {
         contagem: Edicao.abertas.group(:etapa).count,
         **desfechos,
@@ -61,6 +61,14 @@ module Admin
         @e.destroy!
         t.destroy! if t.status == "rascunho" && !t.published? && !Edicao.exists?(title_id: t.id)
       end
+      head :no_content
+    end
+
+    # POST /admin/edicoes/ordenar { ids: [...] } -> a ordem de uma coluna do quadro (o primeiro tem prioridade)
+    def ordenar
+      return forbid unless admin?
+      ids = Array(params[:ids]).map(&:to_i)
+      Edicao.transaction { ids.each_with_index { |id, i| Edicao.where(id: id).update_all(prioridade: i) } }
       head :no_content
     end
 

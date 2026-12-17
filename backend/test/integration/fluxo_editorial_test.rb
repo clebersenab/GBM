@@ -159,4 +159,16 @@ class FluxoEditorialTest < ActionDispatch::IntegrationTest
     delete "/admin/edicoes/#{id}", headers: adm
     assert_response :forbidden
   end
+
+  test "o administrador define a ordem dos cartões de uma coluna" do
+    _, adm = entrar("adm@x.com", admin: true)
+    ids = %w[A B C].map do |n|
+      post "/admin/edicoes", params: { titulo: "Obra #{n}", obra_mae: { titulo: "X" }, valores: ["coragem"] }, headers: adm, as: :json
+      response.parsed_body["id"]
+    end
+    post "/admin/edicoes/ordenar", params: { ids: [ids[2], ids[0], ids[1]] }, headers: adm, as: :json
+    assert_response :no_content
+    get "/admin/edicoes", headers: adm
+    assert_equal [ids[2], ids[0], ids[1]], response.parsed_body["items"].map { |e| e["id"] }
+  end
 end
