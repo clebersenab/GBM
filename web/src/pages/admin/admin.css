@@ -487,3 +487,6 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 @media(hover:none){.fx-mover{display:block}.fx-ajuda{display:none}}
 .fx-ajuda{margin:-4px 0 10px;font-size:13px}
 .fx-motivo-form{align-items:flex-end}.fx-motivo-form .ad-campo{flex:1;min-width:240px;margin:0}
+.fx-excluir{justify-self:start;display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:2px 0;color:var(--mute);font:700 12.5px "Nunito Sans",sans-serif;cursor:pointer}
+@media(hover:hover){.fx-excluir:hover{color:var(--red)}}
+.fx-excluir[data-dica]::after{left:0;transform:none!important}

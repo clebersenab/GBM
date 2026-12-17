@@ -272,7 +272,9 @@ export default function Edicao() {
           )}
           {(admin && ['ilustracao', 'aprovacao'].includes(e.etapa)) || ilustrando ? <button className="btn btn-ghost btn-sm" onClick={() => { setAcaoAberta('devolver'); setPara('escrita') }}>Devolver com observação</button> : null}
           {(escrevendo || ilustrando) && <button className="tlink sm" onClick={() => window.confirm('Devolver para a fila? Outra pessoa poderá pegar.') && acao('soltar')}>Devolver para a fila</button>}
-          {admin && <button className="tlink sm fx-cancelar" onClick={() => setAcaoAberta('cancelar')}>Reprovar</button>}
+          {admin && (e.excluivel
+            ? <button className="tlink sm fx-cancelar" onClick={() => setAcaoAberta('excluir')}>Excluir proposta</button>
+            : <button className="tlink sm fx-cancelar" onClick={() => setAcaoAberta('cancelar')}>Reprovar</button>)}
         </div>
       )}
       {acaoAberta === 'devolver' && (
@@ -290,9 +292,17 @@ export default function Edicao() {
       )}
       {acaoAberta === 'cancelar' && (
         <div className="ad-sec fx-devolver">
-          <h3>Cancelar esta história no fluxo?</h3>
-          <p className="muted sm">{e.publicada ? 'A versão que está no ar continua igual.' : 'A história sai do fluxo e não é publicada.'}</p>
-          <div className="fx-linha"><button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => acao('cancelar', { nota })}>Reprovar</button><button className="tlink sm" onClick={() => setAcaoAberta(null)}>Voltar</button></div>
+          <h3>Reprovar esta história?</h3>
+          <p className="muted sm">{e.publicada ? 'A versão que está no ar continua igual.' : 'A história vai para Reprovadas e pode voltar ao fluxo depois.'}</p>
+          <label className="ad-campo"><span>Por que foi reprovada?</span><textarea rows={2} value={nota} onChange={(ev) => setNota(ev.target.value)} placeholder="Fica registrado no histórico da obra" /></label>
+          <div className="fx-linha"><button className="btn btn-ghost btn-sm" disabled={busy || !nota.trim()} onClick={() => acao('cancelar', { nota })}>Reprovar</button><button className="tlink sm" onClick={() => setAcaoAberta(null)}>Voltar</button></div>
+        </div>
+      )}
+      {acaoAberta === 'excluir' && (
+        <div className="ad-sec fx-devolver">
+          <h3>Excluir esta proposta?</h3>
+          <p className="muted sm">Ninguém escreveu nem ilustrou ainda. A proposta some do fluxo e não dá para desfazer.{e.publicada ? ' A versão que está no ar continua igual.' : ''}</p>
+          <div className="fx-linha"><button className="btn btn-ghost btn-sm" disabled={busy} onClick={async () => { setBusy(true); try { await api(`/admin/edicoes/${e.id}`, { method: 'DELETE' }); nav('/admin/fluxo') } catch (err) { setErro(err.message); setBusy(false) } }}>Excluir de vez</button><button className="tlink sm" onClick={() => setAcaoAberta(null)}>Voltar</button></div>
         </div>
       )}
       {erro && <p className="form-error">{erro}</p>}

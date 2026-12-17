@@ -34,6 +34,12 @@ class Edicao < ApplicationRecord
     end
   end
 
+  # Proposta que nunca saiu da Proposta (ninguém escreveu nem ilustrou) pode ser excluída;
+  # depois disso, a obra só sai do quadro sendo reprovada, para não perder o trabalho feito.
+  def excluivel?
+    etapa == "proposta" && historico.none? { |h| h["acao"].to_s.match?(/enviou|pegou|moveu|devolveu|levou|reprovou|cancelou/) }
+  end
+
   def registrar(quem, acao, nota = nil)
     self.historico = historico + [{ "em" => Time.current.iso8601, "quem" => quem&.name.presence || quem&.email, "acao" => acao, "nota" => nota.presence }.compact]
   end
@@ -100,7 +106,7 @@ class Edicao < ApplicationRecord
   end
 
   def view(base, completo: false)
-    v = { id: id, title_id: title_id, slug: title.slug, titulo: titulo, etapa: etapa, etapa_desde: etapa_desde, publicada: title.published?,
+    v = { id: id, title_id: title_id, slug: title.slug, titulo: titulo, etapa: etapa, etapa_desde: etapa_desde, publicada: title.published?, excluivel: excluivel?,
           obra_mae: obra_mae, valores: valores, caminhos: caminhos, devolucao: devolucao,
           escritor: escritor && pessoa(escritor), ilustrador: ilustrador && pessoa(ilustrador),
           capa: StoredImage.url_de(capa_image_id, base) || title.capa_url(base), paginas_total: paginas.size, updated_at: updated_at }

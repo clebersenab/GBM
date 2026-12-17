@@ -141,4 +141,22 @@ class FluxoEditorialTest < ActionDispatch::IntegrationTest
     post "/admin/edicoes/#{id}/acao", params: { acao: "mover", para: "aprovacao" }, headers: esc, as: :json
     assert_response :forbidden
   end
+
+  test "proposta que ninguém escreveu pode ser excluída; depois de escrita, só reprovada" do
+    _, adm = entrar("adm@x.com", admin: true)
+    post "/admin/edicoes", params: { titulo: "O Farol", obra_mae: { titulo: "Ao Farol" }, valores: ["coragem"] }, headers: adm, as: :json
+    id = response.parsed_body["id"]; tid = response.parsed_body["title_id"]
+    assert response.parsed_body["excluivel"]
+    delete "/admin/edicoes/#{id}", headers: adm
+    assert_response :no_content
+    refute Title.exists?(tid), "o título rascunho nascido na proposta vai junto"
+
+    post "/admin/edicoes", params: { titulo: "O Farol 2", obra_mae: { titulo: "Ao Farol" }, valores: ["coragem"] }, headers: adm, as: :json
+    id = response.parsed_body["id"]
+    post "/admin/edicoes/#{id}/acao", params: { acao: "enviar" }, headers: adm, as: :json
+    post "/admin/edicoes/#{id}/acao", params: { acao: "mover", para: "proposta" }, headers: adm, as: :json
+    refute response.parsed_body["excluivel"]
+    delete "/admin/edicoes/#{id}", headers: adm
+    assert_response :forbidden
+  end
 end

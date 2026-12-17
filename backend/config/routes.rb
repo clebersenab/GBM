@@ -78,7 +78,7 @@ Rails.application.routes.draw do
       end
     end
     resources :images, only: %i[create update]
-    resources :edicoes, only: %i[index show create update] do
+    resources :edicoes, only: %i[index show create update destroy] do
       member do
         post :acao
         get :preview
