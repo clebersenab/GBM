@@ -1,5 +1,7 @@
 // Céu da família: cada noite de leitura acende uma estrela e nenhuma se apaga.
-// No lugar da ofensiva, um ritmo semanal. Mora numa linha inteira da tela Crescendo.
+// Uma moeda só: cada noite de leitura acende uma estrela, e as estrelas formam as constelações. A fileira da semana
+// mostra as estrelas acesas nesta semana, sem meta (uma meta semanal não levava a nada no resto do sistema).
+// No lugar da ofensiva, a semana. Mora numa linha inteira da tela Crescendo.
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
 import { Card, Empty, Icon } from '../ds'
@@ -123,6 +125,8 @@ export function CeuEstrelas({ c }) {
   )
 }
 
+export const estrelas = (n) => `${n} ${n === 1 ? 'estrela' : 'estrelas'}`
+
 export function Semana({ s }) {
   return (
     <div className="ceu-semana" role="list" aria-label="Noites desta semana">
@@ -137,8 +141,7 @@ export function Semana({ s }) {
 
 // Painel completo, numa linha inteira do Crescendo: o céu à esquerda; ritmo, constelação e conquista à direita.
 export function CeuPainel({ c }) {
-  const n = Math.min(c.semana.noites, c.semana.meta)
-  const falta = c.semana.meta - n
+  const n = c.semana.noites
   const prox = c.marcos.find((m) => !m.em)
   const ant = [...c.marcos].reverse().find((m) => m.em)
   const base = ant ? ant.n : 0
@@ -152,9 +155,9 @@ export function CeuPainel({ c }) {
           <CeuEstrelas c={c} />
           <div className="ceu-col">
             <section className="ceu-bloco">
-              <div className="ceu-bloco-h"><h4>Ritmo da semana</h4><b className="ceu-meta">{n} de {c.semana.meta} noites</b></div>
+              <div className="ceu-bloco-h"><h4>Esta semana</h4><b className="ceu-meta">{estrelas(n)}</b></div>
               <Semana s={c.semana} />
-              <p className="muted sm">{falta ? `${falta === 1 ? 'Falta uma noite' : `Faltam ${falta} noites`} para completar o ritmo desta semana.` : 'Ritmo da semana completo.'}</p>
+              <p className="muted sm">{n ? 'Cada noite de leitura desta semana já acendeu uma estrela no céu.' : 'Na primeira noite de leitura desta semana, uma estrela acende no céu.'}</p>
             </section>
             {prox && (
               <section className="ceu-bloco">
