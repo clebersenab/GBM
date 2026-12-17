@@ -211,8 +211,9 @@ button.ad-grupo-t:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 
 /* fluxo editorial: quadro */
 .fx-sub{font:800 18px Poppins,sans-serif;margin:8px 0}
-.fx-quadro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start;margin-bottom:24px}
-.fx-col{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px;min-width:0}
+.fx-quadro{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;margin-bottom:24px;scrollbar-width:thin}
+.fx-quadro>.fx-col{box-sizing:border-box;flex:1 0 250px;max-width:400px;scroll-snap-align:start;align-content:start;min-height:360px}
+.fx-col{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px;min-width:0;grid-template-rows:auto 1fr}
 .fx-col header{display:grid;grid-template-columns:1fr auto;gap:2px 8px}
 .fx-col header b{font:800 16px Poppins,sans-serif}
 .fx-col header small{grid-column:1/-1;color:var(--mute);font-size:12px;line-height:1.35}
@@ -230,17 +231,34 @@ button.ad-grupo-t:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .fx-tag.alerta{background:color-mix(in srgb,var(--orange) 22%,transparent);color:var(--ink)}
 .fx-recentes ul{list-style:none;padding:0;display:grid;gap:6px}
 .fx-nova{margin-bottom:20px}
-.fx-fim{grid-column:span 2;background:color-mix(in srgb,var(--green) 5%,var(--card))}
-.fx-fim.reprovadas{background:color-mix(in srgb,var(--red) 5%,var(--card))}
-.fx-fim .fx-lista{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.fx-col.decide{border-color:color-mix(in srgb,var(--orange) 45%,var(--line))}
+.fx-fim.ok{background:color-mix(in srgb,var(--green) 6%,var(--card));border-color:color-mix(in srgb,var(--green) 30%,var(--line))}
+.fx-fim.nao{background:color-mix(in srgb,var(--red) 6%,var(--card));border-color:color-mix(in srgb,var(--red) 30%,var(--line))}
+.fx-lista{align-content:start}
+.fx-vazio{margin:0;align-self:start;padding:18px 10px;border:1.5px dashed var(--line);border-radius:12px;text-align:center;color:var(--mute);font-size:13px}
+.fx-bar{flex-wrap:wrap;gap:12px}
+.fx-mostrar{display:flex;gap:8px;margin-left:auto}
+.fx-chip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink2);font:700 13.5px "Nunito Sans",sans-serif;cursor:pointer}
+.fx-chip b{font-size:12px;color:var(--mute)}
+@media(hover:hover){.fx-chip:hover{border-color:var(--ink2);color:var(--ink)}}
+.fx-chip.ok.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--ink)}
+.fx-chip.nao.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--ink)}
+.fx-decidir{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fx-decidir button{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 13px "Nunito Sans",sans-serif;cursor:pointer}
+.fx-decidir .fx-sim{border-color:color-mix(in srgb,var(--green) 55%,var(--line));color:var(--green)}
+.fx-decidir .fx-nao{border-color:color-mix(in srgb,var(--red) 45%,var(--line));color:var(--red)}
+@media(hover:hover){.fx-decidir .fx-sim:hover:not(:disabled){background:color-mix(in srgb,var(--green) 14%,transparent)}.fx-decidir .fx-nao:hover:not(:disabled){background:color-mix(in srgb,var(--red) 12%,transparent)}}
+.fx-decidir button:disabled{opacity:.5;cursor:default}
+.fx-avisado{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.fx-avisado-x{margin-left:auto;background:none;border:0;color:var(--mute);cursor:pointer;display:grid;place-items:center}
+.fx-setas .setas .arr{top:70px;height:80px}
 .fx-semente{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .fx-motivo{font-style:italic;color:var(--ink2)!important}
 .fx-card-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .fx-card-acoes select{height:34px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;font-size:13px}
 .fx-card-form{display:grid;gap:8px}
 .fx-tags .ad-dica{text-decoration:none;cursor:help}
-@media(max-width:1100px){.fx-quadro{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.fx-quadro{grid-template-columns:1fr}.fx-fim{grid-column:auto}}
+@media(max-width:640px){.fx-quadro>.fx-col{flex-basis:84vw;min-height:300px}.fx-mostrar{margin-left:0}}
 
 /* fluxo editorial: uma história */
 .fx-topo-acoes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -412,9 +430,10 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 .ad-dica-txt,.ad-dica{text-decoration:underline dotted color-mix(in srgb,var(--mute) 70%,transparent);text-underline-offset:3px;cursor:help}
 [data-dica]{position:relative}
 [data-dica]:focus{outline:none}[data-dica]:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
-[data-dica]::after{content:attr(data-dica);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);width:max-content;max-width:240px;padding:8px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font:600 12.5px/1.4 "Nunito Sans",sans-serif;text-align:center;text-transform:none;letter-spacing:0;white-space:normal;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;z-index:40}
-[data-dica]:focus-visible::after,[data-dica]:focus::after{opacity:1;transform:translate(-50%,0)}
-@media(hover:hover){[data-dica]:hover::after{opacity:1;transform:translate(-50%,0)}}
+[data-dica]::after{content:attr(data-dica);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);width:max-content;max-width:240px;padding:8px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font:600 12.5px/1.4 "Nunito Sans",sans-serif;text-align:center;text-transform:none;letter-spacing:0;white-space:normal;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none;pointer-events:none;z-index:40}
+/* a dica só existe na tela enquanto aparece: escondida, não alarga o que rola de lado */
+[data-dica]:focus-visible::after,[data-dica]:focus::after{display:block;transform:translate(-50%,0)}
+@media(hover:hover){[data-dica]:hover::after{display:block;transform:translate(-50%,0)}}
 
 /* linhas que abrem detalhes (padrão do admin para listas com resumo e detalhe):
    poucas colunas com o essencial, números centralizados, a linha inteira é clicável e o detalhe abre logo abaixo.
@@ -457,3 +476,4 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 .ad-obras small{font-size:13px}
 .ad-obra-fim{display:flex;align-items:center;gap:12px}
 .ad-interesses{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.fx-decidir .fx-nao[data-dica]::after{left:auto;right:0;transform:none!important}
