@@ -42,6 +42,7 @@ const AdminInicio = lazy(() => import('./pages/admin/comum').then((m) => ({ defa
 const Painel = lazy(() => import('./pages/admin/Painel'))
 const Pais = lazy(() => import('./pages/admin/Pais'))
 const Pai = lazy(() => import('./pages/admin/Pai'))
+const CriancaAdmin = lazy(() => import('./pages/admin/Crianca'))
 const Planos = lazy(() => import('./pages/admin/Planos'))
 const Colecoes = lazy(() => import('./pages/admin/Colecoes'))
 const Fileiras = lazy(() => import('./pages/admin/Fileiras'))
@@ -120,6 +121,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="painel" element={<Suspense fallback={carregandoAdmin}><Painel /></Suspense>} />
             <Route path="pais" element={<Suspense fallback={carregandoAdmin}><Pais /></Suspense>} />
             <Route path="pais/:id" element={<Suspense fallback={carregandoAdmin}><Pai /></Suspense>} />
+            <Route path="pais/:id/crianca/:perfilId" element={<Suspense fallback={carregandoAdmin}><CriancaAdmin /></Suspense>} />
             <Route path="planos" element={<Suspense fallback={carregandoAdmin}><Planos /></Suspense>} />
             <Route path="colecoes" element={<Suspense fallback={carregandoAdmin}><Colecoes tipo="colecao" /></Suspense>} />
             <Route path="boxes" element={<Suspense fallback={carregandoAdmin}><Colecoes tipo="box" /></Suspense>} />

@@ -56,7 +56,8 @@ module Admin
       prim = respostas.select { |d| d["primeira"] }
       conta = ->(lista) { { respondidas: lista.size, acertos: lista.count { |d| d["acertou"] }, erros: lista.count { |d| !d["acertou"] } } }
       render json: {
-        perfil: { id: p.id, nome: p.name },
+        familia: { id: a.id, nome: a.name.presence || a.email },
+        perfil: uso_crianca(a, p),
         resumo: { lidos: entradas.count { |e| e.status == "lido" }, lendo: entradas.count { |e| e.status == "lendo" },
                   quero_ler: entradas.count { |e| e.status == "quero_ler" },
                   gostou: entradas.count { |e| e.liked == true }, nao_gostou: entradas.count { |e| e.liked == false },

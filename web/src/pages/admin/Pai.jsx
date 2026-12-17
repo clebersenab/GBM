@@ -18,13 +18,7 @@ const isoDia = (d) => d.toISOString().slice(0, 10)
 function Linha({ k, v }) { return <div className="ad-dl"><dt>{k}</dt><dd>{v}</dd></div> }
 
 const CANAIS = { whatsapp: 'WhatsApp', ligacao: 'Ligação', email: 'E-mail', outro: 'Outro' }
-const idade = (p) => {
-  if (!p.nascimento && !p.ano) return '—'
-  const n = p.nascimento ? new Date(p.nascimento + 'T12:00:00') : new Date(p.ano, 6, 1)
-  const h = new Date(); let a = h.getFullYear() - n.getFullYear()
-  if (h < new Date(h.getFullYear(), n.getMonth(), n.getDate())) a--
-  return `${a} ${a === 1 ? 'ano' : 'anos'}`
-}
+const pct = (a, t) => (t ? `${Math.round((100 * a) / t)}%` : '—')
 const Selo = ({ tom, children }) => <span className={`ad-status t-${tom}`}>{children}</span>
 
 export default function Pai() {
@@ -34,8 +28,6 @@ export default function Pai() {
   const [msg, setMsg] = useState(null)
   const [painel, setPainel] = useState(null)
   const [busy, setBusy] = useState(false)
-  const [editando, setEditando] = useState(null)
-  const [vendo, setVendo] = useState(null)
   const [contato, setContato] = useState({ canal: 'whatsapp', texto: '' })
 
   useEffect(() => { api(`/admin/pais/${id}`).then(setF).catch((e) => setErro(e.message)) }, [id])
@@ -116,13 +108,32 @@ export default function Pai() {
       <section className="ad-card">
         <h2>Crianças <small className="muted">{f.perfis.length}</small></h2>
         {f.perfis.length ? (
-          <div className="ad-filhos">{f.perfis.map((p) => <Filho key={p.id} p={p} aberto={vendo === p.id} onClick={() => { setEditando(null); setVendo(vendo === p.id ? null : p.id) }} />)}</div>
+          <div className="ad-linhas" role="table" aria-label="Crianças">
+            <div className="ad-linha ad-linha-cab" role="row">
+              <span role="columnheader">Criança</span>
+              <span role="columnheader">Obras lidas</span>
+              <span role="columnheader"><Dica texto="Noites em que a criança leu.">Noites</Dica></span>
+              <span role="columnheader"><Dica texto="Conta só a 1ª tentativa de cada quiz, que mede a leitura. As seguintes contam como releitura.">Acerto no quiz</Dica></span>
+              <span role="columnheader"><Dica texto="Entre as obras que a criança avaliou depois de ler.">Gostou</Dica></span>
+              <span role="columnheader">Última leitura</span>
+              <span role="columnheader" aria-label="Detalhes" />
+            </div>
+            {f.perfis.map((p) => {
+              const avaliadas = p.gostou + p.nao_gostou
+              return (
+                <Link key={p.id} to={`/admin/pais/${f.id}/crianca/${p.id}`} className="ad-linha ad-linha-item" role="row">
+                  <span className="ad-crianca" role="cell"><img src={avatarImg(p.avatar)} alt="" /><b>{p.nome}</b></span>
+                  <span role="cell" data-rot="Obras lidas">{p.lidos}{p.lendo ? <small> +{p.lendo} lendo</small> : null}</span>
+                  <span role="cell" data-rot="Noites">{p.noites}</span>
+                  <span role="cell" data-rot="Acerto no quiz">{p.acerto != null ? `${p.acerto}%` : '—'}</span>
+                  <span role="cell" data-rot="Gostou">{avaliadas ? pct(p.gostou, avaliadas) : '—'}</span>
+                  <span role="cell" data-rot="Última leitura">{p.ultima_leitura ? data(p.ultima_leitura) : '—'}</span>
+                  <span role="cell" className="ad-linha-ver">Detalhes<Icon name="chev" size={16} /></span>
+                </Link>
+              )
+            })}
+          </div>
         ) : <p className="muted">Nenhum perfil de criança ainda.</p>}
-        {vendo && (() => { const p = f.perfis.find((x) => x.id === vendo); return p && (
-          <Detalhe key={p.id} familia={f.id} p={p} editando={editando === p.id} busy={busy}
-            onEditar={() => setEditando(editando === p.id ? null : p.id)} onFechar={() => { setVendo(null); setEditando(null) }}
-            onSalvar={(b) => acao(() => api(`/admin/pais/${f.id}/perfis/${p.id}`, { method: 'PATCH', body: b }), 'Perfil salvo.').then((ok) => ok && setEditando(null))} />
-        ) })()}
       </section>
 
       <section className="ad-card">
@@ -264,116 +275,3 @@ function Assinatura({ f, busy, onAcao }) {
   )
 }
 
-function Crianca({ p, busy, onSalvar, onCancelar }) {
-  const [nome, setNome] = useState(p.nome)
-  const [nasc, setNasc] = useState(p.nascimento || '')
-  return (
-    <form className="ad-crianca-ed" onSubmit={(e) => { e.preventDefault(); onSalvar({ nome, nascimento: nasc }) }}>
-      <label className="ad-campo"><span>Nome</span><input required value={nome} onChange={(e) => setNome(e.target.value)} /></label>
-      <label className="ad-campo"><span>Nascimento</span><input type="date" value={nasc} max={isoDia(new Date())} onChange={(e) => setNasc(e.target.value)} /></label>
-      <button className="btn btn-main btn-sm" disabled={busy}>Salvar</button><button type="button" className="tlink sm" onClick={onCancelar}>Cancelar</button>
-    </form>
-  )
-}
-
-// Acompanhamento individual de um perfil de criança. O card mostra o essencial; os detalhes trazem a idade,
-// a edição do perfil e a atividade obra a obra (o que leu, como foi no quiz e o que achou).
-const STATUS = { lido: 'Lido', lendo: 'Lendo', quero_ler: 'Quero ler' }
-const TIPOS = { lembrar: 'Lembrar um fato', ordem: 'Ordem dos acontecimentos', porque: 'Por quê', palavra: 'Sentido da palavra', sentimento: 'Sentimento' }
-const pct = (a, t) => (t ? `${Math.round((100 * a) / t)}%` : '—')
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
-
-function Filho({ p, aberto, onClick }) {
-  const avaliadas = p.gostou + p.nao_gostou
-  return (
-    <button type="button" className={`ad-filho${aberto ? ' on' : ''}`} onClick={onClick} aria-expanded={aberto}>
-      <span className="ad-filho-topo">
-        <img src={avatarImg(p.avatar)} alt="" />
-        <b>{p.nome}</b>
-        <small>{p.ultima_leitura ? `Última leitura em ${data(p.ultima_leitura)}` : 'Ainda não leu'}</small>
-      </span>
-      <span className="ad-metricas">
-        <Metrica n={p.lidos} rotulo={p.lidos === 1 ? 'obra lida' : 'obras lidas'} sub={p.lendo ? `${p.lendo} em andamento` : null} />
-        <Metrica n={p.noites} rotulo={p.noites === 1 ? 'noite' : 'noites'} dica="Noites em que esta criança leu." />
-        <Metrica n={p.acerto != null ? `${p.acerto}%` : '—'} rotulo="acerto no quiz" sub={p.quizzes ? plural(p.quizzes, 'quiz', 'quizzes') : 'nenhum feito'}
-          dica="Conta só a 1ª tentativa de cada quiz, que mede a leitura. As seguintes contam como releitura." />
-        <Metrica n={pct(p.gostou, avaliadas)} rotulo="gostou" sub={avaliadas ? `de ${plural(avaliadas, 'avaliada', 'avaliadas')}` : 'nenhuma avaliada'}
-          dica="Entre as obras que a criança avaliou depois de ler." />
-      </span>
-      <span className="ad-filho-ver">{aberto ? 'Fechar detalhes' : 'Ver detalhes'}<Icon name="chev" size={16} /></span>
-    </button>
-  )
-}
-
-function Detalhe({ familia, p, editando, busy, onEditar, onFechar, onSalvar }) {
-  const [d, setD] = useState(null)
-  const [erro, setErro] = useState(null)
-  useEffect(() => { api(`/admin/pais/${familia}/perfis/${p.id}/atividade`).then(setD).catch((e) => setErro(e.message)) }, [familia, p.id])
-  const nasc = p.nascimento ? data(p.nascimento + 'T12:00:00') : p.ano ? `nascido(a) em ${p.ano}` : null
-  return (
-    <div className="ad-detalhe">
-      <div className="ad-detalhe-topo">
-        <img src={avatarImg(p.avatar)} alt="" />
-        <div><h3>{p.nome}</h3><small className="muted">{idade(p) === '—' ? 'Idade não informada' : idade(p)}{p.nascimento ? ` · nasceu em ${nasc}` : ''}</small></div>
-        <div className="ad-detalhe-acoes">
-          <button className="btn btn-ghost btn-sm" onClick={onEditar}>{editando ? 'Cancelar edição' : 'Editar perfil'}</button>
-          <button className="ad-recolher" onClick={onFechar} aria-label="Fechar detalhes"><Icon name="x" size={16} /></button>
-        </div>
-      </div>
-      {editando && <Crianca p={p} busy={busy} onCancelar={onEditar} onSalvar={onSalvar} />}
-      {erro ? <p className="form-error">{erro}</p> : !d ? <Carregando texto="Abrindo a atividade…" /> : <Atividade d={d} />}
-    </div>
-  )
-}
-
-function Atividade({ d }) {
-  const r = d.resumo, q1 = d.perguntas.primeira, qt = d.perguntas.todas
-  const avaliados = r.gostou + r.nao_gostou
-  const tipos = Object.entries(d.perguntas.por_tipo).filter(([, v]) => v.respondidas)
-  const ordem = { lendo: 0, lido: 1, quero_ler: 2 }
-  const obras = [...d.obras].sort((a, b) => (ordem[a.status] ?? 3) - (ordem[b.status] ?? 3) || String(b.terminou || b.atualizado || '').localeCompare(String(a.terminou || a.atualizado || '')))
-  return (
-    <div className="ad-atividade">
-      <div className="ad-grade2">
-        <div className="ad-bloco">
-          <h4>Resumo</h4>
-          <dl>
-            <Linha k="Leitura" v={`${plural(r.lidos, 'obra lida', 'obras lidas')}${r.lendo ? `, ${r.lendo} em andamento` : ''}${r.quero_ler ? `, ${r.quero_ler} na lista` : ''}`} />
-            <Linha k="Noites" v={r.noites ? `${r.noites}, de ${data(r.primeira_noite + 'T12:00:00')} a ${data(r.ultima_noite + 'T12:00:00')}` : 'nenhuma ainda'} />
-            <Linha k="Avaliações" v={avaliados ? `gostou de ${r.gostou} e não gostou de ${r.nao_gostou}${r.lidos_sem_avaliacao ? `; ${r.lidos_sem_avaliacao} sem avaliação` : ''}` : 'nenhuma ainda'} />
-            <Linha k={<Dica texto="A 1ª tentativa mede a leitura; as seguintes contam como releitura.">Quiz</Dica>} v={q1.respondidas
-              ? `${q1.acertos} de ${q1.respondidas} na 1ª tentativa${r.refeitos ? `; refez ${plural(r.refeitos, 'vez', 'vezes')} (${pct(qt.acertos, qt.respondidas)} somando tudo)` : ''}`
-              : 'nenhum feito'} />
-          </dl>
-        </div>
-        <div className="ad-bloco">
-          <h4>Acerto por tipo de pergunta <small className="muted">1ª tentativa</small></h4>
-          {tipos.length ? <ul className="ad-barras">{tipos.map(([t, v]) => (
-            <li key={t}><span>{TIPOS[t] || t}</span><i title={`${pct(v.acertos, v.respondidas)} de acerto`}><em style={{ width: pct(v.acertos, v.respondidas) }} /></i><small>{v.acertos} de {v.respondidas}</small></li>
-          ))}</ul> : <p className="muted">Ainda não fez nenhum quiz.</p>}
-        </div>
-      </div>
-
-      <h4>Obras <small className="muted">{obras.length}</small></h4>
-      {obras.length ? (
-        <ul className="ad-obras">{obras.map((o) => (
-          <li key={o.slug}>
-            <div>
-              <b><a href={`/historias/${o.slug}/`} target="_blank" rel="noreferrer" title="Abrir a página pública da obra">{o.titulo}</a></b>
-              <small className="muted">{STATUS[o.status] || 'Fez o quiz sem marcar a leitura'}{o.status === 'lendo' && o.paginas ? ` · página ${o.pagina} de ${o.paginas}` : ''}{o.terminou ? ` · terminou em ${data(o.terminou)}` : o.comecou ? ` · começou em ${data(o.comecou)}` : ''}</small>
-            </div>
-            <div className="ad-obra-fim">
-              {o.quiz_primeira ? <small title="Acertos na 1ª tentativa">Quiz {o.quiz_primeira.acertos} de {o.quiz_primeira.total}{o.tentativas > 1 ? ` · refez ${o.tentativas - 1}×` : ''}</small> : <small className="muted">Sem quiz</small>}
-              {o.avaliacao === 'gostou' ? <Selo tom="green">Gostou</Selo> : o.avaliacao === 'nao_gostou' ? <Selo tom="orange">Não gostou</Selo> : <Selo tom="mute">Sem avaliação</Selo>}
-            </div>
-          </li>
-        ))}</ul>
-      ) : <p className="muted">Nenhuma obra aberta ainda.</p>}
-
-      {d.interesses.length > 0 && (<>
-        <h4>Interesses <small className="muted">valores e jornadas que mais aparecem no que lê</small></h4>
-        <p className="ad-interesses">{d.interesses.slice(0, 12).map((i) => <span key={i.tipo + i.chave} className={`ad-status t-${i.tipo === 'valor' ? 'blue' : 'mute'}`}>{i.tipo === 'valor' ? 'Valor' : 'Jornada'}: {i.chave} · {i.vezes}</span>)}</p>
-      </>)}
-    </div>
-  )
-}
