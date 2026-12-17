@@ -10,8 +10,9 @@ class Edicao < ApplicationRecord
   ABERTAS = %w[proposta escrita ilustracao aprovacao].freeze
   TEXTO_MAX = 400
   PERGUNTA_MAX = 100
-  PAGINAS_MIN = 12
-  PAGINAS_MAX = 18
+  # Mesmas regras do guia enviado às escritoras (dez/2026).
+  PAGINAS_MIN = 10
+  PAGINAS_MAX = 20
   PROIBIDAS = /\b(pra|pro|pras|pros|num|numa|nuns|numas)\b/i
 
   belongs_to :title
@@ -75,6 +76,7 @@ class Edicao < ApplicationRecord
       m << "pergunta da página #{i + 1} passa de #{PERGUNTA_MAX} caracteres" if q.length > PERGUNTA_MAX
       m << "pergunta da página #{i + 1} usa \"#{q[PROIBIDAS]}\"" if q.match?(PROIBIDAS)
     end
+    m << "PDF digital (envie na etapa Para aprovação)" if arquivos.to_h["digital"].blank?
     m << "sinopse" if sinopse.blank?
     m << "quiz com 5 perguntas" if quiz.size < 5
     m << "glossário (palavras novas)" if vocabulario.empty?
@@ -86,6 +88,7 @@ class Edicao < ApplicationRecord
     transaction do
       # Imagem e frase do clássico ficam no título se a edição não trouxer as suas.
       obra = (title.obra_mae || {}).slice("imagem_id", "sobre").merge(obra_mae || {})
+      title.arquivos = title.arquivos.to_h.merge(arquivos.to_h.compact_blank)
       title.assign_attributes(title: titulo, sinopse: sinopse, obra_mae: obra, valores: valores, caminhos: caminhos,
                               quiz: quiz, vocabulario: vocabulario, cover_image_id: capa_image_id, status: "publicado", em_breve: false)
       title.published_at ||= Time.current
@@ -112,7 +115,8 @@ class Edicao < ApplicationRecord
           capa: StoredImage.url_de(capa_image_id, base) || title.capa_url(base), paginas_total: paginas.size, updated_at: updated_at }
     return v unless completo
     v.merge(
-      arquivos: Title::ARQUIVOS.index_with { |t| title.arquivo_url(t) }.compact,
+      arquivos: arquivos.to_h.slice(*Title::ARQUIVOS).compact_blank,
+      arquivos_no_ar: Title::ARQUIVOS.index_with { |t| title.arquivo_url(t) }.compact,
       sinopse: sinopse, briefing: briefing, ia: ia, quiz: quiz, vocabulario: vocabulario, historico: historico, capa_image_id: capa_image_id,
       paginas: paginas.map { |p| p.merge("image_url" => StoredImage.url_de(p["image_id"], base)) },
       limites: { texto: TEXTO_MAX, pergunta: PERGUNTA_MAX, paginas_min: PAGINAS_MIN, paginas_max: PAGINAS_MAX },

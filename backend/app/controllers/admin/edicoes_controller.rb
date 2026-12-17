@@ -64,6 +64,29 @@ module Admin
       head :no_content
     end
 
+    # POST /admin/edicoes/:id/arquivo?tipo=digital|miolo|capa (multipart: file) -> PDF desta versão, no R2.
+    # Só na etapa Para aprovação; o PDF digital é obrigatório para aprovar.
+    PDF_MAX = 80.megabytes
+    def arquivo
+      return forbid unless admin?
+      return forbid("os PDFs são enviados na etapa Para aprovação") unless @e.etapa == "aprovacao"
+      tipo = params[:tipo].to_s
+      return forbid("tipo de arquivo desconhecido") unless Title::ARQUIVOS.include?(tipo)
+      file = params.require(:file)
+      return forbid("o arquivo passa de 80 MB") if file.size > PDF_MAX
+      dados = file.read
+      return forbid("o arquivo não é um PDF") unless dados.start_with?("%PDF")
+      return render(json: { error: "o armazenamento de arquivos (R2) não está configurado" }, status: :service_unavailable) unless R2.configurado?
+      chave = "arquivos/#{@e.title.slug}/#{tipo}-#{SecureRandom.hex(4)}.pdf"
+      R2.enviar(chave, dados, "application/pdf")
+      return render(json: { error: "o envio para o armazenamento falhou; tente de novo" }, status: :bad_gateway) unless R2.tamanho(chave) == dados.bytesize
+      @e.arquivos = @e.arquivos.to_h.merge(tipo => R2.url(chave))
+      @e.registrar(current_account, "enviou o #{NOMES_ARQUIVO[tipo]}")
+      @e.save!
+      render json: @e.view(request.base_url, completo: true)
+    end
+    NOMES_ARQUIVO = { "digital" => "PDF digital", "miolo" => "miolo para gráfica", "capa" => "capa para gráfica" }.freeze
+
     # POST /admin/edicoes/ordenar { ids: [...] } -> a ordem de uma coluna do quadro (o primeiro tem prioridade)
     def ordenar
       return forbid unless admin?
@@ -217,7 +240,7 @@ module Admin
       e.titulo = params[:titulo].to_s.strip if params.key?(:titulo) && params[:titulo].present?
       e.briefing = params[:briefing].to_s.strip.presence if params.key?(:briefing)
       if params.key?(:obra_mae)
-        o = params[:obra_mae].respond_to?(:permit) ? params[:obra_mae].permit(:titulo, :autor, :tipo, :idade, :sobre, :imagem_id).to_h : {}
+        o = params[:obra_mae].respond_to?(:permit) ? params[:obra_mae].permit(:titulo, :autor, :tipo, :idade, :sobre, :imagem_id, :direitos).to_h : {}
         e.obra_mae = o.transform_values { |v| v.to_s.strip }.reject { |_, v| v.blank? }
       end
       %i[valores caminhos].each { |k| e[k] = Array(params[k]).map(&:to_s).map(&:strip).reject(&:blank?).uniq if params.key?(k) }

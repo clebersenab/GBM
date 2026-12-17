@@ -82,6 +82,7 @@ Rails.application.routes.draw do
       collection { post :ordenar }
       member do
         post :acao
+        post :arquivo
         get :preview
       end
     end

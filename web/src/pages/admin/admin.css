@@ -282,8 +282,6 @@ button.ad-grupo-t:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .fx-abas{margin-bottom:16px}
 .fx-badge{background:#c62828;color:#fff!important;border-radius:999px;padding:0 7px;font-size:12px}
 .fx-dica{display:flex;gap:8px;align-items:flex-start;color:var(--ink2);font-size:14px;margin:0}
-.fx-guia summary{font-weight:800;cursor:pointer}
-.fx-guia-g{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .fx-guia-g p{margin:2px 0 10px}.fx-guia-g ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
 @media(max-width:760px){.fx-guia-g{grid-template-columns:1fr}}
 .fx-resumo{margin:0 0 10px}
@@ -529,3 +527,49 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 @media(hover:hover){.fx-voltar:hover{color:var(--ink)}}
 .fx-voltar[data-dica]::after{left:0;transform:none!important}
 .fx-vaga{min-height:48px}
+/* Como escrever: o que é desta obra em destaque; depois, as regras do GBM */
+.fx-guia{display:grid;gap:18px}
+.fx-guia>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;font:800 18px Poppins,sans-serif}
+.fx-guia>summary::-webkit-details-marker{display:none}
+.fx-guia>summary svg{transition:transform .15s}.fx-guia[open]>summary svg{transform:rotate(90deg)}
+.fx-guia[open]>summary{margin-bottom:4px}
+.fx-rot{display:block;margin-bottom:4px;color:var(--mute);font:700 11.5px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.fx-guia-obra{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+.fx-semente-card{display:grid;gap:4px;align-content:start;padding:18px;border-radius:16px;background:var(--bg);border:1.5px solid color-mix(in srgb,var(--orange) 45%,var(--line))}
+.fx-semente-tit{font:800 24px/1.2 Poppins,sans-serif;color:var(--ink)}
+.fx-semente-card p{margin:2px 0 6px}
+.fx-direito{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--mute) 10%,transparent);font-size:14px;line-height:1.45}
+.fx-direito svg{flex:0 0 auto;margin-top:2px}
+.fx-direito.ok{background:color-mix(in srgb,var(--green) 14%,transparent);border:1px solid color-mix(in srgb,var(--green) 45%,transparent)}.fx-direito.ok svg{color:var(--green)}
+.fx-direito.nao{background:color-mix(in srgb,var(--red) 12%,transparent);border:1px solid color-mix(in srgb,var(--red) 45%,transparent)}.fx-direito.nao svg{color:var(--red)}
+.fx-guia-lado{display:grid;gap:14px;align-content:start}
+.fx-guia-lado p{margin:0}
+.fx-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px!important}.fx-chips .chip{padding:4px 12px;font-size:13px}
+.fx-briefing{padding:14px 16px;border-radius:12px;background:var(--bg);border-left:4px solid var(--orange)}
+.fx-briefing p{font-size:15px;line-height:1.55;white-space:pre-line}
+.fx-regras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fx-regras>div{display:grid;gap:2px;justify-items:center;text-align:center;padding:14px 10px;border-radius:12px;background:var(--bg)}
+.fx-regras b{font:800 20px Poppins,sans-serif}.fx-regras span{color:var(--mute);font-size:13px;line-height:1.35}
+.fx-guia-g2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+.fx-guia-g2 h4{margin:0 0 6px;font-size:15px}.fx-guia-g2 h4:not(:first-child){margin-top:14px}
+.fx-guia-g2 p{margin:0 0 8px}
+.fx-tam{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:6px}
+.fx-tam th{text-align:left;padding:8px 10px 8px 0;white-space:nowrap;color:var(--ink)}
+.fx-tam td{padding:8px 10px 8px 0;border-top:1px solid var(--line);vertical-align:top}.fx-tam th{border-top:1px solid var(--line)}
+.fx-dest,.fx-entrega{margin:0 0 8px;padding:0;list-style:none;display:grid;gap:8px;font-size:14px}
+.fx-dest li{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:baseline}
+.fx-dest code{font:700 13px ui-monospace,monospace;padding:2px 8px;border-radius:6px;background:var(--bg);justify-self:start}
+.fx-laranja{color:#e0782a}
+.fx-entrega li{padding-left:18px;position:relative}.fx-entrega li::before{content:"";position:absolute;left:4px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+@media(max-width:900px){.fx-guia-obra,.fx-guia-g2{grid-template-columns:1fr}.fx-regras{grid-template-columns:1fr 1fr}}
+
+/* PDFs da versão, na etapa Para aprovação */
+.fx-pdfs h3{margin:0 0 10px;font-size:17px}
+.fx-pdf-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fx-pdf{display:grid;gap:4px;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.fx-pdf.falta{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}.fx-pdf.ok{border-color:color-mix(in srgb,var(--green) 50%,var(--line))}
+.fx-pdf-t{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fx-pdf-acoes{display:flex;align-items:center;gap:12px;margin-top:6px}
+.fx-pdf-acoes label{cursor:pointer}
+.fx-subir{transform:rotate(180deg)}
+@media(max-width:760px){.fx-pdf-g{grid-template-columns:1fr}}

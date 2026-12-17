@@ -1,6 +1,16 @@
 require "test_helper"
 
 class FluxoEditorialTest < ActionDispatch::IntegrationTest
+  # Troca por um instante os métodos do R2 por versões em memória (sem rede).
+  def com_r2_simulado(guardados)
+    falsos = { configurado?: -> { true }, enviar: ->(k, d, _t) { guardados[k] = d }, tamanho: ->(k) { guardados[k]&.bytesize }, url: ->(k) { "https://r2.exemplo/#{k}" } }
+    originais = falsos.keys.to_h { |m| [m, R2.method(m)] }
+    falsos.each { |m, f| R2.define_singleton_method(m, &f) }
+    yield
+  ensure
+    originais&.each { |m, f| R2.define_singleton_method(m, f) }
+  end
+
   def entrar(email, **funcoes)
     a = login(email)
     a.update!(**funcoes)
@@ -48,8 +58,21 @@ class FluxoEditorialTest < ActionDispatch::IntegrationTest
     quiz = Array.new(5) { { pergunta: "Quem?", opcoes: %w[a b c], certa: 0 } }
     patch "/admin/edicoes/#{id}", params: { sinopse: "Uma menina e um farol.", quiz: quiz, vocabulario: [{ palavra: "farol", significado: "torre com luz" }] }, headers: adm, as: :json
     post "/admin/edicoes/#{id}/acao", params: { acao: "publicar" }, headers: adm, as: :json
+    assert_equal ["PDF digital (envie na etapa Para aprovação)"], response.parsed_body["missing"], "sem o PDF digital não aprova"
+
+    # PDF enviado na etapa Para aprovação (R2 simulado)
+    guardados = {}
+    com_r2_simulado(guardados) do
+      post "/admin/edicoes/#{id}/arquivo?tipo=digital", params: { file: Rack::Test::UploadedFile.new(StringIO.new("nao e pdf"), "application/pdf", original_filename: "x.pdf") }, headers: adm
+      assert_response :forbidden
+      post "/admin/edicoes/#{id}/arquivo?tipo=digital", params: { file: Rack::Test::UploadedFile.new(StringIO.new("%PDF-1.7 teste"), "application/pdf", original_filename: "x.pdf") }, headers: adm
+      assert_response :ok
+    end
+    assert_match %r{\Ahttps://r2.exemplo/arquivos/.+/digital-\h{8}\.pdf\z}, response.parsed_body["arquivos"]["digital"]
+    post "/admin/edicoes/#{id}/acao", params: { acao: "publicar" }, headers: adm, as: :json
     assert_response :ok
     t = Title.find(response.parsed_body["title_id"])
+    assert_match %r{r2.exemplo/arquivos/}, t.arquivo_url("digital"), "o PDF da versão aprovada vai para o título"
     assert t.published?
     assert_equal 12, t.pages.count
     assert_equal img.id, t.cover_image_id
