@@ -216,32 +216,48 @@ export default function Fluxo() {
   const [sobre, setSobre] = useState(null)
   const [reprovar, setReprovar] = useState(null) // edição soltada em Reprovadas, esperando o motivo
   const [motivo, setMotivo] = useState('')
+  // O quadro muda na hora (o cartão já aparece na coluna de destino) e o servidor confirma depois;
+  // se ele recusar, o quadro volta como estava e o motivo aparece em cima.
+  function moverLocal(d, { tipo, obj }, para) {
+    const agora = new Date().toISOString()
+    const sem = (lista, x) => (lista || []).filter((y) => y !== x)
+    if (tipo === 'edicao') {
+      if (para === 'aprovadas') return { ...d, items: sem(d.items, obj), aprovadas: [{ title_id: obj.title_id, titulo: obj.titulo, capa: obj.capa, obra_mae: obj.obra_mae, aprovada_em: agora }, ...(d.aprovadas || []).filter((t) => t.title_id !== obj.title_id)] }
+      if (para === 'reprovadas') return { ...d, items: sem(d.items, obj), reprovadas: [{ ...obj, etapa: 'cancelada', reprovada_em: agora }, ...(d.reprovadas || [])] }
+      return { ...d, items: d.items.map((e) => (e === obj ? { ...e, etapa: para, etapa_desde: agora } : e)) }
+    }
+    if (tipo === 'aprovada') return { ...d, aprovadas: sem(d.aprovadas, obj), items: [{ id: `novo-${obj.title_id}`, title_id: obj.title_id, titulo: obj.titulo, capa: obj.capa, obra_mae: obj.obra_mae, etapa: para, etapa_desde: agora, publicada: true }, ...d.items] }
+    return { ...d, reprovadas: sem(d.reprovadas, obj), items: [{ ...obj, etapa: para, etapa_desde: agora }, ...d.items] }
+  }
   async function mover(item, para) {
     const { tipo, obj, de } = item
     if (!para || para === de) return
-    if (tipo === 'edicao') {
-      if (para === 'aprovadas') return acaoCartao(obj, 'publicar')
-      if (para === 'reprovadas') { setMotivo(''); return setReprovar(obj) }
-      return acaoCartao(obj, 'mover', { para })
-    }
-    if (tipo === 'aprovada') {
-      if (para === 'reprovadas') return setErro('Uma obra no ar não vai direto para Reprovadas: leve-a ao fluxo e reprove a versão nova.')
-      return novaVersao(obj, para)
-    }
-    if (para === 'aprovadas') return setErro('Uma obra reprovada só vai para Aprovadas depois de passar por Para aprovação.')
-    return acaoCartao(obj, 'reabrir', { para })
+    if (tipo === 'aprovada' && para === 'reprovadas') return setErro('Uma obra no ar não vai direto para Reprovadas: leve-a ao fluxo e reprove a versão nova.')
+    if (tipo === 'reprovada' && para === 'aprovadas') return setErro('Uma obra reprovada só vai para Aprovadas depois de passar por Para aprovação.')
+    const antes = dados
+    setDados((d) => moverLocal(d, item, para))
+    if (tipo === 'edicao' && para === 'reprovadas') { setMotivo(''); return setReprovar({ obj, antes }) }
+    const ok = tipo === 'edicao'
+      ? await acaoCartao(obj, para === 'aprovadas' ? 'publicar' : 'mover', para === 'aprovadas' ? {} : { para })
+      : tipo === 'aprovada' ? await novaVersao(obj, para) : await acaoCartao(obj, 'reabrir', { para })
+    if (!ok) setDados(antes)
   }
   const arraste = (tipo, obj, de) => (me.admin ? {
     draggable: true,
     className: `fx-card${arrastando?.obj === obj ? ' arrastando' : ''}`,
-    onDragStart: (ev) => { ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', obj.titulo); setArrastando({ tipo, obj, de }) },
+    onDragStart: (ev) => {
+      ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', obj.titulo)
+      // Some da coluna de origem logo depois de o navegador tirar a imagem do arraste.
+      setTimeout(() => setArrastando({ tipo, obj, de }), 0)
+    },
     onDragEnd: () => { setArrastando(null); setSobre(null) },
   } : {})
   const alvo = (col) => (me.admin ? {
-    onDragOver: (ev) => { if (arrastando && arrastando.de !== col) { ev.preventDefault(); if (sobre !== col) setSobre(col) } },
+    onDragOver: (ev) => { if (arrastando && arrastando.de !== col) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; if (sobre !== col) setSobre(col) } },
     onDragLeave: (ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) setSobre(null) },
     onDrop: (ev) => { ev.preventDefault(); const it = arrastando; setArrastando(null); setSobre(null); if (it) mover(it, col) },
   } : {})
+  const vaga = (col) => (sobre === col && arrastando ? <li className="fx-vaga" aria-hidden="true">{arrastando.obj.titulo}</li> : null)
   const colClasse = (col) => (sobre === col ? ' soltar' : arrastando && arrastando.de !== col ? ' pode' : '')
 
   const itens = dados?.items || []
@@ -300,11 +316,11 @@ export default function Fluxo() {
             </p>
           )}
           {reprovar && (
-            <form className="fx-avisado fx-motivo-form" onSubmit={async (ev) => { ev.preventDefault(); if (await acaoCartao(reprovar, 'cancelar', { nota: motivo })) setReprovar(null) }}>
-              <label className="ad-campo"><span>Por que <b>{reprovar.titulo}</b> foi reprovada?</span>
+            <form className="fx-avisado fx-motivo-form" onSubmit={async (ev) => { ev.preventDefault(); const r = reprovar; setReprovar(null); if (!(await acaoCartao(r.obj, 'cancelar', { nota: motivo }))) setDados(r.antes) }}>
+              <label className="ad-campo"><span>Por que <b>{reprovar.obj.titulo}</b> foi reprovada?</span>
                 <input autoFocus required value={motivo} onChange={(ev) => setMotivo(ev.target.value)} placeholder="Fica registrado no histórico da obra" /></label>
               <button className="btn btn-main btn-sm" disabled={!motivo.trim()}>Reprovar</button>
-              <button type="button" className="tlink sm" onClick={() => setReprovar(null)}>Cancelar</button>
+              <button type="button" className="tlink sm" onClick={() => { setDados(reprovar.antes); setReprovar(null) }}>Cancelar</button>
             </form>
           )}
           {me.admin && <p className="fx-ajuda muted">Arraste um cartão para outra coluna para movê-lo.</p>}
@@ -314,24 +330,24 @@ export default function Fluxo() {
                 const col = itens.filter((e) => e.etapa === et.id)
                 return (
                   <section key={et.id} className={`fx-col${et.id === 'aprovacao' ? ' decide' : ''}${colClasse(et.id)}`} aria-label={et.nome} {...alvo(et.id)}>
-                    <header><b>{et.nome}</b><span className="fx-n">{col.length}</span><small>{et.quem}: {et.faz.toLowerCase()}</small></header>
-                    {col.length === 0 && <p className="fx-vazio">Nenhuma</p>}
-                    <ul className="fx-lista">{col.map((e) => <Cartao key={e.id} e={e} me={me} onPegar={pegar} onAcao={acaoCartao} arraste={arraste('edicao', e, et.id)} onMover={me.admin ? (para) => mover({ tipo: 'edicao', obj: e, de: et.id }, para) : null} />)}</ul>
+                    <header><b>{et.nome}</b><span className="fx-n">{col.filter((e) => e !== arrastando?.obj).length + (sobre === et.id && arrastando ? 1 : 0)}</span><small>{et.quem}: {et.faz.toLowerCase()}</small></header>
+                    {col.length === 0 && sobre !== et.id && <p className="fx-vazio">Nenhuma</p>}
+                    <ul className="fx-lista">{vaga(et.id)}{col.map((e) => <Cartao key={e.id} e={e} me={me} onPegar={pegar} onAcao={acaoCartao} arraste={arraste('edicao', e, et.id)} onMover={me.admin ? (para) => mover({ tipo: 'edicao', obj: e, de: et.id }, para) : null} />)}</ul>
                   </section>
                 )
               })}
               {ver.aprovadas && (
                 <section className={`fx-col fx-fim ok${colClasse('aprovadas')}`} aria-label="Aprovadas" {...alvo('aprovadas')}>
                   <header><b>Aprovadas</b><span className="fx-n">{dados.aprovadas?.length || 0}</span><small>No ar. Voltar ao fluxo abre uma versão nova.</small></header>
-                  {!dados.aprovadas?.length && <p className="fx-vazio">Nenhuma</p>}
-                  <ul className="fx-lista">{(dados.aprovadas || []).map((t) => <Aprovada key={t.title_id} t={t} me={me} onNova={novaVersao} arraste={arraste('aprovada', t, 'aprovadas')} onMover={me.admin ? (para) => mover({ tipo: 'aprovada', obj: t, de: 'aprovadas' }, para) : null} />)}</ul>
+                  {!dados.aprovadas?.length && sobre !== 'aprovadas' && <p className="fx-vazio">Nenhuma</p>}
+                  <ul className="fx-lista">{vaga('aprovadas')}{(dados.aprovadas || []).map((t) => <Aprovada key={t.title_id} t={t} me={me} onNova={novaVersao} arraste={arraste('aprovada', t, 'aprovadas')} onMover={me.admin ? (para) => mover({ tipo: 'aprovada', obj: t, de: 'aprovadas' }, para) : null} />)}</ul>
                 </section>
               )}
               {ver.reprovadas && (
                 <section className={`fx-col fx-fim nao${colClasse('reprovadas')}`} aria-label="Reprovadas" {...alvo('reprovadas')}>
                   <header><b>Reprovadas</b><span className="fx-n">{dados.reprovadas?.length || 0}</span><small>Voltam ao fluxo na etapa escolhida.</small></header>
-                  {!dados.reprovadas?.length && <p className="fx-vazio">Nenhuma</p>}
-                  <ul className="fx-lista">{(dados.reprovadas || []).map((e) => <Reprovada key={e.id} e={e} me={me} onAcao={acaoCartao} arraste={arraste('reprovada', e, 'reprovadas')} />)}</ul>
+                  {!dados.reprovadas?.length && sobre !== 'reprovadas' && <p className="fx-vazio">Nenhuma</p>}
+                  <ul className="fx-lista">{vaga('reprovadas')}{(dados.reprovadas || []).map((e) => <Reprovada key={e.id} e={e} me={me} onAcao={acaoCartao} arraste={arraste('reprovada', e, 'reprovadas')} />)}</ul>
                 </section>
               )}
             </div>
