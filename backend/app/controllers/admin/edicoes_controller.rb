@@ -18,6 +18,7 @@ module Admin
       rows = rows.order(updated_at: :desc).limit(200)
       render json: {
         contagem: Edicao.abertas.group(:etapa).count,
+        **desfechos,
         publicadas_recentes: Edicao.where(etapa: "publicada").order(publicada_em: :desc).limit(5).includes(:title).map { |e| { id: e.id, titulo: e.titulo, publicada_em: e.publicada_em } },
         items: rows.map { |e| e.view(request.base_url) }
       }
@@ -123,7 +124,14 @@ module Admin
       when "cancelar"
         return forbid unless admin? && Edicao::ABERTAS.include?(@e.etapa)
         @e.etapa = "cancelada"
-        @e.registrar(current_account, "cancelou", nota)
+        @e.registrar(current_account, "reprovou", nota)
+      when "reabrir"
+        para = params[:para].to_s
+        return forbid unless admin? && @e.etapa == "cancelada" && Edicao::ABERTAS.include?(para)
+        return forbid("esta obra já tem outra versão no fluxo") if Edicao.abertas.where(title_id: @e.title_id).exists?
+        @e.etapa = para
+        @e.devolucao = nota.presence
+        @e.registrar(current_account, "devolveu ao fluxo, em #{nome_etapa(para)}", nota)
       else
         return forbid("ação desconhecida")
       end
@@ -135,6 +143,29 @@ module Admin
     def preview = render(json: @e.reader_view(request.base_url))
 
     private
+
+    # As duas colunas de desfecho do quadro, uma obra por cartão:
+    # - aprovadas: obras no ar que não estão no fluxo agora (uma versão nova em andamento aparece na etapa dela);
+    # - reprovadas: a última versão de cada obra foi reprovada e a obra não voltou ao fluxo.
+    def desfechos
+      no_fluxo = Edicao.abertas.pluck(:title_id)
+      busca = params[:q].present? ? "%#{Edicao.sanitize_sql_like(params[:q].to_s.strip)}%" : nil
+      titulos = Title.published.where.not(id: no_fluxo).includes(:cover_image)
+      titulos = titulos.where("titles.title ILIKE ?", busca) if busca
+      ultimas = Edicao.where.not(title_id: no_fluxo).select("DISTINCT ON (title_id) edicoes.*").order(:title_id, updated_at: :desc)
+      reprovadas = Edicao.from(ultimas, :edicoes).where(etapa: "cancelada").includes(:title)
+      reprovadas = reprovadas.where("edicoes.titulo ILIKE ?", busca) if busca
+      publicada = Edicao.where(etapa: "publicada", title_id: titulos.map(&:id)).group(:title_id).maximum(:publicada_em)
+      {
+        aprovadas: titulos.sort_by { |t| -(publicada[t.id] || t.created_at).to_i }.map { |t|
+          { title_id: t.id, slug: t.slug, titulo: t.title, obra_mae: t.obra_mae, capa: t.capa_url(request.base_url),
+            aprovada_em: publicada[t.id] || t.created_at }
+        },
+        reprovadas: reprovadas.sort_by { |e| -e.updated_at.to_i }.map { |e|
+          e.view(request.base_url).merge(reprovada_em: e.etapa_desde || e.updated_at, motivo: e.historico&.reverse&.find { |h| h["acao"] == "reprovou" || h["acao"] == "cancelou" }&.dig("nota"))
+        }
+      }
+    end
 
     def admin? = current_account.admin?
     def escrevendo? = @e.etapa == "escrita" && @e.escritor_id == current_account.id
