@@ -100,9 +100,9 @@ export default function Pai() {
         <section className="ad-card">
           <h2>Uso da plataforma</h2>
           <div className="ad-uso">
-            <div><b>{u.lidos}</b><small>livros lidos</small></div>
+            <div><b>{u.lidos}</b><small>obras lidas</small></div>
             <div><b>{u.noites}</b><small>noites de leitura</small></div>
-            <div><b>{u.quizzes}</b><small>quizzes feitos</small></div>
+            <div><b>{u.quizzes}</b><small>obras com quiz feito</small></div>
             <div><b>{f.pdfs_baixados}</b><small>PDFs baixados</small></div>
           </div>
           <dl>

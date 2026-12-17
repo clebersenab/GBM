@@ -31,6 +31,24 @@ class AdminAtividadeTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "segredo da família"
   end
 
+  test "o uso da família conta cada obra e cada noite uma vez, mesmo com duas crianças" do
+    pai = Account.create!(email: "pai@exemplo.com", password: "segredo123")
+    gi = pai.child_profiles.create!(name: "Gi"); bento = pai.child_profiles.create!(name: "Bento")
+    t = title("gi-olha")
+    t.update_columns(quiz: [{ "pergunta" => "a", "opcoes" => %w[x y z], "certa" => 0, "tipo" => "lembrar" }])
+    [gi, bento].each do |p|
+      p.reading_entries.create!(title: t, status: "lido", page: 15, pages_total: 15)
+      QuizAttempt.registrar!(p, t, [0])
+      ReadingNight.registrar!(p)
+    end
+    QuizAttempt.registrar!(gi, t, [0])
+    admin = login("admin@exemplo.com"); admin.update!(admin: true)
+    get "/admin/pais/#{pai.id}", headers: auth
+    u = response.parsed_body["uso"]
+    assert_equal [1, 1, 1], [u["lidos"], u["noites"], u["quizzes"]]
+    assert_equal [1, 1], response.parsed_body["perfis"].map { |p| p["lidos"] }
+  end
+
   test "só a equipe vê" do
     pai = Account.create!(email: "pai@exemplo.com", password: "segredo123")
     gi = pai.child_profiles.create!(name: "Gi")
