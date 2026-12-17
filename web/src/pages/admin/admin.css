@@ -407,31 +407,34 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 [data-dica]:focus-visible::after,[data-dica]:focus::after{opacity:1;transform:translate(-50%,0)}
 @media(hover:hover){[data-dica]:hover::after{opacity:1;transform:translate(-50%,0)}}
 
-/* crianças da família: cards com o essencial; os detalhes abrem abaixo */
-.ad-filhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:stretch}
-.ad-filho{display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding:18px 16px 12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:center;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
-@media(hover:hover){.ad-filho:hover{border-color:color-mix(in srgb,var(--orange) 55%,var(--line));box-shadow:0 4px 16px rgba(0,0,0,.18)}}
-.ad-filho.on{border-color:var(--orange)}
-.ad-filho:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
-.ad-filho-topo{display:grid;justify-items:center;gap:4px}
-.ad-filho-topo img{width:52px;height:52px;border-radius:50%;margin-bottom:4px}
-.ad-filho-topo b{font:800 18px Poppins,sans-serif}.ad-filho-topo small{color:var(--mute);font-size:12.5px}
-.ad-filho .ad-metricas{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ad-filho-ver{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding-top:10px;border-top:1px solid var(--line);color:var(--mute);font-weight:700;font-size:13px}
-@media(hover:hover){.ad-filho:hover .ad-filho-ver{color:var(--ink)}}
-.ad-filho-ver svg{transform:rotate(90deg);transition:transform .15s}.ad-filho.on .ad-filho-ver svg{transform:rotate(-90deg)}
-.ad-detalhe{display:grid;gap:16px;margin-top:4px;padding:18px;border-radius:16px;border:1.5px solid var(--orange);background:var(--bg)}
-.ad-detalhe-topo{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:14px}
-.ad-detalhe-topo img{width:52px;height:52px;border-radius:50%}
-.ad-detalhe-topo h3{margin:0;font-size:20px}
-.ad-detalhe-acoes{display:flex;align-items:center;gap:8px}
-.ad-atividade{display:grid;gap:12px}
-.ad-atividade>h4{font-size:15px;margin:6px 0 0}
-.ad-atividade p{margin:0}
-.ad-bloco{display:grid;gap:8px;align-content:start;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14.5px}
-.ad-bloco h4{margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.ad-bloco h4 small{text-transform:none;letter-spacing:0;font-weight:600}
-.ad-bloco .ad-dl{grid-template-columns:110px minmax(0,1fr)}
+/* linhas que abrem detalhes (padrão do admin para listas com resumo e detalhe):
+   poucas colunas com o essencial, números centralizados, a linha inteira é clicável e o detalhe abre logo abaixo.
+   No celular cada linha vira um bloco: nome em cima e os números com rótulo embaixo, sem rolagem lateral. */
+.ad-linhas{display:grid;gap:6px}
+.ad-linha{display:grid;grid-template-columns:minmax(180px,1.6fr) repeat(4,minmax(90px,1fr)) minmax(120px,1fr) 110px;align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:center;cursor:pointer}
+.ad-linha>span:first-child{text-align:left}
+.ad-linha small{color:var(--mute);font-size:12.5px}
+.ad-linha-cab{cursor:default;padding-block:4px;color:var(--mute);font:700 12px Poppins,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.ad-linha-cab .ad-dica{text-transform:uppercase}
+.ad-linha-item{border:1px solid var(--line);background:var(--bg);text-decoration:none;font-size:15px}
+.ad-linha-item b{font-weight:700}
+@media(hover:hover){.ad-linha-item:hover{border-color:color-mix(in srgb,var(--orange) 50%,var(--line))}.ad-linha-item:hover .ad-linha-ver{color:var(--ink)}}
+.ad-linha-item:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.ad-linha-ver{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;color:var(--mute);font-weight:700;font-size:13px}
+.ad-crianca-topo{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:16px}
+.ad-crianca-topo img{width:64px;height:64px;border-radius:50%}
+.ad-crianca-topo h1{margin:0;font-size:28px}.ad-crianca-topo p{margin:2px 0 0}
+@media(max-width:560px){.ad-crianca-topo{grid-template-columns:52px 1fr}.ad-crianca-topo img{width:52px;height:52px}.ad-crianca-topo .btn{grid-column:1/-1;justify-self:start}}
+@media(max-width:860px){
+  .ad-linha-cab{display:none}
+  .ad-linha{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;padding:12px}
+  .ad-linha>span:first-child{grid-column:1/-2}
+  .ad-linha>.ad-linha-ver{grid-column:-2/-1;grid-row:1}
+  .ad-linha>span[data-rot]{display:grid;gap:2px;font-weight:700}
+  .ad-linha>span[data-rot]::after{content:attr(data-rot);order:-1;color:var(--mute);font:600 11.5px "Nunito Sans",sans-serif}
+  .ad-linha>span[data-rot="Última leitura"]{display:none}
+}
+.ad-card .ad-barras{margin-top:2px}
 .ad-barras{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .ad-barras li{display:grid;grid-template-columns:minmax(0,1fr) 110px 52px;align-items:center;gap:10px;font-size:14px}
 .ad-barras i{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
@@ -445,4 +448,3 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 .ad-obras small{font-size:13px}
 .ad-obra-fim{display:flex;align-items:center;gap:12px}
 .ad-interesses{display:flex;flex-wrap:wrap;gap:6px;margin:0}
-@media(max-width:560px){.ad-filhos{grid-template-columns:1fr}.ad-detalhe{padding:14px}.ad-detalhe-topo{grid-template-columns:44px 1fr}.ad-detalhe-topo img{width:44px;height:44px}.ad-detalhe-acoes{grid-column:1/-1}.ad-bloco .ad-dl{grid-template-columns:1fr;gap:2px}}
