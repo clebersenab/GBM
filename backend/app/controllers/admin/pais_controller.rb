@@ -176,6 +176,8 @@ module Admin
       { id: p.id, nome: p.name, avatar: p.avatar, nascimento: p.birth_date, ano: p.birth_year,
         lidos: e.where(status: "lido").count, lendo: e.where(status: "lendo").count, quero_ler: e.where(status: "quero_ler").count,
         quizzes: q.count, acerto: (q.sum(:total).positive? ? (100.0 * q.sum(:acertos) / q.sum(:total)).round : nil),
+        gostou: e.where(liked: true).count, nao_gostou: e.where(liked: false).count,
+        sem_avaliacao: e.where(status: "lido", liked: nil).count,
         noites: a.reading_nights.where(child_profile_id: p.id).count, ultima_leitura: e.maximum(:updated_at) }
     end
 

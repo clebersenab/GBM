@@ -47,6 +47,7 @@ class AdminAtividadeTest < ActionDispatch::IntegrationTest
     u = response.parsed_body["uso"]
     assert_equal [1, 1, 1], [u["lidos"], u["noites"], u["quizzes"]]
     assert_equal [1, 1], response.parsed_body["perfis"].map { |p| p["lidos"] }
+    assert_equal [0, 0, 1], response.parsed_body["perfis"].first.values_at("gostou", "nao_gostou", "sem_avaliacao")
   end
 
   test "só a equipe vê" do
