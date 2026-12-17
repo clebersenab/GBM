@@ -309,8 +309,8 @@ export default function Edicao() {
 
       {admin && e.etapa === 'aprovacao' && <ArquivosPdf e={e} onSalvo={(n) => setE(n)} />}
 
-      <div className="ad-abas fx-abas" role="tablist">
-        {ABAS.map(([k, n]) => <button key={k} role="tab" aria-pressed={aba === k} onClick={() => setAba(k)}>{n}{k === 'texto' && totalErros > 0 && <b className="fx-badge">{totalErros}</b>}</button>)}
+      <div className="ad-tabs fx-abas" role="tablist">
+        {ABAS.map(([k, n]) => <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)}>{n}{k === 'texto' && totalErros > 0 && <b className="fx-badge">{totalErros}</b>}</button>)}
       </div>
 
       {aba === 'proposta' && (
@@ -491,75 +491,25 @@ export default function Edicao() {
   )
 }
 
-// Guia da escrita dentro da obra: o que é desta obra em destaque (semente, direitos, valores, orientação)
-// e as regras do GBM, as mesmas do guia enviado às escritoras.
+// Guia da escrita dentro da obra: só o essencial desta história e as regras que mais pesam.
+// (O guia completo é o PDF enviado às escritoras.)
 function ComoEscrever({ e, lim, aberto }) {
   const o = e.obra_mae || {}
-  const dir = o.direitos
-  const tipo = { livro: 'Livro', filme: 'Filme', serie: 'Série' }[o.tipo] || 'Obra'
+  const regra = o.direitos === 'publico' ? { tom: 'ok', txt: 'Domínio público: pode usar nomes, personagens, cenas e falas.' }
+    : o.direitos === 'protegida' ? { tom: 'nao', txt: 'Obra protegida: só o tema, com uma história totalmente nova.' } : null
+  const cultiva = [...e.valores, ...e.caminhos]
   return (
     <details className="ad-sec fx-guia" open={aberto}>
       <summary><Icon name="chev" size={18} />Como escrever esta história</summary>
-      <div className="fx-guia-obra">
-        <div className="fx-semente-card">
-          <small className="fx-rot">Obra semente · {tipo}</small>
-          <b className="fx-semente-tit">{o.titulo || 'Não informada na proposta'}</b>
-          {o.autor && <span className="muted">{o.autor}</span>}
-          <p className="muted sm">Fica fora do texto: aparece para a família como “Semente para”.</p>
-          {dir === 'publico' && <div className="fx-direito ok"><Icon name="check" size={16} /><span><b>Domínio público.</b> Pode usar à vontade: título, nomes, personagens, cenas e falas da obra.</span></div>}
-          {dir === 'protegida' && <div className="fx-direito nao"><Icon name="x" size={16} /><span><b>Obra protegida.</b> Não pode usar nada que remeta à obra: nem título, nem nomes, nem personagens, nem cenas, nem falas. Só o tema, com uma história totalmente nova.</span></div>}
-          {!dir && <div className="fx-direito"><Icon name="book" size={16} /><span>Direitos não informados. <b>Domínio público:</b> pode usar tudo da obra. <b>Protegida:</b> só o tema, com uma história nova.</span></div>}
-        </div>
-        <div className="fx-guia-lado">
-          {(e.valores.length > 0 || e.caminhos.length > 0) && (
-            <div>
-              <small className="fx-rot">A história cultiva</small>
-              <p className="fx-chips">{e.valores.map((v) => <span key={v} className="chip v">{v}</span>)}{e.caminhos.map((c) => <span key={c} className="chip j">{c}</span>)}</p>
-              <p className="muted sm">Aparece no que os personagens fazem, nunca dito em uma frase.</p>
-            </div>
-          )}
-          <div className="fx-briefing">
-            <small className="fx-rot">Orientação da proposta</small>
-            {e.briefing ? <p>{e.briefing}</p> : <p className="muted">Sem orientação além da obra semente.</p>}
-          </div>
-        </div>
-      </div>
-
-      <div className="fx-regras">
-        <div><b>{lim.paginas_min} a {lim.paginas_max}</b><span>páginas</span></div>
-        <div><b>{lim.texto}</b><span>caracteres por página, contando espaços e quebras de linha</span></div>
-        <div><b>Sem lição</b><span>nenhuma frase diz o que se aprendeu</span></div>
-        <div><b>Para, em um</b><span>nunca “pra”, “pro”, “num”, “numa”</span></div>
-      </div>
-
-      <div className="fx-guia-g2">
-        <div>
-          <h4>Páginas curtas, médias e longas</h4>
-          <p className="muted sm">O leitor escolhe a diagramação pelo tamanho do texto. Um livro com os três tamanhos fica mais vivo.</p>
-          <table className="fx-tam">
-            <tbody>
-              <tr><th>Curta</th><td>até 240 caracteres <b>e</b> até 3 linhas</td><td className="muted">ilustração grande, texto embaixo; para quando a imagem é a protagonista</td></tr>
-              <tr><th>Média</th><td>até 300 caracteres e até 5 linhas</td><td className="muted">ilustração de um lado, texto do outro; a maior parte do livro</td></tr>
-              <tr><th>Longa</th><td>mais de 300 caracteres <b>ou</b> 6 linhas ou mais</td><td className="muted">ilustração em uma página, a outra só de texto; ação e diálogo</td></tr>
-            </tbody>
-          </table>
-          <p className="muted sm">Diálogo de poucas palavras e muitas falas conta como longo.</p>
-        </div>
-        <div>
-          <h4>Destaques</h4>
-          <p className="sm">De 0 a 2 por página, só quando merecem:</p>
-          <ul className="fx-dest">
-            <li><code>*Gi, olha!*</code><span>refrão que a criança fala junto, sai em <b className="fx-laranja">laranja</b></span></li>
-            <li><code>!!TUM-TÁ!!</code><span>som forte ou grito, sai em letra maior</span></li>
-          </ul>
-          <h4>O que entregar</h4>
-          <ul className="fx-entrega">
-            <li>Título, sinopse (até 260 caracteres) e obra semente</li>
-            <li>O texto de cada página, com as quebras de linha</li>
-          </ul>
-          <p className="muted sm">Pergunta para conversar, quiz, glossário, valores e jornadas ficam com a IA, a partir do texto.</p>
-        </div>
-      </div>
+      <dl className="fx-guia-dl">
+        <dt>Obra semente</dt>
+        <dd><b>{o.titulo || 'não informada'}</b>{o.autor && <span className="muted">, {o.autor}</span>}
+          {regra && <span className={`fx-direito ${regra.tom}`}>{regra.txt}</span>}</dd>
+        {cultiva.length > 0 && <><dt>Cultiva</dt><dd>{cultiva.join(' · ')}</dd></>}
+        {e.briefing && <><dt>Orientação</dt><dd className="fx-briefing">{e.briefing}</dd></>}
+        <dt>Regras</dt>
+        <dd>{lim.paginas_min} a {lim.paginas_max} páginas, até {lim.texto} caracteres cada · sem lição de moral explícita · destaques com <code>*refrão*</code> e <code>!!som!!</code></dd>
+      </dl>
     </details>
   )
 }
