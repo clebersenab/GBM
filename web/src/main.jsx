@@ -41,6 +41,7 @@ const Historia = lazy(() => import('./pages/admin/Historia'))
 const Editores = lazy(() => import('./pages/admin/Editores'))
 const AdminInicio = lazy(() => import('./pages/admin/comum').then((m) => ({ default: m.AdminInicio })))
 const Painel = lazy(() => import('./pages/admin/Painel'))
+const Custos = lazy(() => import('./pages/admin/Custos'))
 const Pais = lazy(() => import('./pages/admin/Pais'))
 const Pai = lazy(() => import('./pages/admin/Pai'))
 const CriancaAdmin = lazy(() => import('./pages/admin/Crianca'))
@@ -120,6 +121,7 @@ prepararApp().finally(() => createRoot(document.getElementById('root')).render(
           <Route path="/admin" element={<Private equipe><Suspense fallback={carregandoAdmin}><AdminLayout /></Suspense></Private>}>
             <Route index element={<Suspense fallback={carregandoAdmin}><AdminInicio /></Suspense>} />
             <Route path="painel" element={<Suspense fallback={carregandoAdmin}><Painel /></Suspense>} />
+            <Route path="custos" element={<Suspense fallback={carregandoAdmin}><Custos /></Suspense>} />
             <Route path="pais" element={<Suspense fallback={carregandoAdmin}><Pais /></Suspense>} />
             <Route path="pais/:id" element={<Suspense fallback={carregandoAdmin}><Pai /></Suspense>} />
             <Route path="pais/:id/crianca/:perfilId" element={<Suspense fallback={carregandoAdmin}><CriancaAdmin /></Suspense>} />
