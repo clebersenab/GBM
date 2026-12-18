@@ -4,8 +4,8 @@ import react from '@vitejs/plugin-react'
 // Site: a plataforma é servida em /plataforma/ no mesmo site da landing; imagens e catálogo vêm da raiz (/images, /data).
 // App (npm run build:app, modo "app"): a plataforma vai dentro dos apps iOS e Android (Capacitor), em dist-app.
 // Lá ela roda do próprio aparelho, então imagens, termos e páginas públicas vêm do site, e os dados da API.
-const SITE_APP = 'https://gbm-six.vercel.app'
-const API_APP = 'https://gbm-api-dly2.onrender.com'
+const SITE_APP = 'https://gbm-historias.pages.dev'
+const API_APP = 'https://gbm-api-sxnqb.ondigitalocean.app'
 
 export default defineConfig(({ mode }) => {
   const app = mode === 'app'

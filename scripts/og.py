@@ -11,7 +11,7 @@ Rodar sempre que publicar um livro novo ou trocar uma capa.
 import io, json, os, sys, textwrap, urllib.request
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-API = os.environ.get("API_URL", "https://gbm-api-dly2.onrender.com").rstrip("/")
+API = os.environ.get("API_URL", "https://gbm-api-sxnqb.ondigitalocean.app").rstrip("/")
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAIDA = os.path.join(RAIZ, "images", "og")
 FONTES = "/usr/share/fonts/truetype/google-fonts"

@@ -22,7 +22,7 @@ node scripts/css-reserva.mjs .site/claro/index.html
 node scripts/css-reserva.mjs --cq=0.43vw .site/plataforma/assets/*.css
 # domínio: com SITE_URL definida (workflow de deploy), os endereços fixos da landing passam a usar o domínio novo
 if [ -n "${SITE_URL:-}" ]; then
-  for f in .site/landing/index.html .site/claro/index.html; do sed -i "s#https://gbm-six.vercel.app#${SITE_URL%/}#g" "$f"; done
+  for f in .site/landing/index.html .site/claro/index.html; do sed -i "s#https://gbm-historias.pages.dev#${SITE_URL%/}#g" "$f"; done
 fi
 # Cloudflare Pages: cabeçalhos de cache e as rotas que passam pelas funções (functions/_middleware.js)
 cat > .site/_headers <<'H'

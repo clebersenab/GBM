@@ -1,8 +1,8 @@
 # GBM
 Histórias para ler juntos: assinatura de livros infantis (0 a 8 anos) para pais lerem com os filhos. Cada história prepara a criança para um clássico (livro ou filme) que ela vai encontrar quando crescer e trabalha valores e jornadas.
 
-- Site: https://gbm-six.vercel.app (landing em `/`, plataforma em `/plataforma/`)
-- API: https://gbm-api-dly2.onrender.com
+- Site: https://gbm-historias.pages.dev (landing em `/`, plataforma em `/plataforma/`)
+- API: https://gbm-api-sxnqb.ondigitalocean.app
 
 ## Pendências de configuração
 
@@ -10,7 +10,7 @@ Histórias para ler juntos: assinatura de livros infantis (0 a 8 anos) para pais
 O botão "Continuar com o Google" já está no código (Entrar, Cadastro e landing), mas só aparece quando a API tem a variável `GOOGLE_CLIENT_ID`.
 
 1. No [Google Cloud Console](https://console.cloud.google.com/), abra **APIs e serviços → Credenciais → Criar credencial → ID do cliente OAuth**, do tipo **Aplicativo da Web**.
-2. Em **Origens JavaScript autorizadas**, coloque `https://gbm-six.vercel.app` e `http://localhost:5173`. Não precisa de URI de redirecionamento.
+2. Em **Origens JavaScript autorizadas**, coloque `https://gbm-historias.pages.dev` e `http://localhost:5173`. Não precisa de URI de redirecionamento.
 3. Na **Tela de consentimento OAuth**: preencha o nome do app, os links de privacidade e termos e o domínio autorizado, e mude o status de "Teste" para **Em produção** (senão só entram os usuários de teste). Os escopos são os básicos (nome, e-mail e foto); não exigem verificação.
 4. No Render, crie a variável `GOOGLE_CLIENT_ID` com o ID gerado.
 
@@ -26,7 +26,7 @@ O botão "Continuar com o Google" já está no código (Entrar, Cadastro e landi
 ## Arquitetura
 
 ```
-Navegador ──► Vercel (gbm-six.vercel.app)
+Navegador ──► Vercel (gbm-historias.pages.dev)
                ├─ /              landing estática (landing/index.html) e /claro/ (versão clara, gerada no build)
                ├─ /plataforma/   app React (web/), build do Vite
                ├─ /historias/:slug, /sitemap.xml, /robots.txt   funções em api/ (página pública por título, SEO)

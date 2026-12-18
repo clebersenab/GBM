@@ -7,7 +7,7 @@ class PdfLivroTest < ActionDispatch::IntegrationTest
     t = title("voo")
     t.update!(arquivos: { "digital" => "/arquivos/abc/voo-digital.pdf" })
     url = t.arquivo_url("digital")
-    assert_equal "https://gbm-six.vercel.app/arquivos/abc/voo-digital.pdf", url
+    assert_equal "https://gbm-historias.pages.dev/arquivos/abc/voo-digital.pdf", url
     cache = Rails.root.join("tmp", "pdfs", "#{Digest::SHA256.hexdigest(url)}.pdf")
     FileUtils.mkdir_p(cache.dirname)
     File.binwrite(cache, Prawn::Document.new { text "Era uma vez" }.render)

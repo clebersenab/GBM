@@ -63,7 +63,7 @@ DADOS_LIVRO = {
     'isbn': None,                 # ex.: '978-65-00-00000-0'
     'cdd': None,                  # ex.: '028.5'
     'bibliotecario': None,        # ex.: 'Fulana de Tal, CRB-3/0000'
-    'site': 'gbm-six.vercel.app',
+    'site': 'gbm-historias.pages.dev',
     'lombada_mm': 0,              # grampeado: sem lombada; brochura com cola: informe a espessura
 }
 
