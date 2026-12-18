@@ -30,6 +30,9 @@ cat > .site/_headers <<'H'
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 /plataforma/assets/*
   Cache-Control: public, max-age=31536000, immutable
+/app-ota/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
 /arquivos/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: private, max-age=3600

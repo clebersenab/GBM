@@ -3,9 +3,26 @@
   "appName": "GBM",
   "webDir": "dist-app",
   "backgroundColor": "#0b0e1a",
-  "ios": { "contentInset": "always", "scrollEnabled": true },
-  "android": { "allowMixedContent": false },
+  "ios": {
+    "contentInset": "always",
+    "scrollEnabled": true
+  },
+  "android": {
+    "allowMixedContent": false
+  },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 0, "launchAutoHide": false, "backgroundColor": "#0b0e1a" }
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": false,
+      "backgroundColor": "#0b0e1a"
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "statsUrl": "",
+      "resetWhenUpdate": true,
+      "autoDeleteFailed": true,
+      "autoDeletePrevious": true,
+      "appReadyTimeout": 10000
+    }
   }
 }
