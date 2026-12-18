@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Inicialização no Render: migra, carrega o catálogo, cria a conta liberada (se configurada), garante os admins e sobe a API.
+# Inicialização da API (DigitalOcean): migra, carrega o catálogo, cria a conta liberada (se configurada), garante os admins e sobe a API.
 set -e
 bin/rails db:prepare
 bin/rails db:seed

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Monta o site que a Vercel publica: landing, protótipo, imagens, catálogo e a plataforma em React (/plataforma).
+# Monta o site que a Cloudflare Pages publica: landing, protótipo, imagens, catálogo e a plataforma em React (/plataforma).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf .site && mkdir .site
@@ -20,8 +20,21 @@ node scripts/landing-claro.mjs .site/landing/index.html .site/claro/index.html
 node scripts/css-reserva.mjs .site/landing/index.html
 node scripts/css-reserva.mjs .site/claro/index.html
 node scripts/css-reserva.mjs --cq=0.43vw .site/plataforma/assets/*.css
-# domínio: com SITE_URL definida na Vercel, os endereços fixos da landing passam a usar o domínio novo
+# domínio: com SITE_URL definida (workflow de deploy), os endereços fixos da landing passam a usar o domínio novo
 if [ -n "${SITE_URL:-}" ]; then
   for f in .site/landing/index.html .site/claro/index.html; do sed -i "s#https://gbm-six.vercel.app#${SITE_URL%/}#g" "$f"; done
 fi
+# Cloudflare Pages: cabeçalhos de cache e as rotas que passam pelas funções (functions/_middleware.js)
+cat > .site/_headers <<'H'
+/images/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/plataforma/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/arquivos/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, max-age=3600
+H
+cat > .site/_routes.json <<'R'
+{ "version": 1, "include": ["/", "/claro", "/claro/", "/historias", "/historias/*", "/sitemap.xml", "/robots.txt"], "exclude": [] }
+R
 echo "site montado em .site/"
