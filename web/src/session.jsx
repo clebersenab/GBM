@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { api, getToken, setToken } from './api'
 
 const Ctx = createContext(null)
@@ -10,6 +10,10 @@ export function SessionProvider({ children }) {
   const [profileId, setProfileIdState] = useState(() => {
     try { return Number(localStorage.getItem(PROFILE_KEY)) || null } catch { return null }
   })
+
+  // Edições de perfil em andamento (escolher valor ou jornada). Uma resposta do servidor que saiu antes de uma
+  // edição chega com os perfis antigos; aplicá-la fazia a escolha piscar (marca, desmarca, marca de novo).
+  const edicao = useRef({ pendentes: 0, ultima: 0, seq: {} })
 
   const refresh = useCallback(async () => {
     if (!getToken()) { setMe(null); setLoading(false); return null }
@@ -34,8 +38,15 @@ export function SessionProvider({ children }) {
     const conferir = () => {
       if (document.visibilityState !== 'visible' || !getToken() || Date.now() - ultimo < 30000) return
       ultimo = Date.now()
-      // só atualiza quando a resposta vem; uma falha de rede não tira a pessoa da plataforma
-      api('/me').then((data) => data && setMe(data)).catch(() => {})
+      // só atualiza quando a resposta vem; uma falha de rede não tira a pessoa da plataforma.
+      // Se o perfil foi editado enquanto a resposta vinha, ela não sobrescreve os perfis (estão mais novos aqui).
+      const inicio = Date.now()
+      api('/me').then((data) => {
+        if (!data) return
+        const e = edicao.current
+        const velho = e.pendentes > 0 || e.ultima >= inicio
+        setMe((m) => (velho && m ? { ...data, profiles: m.profiles } : data))
+      }).catch(() => {})
     }
     document.addEventListener('visibilitychange', conferir)
     window.addEventListener('focus', conferir)
@@ -55,14 +66,19 @@ export function SessionProvider({ children }) {
   const profile = me?.profiles?.find((p) => p.id === profileId) || null
 
   const patchProfile = useCallback(async (id, patch) => {
+    const e = edicao.current
+    const meu = (e.seq[id] = (e.seq[id] || 0) + 1)   // toques rápidos: só a resposta do último vale
+    e.pendentes++; e.ultima = Date.now()
     let before
     setMe((m) => { before = m; return m && { ...m, profiles: m.profiles.map((p) => (p.id === id ? { ...p, ...patch } : p)) } })
     try {
       const saved = await api(`/profiles/${id}`, { method: 'PATCH', body: { profile: patch } })
-      setMe((m) => m && { ...m, profiles: m.profiles.map((p) => (p.id === id ? saved : p)) })
+      if (meu === e.seq[id]) setMe((m) => m && { ...m, profiles: m.profiles.map((p) => (p.id === id ? saved : p)) })
     } catch (err) {
-      setMe(before)
+      if (meu === e.seq[id]) setMe(before)
       throw err
+    } finally {
+      e.pendentes--; e.ultima = Date.now()
     }
   }, [])
 
