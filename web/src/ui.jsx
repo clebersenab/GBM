@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Logo, ThemeToggle } from './theme'
+import { SITE, NO_APP } from './site'
 
-export const IMG = '/images'
+export const IMG = `${SITE}/images`
 
 export function AuthShell({ title, subtitle, children, footer }) {
   return (
     <main className="auth">
       <div className="corner"><ThemeToggle /></div>
-      <a href="/" className="auth-logo" aria-label="GBM, voltar ao site">
+      <a href={NO_APP ? '#/' : '/'} className="auth-logo" aria-label="GBM, voltar ao site">
         <Logo />
       </a>
       <section className="auth-card">

@@ -4,6 +4,8 @@ import { api } from '../api'
 import { useSession } from '../session'
 import { AuthShell, Field, FormError, Submit, TextLink } from '../ui'
 import GoogleBotao from '../Google'
+import { EH_APP } from '../nativo'
+import { SITE } from '../site'
 
 export default function Entrar() {
   const { signIn } = useSession()
@@ -35,7 +37,10 @@ export default function Entrar() {
 
   return (
     <AuthShell title="Entrar" subtitle="Que bom ver vocês de novo."
-      footer={<>Ainda não tem conta? <TextLink to="/cadastro">Criar conta</TextLink></>}>
+      footer={EH_APP
+        // No app não há cadastro nem venda: a conta e a assinatura são feitas no site, no navegador do aparelho.
+        ? <>Ainda não tem conta? <a className="tlink" href={`${SITE}/plataforma/#/cadastro`} target="_blank" rel="noreferrer">Crie no site</a></>
+        : <>Ainda não tem conta? <TextLink to="/cadastro">Criar conta</TextLink></>}>
       <GoogleBotao texto="signin_with" onEntrar={({ token, account }) => depois(token, account)} />
       <form onSubmit={submit} className="stack">
         <Field label="E-mail" type="email" autoComplete="email" required value={form.email} onChange={set('email')} />

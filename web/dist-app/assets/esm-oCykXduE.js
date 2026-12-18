@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./web-BXamaIWb.js","./dist-CkZjv7av.js"])))=>i.map(i=>d[i]);
+import{r as e}from"./dist-CkZjv7av.js";import{t}from"./preload-helper-DclECHGd.js";var n=e(`SplashScreen`,{web:()=>t(()=>import(`./web-BXamaIWb.js`).then(e=>new e.SplashScreenWeb),__vite__mapDeps([0,1]),import.meta.url)});export{n as SplashScreen};

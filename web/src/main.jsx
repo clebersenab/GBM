@@ -8,6 +8,7 @@ import { ThemeProvider } from './theme'
 import { LibraryProvider } from './library'
 import { atualizarCatalogo } from './catalog'
 import Shell from './Shell'
+import { prepararApp, EH_APP } from './nativo'
 
 // Depois de um deploy, uma aba aberta com a versão antiga tenta baixar telas (admin, leitor) que não existem mais,
 // e a tela fica em branco. Nesse caso, recarrega uma vez para pegar a versão nova (no máximo a cada 30 s, para não entrar em laço).
@@ -92,7 +93,7 @@ function CatalogoAtual({ children }) {
   return <div key={versao} style={{ display: 'contents' }}>{children}</div>
 }
 
-createRoot(document.getElementById('root')).render(
+prepararApp().finally(() => createRoot(document.getElementById('root')).render(
   <StrictMode>
     <SessionProvider>
     <ThemeProvider>
@@ -100,7 +101,7 @@ createRoot(document.getElementById('root')).render(
         <CatalogoAtual>
         <Routes>
           <Route path="/entrar" element={<PublicOnly><Entrar /></PublicOnly>} />
-          <Route path="/cadastro" element={<PublicOnly><Cadastro /></PublicOnly>} />
+          <Route path="/cadastro" element={EH_APP ? <Navigate to="/entrar" replace /> : <PublicOnly><Cadastro /></PublicOnly>} />
           <Route path="/esqueci" element={<PublicOnly><Esqueci /></PublicOnly>} />
           <Route path="/perfis" element={<Private><Perfis /></Private>} />
           <Route element={<Private needProfile><LibraryProvider><Shell /></LibraryProvider></Private>}>
@@ -143,4 +144,4 @@ createRoot(document.getElementById('root')).render(
     </ThemeProvider>
     </SessionProvider>
   </StrictMode>,
-)
+))

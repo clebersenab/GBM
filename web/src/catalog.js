@@ -1,3 +1,4 @@
+import { SITE, doSite } from './site'
 // Catálogo e utilidades compartilhadas.
 // O catálogo mora no banco e chega por GET /catalog. Para abrir na hora, a plataforma começa
 // com a última versão guardada no aparelho (ou com o arquivo embutido) e troca quando a API responde.
@@ -61,11 +62,11 @@ export const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').to
 export const slug = (s) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 // Miniatura leve para listas e carrosséis (gerada por scripts/thumbs.py); a original fica para telas grandes.
 // Endereço de uma imagem: as do site começam em images/, as enviadas pelo cadastro já vêm com o endereço completo da API.
-export const src = (p) => (!p ? '' : /^(https?:)?\/\//.test(p) || p.startsWith('/') ? p : '/' + p)
-export const thumb = (p) => (/^https?:/.test(p || '') ? p : '/' + (p || '').replace(/^images\/(capas|cards|boxes)\//, 'images/t/$1/'))
-export const valorImg = (v) => `/images/t/cards/valor-${slug(v)}.webp`
-export const caminhoImg = (c) => `/images/t/cards/caminho-${slug(c)}.webp`
-export const avatarImg = (a) => `/images/avatares/avatar-${a}.webp`
+export const src = (p) => (!p ? '' : /^(https?:)?\/\//.test(p) ? p : doSite(p.startsWith('/') ? p : '/' + p))
+export const thumb = (p) => (/^https?:/.test(p || '') ? p : doSite('/' + (p || '').replace(/^images\/(capas|cards|boxes)\//, 'images/t/$1/')))
+export const valorImg = (v) => `${SITE}/images/t/cards/valor-${slug(v)}.webp`
+export const caminhoImg = (c) => `${SITE}/images/t/cards/caminho-${slug(c)}.webp`
+export const avatarImg = (a) => `${SITE}/images/avatares/avatar-${a}.webp`
 
 // Coleções de que o título faz parte (ficam em title.colecoes; a ordem de leitura é livre).
 export const colecoesOf = (t) => (t.colecoes || []).map((id) => grupoById[id]).filter((g) => g && g.tipo === 'colecao')

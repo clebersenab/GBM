@@ -1,0 +1,38 @@
+# Monta o APK de teste do app Android (Capacitor) e deixa para baixar na aba Actions do GitHub.
+# Roda quando muda a parte nativa do app, ou à mão (Actions > App Android > Run workflow) para pegar a plataforma mais recente.
+name: App Android (APK de teste)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, app-capacitor]
+    paths: ['web/android/**', 'web/src/nativo.js', 'web/capacitor.config.json', '.github/workflows/app-android.yml']
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Plataforma no modo app e cópia para o projeto Android
+        run: npm run build:app && npx cap sync android
+      - name: APK de teste (debug)
+        working-directory: web/android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gbm-android-teste
+          path: web/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
