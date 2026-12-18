@@ -1,3 +1,4 @@
+import { SITE } from '../site'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
@@ -51,8 +52,8 @@ export default function Cadastro() {
         <Field label="Telefone (WhatsApp)" type="tel" autoComplete="tel" inputMode="tel" required placeholder="(85) 9 0000-0000" value={form.phone} onChange={set('phone')} />
         <label className="check">
           <input type="checkbox" checked={form.accept_terms} onChange={set('accept_terms')} />
-          <span>Li e aceito os <a href="/termos/" target="_blank" rel="noreferrer">termos de uso</a> e a{' '}
-            <a href="/privacidade/" target="_blank" rel="noreferrer">política de privacidade</a>.</span>
+          <span>Li e aceito os <a href={`${SITE}/termos/`} target="_blank" rel="noreferrer">termos de uso</a> e a{' '}
+            <a href={`${SITE}/privacidade/`} target="_blank" rel="noreferrer">política de privacidade</a>.</span>
         </label>
         <FormError error={error} />
         <Submit busy={busy}>Criar conta</Submit>

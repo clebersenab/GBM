@@ -1,3 +1,5 @@
+import { SITE } from './site'
+import { EH_APP } from './nativo'
 // Botão "Continuar com o Google" (Google Identity Services). Com o client id configurado na API, é o botão oficial do Google.
 // Sem ele, mostra um botão no mesmo formato que avisa que a opção chega em breve (a pessoa segue pelo e-mail).
 // Conta nova criada pelo Google aceita os termos: por isso o aviso fica junto do botão.
@@ -19,7 +21,12 @@ function carregarScript() {
 }
 
 // cadastro: mostra o aviso dos termos e permite criar conta nova. Na tela de entrar, só entra em conta que já existe.
-export default function GoogleBotao({ onEntrar, texto = 'continue_with', cadastro = false }) {
+// No app, o login do Google em navegador interno é bloqueado pelo Google; ali ele entra com o plugin nativo (próxima etapa).
+export default function GoogleBotao(props) {
+  return EH_APP ? null : <GoogleBotaoWeb {...props} />
+}
+
+function GoogleBotaoWeb({ onEntrar, texto = 'continue_with', cadastro = false }) {
   const caixa = useRef(null)
   const [cid, setCid] = useState(null)
   const [erro, setErro] = useState(null)
@@ -52,7 +59,7 @@ export default function GoogleBotao({ onEntrar, texto = 'continue_with', cadastr
           {rotulo}
         </button>
       )}
-      {cadastro && <small className="muted">Ao continuar com o Google, você aceita os <a href="/termos/" target="_blank" rel="noreferrer">termos de uso</a> e a <a href="/privacidade/" target="_blank" rel="noreferrer">política de privacidade</a>.</small>}
+      {cadastro && <small className="muted">Ao continuar com o Google, você aceita os <a href={`${SITE}/termos/`} target="_blank" rel="noreferrer">termos de uso</a> e a <a href={`${SITE}/privacidade/`} target="_blank" rel="noreferrer">política de privacidade</a>.</small>}
       {erro && <small className="form-error">{erro}</small>}
       <span className="ou"><i />ou<i /></span>
     </div>

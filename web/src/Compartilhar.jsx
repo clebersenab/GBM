@@ -1,9 +1,10 @@
+import { SITE } from './site'
 // Compartilhar um livro: abre a lista de apps do aparelho (celular) ou mostra WhatsApp, Facebook, X e copiar link.
 // O link é sempre o da página pública do livro, que tem prévia no WhatsApp e abre para quem não é assinante.
 import { useState } from 'react'
 import { Icon } from './ds'
 
-export const linkPublico = (id) => `${location.origin}/historias/${id}/`
+export const linkPublico = (id) => `${SITE || location.origin}/historias/${id}/`
 
 export default function Compartilhar({ t, className = '' }) {
   const [aberto, setAberto] = useState(false)

@@ -1,4 +1,5 @@
 // Cliente da API do GBM (backend em Rails).
+import { guardarToken } from './nativo'
 const BASE = (import.meta.env.VITE_API_URL || 'https://gbm-api-dly2.onrender.com').replace(/\/$/, '')
 export const API_BASE = BASE
 const TOKEN_KEY = 'gbm-token'
@@ -8,6 +9,7 @@ export const getToken = () => {
 }
 export const setToken = (t) => {
   try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY) } catch { /* navegador sem storage */ }
+  guardarToken(t)
 }
 
 export class ApiError extends Error {

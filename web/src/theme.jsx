@@ -1,3 +1,5 @@
+import { SITE } from './site'
+import { telaPronta } from './nativo'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { api, getToken } from './api'
 import { useSession } from './session'
@@ -19,6 +21,7 @@ export function ThemeProvider({ children }) {
   const { me } = useSession()
   const [theme, setTheme] = useState(readLocal)
   const synced = useRef(null)
+  useEffect(() => { telaPronta(theme) }, [theme])   // app: barra de status no tom do tema e fim da tela de abertura
 
   // Ao entrar na conta, a preferência salva nela prevalece.
   useEffect(() => {
@@ -60,5 +63,5 @@ export function ThemeToggle() {
 
 export function Logo({ className }) {
   const { theme } = useTheme()
-  return <img className={className} src={`/images/marca/logo-nav${theme === 'light' ? '-claro' : ''}.png`} alt="GBM" />
+  return <img className={className} src={`${SITE}/images/marca/logo-nav${theme === 'light' ? '-claro' : ''}.png`} alt="GBM" />
 }

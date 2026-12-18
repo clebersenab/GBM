@@ -1195,3 +1195,8 @@ button.stat:hover .stat-go{color:var(--tone)}
   .ceu-col{display:flex;flex-direction:column}
   .ceu-col>:last-child{flex:1;align-content:space-between}
 }
+
+/* App (Capacitor): sem o cinza do toque, sem selecionar texto ao segurar e sem o "puxa e volta" da página inteira. */
+.app-nativo, .app-nativo body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+.app-nativo body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.app-nativo input, .app-nativo textarea { -webkit-user-select: text; user-select: text; }

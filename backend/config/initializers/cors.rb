@@ -3,7 +3,9 @@
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
     listed = ENV.fetch("CORS_ORIGINS", "http://localhost:5173,http://localhost:8765").split(",").map(&:strip)
-    origins(*listed, %r{\Ahttps://gbm-[a-z0-9-]+\.vercel\.app\z})
+    # Apps (Capacitor): o iOS carrega a plataforma de capacitor://localhost e o Android de https://localhost.
+    apps = %w[capacitor://localhost https://localhost]
+    origins(*listed, *apps, %r{\Ahttps://gbm-[a-z0-9-]+\.vercel\.app\z})
     resource "*", headers: :any, methods: %i[get post put patch delete options head]
   end
 end
