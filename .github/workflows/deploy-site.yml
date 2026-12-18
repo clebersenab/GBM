@@ -36,6 +36,21 @@ jobs:
       - name: Monta o site
         if: steps.s.outputs.ok == 'true'
         run: bash scripts/build-site.sh
+      - name: Pacote de telas dos apps (atualização sem loja)
+        if: steps.s.outputs.ok == 'true'
+        run: |
+          VER=$(git rev-parse --short=10 HEAD)
+          cd web
+          VITE_VERSAO_TELAS=$VER npx vite build --mode app --outDir "$RUNNER_TEMP/telas"
+          cd "$RUNNER_TEMP/telas" && zip -qr "$RUNNER_TEMP/telas-$VER.zip" .
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p .site/app-ota
+          cp "$RUNNER_TEMP/telas-$VER.zip" .site/app-ota/
+          SHA=$(sha256sum "$RUNNER_TEMP/telas-$VER.zip" | cut -d' ' -f1)
+          MIN=$(node -p "require('./web/app-nativo.json').nativo_min")
+          printf '{"versao":"%s","nativo_min":%s,"url":"%s/app-ota/telas-%s.zip","sha256":"%s","publicado_em":"%s"}\n' \
+            "$VER" "$MIN" "$SITE_URL" "$VER" "$SHA" "$(date -u +%FT%TZ)" > .site/app-ota/manifesto.json
+          cat .site/app-ota/manifesto.json
       - name: Cria o projeto na primeira vez
         if: steps.s.outputs.ok == 'true'
         run: npx -y wrangler@4 pages project create gbm-historias --production-branch main || true

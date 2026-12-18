@@ -9,6 +9,7 @@ import { LibraryProvider } from './library'
 import { atualizarCatalogo } from './catalog'
 import Shell from './Shell'
 import { prepararApp, EH_APP } from './nativo'
+import { iniciarAtualizacao } from './atualizacao'
 
 // Depois de um deploy, uma aba aberta com a versão antiga tenta baixar telas (admin, leitor) que não existem mais,
 // e a tela fica em branco. Nesse caso, recarrega uma vez para pegar a versão nova (no máximo a cada 30 s, para não entrar em laço).
@@ -94,7 +95,7 @@ function CatalogoAtual({ children }) {
   return <div key={versao} style={{ display: 'contents' }}>{children}</div>
 }
 
-prepararApp().finally(() => createRoot(document.getElementById('root')).render(
+prepararApp().finally(() => { iniciarAtualizacao(); return createRoot(document.getElementById('root')).render(
   <StrictMode>
     <SessionProvider>
     <ThemeProvider>
@@ -146,4 +147,4 @@ prepararApp().finally(() => createRoot(document.getElementById('root')).render(
     </ThemeProvider>
     </SessionProvider>
   </StrictMode>,
-))
+) })
