@@ -65,8 +65,8 @@ class CustosInfra
         r[:mensal] / HORAS_MES * [(Time.current - desde) / 3600.0, 0].max
       end
       recursos.each { |r| r.delete(:desde) }
-      { configurado: true, valor: valor.round(2), previsto: ([valor, gasto].max + ritmo / HORAS_MES * restante_h).round(2),
-        ritmo_mensal: ritmo.round(2), recursos: recursos, fonte: "cobrança da DigitalOcean (até agora)" }
+      { configurado: true, valor: [valor, gasto].max.round(2), cobrado: valor.round(2), previsto: ([valor, gasto].max + ritmo / HORAS_MES * restante_h).round(2),
+        ritmo_mensal: ritmo.round(2), recursos: recursos, fonte: "preço dos recursos ligados; a cobrança da DigitalOcean chega com algumas horas de atraso" }
     else
       fatura = do_get(token, "/v2/customers/my/invoices?per_page=50")["invoices"].to_a
                  .find { |f| f["invoice_period"] == @inicio.strftime("%Y-%m") }
