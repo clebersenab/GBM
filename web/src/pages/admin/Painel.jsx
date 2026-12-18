@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api'
 import { Carregando, Icon } from '../../ds'
+import { CardCustos } from './Custos'
 
 export const brl = (v) => (v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
@@ -88,6 +89,8 @@ export default function Painel() {
         <Kpi titulo="Assinantes ativos" valor={d.assinantes.ativos} detalhe={`${d.assinantes.pagos} pagos · ${d.assinantes.por_codigo} por código`} />
         <Kpi titulo="Acesso liberado" valor={d.assinantes.liberados} detalhe="sem pagamento, por prazo definido" />
       </section>
+
+      <CardCustos mes={mes} />
 
       <section className="ad-card">
         <div className="ad-card-h">

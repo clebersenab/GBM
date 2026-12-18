@@ -561,3 +561,16 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 .ad-tabs button[aria-selected=true]::after{background:var(--orange)}
 @media(hover:hover){.ad-tabs button:hover:not([aria-selected=true]){color:var(--ink2)}}
 .ad-tabs button:focus-visible{outline:2px solid var(--orange);outline-offset:-2px;border-radius:8px}
+
+/* Infraestrutura: card do Painel em uma linha (total à esquerda, provedores à direita) e barras de uso na tela de detalhes */
+.ad-custos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 24px;align-items:center}
+.ad-custos .ad-card-h{grid-column:1/-1}
+.ad-custos .ad-num{font-size:28px}
+.ad-custos .ad-mini{grid-column:2;grid-row:2/span 2}
+@media(max-width:700px){.ad-custos{grid-template-columns:1fr}.ad-custos .ad-mini{grid-column:1;grid-row:auto}}
+.ad-uso{display:grid;gap:6px;margin:10px 0}
+.ad-uso>div{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--ink2)}
+.ad-uso>div b{color:var(--ink);font-weight:600;white-space:nowrap}
+.ad-uso i{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.ad-uso i span{display:block;height:100%;border-radius:99px;background:var(--j-ink,#13698a)}
+.ad-uso i span.alto{background:#c2410c}
