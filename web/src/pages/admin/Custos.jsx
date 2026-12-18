@@ -55,7 +55,7 @@ export function CardCustos({ mes }) {
 function Uso({ titulo, usado, limite, formato = num, unidade = '' }) {
   const pct = limite ? Math.min((usado / limite) * 100, 100) : 0
   return (
-    <div className="ad-uso">
+    <div className="ad-consumo">
       <div><span>{titulo}</span><b>{formato(usado)}{unidade} de {formato(limite)}{unidade}</b></div>
       <i><span style={{ width: `${pct}%` }} className={pct >= 80 ? 'alto' : ''} /></i>
     </div>
