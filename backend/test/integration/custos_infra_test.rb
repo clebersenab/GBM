@@ -31,9 +31,9 @@ class CustosInfraTest < ActionDispatch::IntegrationTest
     f.do_respostas = {
       "/v2/customers/my/balance" => { "month_to_date_usage" => "9.87" },
       "/v2/apps/tiers" => { "instance_size" => { "usd_per_month" => "12.00" } },
-      "/v2/apps" => { "apps" => [{ "spec" => { "name" => "gbm-api", "services" => [{ "name" => "api", "instance_size_slug" => "apps-s-1vcpu-1gb", "instance_count" => 1 }] } }] },
+      "/v2/apps" => { "apps" => [{ "created_at" => Time.current.iso8601, "spec" => { "name" => "gbm-api", "services" => [{ "name" => "api", "instance_size_slug" => "apps-s-1vcpu-1gb", "instance_count" => 1 }] } }] },
       "/v2/databases/options" => { "options" => { "pg" => { "layouts" => [{ "num_nodes" => 1, "sizes" => [{ "slug" => "db-s-1vcpu-1gb", "price_monthly" => 15.15 }] }] } } },
-      "/v2/databases" => { "databases" => [{ "name" => "gbm-db", "engine" => "pg", "num_nodes" => 1, "size" => "db-s-1vcpu-1gb" }] }
+      "/v2/databases" => { "databases" => [{ "created_at" => Time.current.iso8601, "name" => "gbm-db", "engine" => "pg", "num_nodes" => 1, "size" => "db-s-1vcpu-1gb" }] }
     }
     f.cf_respostas = {
       "r2StorageAdaptiveGroups" => [{ "max" => { "payloadSize" => 12_000_000_000, "metadataSize" => 0 }, "dimensions" => { "date" => Date.current.to_s, "bucketName" => "gbm" } }],
@@ -55,6 +55,15 @@ class CustosInfraTest < ActionDispatch::IntegrationTest
     assert_equal 300, r[:cloudflare][:funcoes][:pico_dia]
     assert_equal 14.4, r[:total]
     assert_operator r[:previsto], :>=, r[:total]
+  end
+
+  test "a cobrança atrasada não zera o gasto do mês" do
+    f = falso
+    f.do_respostas["/v2/customers/my/balance"] = { "month_to_date_usage" => "0.00" }
+    f.do_respostas["/v2/apps"]["apps"][0]["created_at"] = 2.hours.ago.iso8601
+    r = f.to_h
+    assert_in_delta 12.0 / 730 * 2, r[:digitalocean][:valor], 0.01
+    assert_equal 0.0, r[:digitalocean][:cobrado]
   end
 
   test "um provedor com erro não derruba o outro" do
