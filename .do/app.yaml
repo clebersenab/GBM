@@ -1,0 +1,40 @@
+# App Platform (DigitalOcean): API Rails do GBM. Os segredos não ficam aqui:
+# o workflow .github/workflows/deploy-api.yml junta este arquivo com os segredos do GitHub.
+name: gbm-api
+region: nyc
+services:
+  - name: api
+    git:
+      repo_clone_url: https://github.com/clebersenab/GBM.git
+      branch: main
+    dockerfile_path: backend/Dockerfile
+    source_dir: /
+    http_port: 8080
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-1gb
+    health_check:
+      http_path: /up
+      initial_delay_seconds: 30
+    envs:
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_LOG_TO_STDOUT
+        value: "1"
+      - key: WEB_CONCURRENCY
+        value: "0"
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        value: ${db.DATABASE_URL}
+      - key: CORS_ORIGINS
+        value: https://gbm-historias.pages.dev,http://localhost:5173
+      - key: SITE_URL
+        value: https://gbm-historias.pages.dev
+      - key: LIBERAR_UNTIL
+        value: "2050-12-31"
+databases:
+  - name: db
+    engine: PG
+    production: true
+    cluster_name: gbm-db
+    db_name: defaultdb
+    db_user: doadmin

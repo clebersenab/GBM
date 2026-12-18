@@ -1,0 +1,7 @@
+# Só a API (backend/) e o catálogo (data/) entram na imagem.
+*
+!backend
+!data
+backend/log/*
+backend/tmp/*
+backend/storage/*

@@ -1,0 +1,44 @@
+# Publica o site (landing, plataforma e páginas públicas) na Cloudflare Pages a cada push na main.
+# Segredos: CLOUDFLARE_API_TOKEN (permissão Cloudflare Pages: Edit) e CLOUDFLARE_ACCOUNT_ID.
+name: Deploy do site (Cloudflare Pages)
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - backend/**
+      - .do/**
+      - web/ios/**
+      - web/android/**
+      - .github/workflows/deploy-api.yml
+      - .github/workflows/migrar-banco.yml
+      - .github/workflows/app-android.yml
+  workflow_dispatch:
+concurrency: deploy-site
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SITE_URL: https://gbm-historias.pages.dev
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Confere os segredos
+        id: s
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "::notice::sem o segredo do provedor ainda; nada publicado"; fi
+      - uses: actions/checkout@v4
+        if: steps.s.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.s.outputs.ok == 'true'
+        with:
+          node-version: 22
+      - name: Monta o site
+        if: steps.s.outputs.ok == 'true'
+        run: bash scripts/build-site.sh
+      - name: Cria o projeto na primeira vez
+        if: steps.s.outputs.ok == 'true'
+        run: npx -y wrangler@4 pages project create gbm-historias --production-branch main || true
+      - name: Publica
+        if: steps.s.outputs.ok == 'true'
+        run: npx -y wrangler@4 pages deploy --project-name gbm-historias --branch main --commit-dirty=true

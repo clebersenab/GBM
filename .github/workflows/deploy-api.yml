@@ -1,0 +1,81 @@
+# Publica a API (Rails) no App Platform da DigitalOcean a cada push que mexe nela.
+# A especificação fica em .do/app.yaml; os segredos vêm dos segredos do GitHub e só entram
+# na especificação dentro deste job (nunca no repositório).
+name: Deploy da API (DigitalOcean)
+on:
+  push:
+    branches: [main]
+    paths:
+      - backend/**
+      - data/**
+      - .do/**
+      - .github/workflows/deploy-api.yml
+  workflow_dispatch:
+concurrency: deploy-api
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+      SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+      R2_SERVIR: ${{ secrets.R2_SERVIR }}
+      SMTP_ADDRESS: ${{ secrets.SMTP_ADDRESS }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      MAIL_FROM: ${{ secrets.MAIL_FROM }}
+      APP_HOST: ${{ secrets.APP_HOST }}
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+      LIBERAR_EMAIL: ${{ secrets.LIBERAR_EMAIL }}
+      LIBERAR_PASSWORD: ${{ secrets.LIBERAR_PASSWORD }}
+      LIBERAR_NAME: ${{ secrets.LIBERAR_NAME }}
+      LIBERAR_ADMIN: ${{ secrets.LIBERAR_ADMIN }}
+    steps:
+      - name: Confere os segredos
+        id: s
+        run: |
+          if [ -n "$DO_TOKEN" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "::notice::sem o segredo do provedor ainda; nada publicado"; fi
+      - uses: actions/checkout@v4
+        if: steps.s.outputs.ok == 'true'
+      - uses: digitalocean/action-doctl@v2
+        if: steps.s.outputs.ok == 'true'
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+      - name: Junta a especificação com os segredos
+        if: steps.s.outputs.ok == 'true'
+        run: |
+          cp .do/app.yaml "$RUNNER_TEMP/app.yaml"
+          for v in SECRET_KEY_BASE R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET R2_PUBLIC_URL R2_SERVIR \
+                   SMTP_ADDRESS SMTP_PORT SMTP_USERNAME SMTP_PASSWORD MAIL_FROM APP_HOST GOOGLE_CLIENT_ID ADMIN_EMAILS \
+                   LIBERAR_EMAIL LIBERAR_PASSWORD LIBERAR_NAME LIBERAR_ADMIN; do
+            [ -z "${!v}" ] && { echo "sem $v (pulado)"; continue; }
+            KEY="$v" VAL="${!v}" yq -i '.services[0].envs += [{"key": strenv(KEY), "value": strenv(VAL), "type": "SECRET", "scope": "RUN_TIME"}]' "$RUNNER_TEMP/app.yaml"
+            echo "com $v"
+          done
+          [ -n "$SECRET_KEY_BASE" ] || { echo "::error::falta o segredo SECRET_KEY_BASE"; exit 1; }
+      - name: Cria ou atualiza o app
+        if: steps.s.outputs.ok == 'true'
+        run: |
+          id=$(doctl apps list --format ID,Spec.Name --no-header | awk '$2=="gbm-api"{print $1}')
+          if [ -z "$id" ]; then
+            doctl apps create --spec "$RUNNER_TEMP/app.yaml" --wait --format ID --no-header > "$RUNNER_TEMP/id"
+          else
+            echo "$id" > "$RUNNER_TEMP/id"
+            doctl apps update "$id" --spec "$RUNNER_TEMP/app.yaml" --update-sources --wait --format ID --no-header
+          fi
+      - name: Situação
+        if: always() && steps.s.outputs.ok == 'true'
+        run: |
+          id=$(cat "$RUNNER_TEMP/id" 2>/dev/null || doctl apps list --format ID,Spec.Name --no-header | awk '$2=="gbm-api"{print $1}')
+          [ -n "$id" ] || exit 0
+          doctl apps get "$id" --format DefaultIngress,ActiveDeployment.Phase,InProgressDeployment.Phase --no-header
+          d=$(doctl apps list-deployments "$id" --format ID,Phase --no-header | head -1)
+          echo "último deploy: $d"
+          case "$d" in *ACTIVE*) ;; *) doctl apps logs "$id" --type build --tail 80 || true; doctl apps logs "$id" --type deploy --tail 80 || true; exit 1;; esac

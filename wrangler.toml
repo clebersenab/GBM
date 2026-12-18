@@ -1,0 +1,10 @@
+# Cloudflare Pages: site do GBM (landing, plataforma em /plataforma/ e páginas públicas dos livros).
+# Publicado pelo workflow .github/workflows/deploy-site.yml.
+name = "gbm-historias"
+pages_build_output_dir = ".site"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+API_URL = "https://gbm-api-dly2.onrender.com"
+SITE_URL = "https://gbm-historias.pages.dev"

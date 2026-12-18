@@ -1,15 +1,16 @@
 // Peças comuns das páginas públicas (títulos, lista de histórias, mapa do site).
 //
-// DOMÍNIO: o endereço do site sai de um lugar só. Na Vercel, defina a variável SITE_URL
+// DOMÍNIO: o endereço do site sai de um lugar só. Na Cloudflare (wrangler.toml), defina a variável SITE_URL
 // (ex.: https://www.novonome.com.br) quando o domínio novo estiver pronto. Sem ela, vale o
 // endereço pelo qual a página foi pedida, então nada precisa mudar no código na troca.
 // A API pode mudar da mesma forma, pela variável API_URL.
 
-const API = (process.env.API_URL || 'https://gbm-api-dly2.onrender.com').replace(/\/$/, '')
-const NOME = process.env.SITE_NAME || 'GBM - Histórias para ler juntos'
+const ENV = (typeof process !== 'undefined' && process.env) || {}
+const API = (ENV.API_URL || 'https://gbm-api-dly2.onrender.com').replace(/\/$/, '')
+const NOME = ENV.SITE_NAME || 'GBM - Histórias para ler juntos'
 
 function site(req) {
-  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, '')
+  if (ENV.SITE_URL) return ENV.SITE_URL.replace(/\/$/, '')
   const host = req.headers['x-forwarded-host'] || req.headers.host || 'gbm-six.vercel.app'
   const proto = req.headers['x-forwarded-proto'] || 'https'
   return `${proto}://${host}`

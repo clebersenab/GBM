@@ -1,0 +1,60 @@
+# Copia o banco do Neon para o Postgres gerenciado da DigitalOcean (cluster gbm-db).
+# Rodar à mão, uma vez, com o site fora do ar (sem escritas no Neon durante a cópia).
+# Cria o cluster se ele não existir. Se o destino já tiver dados, só sobrescreve com confirmação.
+name: Migrar banco (Neon -> DigitalOcean)
+on:
+  workflow_dispatch:
+    inputs:
+      sobrescrever:
+        description: 'Digite SOBRESCREVER para apagar o que já existe no banco da DigitalOcean'
+        required: false
+        default: ''
+jobs:
+  migrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NEON: ${{ secrets.NEON_DATABASE_URL }}
+    steps:
+      - uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+      - name: Versão do Neon
+        id: v
+        run: |
+          [ -n "$NEON" ] || { echo "::error::falta o segredo NEON_DATABASE_URL"; exit 1; }
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          v=$(psql "$NEON" -Atc "select current_setting('server_version_num')::int / 10000")
+          echo "Neon: Postgres $v"; echo "major=$v" >> "$GITHUB_OUTPUT"
+      - name: Cliente do Postgres na mesma versão do Neon
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-${{ steps.v.outputs.major }}
+          echo "/usr/lib/postgresql/${{ steps.v.outputs.major }}/bin" >> "$GITHUB_PATH"
+      - name: Cluster gbm-db na DigitalOcean
+        run: |
+          if ! doctl databases list --format Name --no-header | grep -qx gbm-db; then
+            doctl databases create gbm-db --engine pg --version "${{ steps.v.outputs.major }}" --region nyc1 --size db-s-1vcpu-1gb --num-nodes 1 --wait
+          fi
+          id=$(doctl databases list --format ID,Name --no-header | awk '$2=="gbm-db"{print $1}')
+          echo "DB_ID=$id" >> "$GITHUB_ENV"
+          uri=$(doctl databases connection "$id" --format URI --no-header)
+          echo "::add-mask::$uri"
+          echo "DESTINO=$uri" >> "$GITHUB_ENV"
+      - name: Copia
+        run: |
+          tem=$(psql "$DESTINO" -Atc "select count(*) from information_schema.tables where table_schema='public'")
+          if [ "$tem" != "0" ]; then
+            [ "${{ inputs.sobrescrever }}" = "SOBRESCREVER" ] || { echo "::error::o banco da DigitalOcean já tem $tem tabelas; rode de novo com SOBRESCREVER para apagar e copiar"; exit 1; }
+            psql "$DESTINO" -v ON_ERROR_STOP=1 -c "drop schema public cascade; create schema public;"
+          fi
+          pg_dump "$NEON" --format=custom --no-owner --no-acl -f "$RUNNER_TEMP/gbm.dump"
+          ls -lh "$RUNNER_TEMP/gbm.dump"
+          pg_restore --no-owner --no-acl --exit-on-error -d "$DESTINO" "$RUNNER_TEMP/gbm.dump"
+      - name: Confere as contagens
+        run: |
+          q="select relname, n from (select c.relname, (xpath('/row/n/text()', query_to_xml(format('select count(*) as n from public.%I', c.relname), false, true, '')))[1]::text::bigint n from pg_class c join pg_namespace s on s.oid=c.relnamespace where s.nspname='public' and c.relkind='r') t order by 1"
+          psql "$NEON" -Atc "$q" > "$RUNNER_TEMP/a"; psql "$DESTINO" -Atc "$q" > "$RUNNER_TEMP/b"
+          if diff "$RUNNER_TEMP/a" "$RUNNER_TEMP/b"; then echo "contagens iguais em $(wc -l < "$RUNNER_TEMP/a") tabelas"; else echo "::error::contagens diferentes"; exit 1; fi
