@@ -3,8 +3,8 @@
   "outputDirectory": ".vazio",
   "redirects": [
     {
-      "source": "/:caminho(.*)",
-      "destination": "https://gbm-historias.pages.dev/:caminho",
+      "source": "/:caminho*",
+      "destination": "https://gbm-historias.pages.dev/:caminho*",
       "permanent": false
     }
   ],
