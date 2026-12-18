@@ -33,11 +33,10 @@
 	<array>
 		<string>armv7</string>
 	</array>
+	<!-- iPhone: só em pé. iPad (chave ~ipad abaixo): em pé e deitado. -->
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
