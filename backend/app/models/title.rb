@@ -27,7 +27,7 @@ class Title < ApplicationRecord
 
   ARQUIVOS = %w[digital miolo capa].freeze
   # Os PDFs ficam no site (Vercel), em /arquivos/<código>/; aqui guardamos o caminho.
-  def self.site_url = (ENV["SITE_URL"].presence || "https://gbm-six.vercel.app").chomp("/")
+  def self.site_url = (ENV["SITE_URL"].presence || "https://gbm-historias.pages.dev").chomp("/")
   def arquivo_url(tipo)
     c = arquivos.to_h[tipo].presence
     c && (c.start_with?("http") ? c : "#{Title.site_url}/#{c.delete_prefix('/')}")

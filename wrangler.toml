@@ -6,5 +6,5 @@ compatibility_date = "2025-06-01"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
-API_URL = "https://gbm-api-dly2.onrender.com"
+API_URL = "https://gbm-api-sxnqb.ondigitalocean.app"
 SITE_URL = "https://gbm-historias.pages.dev"

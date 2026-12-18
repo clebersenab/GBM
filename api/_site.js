@@ -6,12 +6,12 @@
 // A API pode mudar da mesma forma, pela variável API_URL.
 
 const ENV = (typeof process !== 'undefined' && process.env) || {}
-const API = (ENV.API_URL || 'https://gbm-api-dly2.onrender.com').replace(/\/$/, '')
+const API = (ENV.API_URL || 'https://gbm-api-sxnqb.ondigitalocean.app').replace(/\/$/, '')
 const NOME = ENV.SITE_NAME || 'GBM - Histórias para ler juntos'
 
 function site(req) {
   if (ENV.SITE_URL) return ENV.SITE_URL.replace(/\/$/, '')
-  const host = req.headers['x-forwarded-host'] || req.headers.host || 'gbm-six.vercel.app'
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'gbm-historias.pages.dev'
   const proto = req.headers['x-forwarded-proto'] || 'https'
   return `${proto}://${host}`
 }
