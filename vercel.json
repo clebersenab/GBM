@@ -1,9 +1,17 @@
 {
-  "//": "O GBM saiu da Vercel (dez/2026). Este projeto só redireciona os links antigos para o site novo na Cloudflare.",
   "buildCommand": "mkdir -p .vazio && echo ok > .vazio/index.html",
   "outputDirectory": ".vazio",
   "redirects": [
-    { "source": "/:caminho(.*)", "destination": "https://gbm-historias.pages.dev/:caminho", "permanent": false }
+    {
+      "source": "/:caminho(.*)",
+      "destination": "https://gbm-historias.pages.dev/:caminho",
+      "permanent": false
+    }
   ],
-  "git": { "deploymentEnabled": { "*": false, "main": true } }
+  "git": {
+    "deploymentEnabled": {
+      "*": false,
+      "main": true
+    }
+  }
 }
