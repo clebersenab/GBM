@@ -58,7 +58,14 @@ class CustosInfra
       recursos = do_recursos(token)
       ritmo = recursos.sum { |r| r[:mensal] }
       restante_h = (@fim.end_of_day - Time.current) / 3600.0
-      { configurado: true, valor: valor.round(2), previsto: (valor + ritmo / HORAS_MES * restante_h).round(2),
+      # A cobrança da DigitalOcean chega com atraso de horas: o consumido até agora é o maior entre
+      # o que ela já cobrou e o que os recursos ligados gastaram desde que entraram no ar neste mês.
+      gasto = recursos.sum do |r|
+        desde = [(Time.zone.parse(r[:desde].to_s) rescue nil) || @inicio.beginning_of_day, @inicio.beginning_of_day].max
+        r[:mensal] / HORAS_MES * [(Time.current - desde) / 3600.0, 0].max
+      end
+      recursos.each { |r| r.delete(:desde) }
+      { configurado: true, valor: valor.round(2), previsto: ([valor, gasto].max + ritmo / HORAS_MES * restante_h).round(2),
         ritmo_mensal: ritmo.round(2), recursos: recursos, fonte: "cobrança da DigitalOcean (até agora)" }
     else
       fatura = do_get(token, "/v2/customers/my/invoices?per_page=50")["invoices"].to_a
@@ -77,23 +84,20 @@ class CustosInfra
       app.dig("spec", "services").to_a.each do |s|
         slug = s["instance_size_slug"]
         preco = do_get(token, "/v2/apps/tiers/instance_sizes/#{slug}").dig("instance_size", "usd_per_month").to_f rescue 0.0
-        lista << { nome: "#{app.dig('spec', 'name')} (#{s['name']})", tipo: "App Platform", mensal: preco * (s["instance_count"] || 1) }
+        lista << { nome: "#{app.dig('spec', 'name')} (#{s['name']})", tipo: "App Platform", mensal: preco * (s["instance_count"] || 1), desde: app["created_at"] }
       end
     end
     do_get(token, "/v2/databases")["databases"].to_a.each do |db|
-      lista << { nome: db["name"], tipo: "Banco gerenciado", mensal: preco_banco(token, db) }
+      lista << { nome: db["name"], tipo: "Banco gerenciado", mensal: preco_banco(token, db), desde: db["created_at"] }
     end
     lista
   end
 
-  def preco_banco(token, db)
-    opcoes = do_get(token, "/v2/databases/options").dig("options", db["engine"], "layouts").to_a
-    layout = opcoes.find { |l| l["num_nodes"] == db["num_nodes"] } || opcoes.first
-    tamanho = layout.to_h["sizes"].to_a.find { |s| s.is_a?(Hash) && s["slug"] == db["size"] }
-    tamanho ? tamanho["price_monthly"].to_f : 0.0
-  rescue StandardError
-    0.0
-  end
+  # A API da DigitalOcean não devolve o preço do banco gerenciado: tabela por tamanho (Postgres, 1 nó),
+  # conferida no painel em dez/2026. Tamanho fora da tabela aparece como preço desconhecido (0).
+  PRECO_BANCO = { "db-s-1vcpu-1gb" => 15.15 }.freeze
+
+  def preco_banco(_token, db) = PRECO_BANCO.fetch(db["size"], 0.0) * [db["num_nodes"].to_i, 1].max
 
   def do_get(token, caminho)
     uri = URI("https://api.digitalocean.com#{caminho}")
