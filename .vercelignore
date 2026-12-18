@@ -1,2 +1,5 @@
 backend
 .site
+api/
+backend/
+web/
