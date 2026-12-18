@@ -72,7 +72,9 @@ jobs:
             doctl apps create --spec "$RUNNER_TEMP/app.yaml" --wait --format ID --no-header > "$RUNNER_TEMP/id"
           else
             echo "$id" > "$RUNNER_TEMP/id"
-            doctl apps update "$id" --spec "$RUNNER_TEMP/app.yaml" --update-sources --wait --format ID --no-header
+            doctl apps update "$id" --spec "$RUNNER_TEMP/app.yaml" --wait --format ID --no-header
+            # Garante uma versão nova com o último commit da main, mesmo quando a especificação não mudou.
+            doctl apps create-deployment "$id" --wait --format ID --no-header
           fi
       - name: Situação
         if: always() && steps.s.outputs.ok == 'true'
