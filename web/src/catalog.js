@@ -34,7 +34,13 @@ function traduzido(t) {
 
 function aplicar(original) {
   cru = original
-  const c = { ...original, titulos: original.titulos.map(traduzido) }
+  // Em inglês ou espanhol, o catálogo mostra só os livros já traduzidos para aquele idioma.
+  const tem = (t) => idiomaAtual === 'pt' || !!t.traducoes?.[idiomaAtual]
+  const titulos = original.titulos.filter(tem).map(traduzido)
+  const ids = new Set(titulos.map((t) => t.id))
+  const c = { ...original, titulos,
+    grupos: (original.grupos || []).map((g) => ({ ...g, titulos: g.titulos.filter((id) => ids.has(id)) })),
+    lancamentos_ordem: (original.lancamentos_ordem || []).filter((id) => ids.has(id)) }
   const porId = Object.fromEntries(c.titulos.map((t) => [t.id, t]))
   const temPublicado = (g) => g.titulos.some((id) => porId[id] && !porId[id].em_breve)
   TITULOS = publicadosPrimeiro(c.titulos)
