@@ -69,11 +69,13 @@ aplicar(inicial?.titulos ? inicial : embutido)
 atual = JSON.stringify(inicial?.titulos ? inicial : embutido)
 
 // Busca o catálogo na API; devolve true se mudou (aí a tela precisa redesenhar).
-export async function atualizarCatalogo() {
+// forcar: reaplica mesmo sem mudança (usado na troca de idioma, para nunca ficar com o catálogo velho do aparelho).
+export async function atualizarCatalogo(forcar = false) {
   const c = await api('/catalog')
   if (!c?.titulos) return false
   const txt = JSON.stringify(c)
-  if (txt === atual) return false
+  if (txt === atual && !forcar) return false
+  if (txt === atual) { aplicar(c); return true }
   try { localStorage.setItem(CACHE, txt) } catch { /* sem storage */ }
   atual = txt
   aplicar(c)

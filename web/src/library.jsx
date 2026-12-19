@@ -17,7 +17,7 @@ export function LibraryProvider({ children }) {
     if (!pid) return
     let live = true
     setReady(false)
-    Promise.all([api(`/profiles/${pid}/library`), api(`/profiles/${pid}/signals`)])
+    Promise.all([api(`/profiles/${pid}/library?idioma=${idioma}`), api(`/profiles/${pid}/signals`)])
       .then(([e, s]) => { if (live) { setEntries(e); setSignals(s) } })
       .catch(() => {})
       .finally(() => live && setReady(true))
@@ -33,19 +33,19 @@ export function LibraryProvider({ children }) {
     setEntries((list) => [{ ...(list.find((e) => e.slug === slug) || { slug, status: 'quero_ler' }), ...patch, updated_at: now },
       ...list.filter((e) => e.slug !== slug)])
     try {
-      const saved = await api(`/profiles/${pid}/library/${slug}`, { method: 'PUT', body: patch })
+      const saved = await api(`/profiles/${pid}/library/${slug}?idioma=${idioma}`, { method: 'PUT', body: patch })
       setEntries((list) => list.map((e) => (e.slug === slug ? saved : e)))
     } catch (err) {
       setEntries(before)
       throw err
     }
-  }, [entries, pid])
+  }, [entries, pid, idioma])
 
   const remove = useCallback(async (slug) => {
     const before = entries
     setEntries((list) => list.filter((e) => e.slug !== slug))
-    try { await api(`/profiles/${pid}/library/${slug}`, { method: 'DELETE' }) } catch (err) { setEntries(before); throw err }
-  }, [entries, pid])
+    try { await api(`/profiles/${pid}/library/${slug}?idioma=${idioma}`, { method: 'DELETE' }) } catch (err) { setEntries(before); throw err }
+  }, [entries, pid, idioma])
 
   const signal = useCallback((kind, key) => {
     setSignals((list) => {
@@ -57,10 +57,10 @@ export function LibraryProvider({ children }) {
 
   // Uma tentativa do quiz terminada: o servidor confere as respostas e guarda (a primeira mede a compreensão).
   const quiz = useCallback(async (slug, respostas) => {
-    const a = await api(`/profiles/${pid}/quiz`, { method: 'POST', body: { slug, respostas } })
+    const a = await api(`/profiles/${pid}/quiz`, { method: 'POST', body: { slug, respostas, idioma } })
     setEntries((list) => list.map((e) => (e.slug === slug ? { ...e, quiz_score: a.acertos, quiz_total: a.total } : e)))
     return a
-  }, [pid])
+  }, [pid, idioma])
 
   const value = { entries, bySlug, signals, ready, save, remove, signal, quiz, profile }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

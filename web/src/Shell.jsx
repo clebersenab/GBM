@@ -33,6 +33,9 @@ export default function Shell() {
   // Idioma da criança ativa: o catálogo troca título e sinopse antes de desenhar as telas.
   const { idioma } = useIdioma()
   aplicarIdioma(idioma)
+  // depois de trocar o idioma e recarregar o catálogo, as telas são montadas de novo com os dados novos
+  const [rodada, setRodada] = useState(0)
+  useEffect(() => { const f = () => setRodada((r) => r + 1); window.addEventListener('gbm-idioma', f); return () => window.removeEventListener('gbm-idioma', f) }, [])
   const [scrolled, setScrolled] = useState(false)
   const loc = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
@@ -73,7 +76,7 @@ export default function Shell() {
             </div>
           </div>
         </header>
-        <main className="content" key={idioma}><Outlet /></main>
+        <main className="content" key={`${idioma}-${rodada}`}><Outlet /></main>
         <Nav className="tabbar" mobile />
       </div>
       {topo?.k === 'g' && <GroupModal key={'g' + topo.v.id} g={topo.v} onClose={fechar} back={voltar} />}
