@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Logo, ThemeToggle } from './theme'
 import { SITE, NO_APP } from './site'
+import { tr } from './idioma'
 
 export const IMG = `${SITE}/images`
 
@@ -9,7 +10,7 @@ export function AuthShell({ title, subtitle, children, footer }) {
   return (
     <main className="auth">
       <div className="corner"><ThemeToggle /></div>
-      <a href={NO_APP ? '#/' : '/'} className="auth-logo" aria-label="GBM, voltar ao site">
+      <a href={NO_APP ? '#/' : '/'} className="auth-logo" aria-label={tr('GBM, voltar ao site')}>
         <Logo />
       </a>
       <section className="auth-card">
@@ -31,7 +32,7 @@ export function Field({ label, hint, error, ...props }) {
       <div className="field-box">
         <input {...props} type={isPassword && show ? 'text' : props.type} />
         {isPassword && (
-          <button type="button" className="eye" onClick={() => setShow((s) => !s)} aria-label={show ? 'Esconder senha' : 'Mostrar senha'}>
+          <button type="button" className="eye" onClick={() => setShow((s) => !s)} aria-label={tr(show ? 'Esconder senha' : 'Mostrar senha')}>
             {show ? 'Esconder' : 'Mostrar'}
           </button>
         )}

@@ -1,6 +1,7 @@
 // Idiomas da plataforma. O idioma é de cada criança (perfil): troca a interface, os livros, o quiz e as palavras novas.
 // Quem tem só o plano do idioma nativo vê os outros com cadeado (quando os idiomas estiverem abertos a todos).
 import { useSession } from './session'
+import TEXTOS from './textos'
 
 export const IDIOMAS = ['pt', 'en', 'es']
 export const ROTULO = { pt: 'pt-BR', en: 'en-US', es: 'es' }
@@ -56,6 +57,29 @@ const T = {
     es: 'Toque em uma palavra para ver a tradução. Segure o texto para ver a página em português.',
   },
 }
+
+// Idioma atual da interface (o da criança ativa). Quem define é a barra superior e o leitor, ao desenhar.
+let atual = 'pt'
+export const definirIdioma = (i) => { atual = IDIOMAS.includes(i) ? i : 'pt' }
+export const idiomaAtual = () => atual
+
+// Tradução pelo próprio texto em português: tr('Ler agora'). Variáveis entre chaves: tr('Olá, {nome}', { nome }).
+// Singular e plural separados por |, escolhidos por vars.n: tr('{n} livro|{n} livros', { n }).
+// Um texto sem tradução aparece em português (nunca uma chave no lugar).
+export function tr(pt, vars) {
+  if (pt == null) return pt
+  let s = pt
+  if (atual !== 'pt') { const e = TEXTOS[pt]; if (e) s = (atual === 'en' ? e[0] : e[1]) || pt }
+  if (s.includes('|') && vars && 'n' in vars) { const [um, varios] = s.split('|'); s = Number(vars.n) === 1 ? um : varios }
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(v)
+  return s
+}
+
+const LOCAL = { pt: 'pt-BR', en: 'en-US', es: 'es' }
+export const dataCurta = (d) => new Date(d).toLocaleDateString(LOCAL[atual])
+export const dataLonga = (d) => new Date(d).toLocaleDateString(LOCAL[atual], { day: '2-digit', month: 'long', year: 'numeric' })
+export const dataMes = (d) => new Date(d).toLocaleDateString(LOCAL[atual], { month: 'short', year: 'numeric' }).replace('.', '')
+export const dataMesLongo = (d) => new Date(d).toLocaleDateString(LOCAL[atual], { month: 'long', year: 'numeric' })
 
 export function traduz(idioma, chave, vars) {
   const e = T[chave]

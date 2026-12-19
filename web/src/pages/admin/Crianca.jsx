@@ -31,8 +31,9 @@ export default function CriancaAdmin() {
   const [editando, setEditando] = useState(false)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState(null)
-  const carregar = () => api(`/admin/pais/${id}/perfis/${perfilId}/atividade`).then(setD).catch((e) => setErro(e.message))
-  useEffect(() => { carregar() }, [id, perfilId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [idioma, setIdioma] = useState('pt') // a atividade de cada idioma é separada
+  const carregar = () => api(`/admin/pais/${id}/perfis/${perfilId}/atividade?idioma=${idioma}`).then(setD).catch((e) => setErro(e.message))
+  useEffect(() => { carregar() }, [id, perfilId, idioma]) // eslint-disable-line react-hooks/exhaustive-deps
   if (erro) return <p className="form-error">{erro}</p>
   if (!d) return <Carregando texto="Abrindo a atividade…" />
   const p = d.perfil, r = d.resumo, q1 = d.perguntas.primeira
@@ -57,6 +58,15 @@ export default function CriancaAdmin() {
         </div>
         {editando && <Crianca p={p} busy={busy} onCancelar={() => setEditando(false)} onSalvar={salvar} />}
         {msg && <p className={msg.ok ? 'ok-msg' : 'form-error'}>{msg.text}</p>}
+        {d.idiomas?.length > 1 && (
+          <div className="ad-abas" role="group" aria-label="Idioma da atividade">
+            {d.idiomas.map((x) => (
+              <button key={x.idioma} aria-pressed={d.idioma === x.idioma} onClick={() => setIdioma(x.idioma)}>
+                {NOME_IDIOMA[x.idioma]}<b>{plural(x.lidos, 'lida', 'lidas')}</b>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="ad-metricas">
           <Metrica n={r.lidos} rotulo={r.lidos === 1 ? 'obra lida' : 'obras lidas'} sub={r.lendo ? `${r.lendo} em andamento` : null} />
           <Metrica n={r.noites} rotulo={r.noites === 1 ? 'noite de leitura' : 'noites de leitura'} dica="Noites em que a criança leu." />
@@ -70,6 +80,8 @@ export default function CriancaAdmin() {
     </div>
   )
 }
+
+const NOME_IDIOMA = { pt: 'Português', en: 'Inglês', es: 'Espanhol' }
 
 function Crianca({ p, busy, onSalvar, onCancelar }) {
   const [nome, setNome] = useState(p.nome)
@@ -104,6 +116,7 @@ function Atividade({ d }) {
                 <span>Sem avaliação: <b>{r.lidos_sem_avaliacao}</b></span>
               </span>
             ) : 'nenhuma ainda'} />
+            {r.palavras != null && <Linha k="Minhas palavras" v={r.palavras ? plural(r.palavras, 'palavra tocada', 'palavras tocadas') : 'nenhuma ainda'} />}
             <Linha k={<Dica texto="A 1ª tentativa mede a leitura; as seguintes contam como releitura.">Quiz</Dica>} v={q1.respondidas
               ? `${q1.acertos} de ${q1.respondidas} na 1ª tentativa${r.refeitos ? `; refez ${plural(r.refeitos, 'vez', 'vezes')} (${pct(qt.acertos, qt.respondidas)} somando tudo)` : ''}`
               : 'nenhum feito'} />

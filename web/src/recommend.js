@@ -17,6 +17,7 @@
 // Com uso real, o próximo passo é somar filtragem colaborativa item a item
 // ("famílias que leram X também leram Y") no servidor.
 import { CAMINHOS, VALORES as VALORES_ALL, TITULOS, LANCAMENTOS, byId, grupoById, publicadosPrimeiro } from './catalog'
+import { tr } from './idioma'
 
 const W_STATUS = { quero_ler: 1, lendo: 1.2, lido: 1.5 }
 const HALF_LIFE_DAYS = 45
@@ -74,14 +75,14 @@ function boxProgress(entries) {
 
 function reasonFor(t, taste, entries, nextOf) {
   const g = t.box && grupoById[t.box]
-  if (g && nextOf[g.id]?.id === t.id && nextOf[g.id].started) return `Próximo do box ${g.titulo}`
+  if (g && nextOf[g.id]?.id === t.id && nextOf[g.id].started) return tr('Próximo do box {t}', { t: tr(g.titulo) })
   const top = Object.entries(taste).filter(([k, w]) => w > 0 && (k.startsWith('v:') || k.startsWith('c:')))
     .sort((a, b) => b[1] - a[1]).map(([k]) => k)
   const hit = top.find((k) => (k[0] === 'v' ? t.valores : t.caminhos)?.includes(k.slice(2)))
-  if (hit) return hit[0] === 'v' ? `Cultiva ${hit.slice(2)}` : `Jornada: ${hit.slice(2)}`
+  if (hit) return hit[0] === 'v' ? tr('Cultiva {x}', { x: tr(hit.slice(2)) }) : tr('Jornada: {x}', { x: tr(hit.slice(2)) })
   const liked = entries.find((e) => e.liked && byId[e.slug] && cosine(feats()[e.slug], feats()[t.id]) > 0.3)
-  if (liked) return `Porque gostou de ${byId[liked.slug].titulo}`
-  return t.lancamento ? 'Lançamento' : 'Para começar'
+  if (liked) return tr('Porque gostou de {t}', { t: byId[liked.slug].titulo })
+  return tr(t.lancamento ? 'Lançamento' : 'Para começar')
 }
 
 export function scoreAll({ entries = [], profile, signals = [] }) {

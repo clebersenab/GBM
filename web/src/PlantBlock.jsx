@@ -9,21 +9,22 @@ import Rail, { Setas } from './Rail'
 import { Cover, Icon } from './ds'
 import { CAMINHOS, TITULOS, VALORES, valorImg, caminhoImg } from './catalog'
 import { scoreAll } from './recommend'
+import { tr } from './idioma'
 
 const MAX = 5
 const KIND = {
   valor: {
     list: VALORES, field: 'focus_valores', tfield: 'valores', img: valorImg, tone: 'v', icon: 'sprout', pickIcon: 'star',
-    eyebrow: 'Plantar', title: (n) => `Valores para cultivar em ${n}`,
+    eyebrow: 'Plantar', title: (n) => tr('Valores para cultivar em {nome}', { nome: n }),
     help: 'Toque nos valores que vocês querem trabalhar. Pode escolher vários.',
-    count: (k) => (k ? `${k} em foco` : 'nenhum em foco'),
+    count: (k) => (k ? tr('{n} em foco', { n: k }) : tr('nenhum em foco')),
     empty: 'Escolha um ou mais valores acima e os livros de cada um aparecem aqui.',
   },
   caminho: {
     list: CAMINHOS, field: 'focus_caminhos', tfield: 'caminhos', img: caminhoImg, tone: 'j', icon: 'door', pickIcon: 'door',
-    eyebrow: 'Apresentar', title: (n) => `Jornadas para apresentar a ${n}`,
+    eyebrow: 'Apresentar', title: (n) => tr('Jornadas para apresentar a {nome}', { nome: n }),
     help: 'Toque nas jornadas que vocês querem mostrar. Pode escolher várias.',
-    count: (k) => (k ? `${k} ${k === 1 ? 'escolhida' : 'escolhidas'}` : 'nenhuma escolhida'),
+    count: (k) => (k ? tr('{n} escolhida|{n} escolhidas', { n: k }) : tr('nenhuma escolhida')),
     empty: 'Escolha uma ou mais jornadas acima e os livros de cada uma aparecem aqui.',
   },
 }
@@ -45,7 +46,7 @@ export default function PlantBlock({ kind }) {
   async function toggle(key) {
     setErr(null)
     const on = chosen.includes(key)
-    if (!on && chosen.length >= MAX) { setErr(`Até ${MAX}. Desmarque um para escolher outro.`); return }
+    if (!on && chosen.length >= MAX) { setErr(tr('Até {n}. Desmarque um para escolher outro.', { n: MAX })); return }
     if (!on) signal(kind, key)
     try { await patchProfile(profile.id, { [K.field]: on ? chosen.filter((x) => x !== key) : [...chosen, key] }) }
     catch (e) { setErr(e.message) }
@@ -66,9 +67,9 @@ export default function PlantBlock({ kind }) {
     <section className={`pblock k-${K.tone}`}>
       <header className="pblock-h">
         <div>
-          <p className="eyebrow"><Icon name={K.icon} size={13} />{K.eyebrow}</p>
+          <p className="eyebrow"><Icon name={K.icon} size={13} />{tr(K.eyebrow)}</p>
           <h2>{K.title(profile.name)}</h2>
-          <p className="muted sm">{K.help}</p>
+          <p className="muted sm">{tr(K.help)}</p>
         </div>
         <span className="pblock-n">{K.count(chosen.length)}</span>
       </header>
@@ -79,7 +80,7 @@ export default function PlantBlock({ kind }) {
           return (
             <button key={x} className={`pk${kind === 'caminho' ? ' arch' : ''}${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(x)}>
               <span className="pk-img"><img src={K.img(x)} alt="" />{on && <i><Icon name="check" size={12} /></i>}</span>
-              <span>{x}</span>
+              <span>{tr(x)}</span>
             </button>
           )
         })}
@@ -88,11 +89,11 @@ export default function PlantBlock({ kind }) {
 
       {chosen.length ? chosen.map((c) => (
         <div key={c} className="pb-row">
-          <h3 className="th-t"><img className={kind === 'caminho' ? 'door-ic' : ''} src={K.img(c)} alt="" />{kind === 'valor' ? `Para cultivar ${c}` : `Apresentando ${c}`}</h3>
+          <h3 className="th-t"><img className={kind === 'caminho' ? 'door-ic' : ''} src={K.img(c)} alt="" />{tr(kind === 'valor' ? 'Para cultivar {x}' : 'Apresentando {x}', { x: tr(c) })}</h3>
           <Rail>{(lists[c] || []).map((r) => <Cover key={r.t.id} t={r.t} status={bySlug[r.t.id]?.status} onClick={openTitle} />)}</Rail>
         </div>
       )) : (
-        <p className="pb-disc"><Icon name={K.icon} size={15} /><span>{K.empty}</span></p>
+        <p className="pb-disc"><Icon name={K.icon} size={15} /><span>{tr(K.empty)}</span></p>
       )}
     </section>
   )

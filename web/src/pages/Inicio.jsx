@@ -11,8 +11,9 @@ import { api } from '../api'
 import { src, thumb, DESTAQUE_IMG, GRUPOS, LANCAMENTOS, TITULOS, byId, publicadosPrimeiro } from '../catalog'
 import { emphasis, recommend } from '../recommend'
 import { Semana, useCeu } from './Ceu'
+import { tr, dataCurta } from '../idioma'
 
-const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite' }
+const saudacao = () => { const h = new Date().getHours(); return tr(h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') }
 
 export default function Inicio() {
   const { me, profile } = useSession()
@@ -44,27 +45,27 @@ export default function Inicio() {
 
   return (
     <div className="dash">
-      <p className="greet">{saudacao()}, {profile.name}! {lidos.length ? <>Vocês já leram <b>{lidos.length} {lidos.length === 1 ? 'livro' : 'livros'}</b> juntos.</> : 'Que história vamos ler hoje?'}</p>
+      <p className="greet">{saudacao()}, {profile.name}! {lidos.length ? <>{tr('Vocês já leram')} <b>{tr('{n} livro|{n} livros', { n: lidos.length })}</b> {tr('juntos.')}</> : tr('Que história vamos ler hoje?')}</p>
 
       <RitmoSemana />
 
       {destaque && (
         <section className="hero-card">
           <div className="hero-txt">
-            <p className="eyebrow">Lançamento</p>
+            <p className="eyebrow">{tr('Lançamento')}</p>
             <h1>{destaque.titulo}</h1>
             <p className="hero-sin">{destaque.sinopse}</p>
             <div className="hero-tags">
-              {destaque.valores?.map((v) => <Tag key={v} tone="orange" icon="sprout">{v}</Tag>)}
-              {destaque.caminhos?.map((c) => <Tag key={c} tone="blue" icon="door">{c}</Tag>)}
+              {destaque.valores?.map((v) => <Tag key={v} tone="orange" icon="sprout">{tr(v)}</Tag>)}
+              {destaque.caminhos?.map((c) => <Tag key={c} tone="blue" icon="door">{tr(c)}</Tag>)}
             </div>
-            {destaque.obra_mae && <p className="hero-seed">Semente para: <b>{destaque.obra_mae.titulo}</b>{destaque.obra_mae.autor && `, de ${destaque.obra_mae.autor}`}</p>}
+            {destaque.obra_mae && <p className="hero-seed">{tr('Semente para:')} <b>{destaque.obra_mae.titulo}</b>{destaque.obra_mae.autor && `, ${tr('de')} ${destaque.obra_mae.autor}`}</p>}
             <div className="acts">
-              <button className="btn btn-main" onClick={() => openTitle(destaque)}><Icon name="play" size={18} />{bySlug[destaque.id]?.status === 'lendo' ? 'Continuar lendo' : 'Ler agora'}</button>
+              <button className="btn btn-main" onClick={() => openTitle(destaque)}><Icon name="play" size={18} />{tr(bySlug[destaque.id]?.status === 'lendo' ? 'Continuar lendo' : 'Ler agora')}</button>
               {(!bySlug[destaque.id] || bySlug[destaque.id].status === 'quero_ler') && (
                 <button className="btn btn-ghost" aria-pressed={!!bySlug[destaque.id]}
                   onClick={() => (bySlug[destaque.id] ? remove(destaque.id) : save(destaque.id, { status: 'quero_ler' })).catch(() => {})}>
-                  <Icon name={bySlug[destaque.id] ? 'check' : 'bookmark'} size={18} />{bySlug[destaque.id] ? 'Na sua lista' : 'Ler depois'}
+                  <Icon name={bySlug[destaque.id] ? 'check' : 'bookmark'} size={18} />{tr(bySlug[destaque.id] ? 'Na sua lista' : 'Ler depois')}
                 </button>
               )}
             </div>
@@ -74,41 +75,41 @@ export default function Inicio() {
       )}
 
       {!me.access.full_access && (
-        <div className="aviso"><b>Você está no teste grátis.</b> Leia as 2 primeiras páginas de qualquer livro e monte a lista da família. Para ler os livros inteiros e baixar os PDFs, <Link to="/assinatura">assine o GBM</Link>.</div>
+        <div className="aviso"><b>{tr('Você está no teste grátis.')}</b> {tr('Leia as 2 primeiras páginas de qualquer livro e monte a lista da família. Para ler os livros inteiros e baixar os PDFs,')} <Link to="/assinatura">{tr('assine o GBM')}</Link>.</div>
       )}
 
       <div className="stats stats-3">
-        <Stat icon="check" tone="green" value={lidos.length} label="Lidos" onClick={() => nav('/lista?f=lido')} />
-        <Stat icon="book" tone="purple" value={lendo.length} label="Lendo" onClick={() => nav('/lista?f=lendo')} />
-        <Stat icon="bookmark" tone="blue" value={quero.length} label="Quero ler" onClick={() => nav('/lista?f=quero_ler')} />
+        <Stat icon="check" tone="green" value={lidos.length} label={tr('Lidos')} onClick={() => nav('/lista?f=lido')} />
+        <Stat icon="book" tone="purple" value={lendo.length} label={tr('Lendo')} onClick={() => nav('/lista?f=lendo')} />
+        <Stat icon="bookmark" tone="blue" value={quero.length} label={tr('Quero ler')} onClick={() => nav('/lista?f=quero_ler')} />
       </div>
 
-      <Card title="Lançamentos" pad={false}>
+      <Card title={tr('Lançamentos')} pad={false}>
         <Rail>{publicadosPrimeiro([...LANCAMENTOS.map((id) => byId[id]), ...TITULOS.filter((t) => t.lancamento && !LANCAMENTOS.includes(t.id))].filter(Boolean))
           .map((t) => <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
       </Card>
 
       {alta.length > 0 && (
-        <Card title="Em alta" sub="O que as famílias do GBM mais leram nos últimos 30 dias" pad={false}>
+        <Card title={tr('Em alta')} sub={tr('O que as famílias do GBM mais leram nos últimos 30 dias')} pad={false}>
           <Rail>{alta.map(({ t }, i) => <Cover key={t.id} t={t} rank={i + 1} status={bySlug[t.id]?.status} onClick={openTitle} />)}</Rail>
         </Card>
       )}
 
-      <Card title={`Recomendados para ${profile.name}`} sub="Com base no que vocês leram, gostaram e querem cultivar" pad={false}
-        action={<Tag tone="purple" icon="sparkle">Para você</Tag>}>
+      <Card title={tr('Recomendados para {nome}', { nome: profile.name })} sub={tr('Com base no que vocês leram, gostaram e querem cultivar')} pad={false}
+        action={<Tag tone="purple" icon="sparkle">{tr('Para você')}</Tag>}>
         {ready && <Rail>
           {boxes.map(({ g, t, k }) => (
             <Cover key={t.id} t={t} status={bySlug[t.id]?.status} onClick={openTitle}
-              note={<><span className="bx-dots" aria-hidden="true">{g.titulos.map((id, i) => <i key={id} className={i < k ? 'on' : i === k ? 'agora' : ''} />)}</span>Box {g.titulo} · vol. {k + 1}</>} />
+              note={<><span className="bx-dots" aria-hidden="true">{g.titulos.map((id, i) => <i key={id} className={i < k ? 'on' : i === k ? 'agora' : ''} />)}</span>{tr('Box {t} · vol. {n}', { t: g.titulo, n: k + 1 })}</>} />
           ))}
           {recs.filter((r) => !doBox.has(r.t.id)).map((r) => <Cover key={r.t.id} t={r.t} status={bySlug[r.t.id]?.status} note={r.reason} onClick={openTitle} />)}
         </Rail>}
       </Card>
 
       {top.length > 0 && (
-        <Card title="Top 10 no GBM" sub="As obras mais lidas pelas famílias do GBM" pad={false} className="top10">
+        <Card title={tr('Top 10 no GBM')} sub={tr('As obras mais lidas pelas famílias do GBM')} pad={false} className="top10">
           <Rail>{top.map(({ t }, i) => (
-            <button key={t.id} className="t10" onClick={() => openTitle(t)} aria-label={`${i + 1}º lugar: ${t.titulo}`}>
+            <button key={t.id} className="t10" onClick={() => openTitle(t)} aria-label={tr('{n}º lugar: {t}', { n: i + 1, t: t.titulo })}>
               <span className="t10-n" aria-hidden="true">{i + 1}</span>
               <span className={`cv-img${t.em_breve ? ' eb' : ''}`}><img loading="lazy" src={thumb(t.capa)} alt="" />{t.em_breve && <EmBreve />}
                 {bySlug[t.id] && <span className="cv-tag"><StatusTag status={bySlug[t.id].status} /></span>}
@@ -121,8 +122,8 @@ export default function Inicio() {
       {ready && <PlantBlock kind="valor" />}
 
       {quero.length > 0 && (
-        <Card title="Para ler depois" sub="Os livros que vocês marcaram como “Quero ler”" pad={false}
-          action={<button className="tlink sm" onClick={() => nav('/lista?f=quero_ler')}>Ver todos</button>}>
+        <Card title={tr('Para ler depois')} sub={tr('Os livros que vocês marcaram como “Quero ler”')} pad={false}
+          action={<button className="tlink sm" onClick={() => nav('/lista?f=quero_ler')}>{tr('Ver todos')}</button>}>
           <Rail>{quero.map((e) => byId[e.slug] && <Cover key={e.slug} t={byId[e.slug]} status="quero_ler" onClick={openTitle} />)}</Rail>
         </Card>
       )}
@@ -150,10 +151,10 @@ function ConviteCrescendo({ entries, lidos, name }) {
     <button className="convite-cr" onClick={() => nav('/crescendo')}>
       <span className="convite-i"><Icon name="sprout" size={26} /></span>
       <span className="convite-txt">
-        <b>Quer ver como {name} está crescendo?</b>
-        <small>{[`${lidos} ${lidos === 1 ? 'livro lido' : 'livros lidos'}`, estante && `${estante} ${estante === 1 ? 'clássico' : 'clássicos'} na estante do futuro`, valor && `${valor} é o valor que mais cresce`].filter(Boolean).join(' · ')}</small>
+        <b>{tr('Quer ver como {nome} está crescendo?', { nome: name })}</b>
+        <small>{[tr('{n} livro lido|{n} livros lidos', { n: lidos }), estante && tr('{n} clássico na estante do futuro|{n} clássicos na estante do futuro', { n: estante }), valor && tr('{v} é o valor que mais cresce', { v: tr(valor) })].filter(Boolean).join(' · ')}</small>
       </span>
-      <span className="convite-ir">Ver Crescendo<Icon name="chev" size={18} /></span>
+      <span className="convite-ir">{tr('Ver Crescendo')}<Icon name="chev" size={18} /></span>
     </button>
   )
 }
@@ -166,10 +167,10 @@ function RitmoSemana() {
   if (!c) return <div className="ritmo esqueleto" aria-hidden="true" />
   const n = c.semana.noites
   return (
-    <button className="ritmo" onClick={() => nav('/crescendo')} aria-label="Ver o céu da família no Crescendo">
+    <button className="ritmo" onClick={() => nav('/crescendo')} aria-label={tr('Ver o céu da família no Crescendo')}>
       <span className="ritmo-txt">
-        <b>{n === 0 ? 'Que tal acender a primeira estrela da semana hoje?' : `Esta semana: ${n} ${n === 1 ? 'estrela acesa' : 'estrelas acesas'}`}</b>
-        <small>{c.total ? `${c.total} ${c.total === 1 ? 'estrela' : 'estrelas'} no céu da família` : 'Cada noite de leitura acende uma estrela'}</small>
+        <b>{n === 0 ? tr('Que tal acender a primeira estrela da semana hoje?') : tr('Esta semana: {n} estrela acesa|Esta semana: {n} estrelas acesas', { n })}</b>
+        <small>{c.total ? tr('{n} estrela no céu da família|{n} estrelas no céu da família', { n: c.total }) : tr('Cada noite de leitura acende uma estrela')}</small>
       </span>
       <Semana s={c.semana} />
     </button>
@@ -178,9 +179,9 @@ function RitmoSemana() {
 
 export function quando(iso) {
   const d = (Date.now() - new Date(iso)) / 864e5
-  if (d < 1 / 24) return 'agora há pouco'
-  if (d < 1) return `há ${Math.round(d * 24)} h`
-  if (d < 2) return 'ontem'
-  if (d < 30) return `há ${Math.round(d)} dias`
-  return new Date(iso).toLocaleDateString('pt-BR')
+  if (d < 1 / 24) return tr('agora há pouco')
+  if (d < 1) return tr('há {n} h', { n: Math.round(d * 24) })
+  if (d < 2) return tr('ontem')
+  if (d < 30) return tr('há {n} dias', { n: Math.round(d) })
+  return dataCurta(iso)
 }

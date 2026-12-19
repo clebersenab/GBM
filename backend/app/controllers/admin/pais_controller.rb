@@ -32,8 +32,10 @@ module Admin
     def atividade
       a = Account.pais.find(params[:id])
       p = a.child_profiles.find(params[:perfil_id])
-      entradas = p.reading_entries.includes(:title).order(updated_at: :desc)
-      tentativas = p.quiz_attempts.includes(:title).order(:created_at).to_a
+      # Cada idioma tem a sua atividade: leitura e quiz em inglês medem outra coisa que em português.
+      idioma = Idiomas.valido?(params[:idioma]) ? params[:idioma] : Idiomas::ORIGEM
+      entradas = p.leituras(idioma).includes(:title).order(updated_at: :desc)
+      tentativas = p.tentativas(idioma).includes(:title).order(:created_at).to_a
       por_titulo = tentativas.group_by(&:title_id)
       obras = entradas.map do |e|
         ts = por_titulo[e.title_id] || []
@@ -62,12 +64,14 @@ module Admin
       render json: {
         familia: { id: a.id, nome: a.name.presence || a.email },
         perfil: uso_crianca(a, p),
+        idioma: idioma, idiomas: idiomas_usados(p),
         resumo: { lidos: entradas.count { |e| e.status == "lido" } + so_quiz.size, lendo: entradas.count { |e| e.status == "lendo" },
                   quero_ler: entradas.count { |e| e.status == "quero_ler" },
                   gostou: entradas.count { |e| e.liked == true }, nao_gostou: entradas.count { |e| e.liked == false },
                   lidos_sem_avaliacao: entradas.count { |e| e.status == "lido" && e.liked.nil? } + so_quiz.size,
                   noites: p.reading_nights.count, primeira_noite: p.reading_nights.minimum(:noite), ultima_noite: p.reading_nights.maximum(:noite),
-                  quizzes: tentativas.count { |t| t.numero == 1 }, refeitos: tentativas.count { |t| t.numero > 1 } },
+                  quizzes: tentativas.count { |t| t.numero == 1 }, refeitos: tentativas.count { |t| t.numero > 1 },
+                  palavras: idioma == p.lingua_nativa ? nil : p.palavras.where(idioma: idioma).count },
         perguntas: { primeira: conta.(prim), todas: conta.(respostas),
                      por_tipo: Title::TIPOS_QUIZ.to_h { |tp| [tp, conta.(prim.select { |d| d["tipo"] == tp })] } },
         interesses: p.profile_signals.order(count: :desc).map { |s| { tipo: s.kind, chave: s.key, vezes: s.count, ultima: s.last_at } },
@@ -185,6 +189,15 @@ module Admin
         gostou: e.where(liked: true).count, nao_gostou: e.where(liked: false).count,
         sem_avaliacao: e.where(status: "lido", liked: nil).count + so_quiz,
         noites: a.reading_nights.where(child_profile_id: p.id).count, ultima_leitura: e.maximum(:updated_at) }
+    end
+
+    # Idiomas em que a criança tem alguma atividade (o nativo sempre aparece), com o resumo de cada um.
+    def idiomas_usados(p)
+      Idiomas::TODOS.filter_map do |i|
+        l = p.leituras(i); q = p.tentativas(i)
+        next unless i == p.lingua_nativa || l.exists? || q.exists? || p.palavras.where(idioma: i).exists?
+        { idioma: i, lidos: l.where(status: "lido").count, lendo: l.where(status: "lendo").count, quizzes: q.where(numero: 1).count }
+      end
     end
 
     def erro(msg) = render(json: { error: msg }, status: :unprocessable_entity)

@@ -6,7 +6,7 @@ import { useLibrary } from './library'
 import { Logo, ThemeToggle } from './theme'
 import { Icon, Badge, useDismiss } from './ds'
 import { thumb, avatarImg, aplicarIdioma } from './catalog'
-import { useIdioma } from './idioma'
+import { useIdioma, tr } from './idioma'
 import SeletorIdioma from './SeletorIdioma'
 import { search } from './search'
 import TitleModal from './TitleModal'
@@ -142,21 +142,21 @@ function SearchBox() {
       {q ? <button className="search-clear" aria-label="Limpar busca" onClick={() => { setQ(''); input.current?.focus() }}><Icon name="x" size={16} /></button> : <kbd>/</kbd>}
       {show && (
         <div className="search-pop" role="listbox">
-          {results.length === 0 && <p className="search-none">Nada encontrado para “{deb}”. Tente o nome da obra original ou uma palavra da história.</p>}
+          {results.length === 0 && <p className="search-none">{tr('Nada encontrado para “{q}”. Tente o nome da obra original ou uma palavra da história.', { q: deb })}</p>}
           {results.map((r, k) => (
             <button key={r.t.id} role="option" aria-selected={k === i} className="sr" onMouseEnter={() => setI(k)} onClick={() => pick(r.t)}>
               <img src={thumb(r.t.capa)} alt="" className={r.t.em_breve ? 'eb-img' : ''} />
               <span className="sr-t">
-                <b>{r.t.titulo}{r.t.em_breve && <em className="eb-txt"> · Em breve</em>}</b>
-                <small>{r.field === 'sinopse' ? r.t.sinopse : r.t.obra_mae ? `Semente para: ${r.t.obra_mae.titulo}${r.t.obra_mae.autor ? ', de ' + r.t.obra_mae.autor : ''}` : r.t.sinopse}</small>
+                <b>{r.t.titulo}{r.t.em_breve && <em className="eb-txt"> · {tr('Em breve')}</em>}</b>
+                <small>{r.field === 'sinopse' ? r.t.sinopse : r.t.obra_mae ? `${tr('Semente para:')} ${r.t.obra_mae.titulo}${r.t.obra_mae.autor ? `, ${tr('de')} ${r.t.obra_mae.autor}` : ''}` : r.t.sinopse}</small>
               </span>
               <span className="sr-r">
                 {bySlug[r.t.id] && <span className={`dot s-${bySlug[r.t.id].status}`} />}
-                <em>{r.why}</em>
+                <em>{tr(r.why)}</em>
               </span>
             </button>
           ))}
-          {results.length > 0 && <button className="search-all" onClick={all}>Ver todos os resultados <Icon name="chev" size={16} /></button>}
+          {results.length > 0 && <button className="search-all" onClick={all}>{tr('Ver todos os resultados')} <Icon name="chev" size={16} /></button>}
         </div>
       )}
     </div>
@@ -165,7 +165,7 @@ function SearchBox() {
 
 function UserMenu() {
   const { me, profile, setProfileId, signOut } = useSession()
-  const { t, liberado } = useIdioma()
+  const { t, idioma, nativa } = useIdioma()
   const [open, setOpen] = useState(false)
   const nav = useNavigate()
   const close = useCallback(() => setOpen(false), [])
@@ -185,7 +185,7 @@ function UserMenu() {
             <span><b>{profile.name}</b><small>{me.email}</small></span>
           </div>
           <button role="menuitem" onClick={() => { setProfileId(null); go('/perfis') }}><Icon name="swap" />{t('menu.trocar')}</button>
-          {liberado && <button role="menuitem" onClick={() => go('/palavras')}><Icon name="palavras" />{t('menu.palavras')}</button>}
+          {idioma !== nativa && <button role="menuitem" onClick={() => go('/palavras')}><Icon name="palavras" />{t('menu.palavras')}</button>}
           <button role="menuitem" onClick={() => go('/conta')}><Icon name="edit" />{t('menu.editar')}</button>
           <button role="menuitem" onClick={() => go('/assinatura')}><Icon name="card" />{t('menu.assinatura')}</button>
           {me.admin && <button role="menuitem" onClick={() => go('/design')}><Icon name="palette" />Design system</button>}
