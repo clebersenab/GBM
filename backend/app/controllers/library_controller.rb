@@ -23,10 +23,12 @@ class LibraryController < ApplicationController
     render json: entry.view
   end
 
-  # DELETE /profiles/:profile_id/library/:slug
+  # DELETE /profiles/:profile_id/library/:slug -> tira da lista "quero ler".
+  # Leitura em andamento ou terminada nunca é apagada por aqui: ela carrega o histórico da criança
+  # (datas, página, avaliação, diário), e um toque no botão já marcado apagava tudo isso.
   def destroy
     title = Title.find_by!(slug: params[:slug])
-    @profile.reading_entries.where(title: title).destroy_all
+    @profile.reading_entries.where(title: title, status: "quero_ler").destroy_all
     head :no_content
   end
 

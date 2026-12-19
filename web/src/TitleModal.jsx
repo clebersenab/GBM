@@ -25,8 +25,12 @@ export default function TitleModal({ t, onClose, back }) {
   async function setStatus(status) {
     setMsg(null)
     try {
-      if (entry?.status === status) await remove(t.id)
-      else await save(t.id, { status })
+      if (entry?.status === status) {
+        // tocar no botão já marcado só desfaz "quero ler"; leitura em andamento ou terminada fica guardada
+        if (status === 'quero_ler') await remove(t.id)
+        return
+      }
+      await save(t.id, { status })
     } catch (err) { setMsg({ ok: false, text: err.message }) }
   }
   async function like(v) {
