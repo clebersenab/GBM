@@ -21,6 +21,8 @@ const NAV = [
   { to: '/explorar', icon: 'compass', label: 'nav.explorar' },
   { to: '/lista', icon: 'bookmark', label: 'nav.lista', badge: true },
   { to: '/crescendo', icon: 'sprout', label: 'nav.crescendo' },
+  // Minhas palavras só existe quando a criança lê em um idioma diferente do nativo
+  { to: '/palavras', icon: 'palavras', label: 'menu.palavras', outroIdioma: true },
 ]
 
 export default function Shell() {
@@ -82,11 +84,11 @@ export default function Shell() {
 
 function Nav({ className, mobile }) {
   const { entries } = useLibrary()
-  const { t } = useIdioma()
+  const { t, idioma, nativa } = useIdioma()
   const lista = entries.filter((e) => e.status !== 'lido').length
   return (
     <nav className={className} aria-label="Navegação principal">
-      {NAV.map((it) => (
+      {NAV.filter((it) => !it.outroIdioma || idioma !== nativa).map((it) => (
         <NavLink key={it.to} to={it.to} className="nav-a">
           {mobile && <Icon name={it.icon} size={22} />}
           <span>{t(it.label)}</span>
@@ -165,7 +167,7 @@ function SearchBox() {
 
 function UserMenu() {
   const { me, profile, setProfileId, signOut } = useSession()
-  const { t, idioma, nativa } = useIdioma()
+  const { t } = useIdioma()
   const [open, setOpen] = useState(false)
   const nav = useNavigate()
   const close = useCallback(() => setOpen(false), [])
@@ -185,7 +187,6 @@ function UserMenu() {
             <span><b>{profile.name}</b><small>{me.email}</small></span>
           </div>
           <button role="menuitem" onClick={() => { setProfileId(null); go('/perfis') }}><Icon name="swap" />{t('menu.trocar')}</button>
-          {idioma !== nativa && <button role="menuitem" onClick={() => go('/palavras')}><Icon name="palavras" />{t('menu.palavras')}</button>}
           <button role="menuitem" onClick={() => go('/conta')}><Icon name="edit" />{t('menu.editar')}</button>
           <button role="menuitem" onClick={() => go('/assinatura')}><Icon name="card" />{t('menu.assinatura')}</button>
           {me.admin && <button role="menuitem" onClick={() => go('/design')}><Icon name="palette" />Design system</button>}

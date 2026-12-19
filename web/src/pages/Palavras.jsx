@@ -4,8 +4,20 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { useSession } from '../session'
 import { Carregando, Empty, Icon, PageHead } from '../ds'
-import { NOME, useIdioma } from '../idioma'
+import { NOME, useIdioma, tr } from '../idioma'
 import { falar, podeFalar } from '../falar'
+import { byId } from '../catalog'
+
+// Palavras por livro, na ordem em que chegaram (a lista já vem da mais recente para a mais antiga).
+function grupos(lista) {
+  const m = new Map()
+  for (const p of lista) {
+    const k = p.livro || ''
+    if (!m.has(k)) m.set(k, { livro: p.livro, titulo: byId[p.livro]?.titulo || p.livro_titulo, itens: [] })
+    m.get(k).itens.push(p)
+  }
+  return [...m.values()]
+}
 
 export default function Palavras() {
   const { profile } = useSession()
@@ -36,19 +48,30 @@ export default function Palavras() {
         : !lista ? <Carregando />
         : lista.length === 0 ? <Empty icon="palavras" title={t('pal.titulo')}>{t('pal.vazio')}</Empty>
         : (
-          <ul className="pal-lista">
-            {lista.map((p) => (
-              <li key={p.id}>
-                {podeFalar() && <button className="pal-ouvir" onClick={() => falar(p.termo, idioma)} aria-label={`${t('pal.ouvir')}: ${p.termo}`}><Icon name="som" size={20} /></button>}
-                <span className="pal-txt">
-                  <b lang={idioma}>{p.termo.replace(/[.,;:!?…]+$/, '')}</b>
-                  <span lang={nativa}>{p.traducao}</span>
-                  {p.livro_titulo && <small>{t('pal.de')} {p.livro_titulo}{p.vezes > 1 && ` · ${t('pal.vezes', { n: p.vezes })}`}</small>}
-                </span>
-                <button className="pal-tirar" onClick={() => tirar(p)} aria-label={`${t('pal.tirar')}: ${p.termo}`} title={t('pal.tirar')}><Icon name="x" size={16} /></button>
-              </li>
-            ))}
-          </ul>
+          // Agrupadas pelo livro em que apareceram (o livro com a palavra mais recente primeiro), uma linha por palavra.
+          grupos(lista).map((g) => (
+            <section key={g.livro || 'sem'} className="pal-grupo">
+              <h2>{g.titulo || t('pal.semlivro')}<small>{tr('{n} palavra|{n} palavras', { n: g.itens.length })}</small></h2>
+              <table className="pal-tab">
+                <thead><tr><th>{t('pal.palavra')}</th><th>{t('pal.traducao')}</th><th className="pal-n">{t('pal.toques')}</th><th aria-label={t('pal.acoes')} /></tr></thead>
+                <tbody>
+                  {g.itens.map((p) => (
+                    <tr key={p.id}>
+                      <td>
+                        <span className="pal-termo">
+                          {podeFalar() && <button className="pal-ouvir" onClick={() => falar(p.termo, idioma)} aria-label={`${t('pal.ouvir')}: ${p.termo}`}><Icon name="som" size={16} /></button>}
+                          <b lang={idioma}>{p.termo.replace(/[.,;:!?…]+$/, '')}</b>
+                        </span>
+                      </td>
+                      <td lang={nativa}>{p.traducao}</td>
+                      <td className="pal-n">{p.vezes}</td>
+                      <td className="pal-acao"><button className="pal-tirar" onClick={() => tirar(p)} aria-label={`${t('pal.tirar')}: ${p.termo}`} title={t('pal.tirar')}><Icon name="x" size={16} /></button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          ))
         )}
     </div>
   )
