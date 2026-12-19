@@ -6,7 +6,7 @@ import { api } from './api'
 import { useLibrary } from './library'
 import { useSession } from './session'
 import { useShell } from './Shell'
-import { EmBreve, Icon, Modal, STATUS } from './ds'
+import { EmBreve, Icon, Modal, STATUS, Tag } from './ds'
 import { src, thumb, boxOf, colecoesOf, byId, valorImg, caminhoImg } from './catalog'
 
 export default function TitleModal({ t, onClose, back }) {
@@ -129,9 +129,9 @@ export default function TitleModal({ t, onClose, back }) {
           <div className="tm-status">
             <small>Na estante</small>
             {entry?.status === 'lendo' ? (
-              <p className="tm-situacao"><Icon name="book" size={16} />Lendo{entry.page && entry.pages_total ? ` · página ${entry.page} de ${entry.pages_total}` : ''}</p>
+              <span className="tm-situacao"><Tag tone={STATUS.lendo.tone} icon="book">Lendo{entry.page && entry.pages_total ? ` · página ${entry.page} de ${entry.pages_total}` : ''}</Tag></span>
             ) : entry?.status === 'lido' ? (
-              <p className="tm-situacao lido"><Icon name="check" size={16} />Lido{entry.finished_at ? ` em ${new Date(entry.finished_at).toLocaleDateString('pt-BR')}` : ''}</p>
+              <span className="tm-situacao"><Tag tone={STATUS.lido.tone} icon="check">Lido{entry.finished_at ? ` em ${new Date(entry.finished_at).toLocaleDateString('pt-BR')}` : ''}</Tag></span>
             ) : (
               <div className="seg" role="group" aria-label="Lista de leitura">
                 <button aria-pressed={entry?.status === 'quero_ler'} className="s-quero_ler" onClick={alternarQueroLer}>
