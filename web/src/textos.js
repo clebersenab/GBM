@@ -76,6 +76,7 @@ export default {
   '0 a 2 anos': ['0 to 2 years', '0 a 2 años'],
   '3 a 5 anos': ['3 to 5 years', '3 a 5 años'],
   '6 a 8 anos': ['6 to 8 years', '6 a 8 años'],
+  '9 a 12 anos': ['9 to 12 years', '9 a 12 años'],
   'teve leitura': ['read that night', 'hubo lectura'],
   'Todos': ['All', 'Todos'],
 

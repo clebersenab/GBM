@@ -1,5 +1,5 @@
 class ChildProfile < ApplicationRecord
-  AGE_BANDS = %w[0-2 3-5 6-8].freeze
+  AGE_BANDS = %w[0-2 3-5 6-8 9-12].freeze
   AVATARS = %w[raposa leao baleia coruja tartaruga cabra onca papagaio].freeze
 
   belongs_to :account
@@ -44,7 +44,7 @@ class ChildProfile < ApplicationRecord
     return unless birth_year.is_a?(Integer)
     hoje = Date.current
     idade = birth_date ? hoje.year - birth_date.year - (hoje < birth_date + (hoje.year - birth_date.year).years ? 1 : 0) : hoje.year - birth_year
-    self.age_band = idade <= 2 ? "0-2" : idade <= 5 ? "3-5" : "6-8"
+    self.age_band = idade <= 2 ? "0-2" : idade <= 5 ? "3-5" : idade <= 8 ? "6-8" : "9-12"
   end
 
   def data_valida

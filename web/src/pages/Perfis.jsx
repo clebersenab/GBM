@@ -9,7 +9,7 @@ import { Logo, ThemeToggle } from '../theme'
 import { tr, definirIdioma } from '../idioma'
 
 export const AVATARS = ['raposa', 'leao', 'baleia', 'coruja', 'tartaruga', 'cabra', 'onca', 'papagaio']
-export const BANDS = [['0-2', '0 a 2 anos'], ['3-5', '3 a 5 anos'], ['6-8', '6 a 8 anos']]
+export const BANDS = [['0-2', '0 a 2 anos'], ['3-5', '3 a 5 anos'], ['6-8', '6 a 8 anos'], ['9-12', '9 a 12 anos']]
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const LIMITES = () => { const h = new Date(); return { max: iso(h), min: iso(new Date(h.getFullYear() - 18, h.getMonth(), h.getDate())) } }
 
