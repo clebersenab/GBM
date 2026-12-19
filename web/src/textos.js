@@ -489,4 +489,5 @@ export default {
   'é o que mais tem crescido em {nome}.': ['is what has grown the most in {nome}.', 'es lo que más ha crecido en {nome}.'],
   'último uso {q}': ['last used {q}', 'último uso {q}'],
   'livro': ['book', 'libro'],
+  '{n} palavra|{n} palavras': ['{n} word|{n} words', '{n} palabra|{n} palabras'],
 }
