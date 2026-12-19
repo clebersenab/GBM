@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_19_000001) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_19_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -98,6 +98,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_000001) do
     t.string "focus_caminhos", default: [], null: false, array: true
     t.integer "birth_year"
     t.date "birth_date"
+    t.string "idioma", default: "pt", null: false
+    t.string "lingua_nativa", default: "pt", null: false
     t.index ["account_id"], name: "index_child_profiles_on_account_id"
   end
 
@@ -199,6 +201,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_000001) do
     t.index ["email", "created_at"], name: "index_login_codes_on_email_and_created_at"
   end
 
+  create_table "palavras", force: :cascade do |t|
+    t.bigint "child_profile_id", null: false
+    t.bigint "title_id"
+    t.string "idioma", null: false
+    t.string "termo", null: false
+    t.string "chave", null: false
+    t.string "traducao", null: false
+    t.integer "vezes", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["child_profile_id", "idioma", "chave"], name: "index_palavras_on_child_profile_id_and_idioma_and_chave", unique: true
+    t.index ["child_profile_id"], name: "index_palavras_on_child_profile_id"
+    t.index ["title_id"], name: "index_palavras_on_title_id"
+  end
+
   create_table "payments", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "plan_slug"
@@ -221,6 +238,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_000001) do
     t.boolean "ativo", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "idiomas", default: false, null: false
     t.index ["slug"], name: "index_plans_on_slug", unique: true
   end
 
@@ -245,7 +263,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_000001) do
     t.jsonb "detalhes", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["child_profile_id", "title_id", "numero"], name: "idx_on_child_profile_id_title_id_numero_c8be1701e9", unique: true
+    t.string "idioma", default: "pt", null: false
+    t.index ["child_profile_id", "title_id", "idioma", "numero"], name: "idx_quiz_por_idioma", unique: true
     t.index ["child_profile_id"], name: "index_quiz_attempts_on_child_profile_id"
     t.index ["title_id"], name: "index_quiz_attempts_on_title_id"
   end
@@ -265,7 +284,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_000001) do
     t.integer "quiz_total"
     t.text "diary"
     t.datetime "reencontrado_em"
-    t.index ["child_profile_id", "title_id"], name: "index_reading_entries_on_child_profile_id_and_title_id", unique: true
+    t.string "idioma", default: "pt", null: false
+    t.index ["child_profile_id", "title_id", "idioma"], name: "idx_leitura_por_idioma", unique: true
     t.index ["child_profile_id"], name: "index_reading_entries_on_child_profile_id"
     t.index ["title_id"], name: "index_reading_entries_on_title_id"
   end
@@ -353,6 +373,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_000001) do
     t.datetime "published_at"
     t.boolean "em_breve", default: false, null: false
     t.jsonb "arquivos", default: {}, null: false
+    t.jsonb "traducoes", default: {}, null: false
     t.index ["cover_image_id"], name: "index_titles_on_cover_image_id"
     t.index ["editor_id"], name: "index_titles_on_editor_id"
     t.index ["slug"], name: "index_titles_on_slug", unique: true
@@ -372,6 +393,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_000001) do
   add_foreign_key "edicoes", "accounts", column: "ilustrador_id"
   add_foreign_key "edicoes", "stored_images", column: "capa_image_id"
   add_foreign_key "edicoes", "titles"
+  add_foreign_key "palavras", "child_profiles"
+  add_foreign_key "palavras", "titles"
   add_foreign_key "payments", "accounts"
   add_foreign_key "profile_signals", "child_profiles"
   add_foreign_key "quiz_attempts", "child_profiles"

@@ -35,6 +35,7 @@ import DesignSystem from './pages/DesignSystem'
 
 const Leitor = lazy(() => import('./pages/Leitor'))
 const Estante = lazy(() => import('./pages/Estante'))
+const Palavras = lazy(() => import('./pages/Palavras'))
 const Crescendo = lazy(() => import('./pages/Crescendo'))
 const AdminLayout = lazy(() => import('./pages/admin/comum').then((m) => ({ default: m.AdminLayout })))
 const Historias = lazy(() => import('./pages/admin/Historias'))
@@ -113,6 +114,7 @@ prepararApp().finally(() => { iniciarAtualizacao(); return createRoot(document.g
             <Route path="/crescendo" element={<Suspense fallback={carregando}><Crescendo /></Suspense>} />
             <Route path="/estante" element={<Suspense fallback={carregando}><Estante /></Suspense>} />
             <Route path="/ceu" element={<Navigate to="/crescendo" replace />} />
+            <Route path="/palavras" element={<Suspense fallback={carregando}><Palavras /></Suspense>} />
             <Route path="/conta" element={<Conta />} />
             <Route path="/assinatura" element={<Assinatura />} />
             <Route path="/design" element={<DesignSystem />} />

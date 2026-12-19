@@ -5,7 +5,7 @@ import { Carregando, Icon } from '../../ds'
 import { brl } from './Painel'
 
 const PERIODOS = [[1, 'Mensal'], [3, 'Trimestral'], [6, 'Semestral'], [12, 'Anual']]
-const vazio = { nome: '', meses: 1, preco: '', recorrente: true, ativo: true }
+const vazio = { nome: '', meses: 1, preco: '', recorrente: true, ativo: true, idiomas: false }
 
 export default function Planos() {
   const [lista, setLista] = useState(null)
@@ -16,7 +16,7 @@ export default function Planos() {
   const carregar = () => api('/admin/planos').then(setLista).catch((e) => setMsg({ ok: false, text: e.message }))
   useEffect(() => { carregar() }, [])
 
-  const abrir = (p) => { setEdit(p ? p.id : 'novo'); setForm(p ? { nome: p.nome, meses: p.meses, preco: String(p.preco).replace('.', ','), recorrente: p.recorrente, ativo: p.ativo } : vazio); setMsg(null) }
+  const abrir = (p) => { setEdit(p ? p.id : 'novo'); setForm(p ? { nome: p.nome, meses: p.meses, preco: String(p.preco).replace('.', ','), recorrente: p.recorrente, ativo: p.ativo, idiomas: p.idiomas } : vazio); setMsg(null) }
   async function salvar(e) {
     e.preventDefault()
     setBusy(true); setMsg(null)
@@ -44,6 +44,7 @@ export default function Planos() {
           </div>
           <label className="ad-check"><input type="checkbox" checked={form.recorrente} onChange={set('recorrente')} />Renova sozinho ao fim do período</label>
           <label className="ad-check"><input type="checkbox" checked={form.ativo} onChange={set('ativo')} />À venda</label>
+          <label className="ad-check"><input type="checkbox" checked={!!form.idiomas} onChange={set('idiomas')} />Libera os e-books em todos os idiomas (português, inglês e espanhol)</label>
           <div className="ad-acoes"><button className="btn btn-main btn-sm" disabled={busy}>Salvar</button><button type="button" className="btn btn-ghost btn-sm" onClick={() => setEdit(null)}>Cancelar</button></div>
         </form>
       )}
@@ -53,7 +54,7 @@ export default function Planos() {
             <thead><tr><th>Plano</th><th>Periodicidade</th><th>Valor</th><th>Valor por mês</th><th>Renovação</th><th>Situação</th><th>Assinantes</th><th /></tr></thead>
             <tbody>{lista.map((p) => (
               <tr key={p.id}>
-                <td><b>{p.nome}</b><small>{p.slug}</small></td>
+                <td><b>{p.nome}</b><small>{p.slug}{p.idiomas && ' · libera todos os idiomas'}</small></td>
                 <td>{p.periodicidade}</td>
                 <td>{p.preco > 0 ? brl(p.preco) : <span className="form-error">defina o valor</span>}</td>
                 <td>{p.preco > 0 ? brl(p.preco / p.meses) : '—'}</td>

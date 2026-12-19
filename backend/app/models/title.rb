@@ -9,6 +9,7 @@ class Title < ApplicationRecord
   has_many :downloads, dependent: :restrict_with_error
   has_many :reading_entries, dependent: :restrict_with_error
   has_many :quiz_attempts, dependent: :restrict_with_error
+  has_many :palavras, dependent: :nullify
   has_many :pages, -> { order(:position) }, class_name: "BookPage", dependent: :destroy
   belongs_to :editor, class_name: "Account", optional: true
   belongs_to :cover_image, class_name: "StoredImage", optional: true
@@ -48,8 +49,14 @@ class Title < ApplicationRecord
   # Mesmo formato do antigo data/catalogo.json, para a plataforma.
   def catalog_view(base)
     { id: slug, titulo: title, sinopse: sinopse.to_s, obra_mae: obra_mae_view(base), valores: valores, caminhos: caminhos,
+      traducoes: traducoes_catalogo,
       volume: volume, fileiras: fileiras, vitrine: vitrine, capa: capa_url(base), lancamento: lancamento,
       box: box.presence, colecoes: colecoes, em_breve: !published? }.merge(folhear_view(base))
+  end
+
+  # Título e sinopse nos outros idiomas, para o catálogo trocar junto com o idioma da criança.
+  def traducoes_catalogo
+    Idiomas::TRADUZIDOS.filter_map { |i| (tr = traducao(i)) && [i, { titulo: tr["titulo"], sinopse: tr["sinopse"] }.compact] }.to_h.presence
   end
 
   # Três páginas espalhadas pelo livro (ilustração + texto) para o livro animado do banner.
@@ -63,12 +70,62 @@ class Title < ApplicationRecord
   end
 
   # Conteúdo do leitor. paginas = nil enquanto a história não tem páginas.
-  def reader_view(base, amostra: false)
+  # Em outro idioma, texto, perguntas, quiz e palavras novas vêm da tradução; o gabarito do quiz é sempre o do português.
+  # Quando o idioma da leitura não é o nativo, cada página leva também o glossário do balão e o texto na língua nativa.
+  def reader_view(base, amostra: false, idioma: Idiomas::ORIGEM, nativa: Idiomas::ORIGEM)
     lay = StoredImage.layout_por_id(pages.map(&:image_id))
-    list = pages.map { |p| pagina_leitor(p, base, lay) }
-    { slug: slug, titulo: title, capa: capa_url(base), amostra: amostra, paginas: list.presence,
-      vocabulario: vocabulario, quiz: quiz, quando_crescer: obra_mae_view(base) }
+    tr = idioma == Idiomas::ORIGEM ? nil : traducao(idioma)
+    idioma = Idiomas::ORIGEM unless tr
+    list = pages.each_with_index.map do |p, i|
+      v = pagina_leitor(p, base, lay)
+      next v unless tr
+      tp = Array(tr["paginas"])[i] || {}
+      v.merge(texto: tp["texto"].presence || p.text, pergunta: tp["pergunta"].presence || v[:pergunta],
+              expressoes: Array(tp["expressoes"]), texto_nativo: (p.text if nativa == Idiomas::ORIGEM))
+    end
+    obra = obra_mae_view(base)
+    obra = obra.merge("sobre" => tr["obra_sobre"]) if tr && obra && tr["obra_sobre"].present?
+    { slug: slug, titulo: titulo_em(idioma), capa: capa_url(base), amostra: amostra, paginas: list.presence,
+      vocabulario: tr ? vocabulario_em(tr) : vocabulario, quiz: tr ? quiz_em(tr) : quiz, quando_crescer: obra,
+      idioma: idioma, nativa: nativa, dicionario: (tr && idioma != nativa) ? tr["dicionario"].to_h : nil }.compact
   end
+
+  # ---- Traduções (inglês e espanhol), guardadas em traducoes[idioma] ----
+  # { titulo, sinopse, obra_sobre, quiz: [{pergunta, opcoes, explica}], vocabulario: [{palavra, significado, traducao}],
+  #   paginas: [{origem: {texto, pergunta}, texto, pergunta, expressoes: [[termo, tradução]]}], dicionario: {palavra => tradução},
+  #   origem: {titulo, sinopse, quiz, vocabulario} }
+  # "origem" é o português que foi traduzido: se o português mudar, a tradução fica desatualizada.
+  def traducao(idioma) = traducoes.to_h[idioma.to_s].presence
+  def titulo_em(idioma) = (idioma.to_s != Idiomas::ORIGEM && traducao(idioma)&.dig("titulo").presence) || title
+
+  def quiz_em(tr)
+    Array(quiz).each_with_index.map do |q, i|
+      t = Array(tr["quiz"])[i] || {}
+      opcoes = Array(t["opcoes"]).size == Array(q["opcoes"]).size ? t["opcoes"] : q["opcoes"]
+      q.merge("pergunta" => t["pergunta"].presence || q["pergunta"], "opcoes" => opcoes, "explica" => t["explica"].presence || q["explica"]).compact
+    end
+  end
+
+  def vocabulario_em(tr) = Array(tr["vocabulario"]).presence || vocabulario
+
+  # Origem que uma tradução precisa ter para estar em dia.
+  def origem_meta = { "titulo" => title, "sinopse" => sinopse.to_s, "quiz" => Array(quiz).map { |q| q.slice("pergunta", "opcoes", "explica") }, "vocabulario" => vocabulario }
+
+  # Situação da tradução: faltando, desatualizada (com as páginas) ou em_dia.
+  def traducao_estado(idioma)
+    tr = traducao(idioma)
+    return { estado: "faltando", paginas: [], ficha: false } unless tr
+    tps = Array(tr["paginas"])
+    velhas = pages.each_with_index.filter_map do |p, i|
+      o = tps[i]&.dig("origem") || {}
+      i + 1 unless o["texto"].to_s == p.text.to_s && o["pergunta"].to_s == p.parent_question.to_s && tps[i]["texto"].present?
+    end
+    velhas += ((pages.size + 1)..tps.size).to_a if tps.size > pages.size
+    ficha = tr["origem"].to_h != origem_meta
+    { estado: velhas.empty? && !ficha ? "em_dia" : "desatualizada", paginas: velhas, ficha: ficha }
+  end
+
+  def traducoes_view = Idiomas::TRADUZIDOS.index_with { |i| traducao_estado(i) }
 
   # Teste grátis: as primeiras páginas do livro, sem palavras novas, quiz e indicação do fim.
   def preview_view(base, n)
@@ -108,7 +165,7 @@ class Title < ApplicationRecord
   def admin_view(base)
     catalog_view(base).merge(
       db_id: id, status: status, mostrar_em_breve: em_breve, editor: editor && { id: editor.id, email: editor.email, name: editor.name },
-      review_note: review_note, quiz: quiz, vocabulario: vocabulario, published_at: published_at, updated_at: updated_at,
+      review_note: review_note, idiomas: traducoes_view, quiz: quiz, vocabulario: vocabulario, published_at: published_at, updated_at: updated_at,
       cover_image_id: cover_image_id, arquivos: ARQUIVOS.index_with { |t| arquivo_url(t) }.compact,
       pages: pages.map { |p| { image_id: p.image_id, image_path: p.image_path, image_url: p.image_url(base), text: p.text, parent_question: p.parent_question } }
     )
@@ -129,6 +186,12 @@ class Title < ApplicationRecord
     m = []
     m << "sinopse" if sinopse.blank?
     m << "capa" unless cover_image_id || capa_path.present?
+    if Idiomas.obrigatorio?
+      Idiomas::TRADUZIDOS.each do |i|
+        e = traducao_estado(i)
+        m << "tradução em #{Idiomas::ROTULOS[i]}#{e[:estado] == 'faltando' ? '' : ' em dia'}" unless e[:estado] == "em_dia"
+      end
+    end
     m
   end
 

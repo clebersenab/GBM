@@ -287,6 +287,23 @@ textarea:focus{outline:0;border-color:var(--blue)}
 .um-pop>button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
 .um-pop hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 .um-out{color:var(--red)!important}
+/* seletor de idioma (barra superior) */
+.idi{position:relative}
+.idi-btn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:none;color:var(--ink2);border-radius:99px;padding:7px 11px;font-weight:700}
+.idi-btn b{font:700 13px Poppins,sans-serif}
+.idi-caret{transform:rotate(90deg);transition:transform .2s}
+.idi-btn[aria-expanded=true] .idi-caret{transform:rotate(-90deg)}
+@media(hover:hover){.idi-btn:hover{color:var(--ink);border-color:var(--ink3,var(--mute))}}
+.idi-pop{position:absolute;right:0;top:calc(100% + 14px);width:250px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);padding:8px;display:grid;gap:2px;animation:rise .2s var(--ease);z-index:30}
+.idi-tit{color:var(--mute);font-weight:700;padding:6px 12px 4px}
+.idi-pop>button{display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;background:none;text-align:left;padding:9px 12px;border-radius:10px;color:var(--ink2)}
+.idi-pop>button span{display:grid}.idi-pop>button b{font:700 14px Poppins,sans-serif}.idi-pop>button small{color:var(--mute);font-size:12px}
+.idi-pop>button.is-on{background:color-mix(in srgb,var(--orange) 14%,transparent);color:var(--ink)}
+@media(hover:hover){.idi-pop>button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}}
+.idi-aviso{border-top:1px solid var(--line);margin-top:6px;padding:10px 12px 4px;display:grid;gap:10px}
+.idi-aviso p{margin:0;font-size:13px;line-height:1.45;color:var(--ink2)}
+.idi-aviso .btn{justify-self:start}
+@media(max-width:560px){.idi-btn .ico:first-child{display:none}.idi-btn{padding:7px 9px}.idi-pop{right:-60px}}
 /* páginas */
 .page,.dash{display:grid;gap:22px}
 .page.narrow{max-width:880px}
@@ -1201,3 +1218,14 @@ button.stat:hover .stat-go{color:var(--tone)}
 .app-nativo, .app-nativo body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 .app-nativo body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .app-nativo input, .app-nativo textarea { -webkit-user-select: text; user-select: text; }
+
+/* Minhas palavras */
+.pal-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:720px}
+.pal-lista li{display:flex;align-items:center;gap:14px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pal-ouvir{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--ink);display:grid;place-items:center}
+.pal-txt{display:grid;gap:2px;min-width:0;flex:1}
+.pal-txt b{font:700 18px Poppins,sans-serif;color:var(--ink)}
+.pal-txt span{color:var(--ink2)}
+.pal-txt small{color:var(--mute);font-size:12px}
+.pal-tirar{flex:none;border:0;background:none;color:var(--mute);padding:8px;border-radius:50%}
+@media(hover:hover){.pal-tirar:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}}

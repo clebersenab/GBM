@@ -3,7 +3,7 @@
 // texto sempre fora da imagem, nada de jogos ou pontos de toque dentro da história.
 // Extras: continua de onde parou, perguntas opcionais para o adulto, vocabulário,
 // quiz e diário da leitura no fim.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import '@fontsource/andika/latin-400.css'
 import '@fontsource/andika/latin-700.css'
@@ -13,6 +13,8 @@ import { useLibrary } from '../library'
 import { Icon } from '../ds'
 import { boxOf, byId, src } from '../catalog'
 import Compartilhar from '../Compartilhar'
+import { traduz } from '../idioma'
+import { falar, podeFalar } from '../falar'
 
 const ESCALAS = [0.9, 1, 1.15, 1.3]
 const pref = (k, v) => { try { const s = localStorage.getItem(k); return s == null ? v : JSON.parse(s) } catch { return v } }
@@ -23,20 +25,22 @@ export default function Leitor() {
   const nav = useNavigate()
   const { state } = useLocation()
   const { bySlug, save, quiz, ready, profile } = useLibrary()
-  const [carregado, setCarregado] = useState(state?.book?.slug === slug ? state.book : null)
+  const idioma = profile?.idioma_efetivo || 'pt'
+  const doIdioma = (b) => b?.slug === slug && (b.idioma || 'pt') === idioma
+  const [carregado, setCarregado] = useState(doIdioma(state?.book) ? state.book : null)
   const [falha, setFalha] = useState(null)
-  const book = carregado?.slug === slug ? carregado : null
+  const book = doIdioma(carregado) || (carregado?.slug === slug && carregado?.degustacao) ? carregado : null
   const erro = falha?.slug === slug ? falha.texto : null
 
   useEffect(() => {
     if (book) return
     let vivo = true
     const falhou = (texto) => vivo && setFalha({ slug, texto })
-    api(`/titles/${slug}/read`)
-      .then((b) => (b.paginas ? vivo && setCarregado({ ...b, slug }) : falhou('Este livro ainda está sendo preparado. Avisaremos quando ficar pronto.')))
+    api(`/titles/${slug}/read${profile?.id ? `?perfil=${profile.id}` : ''}`)
+      .then((b) => (b.paginas ? vivo && setCarregado({ ...b, slug, idioma: b.idioma || idioma }) : falhou('Este livro ainda está sendo preparado. Avisaremos quando ficar pronto.')))
       .catch((e) => falhou(e.code === 'sem_acesso' ? e.message : e.status === 404 ? 'Não encontramos este livro.' : e.message))
     return () => { vivo = false }
-  }, [slug, book])
+  }, [slug, book]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const fechar = () => (window.history.length > 1 ? nav(-1) : nav('/inicio'))
   const previa = useLocation().pathname.startsWith('/previa') // prévia da equipe não ocupa vaga
@@ -45,7 +49,7 @@ export default function Leitor() {
   if (erro) return <div className="leitor leitor-msg"><p>{erro}</p><button className="lt-btn" onClick={fechar}>Voltar</button></div>
   if (!book || (!book.amostra && !ready)) return <div className="leitor leitor-msg"><p>Abrindo o livro…</p></div>
   if (vaga.estado !== 'ok') return <VagaOcupada vaga={vaga} fechar={fechar} />
-  return <Livro key={`${slug}-${profile?.id}`} book={book} entry={bySlug[slug]} save={save} quiz={quiz} profile={profile} fechar={fechar} />
+  return <Livro key={`${slug}-${profile?.id}-${book.idioma || 'pt'}`} book={book} entry={bySlug[slug]} save={save} quiz={quiz} profile={profile} fechar={fechar} />
 }
 
 // Leituras ao mesmo tempo (como as telas da Netflix): enquanto o livro está aberto e visível, o leitor
@@ -261,7 +265,10 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
   }
 
   const historia = typeof folha === 'number'
+  const glos = useGlossario(book, profile)
+  useEffect(() => glos?.fechar(), [i]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
+    <GlosCtx.Provider value={glos}>
     <div className={`leitor esc-${escala}${livro ? ' modo-livro' : ''}${livro === 'grande' ? ' sobre' : ''}`} style={{ '--esc': ESCALAS[escala] }}>
       <header className="lt-top">
         <button className="lt-ic" onClick={fechar} aria-label="Fechar o livro"><Icon name="x" size={22} /></button>
@@ -328,8 +335,121 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
           <button onClick={() => setAviso(false)} aria-label="Fechar aviso"><Icon name="x" size={16} /></button>
         </div>
       )}
+      {glos && <Balao g={glos} />}
+    </div>
+    </GlosCtx.Provider>
+  )
+}
+
+// ---- Balão de tradução: só quando o livro está em um idioma diferente do nativo da criança ----
+// Toque em uma palavra: a tradução dela naquela frase (a expressão inteira acende junto) e um botão para ouvir.
+// Segurar o texto: a página inteira na língua nativa. Cada palavra tocada entra em Minhas palavras.
+const GlosCtx = createContext(null)
+const LETRA = /[\p{L}\p{N}]/u
+const PALAVRA = /^[\p{L}\p{N}]+(?:['’][\p{L}]+)?/u
+
+function useGlossario(book, profile) {
+  const [aberto, setAberto] = useState(null) // { termo, traducao, x, y } ou { frase }
+  const longo = useRef(false)
+  const ativo = !!book.dicionario && book.idioma && book.nativa && book.idioma !== book.nativa
+  return useMemo(() => !ativo ? null : {
+    idioma: book.idioma, nativa: book.nativa, dic: book.dicionario, aberto, longo,
+    fechar: () => setAberto(null),
+    mostrar(termo, traducao, el) {
+      if (longo.current) { longo.current = false; return }
+      const r = el.getBoundingClientRect()
+      setAberto({ termo, traducao, x: r.left + r.width / 2, y: r.top, baixo: r.bottom })
+      if (!book.amostra && profile?.id) {
+        api(`/profiles/${profile.id}/palavras`, { method: 'POST', body: { idioma: book.idioma, termo, traducao, slug: book.slug } }).catch(() => {})
+      }
+    },
+    frase(texto) { if (texto) { longo.current = true; setAberto({ frase: texto }) } },
+  }, [ativo, aberto, book, profile])
+}
+
+function Balao({ g }) {
+  const a = g.aberto
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!a) return
+    const fora = (e) => { if (!ref.current?.contains(e.target) && !e.target.closest?.('.lt-pal')) g.fechar() }
+    document.addEventListener('pointerdown', fora)
+    return () => document.removeEventListener('pointerdown', fora)
+  }, [a, g])
+  const dica = traduz(g.nativa, 'leitor.dica')
+  if (!a) return null
+  if (a.frase) {
+    return (
+      <div className="lt-frase" ref={ref} role="dialog" aria-label={traduz(g.nativa, 'leitor.frase')}>
+        <small>{traduz(g.nativa, 'leitor.frase')}</small>
+        <p lang={g.nativa}><TextoRico texto={a.frase} simples /></p>
+        <button className="lt-ic" onClick={g.fechar} aria-label="Fechar"><Icon name="x" size={18} /></button>
+      </div>
+    )
+  }
+  // fica acima da palavra; sem espaço em cima, desce para baixo dela
+  const emCima = a.y > 150
+  const x = Math.max(110, Math.min(window.innerWidth - 110, a.x))
+  const estilo = emCima ? { left: x, top: a.y - 10, transform: 'translate(-50%,-100%)' } : { left: x, top: a.baixo + 10, transform: 'translateX(-50%)' }
+  return (
+    <div className={`lt-balao${emCima ? '' : ' baixo'}`} ref={ref} style={estilo} role="dialog" title={dica}>
+      <b lang={g.idioma}>{a.termo}</b>
+      <span lang={g.nativa}>{a.traducao}</span>
+      {podeFalar() && <button className="lt-balao-som" onClick={() => falar(a.termo, g.idioma)} aria-label={traduz(g.nativa, 'pal.ouvir')}><Icon name="som" size={18} /></button>}
     </div>
   )
+}
+
+// Quebra um trecho em palavras tocáveis: as expressões da página primeiro (a mais longa ganha), depois cada palavra.
+function tocaveis(trecho, expressoes, dic) {
+  const exps = [...expressoes].sort((a, b) => b[0].length - a[0].length)
+  const baixo = trecho.toLowerCase()
+  const out = []
+  let solto = ''
+  let k = 0
+  const borda = (pos) => pos < 0 || pos >= trecho.length || !LETRA.test(trecho[pos])
+  while (k < trecho.length) {
+    const e = borda(k - 1) && exps.find(([t]) => baixo.startsWith(t.toLowerCase(), k) && borda(k + t.length))
+    if (e) {
+      if (solto) { out.push(solto); solto = '' }
+      out.push({ termo: trecho.slice(k, k + e[0].length), traducao: e[1] })
+      k += e[0].length
+      continue
+    }
+    const m = LETRA.test(trecho[k]) && borda(k - 1) ? trecho.slice(k).match(PALAVRA) : null
+    if (m) {
+      const tr = dic[m[0].toLowerCase()] || dic[m[0].toLowerCase().replace('’', "'")]
+      if (solto) { out.push(solto); solto = '' }
+      out.push(tr ? { termo: m[0], traducao: tr } : m[0])
+      k += m[0].length
+      continue
+    }
+    solto += trecho[k++]
+  }
+  if (solto) out.push(solto)
+  return out
+}
+
+function Tocavel({ trecho, expressoes }) {
+  const g = useContext(GlosCtx)
+  return tocaveis(trecho, expressoes, g.dic).map((t, k) => typeof t === 'string' ? t : (
+    <span key={k} className={`lt-pal${g.aberto?.termo === t.termo ? ' is-on' : ''}`} role="button" tabIndex={0}
+      onClick={(e) => { e.stopPropagation(); g.mostrar(t.termo, t.traducao, e.currentTarget) }}
+      onKeyDown={(e) => { if (e.key === 'Enter') g.mostrar(t.termo, t.traducao, e.currentTarget) }}>{t.termo}</span>
+  ))
+}
+
+// Segurar o texto da página (meio segundo, sem arrastar) mostra a página na língua nativa.
+function useSegurar(acao) {
+  const t = useRef(null)
+  const ini = useRef(null)
+  const parar = () => { clearTimeout(t.current); t.current = null }
+  return {
+    onPointerDown: (e) => { ini.current = { x: e.clientX, y: e.clientY }; parar(); t.current = setTimeout(acao, 550) },
+    onPointerMove: (e) => { if (t.current && ini.current && Math.hypot(e.clientX - ini.current.x, e.clientY - ini.current.y) > 10) parar() },
+    onPointerUp: parar, onPointerCancel: parar, onPointerLeave: parar,
+    onContextMenu: (e) => e.preventDefault(),
+  }
 }
 
 const VIRAR_MS = 800
@@ -514,12 +634,16 @@ function movimento(lista, a, b) {
 }
 
 // Destaques escolhidos à mão no texto: *refrão* (laranja e negrito) e !!som!! (letra maior, de cartaz).
-function TextoRico({ texto }) {
+// Com o balão de tradução ativo (outro idioma), cada palavra vira um toque.
+function TextoRico({ texto, expressoes, simples }) {
+  const g = useContext(GlosCtx)
+  const toca = g && !simples
+  const dentro = (t) => (toca ? <Tocavel trecho={t} expressoes={expressoes || []} /> : t)
   const partes = texto.split(/(\*[^*\n]+\*|!![^!\n]+!!)/g)
   return partes.map((t, k) => {
-    if (/^\*[^*]+\*$/.test(t)) return <b key={k} className="lt-refrao">{t.slice(1, -1)}</b>
-    if (/^!![^!]+!!$/.test(t)) return <b key={k} className="lt-som">{t.slice(2, -2)}</b>
-    return t
+    if (/^\*[^*]+\*$/.test(t)) return <b key={k} className="lt-refrao">{dentro(t.slice(1, -1))}</b>
+    if (/^!![^!]+!!$/.test(t)) return <b key={k} className="lt-som">{dentro(t.slice(2, -2))}</b>
+    return toca ? <Tocavel key={k} trecho={t} expressoes={expressoes || []} /> : t
   })
 }
 
@@ -686,9 +810,11 @@ function Pagina({ p, n, perguntas, escala }) {
     return { modo: 'pe', emCima, fs, altura: Math.round(altura), pos, amp: 15, seed }
   }, [tam, n, esc, x0, x1, y0, y1, texto, conversa, fontes, p.analise]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const g = useContext(GlosCtx)
+  const segurar = useSegurar(() => g?.frase(p.texto_nativo))
   const corpo = (
     <>
-      <p><TextoRico texto={texto} /></p>
+      {g ? <p className="lt-glos" lang={g.idioma} {...segurar}><TextoRico texto={texto} expressoes={p.expressoes} /></p> : <p><TextoRico texto={texto} /></p>}
       {conversa && <aside className="lt-conversa"><small>Para conversar</small>{p.pergunta}</aside>}
     </>
   )

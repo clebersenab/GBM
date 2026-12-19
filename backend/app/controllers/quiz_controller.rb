@@ -5,10 +5,11 @@ class QuizController < ApplicationController
   # POST /profiles/:profile_id/quiz { slug, respostas: [índice ou null, ...] }
   def create
     title = Title.published.find_by!(slug: params.require(:slug))
-    a = QuizAttempt.registrar!(@profile, title, params[:respostas])
+    idioma = @profile.idioma_efetivo
+    a = QuizAttempt.registrar!(@profile, title, params[:respostas], idioma: idioma)
     return render(json: { ignorada: true, motivo: "nenhuma pergunta respondida" }) unless a
 
-    entry = @profile.reading_entries.find_or_initialize_by(title: title)
+    entry = @profile.leituras(idioma).find_or_initialize_by(title: title)
     entry.status ||= "lendo"
     entry.update!(quiz_score: a.acertos, quiz_total: a.total)
     render json: a.view, status: :created

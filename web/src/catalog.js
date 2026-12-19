@@ -9,13 +9,30 @@ import { api } from './api'
 const CACHE = 'gbm-catalogo'
 export let TITULOS, VALORES, CAMINHOS, GRUPOS, GRUPOS_TODOS, FILEIRAS, CATEGORIAS, LANCAMENTOS, byId, grupoById
 let atual = ''
+let cru = null          // o catálogo como veio, em português
+let idiomaAtual = 'pt'  // idioma da criança ativa: título e sinopse trocam junto
 
 // Publicados primeiro: em toda lista, os livros que já dá para ler vêm antes dos "em breve", mantendo a ordem
 // de cada grupo. Uma lista sem nenhum publicado continua mostrando os que estão por vir.
 export const publicadosPrimeiro = (lista, livro = (x) => x) =>
   [...lista.filter((x) => !livro(x)?.em_breve), ...lista.filter((x) => livro(x)?.em_breve)]
 
-function aplicar(c) {
+// Troca título e sinopse pelos do idioma da criança (quando o livro já tem tradução). Devolve true se mudou.
+export function aplicarIdioma(idioma) {
+  if (idioma === idiomaAtual) return false
+  idiomaAtual = idioma
+  if (cru) aplicar(cru)
+  return true
+}
+
+function traduzido(t) {
+  const tr = idiomaAtual !== 'pt' && t.traducoes?.[idiomaAtual]
+  return tr ? { ...t, titulo: tr.titulo || t.titulo, sinopse: tr.sinopse || t.sinopse, titulo_pt: t.titulo } : t
+}
+
+function aplicar(original) {
+  cru = original
+  const c = { ...original, titulos: original.titulos.map(traduzido) }
   const porId = Object.fromEntries(c.titulos.map((t) => [t.id, t]))
   const temPublicado = (g) => g.titulos.some((id) => porId[id] && !porId[id].em_breve)
   TITULOS = publicadosPrimeiro(c.titulos)

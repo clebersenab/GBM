@@ -10,7 +10,7 @@ class Plan < ApplicationRecord
   def periodicidade = { 1 => "mensal", 3 => "trimestral", 6 => "semestral", 12 => "anual" }[meses] || "a cada #{meses} meses"
   def em_uso = Subscription.where(plan: slug).count
 
-  def view = { id: id, slug: slug, nome: nome, meses: meses, periodicidade: periodicidade, preco: preco, recorrente: recorrente, ativo: ativo, assinantes: em_uso }
+  def view = { id: id, slug: slug, nome: nome, meses: meses, periodicidade: periodicidade, preco: preco, recorrente: recorrente, ativo: ativo, idiomas: idiomas, assinantes: em_uso }
 
   def self.por_slug = all.index_by(&:slug)
 end

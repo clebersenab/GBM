@@ -5,7 +5,9 @@ import { useSession } from './session'
 import { useLibrary } from './library'
 import { Logo, ThemeToggle } from './theme'
 import { Icon, Badge, useDismiss } from './ds'
-import { thumb, avatarImg } from './catalog'
+import { thumb, avatarImg, aplicarIdioma } from './catalog'
+import { useIdioma } from './idioma'
+import SeletorIdioma from './SeletorIdioma'
 import { search } from './search'
 import TitleModal from './TitleModal'
 import GroupModal from './GroupModal'
@@ -15,10 +17,10 @@ export const useShell = () => useContext(ShellCtx)
 
 // Menu superior (como a Netflix): só 4 destinos de leitura. Conta e assinatura ficam no menu da foto.
 const NAV = [
-  { to: '/inicio', icon: 'home', label: 'Início' },
-  { to: '/explorar', icon: 'compass', label: 'Explorar' },
-  { to: '/lista', icon: 'bookmark', label: 'Minha lista', badge: true },
-  { to: '/crescendo', icon: 'sprout', label: 'Crescendo' },
+  { to: '/inicio', icon: 'home', label: 'nav.inicio' },
+  { to: '/explorar', icon: 'compass', label: 'nav.explorar' },
+  { to: '/lista', icon: 'bookmark', label: 'nav.lista', badge: true },
+  { to: '/crescendo', icon: 'sprout', label: 'nav.crescendo' },
 ]
 
 export default function Shell() {
@@ -26,6 +28,9 @@ export default function Shell() {
   // pilha nova; abrir de dentro de uma ficha empilha (e, se aquela ficha já estava na pilha,
   // volta até ela em vez de repetir).
   const [pilha, setPilha] = useState([])
+  // Idioma da criança ativa: o catálogo troca título e sinopse antes de desenhar as telas.
+  const { idioma } = useIdioma()
+  aplicarIdioma(idioma)
   const [scrolled, setScrolled] = useState(false)
   const loc = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
@@ -60,12 +65,13 @@ export default function Shell() {
             <Nav className="hdr-nav" />
             <div className="hdr-r">
               <SearchBox />
+              <SeletorIdioma />
               <ThemeToggle />
               <UserMenu />
             </div>
           </div>
         </header>
-        <main className="content"><Outlet /></main>
+        <main className="content" key={idioma}><Outlet /></main>
         <Nav className="tabbar" mobile />
       </div>
       {topo?.k === 'g' && <GroupModal key={'g' + topo.v.id} g={topo.v} onClose={fechar} back={voltar} />}
@@ -76,13 +82,14 @@ export default function Shell() {
 
 function Nav({ className, mobile }) {
   const { entries } = useLibrary()
+  const { t } = useIdioma()
   const lista = entries.filter((e) => e.status !== 'lido').length
   return (
     <nav className={className} aria-label="Navegação principal">
       {NAV.map((it) => (
         <NavLink key={it.to} to={it.to} className="nav-a">
           {mobile && <Icon name={it.icon} size={22} />}
-          <span>{mobile ? it.short || it.label : it.label}</span>
+          <span>{t(it.label)}</span>
           {it.badge && lista > 0 && <Badge>{lista}</Badge>}
         </NavLink>
       ))}
@@ -97,6 +104,7 @@ function SearchBox() {
   const [i, setI] = useState(0)
   const { openTitle } = useShell()
   const { bySlug } = useLibrary()
+  const { t } = useIdioma()
   const nav = useNavigate()
   const input = useRef(null)
   const close = useCallback(() => setOpen(false), [])
@@ -130,7 +138,7 @@ function SearchBox() {
     <div className={`search${open ? ' is-open' : ''}`} ref={ref}>
       <button className="search-btn" aria-label="Buscar" onClick={() => { setOpen(true); setTimeout(() => input.current?.focus(), 0) }}><Icon name="search" /></button>
       <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onKeyDown={onKey}
-        placeholder="Título, obra semente, valor ou trecho" aria-label="Buscar livros" role="combobox" aria-expanded={show} />
+        placeholder={t('busca.ph')} aria-label={t('busca.label')} role="combobox" aria-expanded={show} />
       {q ? <button className="search-clear" aria-label="Limpar busca" onClick={() => { setQ(''); input.current?.focus() }}><Icon name="x" size={16} /></button> : <kbd>/</kbd>}
       {show && (
         <div className="search-pop" role="listbox">
@@ -157,6 +165,7 @@ function SearchBox() {
 
 function UserMenu() {
   const { me, profile, setProfileId, signOut } = useSession()
+  const { t, liberado } = useIdioma()
   const [open, setOpen] = useState(false)
   const nav = useNavigate()
   const close = useCallback(() => setOpen(false), [])
@@ -175,12 +184,13 @@ function UserMenu() {
             <img src={avatarImg(profile.avatar)} alt="" />
             <span><b>{profile.name}</b><small>{me.email}</small></span>
           </div>
-          <button role="menuitem" onClick={() => { setProfileId(null); go('/perfis') }}><Icon name="swap" />Trocar perfil</button>
-          <button role="menuitem" onClick={() => go('/conta')}><Icon name="edit" />Editar perfil</button>
-          <button role="menuitem" onClick={() => go('/assinatura')}><Icon name="card" />Gerenciar assinatura</button>
+          <button role="menuitem" onClick={() => { setProfileId(null); go('/perfis') }}><Icon name="swap" />{t('menu.trocar')}</button>
+          {liberado && <button role="menuitem" onClick={() => go('/palavras')}><Icon name="palavras" />{t('menu.palavras')}</button>}
+          <button role="menuitem" onClick={() => go('/conta')}><Icon name="edit" />{t('menu.editar')}</button>
+          <button role="menuitem" onClick={() => go('/assinatura')}><Icon name="card" />{t('menu.assinatura')}</button>
           {me.admin && <button role="menuitem" onClick={() => go('/design')}><Icon name="palette" />Design system</button>}
           <hr />
-          <button role="menuitem" className="um-out" onClick={async () => { setOpen(false); await signOut(); nav('/entrar') }}><Icon name="logout" />Sair da conta</button>
+          <button role="menuitem" className="um-out" onClick={async () => { setOpen(false); await signOut(); nav('/entrar') }}><Icon name="logout" />{t('menu.sair')}</button>
         </div>
       )}
     </div>

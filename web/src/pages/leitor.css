@@ -405,3 +405,20 @@
 /* iPhone: uma área que só passa a ter rolagem depois de montada (a página mede e cresce depois de aparecer)
    às vezes não rola até receber um toque. Com a página sempre 1px mais alta que a tela, a área já nasce rolável. */
 .lt-folha>.lt-pp.pe{min-height:calc(100% + 1px)}
+
+/* Balão de tradução (livro em outro idioma) */
+.lt-glos{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.lt-pal{cursor:pointer;border-radius:4px}
+.lt-pal.is-on{background:color-mix(in srgb,#f39a2b 30%,transparent);text-decoration:none}
+@media(hover:hover){.lt-pal:hover{background:color-mix(in srgb,#f39a2b 18%,transparent)}}
+.lt-balao{position:fixed;z-index:60;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;min-width:150px;max-width:260px;background:#fffaf0;color:#3a2414;border:1px solid #e8d6b8;border-radius:14px;padding:10px 12px 10px 14px;box-shadow:0 14px 34px -12px rgba(60,30,10,.45);font-family:Andika,sans-serif;animation:lt-balao .16s ease-out}
+.lt-balao b{font-size:18px;line-height:1.2}
+.lt-balao span{grid-column:1;font-size:16px;color:#7a4a1e}
+.lt-balao-som{grid-row:1/3;grid-column:2;width:40px;height:40px;border-radius:50%;border:0;background:#f8e3c3;color:#3a2414;display:grid;place-items:center;cursor:pointer}
+.lt-balao::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:#fffaf0;border-right:1px solid #e8d6b8;border-bottom:1px solid #e8d6b8;transform:translateX(-50%) rotate(45deg)}
+.lt-balao.baixo::after{bottom:auto;top:-7px;transform:translateX(-50%) rotate(225deg)}
+@keyframes lt-balao{from{opacity:0}to{opacity:1}}
+.lt-frase{position:fixed;z-index:60;left:50%;bottom:86px;transform:translateX(-50%);width:min(560px,calc(100vw - 28px));background:#fffaf0;color:#3a2414;border:1px solid #e8d6b8;border-radius:16px;padding:14px 48px 14px 18px;box-shadow:0 18px 40px -14px rgba(60,30,10,.5);font-family:Andika,sans-serif}
+.lt-frase small{display:block;font-weight:700;color:#7a4a1e;margin-bottom:6px}
+.lt-frase p{margin:0;white-space:pre-line;font-size:17px;line-height:1.5}
+.lt-frase .lt-ic{position:absolute;top:8px;right:8px}
