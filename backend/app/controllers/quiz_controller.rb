@@ -5,7 +5,9 @@ class QuizController < ApplicationController
   # POST /profiles/:profile_id/quiz { slug, respostas: [índice ou null, ...] }
   def create
     title = Title.published.find_by!(slug: params.require(:slug))
-    idioma = @profile.idioma_efetivo
+    # o idioma da leitura vem do aparelho; vale se a família tem acesso a ele (senão, o idioma atual do perfil)
+    pedido = params[:idioma].to_s
+    idioma = Idiomas.valido?(pedido) && (pedido == @profile.lingua_nativa || current_account.idiomas?) ? pedido : @profile.idioma_efetivo
     a = QuizAttempt.registrar!(@profile, title, params[:respostas], idioma: idioma)
     return render(json: { ignorada: true, motivo: "nenhuma pergunta respondida" }) unless a
 

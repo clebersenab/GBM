@@ -4,9 +4,13 @@
 import { useCallback, useState } from 'react'
 import { Icon, useDismiss } from './ds'
 import { IDIOMAS, NOME, ROTULO, useIdioma } from './idioma'
+import { atualizarCatalogo } from './catalog'
+import { useSession } from './session'
 
 export default function SeletorIdioma() {
   const { idioma, nativa, ve, liberado, t, trocar } = useIdioma()
+  const { refresh } = useSession()
+  const [trocando, setTrocando] = useState(false)
   const [open, setOpen] = useState(false)
   const [aviso, setAviso] = useState(null)
   const close = useCallback(() => { setOpen(false); setAviso(null) }, [])
@@ -16,7 +20,14 @@ export default function SeletorIdioma() {
   async function escolher(i) {
     if (i === idioma) return close()
     if (i !== nativa && !liberado) return setAviso(t('idioma.bloqueado'))
-    try { await trocar(i); close() } catch { setAviso(t('idioma.erro')) }
+    // Troca o idioma e só então recarrega tudo o que depende dele: perfil, catálogo e estante (a estante recarrega sozinha com o novo idioma).
+    setTrocando(true)
+    try {
+      await trocar(i)
+      await Promise.allSettled([refresh(), atualizarCatalogo(true)])
+      window.dispatchEvent(new Event('gbm-idioma'))
+      close()
+    } catch { setAviso(t('idioma.erro')) } finally { setTrocando(false) }
   }
 
   return (
@@ -30,7 +41,7 @@ export default function SeletorIdioma() {
           {IDIOMAS.map((i) => {
             const preso = i !== nativa && !liberado
             return (
-              <button key={i} role="menuitemradio" aria-checked={i === idioma} className={i === idioma ? 'is-on' : ''} onClick={() => escolher(i)}>
+              <button key={i} role="menuitemradio" aria-checked={i === idioma} className={i === idioma ? 'is-on' : ''} onClick={() => escolher(i)} disabled={trocando}>
                 <span><b>{ROTULO[i]}</b><small>{NOME[i]}</small></span>
                 {i === idioma ? <Icon name="check" size={16} /> : preso ? <Icon name="cadeado" size={16} /> : null}
               </button>
