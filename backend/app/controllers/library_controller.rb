@@ -4,13 +4,13 @@ class LibraryController < ApplicationController
 
   # GET /profiles/:profile_id/library
   def index
-    render json: @profile.reading_entries.includes(:title).order(updated_at: :desc).map(&:view)
+    render json: @profile.leituras(idioma).includes(:title).order(updated_at: :desc).map(&:view)
   end
 
   # PUT /profiles/:profile_id/library/:slug { status?, liked?, page?, pages_total?, quiz_score?, quiz_total?, diary? }
   def upsert
     title = Title.visible.find_by!(slug: params[:slug])
-    entry = @profile.reading_entries.find_or_initialize_by(title: title)
+    entry = @profile.leituras(idioma).find_or_initialize_by(title: title)
     # A situação só avança (quero ler -> lendo -> lido): ninguém desfaz uma leitura pela estante.
     # "Lendo" e "lido" chegam do leitor, ao virar as páginas e ao chegar ao fim.
     if params.key?(:status) && ReadingEntry::ORDEM.key?(params[:status].to_s) &&
@@ -34,7 +34,7 @@ class LibraryController < ApplicationController
   # (datas, página, avaliação, diário), e um toque no botão já marcado apagava tudo isso.
   def destroy
     title = Title.find_by!(slug: params[:slug])
-    @profile.reading_entries.where(title: title, status: "quero_ler").destroy_all
+    @profile.leituras(idioma).where(title: title, status: "quero_ler").destroy_all
     head :no_content
   end
 
@@ -52,4 +52,9 @@ class LibraryController < ApplicationController
   private
 
   def load_profile = @profile = current_account.child_profiles.find(params[:profile_id])
+
+  # Cada idioma tem a sua estante: o da leitura atual da criança, ou o pedido (quando a família tem acesso a ele).
+  def idioma
+    @idioma ||= Idiomas.valido?(params[:idioma]) && (params[:idioma] == @profile.lingua_nativa || current_account.idiomas?) ? params[:idioma] : @profile.idioma_efetivo
+  end
 end

@@ -50,6 +50,17 @@ class Account < ApplicationRecord
     released? || subscription&.active? || false
   end
 
+  # Outros idiomas: equipe sempre; família com o plano de todos os idiomas ativo. Bloqueio vence tudo.
+  def idiomas?
+    return false if access_status == "bloqueado"
+    return true if admin? || editor?
+    sub = subscription
+    (sub&.active? && sub.plano&.idiomas) || false
+  end
+
+  # O seletor de idioma aparece para quem tem acesso; para os demais, só quando os idiomas forem abertos a todos (com cadeado).
+  def ve_idiomas? = idiomas? || Idiomas.aberto?
+
   def renewal_canceled? = renewal_canceled_at.present?
 
   def owns?(title) = downloads.exists?(title_id: title.id)
@@ -61,7 +72,7 @@ class Account < ApplicationRecord
              elsif sub&.active? then "assinatura"
              else "sem_acesso"
              end
-    { full_access: full_access?, reason: reason, access_status: access_status,
+    { full_access: full_access?, reason: reason, idiomas: idiomas?, ve_idiomas: ve_idiomas?, access_status: access_status,
       access_until: (access_until if access_status == "liberado"),
       subscription: sub && { plan: sub.plan, status: sub.status, active: sub.active?, current_period_end: sub.current_period_end } }
   end

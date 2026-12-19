@@ -35,6 +35,9 @@ Rails.application.routes.draw do
     get "compreensao", to: "quiz#show"
     get "estante", to: "familia#estante"
     put "estante/:slug", to: "familia#reencontro"
+    get "palavras", to: "palavras#index"
+    post "palavras", to: "palavras#create"
+    delete "palavras/:id", to: "palavras#destroy"
   end
 
   get "catalog", to: "catalog#show"

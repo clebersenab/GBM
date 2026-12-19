@@ -10,7 +10,7 @@ import { EmBreve, Icon, Modal, STATUS, Tag } from './ds'
 import { src, thumb, boxOf, colecoesOf, byId, valorImg, caminhoImg } from './catalog'
 
 export default function TitleModal({ t, onClose, back }) {
-  const { bySlug, save, remove } = useLibrary()
+  const { bySlug, save, remove, profile } = useLibrary()
   const { me } = useSession()
   const gratis = !me?.access?.full_access // teste grátis: as 2 primeiras páginas de cada livro
   const { pushTitle, pushGroup } = useShell()
@@ -38,7 +38,7 @@ export default function TitleModal({ t, onClose, back }) {
     setBusy(kind); setMsg(null)
     try {
       if (kind === 'ler') {
-        const book = await api(`/titles/${t.id}/read`)
+        const book = await api(`/titles/${t.id}/read${profile?.id ? `?perfil=${profile.id}` : ''}`)
         if (!book.paginas) {
           if (entry?.status !== 'lido') await save(t.id, { status: 'lendo' })
           setMsg({ ok: true, text: 'Este livro ainda está sendo preparado. Ele ficou marcado como “lendo” e avisaremos quando estiver pronto.' })

@@ -8,6 +8,7 @@ const Ctx = createContext(null)
 export function LibraryProvider({ children }) {
   const { profile } = useSession()
   const pid = profile?.id
+  const idioma = profile?.idioma_efetivo || 'pt' // cada idioma tem a sua estante
   const [entries, setEntries] = useState([])
   const [signals, setSignals] = useState([])
   const [ready, setReady] = useState(false)
@@ -21,7 +22,7 @@ export function LibraryProvider({ children }) {
       .catch(() => {})
       .finally(() => live && setReady(true))
     return () => { live = false }
-  }, [pid])
+  }, [pid, idioma])
 
   const bySlug = useMemo(() => Object.fromEntries(entries.map((e) => [e.slug, e])), [entries])
 

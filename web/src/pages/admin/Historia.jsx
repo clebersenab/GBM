@@ -152,7 +152,13 @@ export default function Historia() {
       <div className="ad-head">
         <div>
           <h1>{nova ? 'Nova história' : h.titulo || 'Sem título'}</h1>
-          {!nova && <p className="ad-meta"><StatusChip s={h.status} />{h.editor && <span>Editor: {h.editor.name || h.editor.email}</span>}<span>{h.pages.length} páginas · {totalPalavras} palavras</span></p>}
+          {!nova && <p className="ad-meta"><StatusChip s={h.status} />{h.editor && <span>Editor: {h.editor.name || h.editor.email}</span>}<span>{h.pages.length} páginas · {totalPalavras} palavras</span>
+            {h.idiomas && Object.entries(h.idiomas).map(([i, e]) => (
+              <span key={i} className={`ad-status t-${e.estado === 'em_dia' ? 'green' : e.estado === 'faltando' ? 'mute' : 'orange'}`}
+                title={e.estado === 'desatualizada' ? `O português mudou${e.paginas.length ? ` nas páginas ${e.paginas.join(', ')}` : ''}${e.ficha ? (e.paginas.length ? ' e' : '') + ' no título, sinopse, quiz ou palavras novas' : ''}` : undefined}>
+                {i === 'en' ? 'en-US' : i}: {e.estado === 'em_dia' ? 'tradução em dia' : e.estado === 'faltando' ? 'sem tradução' : 'tradução desatualizada'}
+              </span>
+            ))}</p>}
         </div>
         <div className="ad-acoes">
           {!nova && <button className="btn btn-ghost btn-sm" onClick={previa}><Icon name="play" size={16} />Pré-visualizar</button>}

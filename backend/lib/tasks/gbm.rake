@@ -37,4 +37,11 @@ namespace :gbm do
       puts "#{a.email}: agora é admin"
     end
   end
+
+  # Usada na inicialização do servidor: carrega as traduções de content/traducoes que mudaram.
+  desc "Carrega as traduções dos livros (inglês e espanhol) guardadas no repositório"
+  task traducoes: :environment do
+    feitas = TraducoesArquivo.importar!
+    puts(feitas.any? ? "traduções carregadas: #{feitas.join(', ')}" : "traduções: nada novo")
+  end
 end

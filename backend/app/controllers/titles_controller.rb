@@ -12,7 +12,11 @@ class TitlesController < ApplicationController
 
     load_title
     policy = AccessPolicy.new(current_account, @title)
-    return render(json: @title.reader_view(request.base_url)) if policy.can_read? # paginas = nil enquanto está em preparação
+    if policy.can_read? # paginas = nil enquanto está em preparação
+      perfil = current_account.child_profiles.find_by(id: params[:perfil])
+      idioma = Idiomas.valido?(params[:idioma]) && current_account.idiomas? ? params[:idioma] : perfil&.idioma_efetivo
+      return render(json: @title.reader_view(request.base_url, idioma: idioma || Idiomas::ORIGEM, nativa: perfil&.lingua_nativa || Idiomas::ORIGEM))
+    end
     return render(json: @title.preview_view(request.base_url, AccessPolicy::PAGINAS_GRATIS)) if policy.can_preview?
     render json: { error: "Conta bloqueada. Fale com a gente.", code: "sem_acesso" }, status: :forbidden
   end

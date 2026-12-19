@@ -22,7 +22,7 @@ module Admin
     private
 
     def attrs
-      a = params.permit(:nome, :meses, :recorrente, :ativo).to_h
+      a = params.permit(:nome, :meses, :recorrente, :ativo, :idiomas).to_h
       a[:preco_centavos] = (params[:preco].to_s.tr(",", ".").to_d * 100).round if params.key?(:preco)
       a
     end
