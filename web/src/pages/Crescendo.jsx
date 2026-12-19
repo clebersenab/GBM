@@ -15,6 +15,7 @@ import { Card, Carregando, Empty, PageHead } from '../ds'
 import { api } from '../api'
 import { CAMINHOS, VALORES, byId, valorImg, caminhoImg } from '../catalog'
 import { emphasis } from '../recommend'
+import { tr } from '../idioma'
 
 export default function Crescendo() {
   const { profile } = useSession()
@@ -31,36 +32,36 @@ export default function Crescendo() {
     })
     return () => { vivo = false }
   }, [profile.id])
-  if (!dados || !ready) return <Carregando texto={`Preparando o Crescendo de ${profile.name}…`} />
+  if (!dados || !ready) return <Carregando texto={tr('Preparando o Crescendo de {nome}…', { nome: profile.name })} />
   return (
     <div className="page crescendo">
-      <PageHead title={`Como ${profile.name} está crescendo`} sub="O que vocês estão construindo, noite após noite, com as leituras" />
+      <PageHead title={tr('Como {nome} está crescendo', { nome: profile.name })} sub={tr('O que vocês estão construindo, noite após noite, com as leituras')} />
       <div className="grid-2">
         {dados.ceu && <CeuPainel c={dados.ceu} />}
         <EstanteCard entries={entries} profile={profile} />
         {dados.comp && <Compreensao profile={profile} dados={dados.comp} meia />}
 
-        <Card title="Jardim de valores" sub="Quanto mais um valor aparece nas leituras, mais ele cresce">
+        <Card title={tr('Jardim de valores')} sub={tr('Quanto mais um valor aparece nas leituras, mais ele cresce')}>
           <Garden rows={enf.valores} name={profile.name} />
         </Card>
 
 
 
-        <Card title={`Portas que mais chamam ${profile.name}`} sub="Quanto mais aberta, mais a jornada tem a ver: conta o que leu e, principalmente, o que gostou">
+        <Card title={tr('Portas que mais chamam {nome}', { nome: profile.name })} sub={tr('Quanto mais aberta, mais a jornada tem a ver: conta o que leu e, principalmente, o que gostou')}>
           <Doors rows={enf.caminhos} name={profile.name} />
         </Card>
 
-        <Card title="Atividade recente" className="span-2">
+        <Card title={tr('Atividade recente')} className="span-2">
           {entries.length ? (
             <ol className="timeline">
               {entries.slice(0, 5).map((e) => byId[e.slug] && (
                 <li key={e.slug} className={`s-${e.status}`}>
                   <button className="tlink plain" onClick={() => openTitle(byId[e.slug])}>{byId[e.slug].titulo}</button>
-                  <small>{{ quero_ler: 'Entrou na lista', lendo: 'Começou a ler', lido: e.liked ? 'Leu e gostou' : e.liked === false ? 'Leu, mas não gostou' : 'Terminou de ler' }[e.status]} · {quando(e.updated_at)}</small>
+                  <small>{tr({ quero_ler: 'Entrou na lista', lendo: 'Começou a ler', lido: e.liked ? 'Leu e gostou' : e.liked === false ? 'Leu, mas não gostou' : 'Terminou de ler' }[e.status])} · {quando(e.updated_at)}</small>
                 </li>
               ))}
             </ol>
-          ) : <Empty icon="clock" title="Nada por aqui ainda">Marque livros como “quero ler”, “lendo” ou “lido”.</Empty>}
+          ) : <Empty icon="clock" title={tr('Nada por aqui ainda')}>{tr('Marque livros como “quero ler”, “lendo” ou “lido”.')}</Empty>}
         </Card>
 
       </div>
@@ -78,21 +79,21 @@ function EstanteCard({ entries, profile }) {
     .map((e) => byId[e.slug]).map((t) => ({ t, idade: Number(String(t.obra_mae.idade || '').match(/\d+/)?.[0] || 0) }))
     .sort((a, b) => a.idade - b.idade)
   return (
-    <Card title="Estante do futuro" sub={`Os clássicos que esperam ${profile.name} crescer`} action={<button className="tlink sm" onClick={() => nav('/estante')}>Ver a estante</button>}>
+    <Card title={tr('Estante do futuro')} sub={tr('Os clássicos que esperam {nome} crescer', { nome: profile.name })} action={<button className="tlink sm" onClick={() => nav('/estante')}>{tr('Ver a estante')}</button>}>
       {obras.length ? (
-        <button className="est-prox" onClick={() => nav('/estante')} aria-label={`Abrir a estante: ${todas.length} clássicos guardados`}>
+        <button className="est-prox" onClick={() => nav('/estante')} aria-label={tr('Abrir a estante: {n} clássicos guardados', { n: todas.length })}>
           {obras.map(({ t, idade }) => (
             <span key={t.id} className="est-prox-i">
               {t.obra_mae.imagem
                 ? <img src={t.obra_mae.imagem} alt="" loading="lazy" />
                 : <span className={`tl-sem-img mini ${t.obra_mae.tipo && t.obra_mae.tipo !== 'livro' ? 'filme' : 'livro'}`}><TipoObra tipo={t.obra_mae.tipo} rotulo=" " /></span>}
               <span className="est-prox-txt"><TipoObra tipo={t.obra_mae.tipo} /><b>{t.obra_mae.titulo}</b></span>
-              <span className="est-prox-ano"><b>{`aos ${idade}`}</b>{nasc && <small>em {nasc + idade}</small>}</span>
+              <span className="est-prox-ano"><b>{tr('aos {n}', { n: idade })}</b>{nasc && <small>{tr('em {n}', { n: nasc + idade })}</small>}</span>
             </span>
           ))}
-          <span className="muted sm">{todas.length > obras.length ? `e mais ${todas.length - obras.length} na estante` : `${todas.length} ${todas.length === 1 ? 'clássico guardado' : 'clássicos guardados'}`}</span>
+          <span className="muted sm">{todas.length > obras.length ? tr('e mais {n} na estante', { n: todas.length - obras.length }) : tr('{n} clássico guardado|{n} clássicos guardados', { n: todas.length })}</span>
         </button>
-      ) : <Empty icon="book" title="A estante ainda está vazia">Quando vocês terminarem um livro e marcarem que gostaram, o clássico que ele prepara aparece aqui.</Empty>}
+      ) : <Empty icon="book" title={tr('A estante ainda está vazia')}>{tr('Quando vocês terminarem um livro e marcarem que gostaram, o clássico que ele prepara aparece aqui.')}</Empty>}
     </Card>
   )
 }
@@ -106,15 +107,15 @@ function Garden({ rows, name }) {
   const lead = all[0].w > 0 ? all[0] : null
   return (
     <div className="garden">
-      <p className="garden-lead">{lead ? <><b>{lead.key}</b> é o que mais tem crescido em {name}.</> : <>Ainda não brotou nada. Cada livro lido rega o jardim.</>}</p>
+      <p className="garden-lead">{lead ? <><b>{tr(lead.key)}</b> {tr('é o que mais tem crescido em {nome}.', { nome: name })}</> : <>{tr('Ainda não brotou nada. Cada livro lido rega o jardim.')}</>}</p>
       <Setas><ol className="beds" ref={useBordas()}>
         {all.map((r, i) => {
           const size = r.w ? 0.42 + 0.58 * (r.w / max) : 0.26
           return (
-            <li key={r.key} className={`bed${r.w ? '' : ' sprout'}${i === 0 && r.w ? ' first' : ''}`} title={r.w ? `${Math.round(r.pct * 100)}% das leituras` : 'Ainda não apareceu'}>
+            <li key={r.key} className={`bed${r.w ? '' : ' sprout'}${i === 0 && r.w ? ' first' : ''}`} title={r.w ? tr('{n}% das leituras', { n: Math.round(r.pct * 100) }) : tr('Ainda não apareceu')}>
               <span className="plant">{r.w > 0 && i < 3 && <span className={`medal m${i + 1}`}>{i + 1}º</span>}<img src={valorImg(r.key)} alt="" style={{ width: `calc(${grown ? size : 0.15} * var(--planta))` }} /></span>
-              <b>{r.key}</b>
-              <small>{r.read ? `${r.read} ${r.read === 1 ? 'livro' : 'livros'}` : 'broto'}</small>
+              <b>{tr(r.key)}</b>
+              <small>{r.read ? tr('{n} livro|{n} livros', { n: r.read }) : tr('broto')}</small>
             </li>
           )
         })}
@@ -132,7 +133,7 @@ function Doors({ rows, name }) {
   const top = all[0].w > 0 ? all[0] : null
   return (
     <div className="doors2">
-      <p className="race-lead">{top ? <>A porta de <b>{top.key}</b> é a que mais se abriu para {name}{top.liked ? `: gostou de ${top.liked} de ${top.read}` : ''}.</> : <>Todas as portas ainda estão fechadas. Cada história lida abre um pouco uma delas.</>}</p>
+      <p className="race-lead">{top ? <>{tr('A porta de')} <b>{tr(top.key)}</b> {tr('é a que mais se abriu para {nome}', { nome: name })}{top.liked ? tr(': gostou de {a} de {b}', { a: top.liked, b: top.read }) : ''}.</> : <>{tr('Todas as portas ainda estão fechadas. Cada história lida abre um pouco uma delas.')}</>}</p>
       <Setas><ol className="portals" ref={useBordas()}>
         {all.map((r, i) => {
           const k = r.w ? 0.3 + 0.7 * (r.w / max) : 0
@@ -143,8 +144,8 @@ function Doors({ rows, name }) {
                 <span className="glow" />
                 <span className="leaf"><i className="knob" /></span>
               </span>
-              <b>{r.key}</b>
-              <small>{r.w ? (r.liked ? `gostou de ${r.liked} de ${r.read}` : `${r.read} ${r.read === 1 ? 'livro' : 'livros'}`) : 'fechada'}</small>
+              <b>{tr(r.key)}</b>
+              <small>{r.w ? (r.liked ? tr('gostou de {a} de {b}', { a: r.liked, b: r.read }) : tr('{n} livro|{n} livros', { n: r.read })) : tr('fechada')}</small>
             </li>
           )
         })}

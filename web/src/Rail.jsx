@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { tr } from './idioma'
 
 // Carrossel com as mesmas setas da landing: painéis translúcidos e bordas que esmaecem.
 const Arrow = ({ dir }) => (
@@ -23,9 +24,9 @@ export default function Rail({ children }) {
   const go = (d) => (touched.current = true) && ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: 'smooth' })
   return (
     <div className={`rail${edge.l ? ' more-l' : ''}${edge.r ? ' more-r' : ''}`}>
-      <button className="arr prev" aria-label="Anteriores" disabled={!edge.l} onClick={() => go(-1)}><Arrow /></button>
+      <button className="arr prev" aria-label={tr('Anteriores')} disabled={!edge.l} onClick={() => go(-1)}><Arrow /></button>
       <div className="track" ref={ref} onScroll={update} onPointerDown={() => (touched.current = true)} onWheel={() => (touched.current = true)}>{children}</div>
-      <button className="arr next" aria-label="Próximos" disabled={!edge.r} onClick={() => go(1)}><Arrow dir="next" /></button>
+      <button className="arr next" aria-label={tr('Próximos')} disabled={!edge.r} onClick={() => go(1)}><Arrow dir="next" /></button>
     </div>
   )
 }
@@ -49,8 +50,8 @@ export function Setas({ children }) {
   return (
     <div className="setas" ref={ref}>
       {children}
-      <button type="button" className="arr prev" aria-label="Anteriores" disabled={!edge.l} onClick={() => go(-1)}><Arrow /></button>
-      <button type="button" className="arr next" aria-label="Próximos" disabled={!edge.r} onClick={() => go(1)}><Arrow dir="next" /></button>
+      <button type="button" className="arr prev" aria-label={tr('Anteriores')} disabled={!edge.l} onClick={() => go(-1)}><Arrow /></button>
+      <button type="button" className="arr next" aria-label={tr('Próximos')} disabled={!edge.r} onClick={() => go(1)}><Arrow dir="next" /></button>
     </div>
   )
 }

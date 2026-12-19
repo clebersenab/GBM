@@ -13,7 +13,8 @@ import { useLibrary } from '../library'
 import { Icon } from '../ds'
 import { boxOf, byId, src } from '../catalog'
 import Compartilhar from '../Compartilhar'
-import { traduz } from '../idioma'
+import { traduz, tr } from '../idioma'
+import { aplicarIdioma } from '../catalog'
 import { falar, podeFalar } from '../falar'
 
 const ESCALAS = [0.9, 1, 1.15, 1.3]
@@ -26,6 +27,7 @@ export default function Leitor() {
   const { state } = useLocation()
   const { bySlug, save, quiz, ready, profile } = useLibrary()
   const idioma = profile?.idioma_efetivo || 'pt'
+  aplicarIdioma(idioma) // a interface do leitor e os títulos do catálogo no idioma da criança
   const doIdioma = (b) => b?.slug === slug && (b.idioma || 'pt') === idioma
   const [carregado, setCarregado] = useState(doIdioma(state?.book) ? state.book : null)
   const [falha, setFalha] = useState(null)
@@ -37,8 +39,8 @@ export default function Leitor() {
     let vivo = true
     const falhou = (texto) => vivo && setFalha({ slug, texto })
     api(`/titles/${slug}/read${profile?.id ? `?perfil=${profile.id}` : ''}`)
-      .then((b) => (b.paginas ? vivo && setCarregado({ ...b, slug, idioma: b.idioma || idioma }) : falhou('Este livro ainda está sendo preparado. Avisaremos quando ficar pronto.')))
-      .catch((e) => falhou(e.code === 'sem_acesso' ? e.message : e.status === 404 ? 'Não encontramos este livro.' : e.message))
+      .then((b) => (b.paginas ? vivo && setCarregado({ ...b, slug, idioma: b.idioma || idioma }) : falhou(tr('Este livro ainda está sendo preparado. Avisaremos quando ficar pronto.'))))
+      .catch((e) => falhou(e.code === 'sem_acesso' ? e.message : e.status === 404 ? tr('Não encontramos este livro.') : e.message))
     return () => { vivo = false }
   }, [slug, book]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -46,8 +48,8 @@ export default function Leitor() {
   const previa = useLocation().pathname.startsWith('/previa') // prévia da equipe não ocupa vaga
   const vaga = useVaga(book && !book.amostra && !previa ? slug : null)
 
-  if (erro) return <div className="leitor leitor-msg"><p>{erro}</p><button className="lt-btn" onClick={fechar}>Voltar</button></div>
-  if (!book || (!book.amostra && !ready)) return <div className="leitor leitor-msg"><p>Abrindo o livro…</p></div>
+  if (erro) return <div className="leitor leitor-msg"><p>{erro}</p><button className="lt-btn" onClick={fechar}>{tr('Voltar')}</button></div>
+  if (!book || (!book.amostra && !ready)) return <div className="leitor leitor-msg"><p>{tr('Abrindo o livro…')}</p></div>
   if (vaga.estado !== 'ok') return <VagaOcupada vaga={vaga} fechar={fechar} />
   return <Livro key={`${slug}-${profile?.id}-${book.idioma || 'pt'}`} book={book} entry={bySlug[slug]} save={save} quiz={quiz} profile={profile} fechar={fechar} />
 }
@@ -87,20 +89,20 @@ function useVaga(slug) {
 }
 
 function VagaOcupada({ vaga, fechar }) {
-  const titulo = vaga.estado === 'perdeu' ? 'A leitura continuou em outro aparelho.' : vaga.msg
+  const titulo = vaga.estado === 'perdeu' ? tr('A leitura continuou em outro aparelho.') : vaga.msg
   return (
     <div className="leitor leitor-msg vaga">
       <p><b>{titulo}</b></p>
-      <p>A assinatura permite 2 leituras ao mesmo tempo. Para ler aqui, pare a leitura em um destes aparelhos:</p>
+      <p>{tr('A assinatura permite 2 leituras ao mesmo tempo. Para ler aqui, pare a leitura em um destes aparelhos:')}</p>
       <ul className="vaga-lista">
         {vaga.outros.map((o) => (
           <li key={o.id}>
-            <span><b>{o.aparelho}</b>{o.lendo && <small>lendo agora</small>}</span>
-            <button className="lt-btn" onClick={() => vaga.tomar(o.id)}>Parar lá e ler aqui</button>
+            <span><b>{o.aparelho}</b>{o.lendo && <small>{tr('lendo agora')}</small>}</span>
+            <button className="lt-btn" onClick={() => vaga.tomar(o.id)}>{tr('Parar lá e ler aqui')}</button>
           </li>
         ))}
       </ul>
-      <button className="lt-btn" onClick={fechar}>Voltar</button>
+      <button className="lt-btn" onClick={fechar}>{tr('Voltar')}</button>
     </div>
   )
 }
@@ -271,16 +273,16 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
     <GlosCtx.Provider value={glos}>
     <div className={`leitor esc-${escala}${livro ? ' modo-livro' : ''}${livro === 'grande' ? ' sobre' : ''}`} style={{ '--esc': ESCALAS[escala] }}>
       <header className="lt-top">
-        <button className="lt-ic" onClick={fechar} aria-label="Fechar o livro"><Icon name="x" size={22} /></button>
+        <button className="lt-ic" onClick={fechar} aria-label={tr('Fechar o livro')}><Icon name="x" size={22} /></button>
         <b className="lt-tit">{book.titulo}</b>
         {temPerguntas && (
-          <button className="lt-ic lt-perg" aria-pressed={perguntas} onClick={() => setPerguntas((v) => !v)} title="Perguntas para o adulto fazer durante a leitura">
-            <Icon name="chat" size={20} /><span>Perguntas</span>
+          <button className="lt-ic lt-perg" aria-pressed={perguntas} onClick={() => setPerguntas((v) => !v)} title={tr('Perguntas para o adulto fazer durante a leitura')}>
+            <Icon name="chat" size={20} /><span>{tr('Perguntas')}</span>
           </button>
         )}
-        <div className="lt-tam" role="group" aria-label="Tamanho da letra">
-          <button className="lt-ic" onClick={() => setEscala((v) => Math.max(0, v - 1))} disabled={escala === 0} aria-label="Diminuir a letra">A−</button>
-          <button className="lt-ic" onClick={() => setEscala((v) => Math.min(ESCALAS.length - 1, v + 1))} disabled={escala === ESCALAS.length - 1} aria-label="Aumentar a letra">A+</button>
+        <div className="lt-tam" role="group" aria-label={tr('Tamanho da letra')}>
+          <button className="lt-ic" onClick={() => setEscala((v) => Math.max(0, v - 1))} disabled={escala === 0} aria-label={tr('Diminuir a letra')}>{tr('A−')}</button>
+          <button className="lt-ic" onClick={() => setEscala((v) => Math.min(ESCALAS.length - 1, v + 1))} disabled={escala === ESCALAS.length - 1} aria-label={tr('Aumentar a letra')}>{tr('A+')}</button>
         </div>
       </header>
 
@@ -289,7 +291,7 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
       {livro === true && celularDeitado() && (
         <div className="lt-gire" role="status">
           <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="5" width="18" height="32" rx="3.5" /><path d="M21 32h6" /><path d="M8 30a17 17 0 0 0 10 12" /><path d="M15 43l3-1-1-3" /></svg>
-          <p><b>Vire o celular em pé</b>A história fica bem melhor assim.</p>
+          <p><b>{tr('Vire o celular em pé')}</b>{tr('A história fica bem melhor assim.')}</p>
         </div>
       )}
       <main className="lt-palco" ref={palco} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
@@ -305,34 +307,34 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
             </div>
           )}
         </div>
-        {i > 0 && <button className="lt-seta esq" onClick={ant} aria-label="Página anterior"><Icon name="chev" size={28} /></button>}
-        {i < folhas.length - 1 && folha !== 'capa' && <button className="lt-seta dir" onClick={prox} aria-label="Próxima página"><Icon name="chev" size={28} /></button>}
+        {i > 0 && <button className="lt-seta esq" onClick={ant} aria-label={tr('Página anterior')}><Icon name="chev" size={28} /></button>}
+        {i < folhas.length - 1 && folha !== 'capa' && <button className="lt-seta dir" onClick={prox} aria-label={tr('Próxima página')}><Icon name="chev" size={28} /></button>}
       </main>
 
       <footer className="lt-pe">
-        <button className="lt-seta esq" onClick={ant} disabled={i === 0} aria-label="Página anterior"><Icon name="chev" size={26} /></button>
+        <button className="lt-seta esq" onClick={ant} disabled={i === 0} aria-label={tr('Página anterior')}><Icon name="chev" size={26} /></button>
         {/* A barra mede a experiência inteira (história + palavras novas + quiz + fim); a marca mostra onde a história termina. */}
         {/* Dois trechos: a leitura da história (laranja) e as atividades depois dela (palavras novas, quiz, resultado, fim). */}
-        <div className="lt-barra" role="progressbar" aria-valuemin={0} aria-valuemax={folhas.length - 1} aria-valuenow={i} aria-label="Progresso do livro">
+        <div className="lt-barra" role="progressbar" aria-valuemin={0} aria-valuemax={folhas.length - 1} aria-valuenow={i} aria-label={tr('Progresso do livro')}>
           {gratis ? (
             /* teste grátis: um trecho só, do tamanho do livro inteiro, para mostrar quanto da história falta */
-            <span className="lt-trilho leitura" style={{ flexGrow: 1 }} title="História"><i style={{ width: `${(Math.min(i, N) / total) * 100}%` }} /></span>
-          ) : <span className="lt-trilho leitura" style={{ flexGrow: N }} title="História"><i style={{ width: `${(Math.min(i, N) / N) * 100}%` }} /></span>}
+            <span className="lt-trilho leitura" style={{ flexGrow: 1 }} title={tr('História')}><i style={{ width: `${(Math.min(i, N) / total) * 100}%` }} /></span>
+          ) : <span className="lt-trilho leitura" style={{ flexGrow: N }} title={tr('História')}><i style={{ width: `${(Math.min(i, N) / N) * 100}%` }} /></span>}
           {!gratis && folhas.length - 1 > N && (
-            <span className="lt-trilho atividades" style={{ flexGrow: folhas.length - 1 - N }} title="Atividades"><i style={{ width: `${(Math.max(0, i - N) / (folhas.length - 1 - N)) * 100}%` }} /></span>
+            <span className="lt-trilho atividades" style={{ flexGrow: folhas.length - 1 - N }} title={tr('Atividades')}><i style={{ width: `${(Math.max(0, i - N) / (folhas.length - 1 - N)) * 100}%` }} /></span>
           )}
         </div>
         {gratis
-          ? <span>{folha === 'capa' ? `Teste grátis: ${N} de ${total} páginas` : historia ? `${i} de ${total}` : 'Teste grátis'}</span>
-          : <span>{folha === 'capa' ? `${folhas.length - 1} páginas` : `${i} de ${folhas.length - 1}`}{!historia && folha !== 'capa' && ` · ${folha === 'vocab' ? 'Palavras novas' : quizK(folha) >= 0 ? 'Quiz' : folha === 'resultado' ? 'Resultado' : 'Fim'}`}</span>}
-        <button className="lt-seta dir" onClick={prox} disabled={i === folhas.length - 1} aria-label="Próxima página"><Icon name="chev" size={26} /></button>
+          ? <span>{folha === 'capa' ? tr('Teste grátis: {a} de {b} páginas', { a: N, b: total }) : historia ? tr('{a} de {b}', { a: i, b: total }) : tr('Teste grátis')}</span>
+          : <span>{folha === 'capa' ? tr('{n} páginas', { n: folhas.length - 1 }) : tr('{a} de {b}', { a: i, b: folhas.length - 1 })}{!historia && folha !== 'capa' && ` · ${tr(folha === 'vocab' ? 'Palavras novas' : quizK(folha) >= 0 ? 'Quiz' : folha === 'resultado' ? 'Resultado' : 'Fim')}`}</span>}
+        <button className="lt-seta dir" onClick={prox} disabled={i === folhas.length - 1} aria-label={tr('Próxima página')}><Icon name="chev" size={26} /></button>
       </footer>
 
       {aviso && (
         <div className="lt-toast" role="status">
-          Continuando da página {retomar}.
-          <button onClick={() => ir(() => 0)}>Recomeçar</button>
-          <button onClick={() => setAviso(false)} aria-label="Fechar aviso"><Icon name="x" size={16} /></button>
+          {tr('Continuando da página {n}.', { n: retomar })}
+          <button onClick={() => ir(() => 0)}>{tr('Recomeçar')}</button>
+          <button onClick={() => setAviso(false)} aria-label={tr('Fechar aviso')}><Icon name="x" size={16} /></button>
         </div>
       )}
       {glos && <Balao g={glos} />}
@@ -383,7 +385,7 @@ function Balao({ g }) {
       <div className="lt-frase" ref={ref} role="dialog" aria-label={traduz(g.nativa, 'leitor.frase')}>
         <small>{traduz(g.nativa, 'leitor.frase')}</small>
         <p lang={g.nativa}><TextoRico texto={a.frase} simples /></p>
-        <button className="lt-ic" onClick={g.fechar} aria-label="Fechar"><Icon name="x" size={18} /></button>
+        <button className="lt-ic" onClick={g.fechar} aria-label={tr('Fechar')}><Icon name="x" size={18} /></button>
       </div>
     )
   }
@@ -563,7 +565,7 @@ function Capa({ book, comecar, soTexto }) {
       <div>
         <h1>{book.titulo}</h1>
         {book.aviso && <p className="lt-aviso">{book.aviso}</p>}
-        <button className="lt-btn" onClick={comecar}>Começar a ler <Icon name="chev" size={20} /></button>
+        <button className="lt-btn" onClick={comecar}>{tr('Começar a ler')} <Icon name="chev" size={20} /></button>
       </div>
     </div>
   )
@@ -815,7 +817,7 @@ function Pagina({ p, n, perguntas, escala }) {
   const corpo = (
     <>
       {g ? <p className="lt-glos" lang={g.idioma} {...segurar}><TextoRico texto={texto} expressoes={p.expressoes} /></p> : <p><TextoRico texto={texto} /></p>}
-      {conversa && <aside className="lt-conversa"><small>Para conversar</small>{p.pergunta}</aside>}
+      {conversa && <aside className="lt-conversa"><small>{tr('Para conversar')}</small>{p.pergunta}</aside>}
     </>
   )
   const numero = (
@@ -860,9 +862,9 @@ function Pagina({ p, n, perguntas, escala }) {
 function Vocabulario({ itens, semTitulo }) {
   return (
     <div className="lt-extra">
-      {!semTitulo && <h2>Palavras novas da história</h2>}
+      {!semTitulo && <h2>{tr('Palavras novas da história')}</h2>}
       <ul className="lt-vocab">
-        {itens.map((v) => <li key={v.palavra}><b>{v.palavra}</b><span>{v.significado}</span></li>)}
+        {itens.map((v) => <li key={v.palavra}><b>{v.palavra}</b><span>{v.significado}{v.traducao && <small className="lt-vocab-tr" lang="pt"> ({v.traducao})</small>}</span></li>)}
       </ul>
     </div>
   )
@@ -879,19 +881,19 @@ function QuizPergunta({ qs, k, resp, escolher, prox }) {
           a pergunta e as opções ficam juntas na da direita. Nas outras telas este céu não aparece. */}
       <div className="lt-q-ceu" aria-hidden="true">
         <span className="lt-q-brilhos">{[0, 1, 2, 3, 4, 5].map((n) => <i key={n}>★</i>)}</span>
-        <b>Hora do quiz!</b>
+        <b>{tr('Hora do quiz!')}</b>
         <div className="lt-q-constelacao">{qs.map((_, n) => <Estrela key={n} estado={estado(n)} size={64} />)}</div>
-        <small>Cada resposta certa acende uma estrela</small>
-        <em>Pergunta {k + 1} de {qs.length}</em>
+        <small>{tr('Cada resposta certa acende uma estrela')}</small>
+        <em>{tr('Pergunta {a} de {b}', { a: k + 1, b: qs.length })}</em>
       </div>
       {k === 0 && (
         <div className="lt-q-faixa" role="heading" aria-level={2}>
           <span className="lt-q-brilhos" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((n) => <i key={n}>★</i>)}</span>
-          <b>Hora do quiz!</b>
-          <small>Cada resposta certa acende uma estrela</small>
+          <b>{tr('Hora do quiz!')}</b>
+          <small>{tr('Cada resposta certa acende uma estrela')}</small>
         </div>
       )}
-      <div className="lt-q-estrelas" aria-label={`Pergunta ${k + 1} de ${qs.length}`}>
+      <div className="lt-q-estrelas" aria-label={tr('Pergunta {a} de {b}', { a: k + 1, b: qs.length })}>
         {qs.map((_, n) => <Estrela key={n} estado={estado(n)} />)}
       </div>
       <h2>{q.pergunta}</h2>
@@ -905,8 +907,8 @@ function QuizPergunta({ qs, k, resp, escolher, prox }) {
       </div>
       {esc != null && (
         <div className="lt-feed">
-          <p><b>{esc === q.certa ? 'Isso mesmo!' : 'Quase!'}</b> {q.explica}</p>
-          <button className="lt-btn" onClick={prox}>{k + 1 < qs.length ? 'Próxima pergunta' : 'Ver o céu de vocês'}</button>
+          <p><b>{tr(esc === q.certa ? 'Isso mesmo!' : 'Quase!')}</b> {q.explica}</p>
+          <button className="lt-btn" onClick={prox}>{tr(k + 1 < qs.length ? 'Próxima pergunta' : 'Ver o céu de vocês')}</button>
         </div>
       )}
     </div>
@@ -931,12 +933,12 @@ function Resultado({ qs, resp, entry, denovo, seguir, parte }) {
   const vazio = puladas === total
   const jaRespondeu = entry?.quiz_total > 0
   const esconder = vazio && !jaRespondeu // a resposta certa só aparece depois da primeira tentativa de verdade
-  const frase = vazio ? 'As estrelas estão esperando!' : tudo ? 'Constelação completa!' : acertos >= total / 2 ? 'Que céu bonito vocês acenderam!' : 'O céu de vocês está começando a brilhar!'
+  const frase = tr(vazio ? 'As estrelas estão esperando!' : tudo ? 'Constelação completa!' : acertos >= total / 2 ? 'Que céu bonito vocês acenderam!' : 'O céu de vocês está começando a brilhar!')
   const sub = vazio
-    ? (esconder ? 'Vocês passaram pelas perguntas sem responder. As respostas aparecem depois que vocês responderem.'
-      : `Vocês passaram pelas perguntas sem responder. Da última vez, acenderam ${entry.quiz_score} de ${entry.quiz_total}.`)
-    : tudo ? 'Vocês acertaram todas. Leitores atentos de verdade.'
-    : `Vocês acenderam ${acertos} de ${total} ${total === 1 ? 'estrela' : 'estrelas'}.${puladas ? ` ${puladas === 1 ? 'Ficou uma' : `Ficaram ${puladas}`} sem resposta.` : ''} As apagadas estão escondidas nas páginas: que tal procurar juntos?`
+    ? (esconder ? tr('Vocês passaram pelas perguntas sem responder. As respostas aparecem depois que vocês responderem.')
+      : tr('Vocês passaram pelas perguntas sem responder. Da última vez, acenderam {a} de {b}.', { a: entry.quiz_score, b: entry.quiz_total }))
+    : tudo ? tr('Vocês acertaram todas. Leitores atentos de verdade.')
+    : `${tr('Vocês acenderam {a} de {n} estrela.|Vocês acenderam {a} de {n} estrelas.', { a: acertos, n: total })}${puladas ? ` ${tr('Ficou {n} sem resposta.|Ficaram {n} sem resposta.', { n: puladas })}` : ''} ${tr('As apagadas estão escondidas nas páginas: que tal procurar juntos?')}`
   // estrelas em arco sobre o livro
   const pos = qs.map((_, n) => {
     const a = Math.PI * (0.15 + 0.7 * (total === 1 ? 0.5 : n / (total - 1)))
@@ -945,7 +947,7 @@ function Resultado({ qs, resp, entry, denovo, seguir, parte }) {
   return (
     <div className={`lt-extra lt-resultado${parte ? ' ' + parte : ''}`}>
       {parte !== 'resumo' && <>
-      <div className="lt-ceu" role="img" aria-label={`${acertos} de ${total} estrelas acesas`}>
+      <div className="lt-ceu" role="img" aria-label={tr('{a} de {b} estrelas acesas', { a: acertos, b: total })}>
         <svg viewBox="0 0 320 200" className="lt-ceu-svg">
           <defs>
             <radialGradient id="lt-brilho"><stop offset="0" stopColor="#ffd65a" stopOpacity=".55" /><stop offset="1" stopColor="#ffd65a" stopOpacity="0" /></radialGradient>
@@ -965,7 +967,7 @@ function Resultado({ qs, resp, entry, denovo, seguir, parte }) {
               </g>
             )
           })}
-          <text x="160" y="128" textAnchor="middle" className="lt-placar"><tspan className="n">{vazio ? '?' : acertos}</tspan><tspan dx="6" className="de">de {total}</tspan></text>
+          <text x="160" y="128" textAnchor="middle" className="lt-placar"><tspan className="n">{vazio ? '?' : acertos}</tspan><tspan dx="6" className="de">{tr('de')} {total}</tspan></text>
           <g className="lt-ceu-livro" transform="translate(160 178)">
             <path d="M-70 -18 Q-35 -32 0 -18 Q35 -32 70 -18 L70 6 Q35 -8 0 6 Q-35 -8 -70 6 Z" />
             <path d="M0 -18 L0 6" className="lt-livro-meio" />
@@ -976,7 +978,7 @@ function Resultado({ qs, resp, entry, denovo, seguir, parte }) {
       <p>{sub}</p>
       </>}
       {parte !== 'ceu' && <>
-      {parte === 'resumo' && <h2 className="lt-res-tit">Pergunta por pergunta</h2>}
+      {parte === 'resumo' && <h2 className="lt-res-tit">{tr('Pergunta por pergunta')}</h2>}
       <ul className="lt-recap">
         {qs.map((x, n) => {
           const ok = resp[n] === x.certa
@@ -984,9 +986,9 @@ function Resultado({ qs, resp, entry, denovo, seguir, parte }) {
           return (
             <li key={n} className={ok ? 'ok' : pulou ? 'pulada' : 'busca'}>
               <Estrela estado={ok ? 'acesa' : pulou ? 'pulada' : 'apagada'} size={20} />
-              <span><b>{x.pergunta}</b>{esconder ? <small><em>Ainda sem resposta.</em></small> : ok ? <small>Vocês acertaram: {x.opcoes[x.certa]}</small>
-                : pulou ? <small><em>Ficou sem resposta.</em> A resposta é “{x.opcoes[x.certa]}”</small>
-                : <small>Para buscar no livro: a resposta é “{x.opcoes[x.certa]}”</small>}</span>
+              <span><b>{x.pergunta}</b>{esconder ? <small><em>{tr('Ainda sem resposta.')}</em></small> : ok ? <small>{tr('Vocês acertaram: {r}', { r: x.opcoes[x.certa] })}</small>
+                : pulou ? <small><em>{tr('Ficou sem resposta.')}</em> {tr('A resposta é “{r}”', { r: x.opcoes[x.certa] })}</small>
+                : <small>{tr('Para buscar no livro: a resposta é “{r}”', { r: x.opcoes[x.certa] })}</small>}</span>
             </li>
           )
         })}
@@ -994,16 +996,16 @@ function Resultado({ qs, resp, entry, denovo, seguir, parte }) {
       {/* Seguir é o caminho principal; responder de novo fica como opção discreta. */}
       {vazio ? (
         <div className="lt-acoes">
-          <button className="lt-btn" onClick={denovo}>Responder agora <Icon name="chev" size={20} /></button>
-          <button className="lt-link" onClick={seguir}>Continuar sem responder</button>
+          <button className="lt-btn" onClick={denovo}>{tr('Responder agora')} <Icon name="chev" size={20} /></button>
+          <button className="lt-link" onClick={seguir}>{tr('Continuar sem responder')}</button>
         </div>
       ) : (
         <div className="lt-acoes">
-          <button className="lt-btn" onClick={seguir}>Continuar <Icon name="chev" size={20} /></button>
-          <button className="lt-link" onClick={denovo}>Responder de novo</button>
+          <button className="lt-btn" onClick={seguir}>{tr('Continuar')} <Icon name="chev" size={20} /></button>
+          <button className="lt-link" onClick={denovo}>{tr('Responder de novo')}</button>
         </div>
       )}
-      {jaRespondeu && !vazio && <p className="lt-mudo lt-ultima">Da última vez: {entry.quiz_score} de {entry.quiz_total}</p>}
+      {jaRespondeu && !vazio && <p className="lt-mudo lt-ultima">{tr('Da última vez: {a} de {b}', { a: entry.quiz_score, b: entry.quiz_total })}</p>}
       </>}
       {tudo && parte !== 'resumo' && <div className="lt-chuva" aria-hidden="true">{Array.from({ length: 18 }, (_, n) => <i key={n} style={{ left: `${(n * 53) % 100}%`, animationDelay: `${1800 + (n % 6) * 180}ms`, animationDuration: `${2.4 + (n % 4) * 0.5}s` }}>★</i>)}</div>}
     </div>
@@ -1018,18 +1020,18 @@ function Assine({ book, total, lidas, nav, fechar }) {
   return (
     <div className="lt-extra lt-fim lt-assine">
       {capa && <figure className="lt-fim-capa" aria-hidden="true"><img src={src(capa)} alt="" /></figure>}
-      <h2>A história continua…</h2>
-      <p className="lt-assine-txt">{faltam > 0 ? `Faltam ${faltam} ${faltam === 1 ? 'página' : 'páginas'} de ${book.titulo}, ` : ''}com as palavras novas, o quiz e a estrela no céu da família.</p>
+      <h2>{tr('A história continua…')}</h2>
+      <p className="lt-assine-txt">{faltam > 0 ? tr('Faltam {n} página de {t}, |Faltam {n} páginas de {t}, ', { n: faltam, t: book.titulo }) : ''}{tr('com as palavras novas, o quiz e a estrela no céu da família.')}</p>
       <ul className="lt-assine-lista">
-        <li>Todos os livros inteiros, para toda a família</li>
-        <li>PDF para baixar e guardar</li>
-        <li>R$ 19,90 por mês</li>
+        <li>{tr('Todos os livros inteiros, para toda a família')}</li>
+        <li>{tr('PDF para baixar e guardar')}</li>
+        <li>{tr('R$ 19,90 por mês')}</li>
       </ul>
       <div className="lt-acoes">
-        <button className="lt-btn" onClick={() => nav('/assinatura')}>Assinar o GBM</button>
+        <button className="lt-btn" onClick={() => nav('/assinatura')}>{tr('Assinar o GBM')}</button>
       </div>
       <div className="lt-acoes">
-        <button className="lt-link" onClick={fechar}>Voltar para os livros</button>
+        <button className="lt-link" onClick={fechar}>{tr('Voltar para os livros')}</button>
       </div>
     </div>
   )
@@ -1073,26 +1075,26 @@ function Fim({ book, entry, save, recomecar, fechar, nav }) {
     <div className="lt-extra lt-fim">
       {/* livro aberto na tela grande: a capa na página da esquerda, como quem fecha o livro; o resto na direita */}
       {capa && <figure className="lt-fim-capa" aria-hidden="true"><img src={src(capa)} alt="" /></figure>}
-      <h2>Fim!</h2>
-      {!book.amostra && <p className="lt-estrela-noite">Mais uma estrela acesa no céu da família.</p>}
+      <h2>{tr('Fim!')}</h2>
+      {!book.amostra && <p className="lt-estrela-noite">{tr('Mais uma estrela acesa no céu da família.')}</p>}
       <div className="lt-gostou">
-        <span>Gostaram da história?</span>
-        <button aria-pressed={liked === true} onClick={() => gostou(true)}><Icon name="up" size={20} />Gostamos</button>
-        <button aria-pressed={liked === false} onClick={() => gostou(false)}><Icon name="down" size={20} />Não muito</button>
+        <span>{tr('Gostaram da história?')}</span>
+        <button aria-pressed={liked === true} onClick={() => gostou(true)}><Icon name="up" size={20} />{tr('Gostamos')}</button>
+        <button aria-pressed={liked === false} onClick={() => gostou(false)}><Icon name="down" size={20} />{tr('Não muito')}</button>
       </div>
       {t && !book.amostra && <Compartilhar t={t} className="lt-share" />}
       {o && (
-        <p className="lt-crescer"><small>Quando crescer, {o.tipo === 'livro' ? 'leia' : 'assista'}</small><b>{o.titulo}</b>{o.autor && <span>de {o.autor}</span>}{!book.amostra && <em className="lt-guardado">Guardado na estante do futuro</em>}</p>
+        <p className="lt-crescer"><small>{tr(o.tipo === 'livro' ? 'Quando crescer, leia' : 'Quando crescer, assista')}</small><b>{o.titulo}</b>{o.autor && <span>{tr('de')} {o.autor}</span>}{!book.amostra && <em className="lt-guardado">{tr('Guardado na estante do futuro')}</em>}</p>
       )}
       <label className="lt-diario">
-        <span>Diário da leitura{estado && <em className="lt-salvo">{estado === 'salvando' ? 'Salvando…' : 'Salvo'}</em>}</span>
+        <span>{tr('Diário da leitura')}{estado && <em className="lt-salvo">{tr(estado === 'salvando' ? 'Salvando…' : 'Salvo')}</em>}</span>
         <textarea rows={3} maxLength={2000} value={diario} onChange={(e) => { setDiario(e.target.value); setEstado(null) }} onBlur={guardar}
-          placeholder="O que a criança disse ou perguntou durante a leitura? Ex.: quis saber se a baleia tinha mãe." />
+          placeholder={tr('O que a criança disse ou perguntou durante a leitura? Ex.: quis saber se a baleia tinha mãe.')} />
       </label>
-      {proximo && <div className="lt-acoes"><button className="lt-btn" onClick={() => nav(`/ler/${proximo.id}`, { replace: true })}>Próximo do box: {proximo.titulo}</button></div>}
+      {proximo && <div className="lt-acoes"><button className="lt-btn" onClick={() => nav(`/ler/${proximo.id}`, { replace: true })}>{tr('Próximo do box: {t}', { t: proximo.titulo })}</button></div>}
       <div className="lt-acoes">
-        <button className="lt-link" onClick={recomecar}>Ler de novo</button>
-        <button className="lt-link" onClick={fechar}>Voltar para a estante</button>
+        <button className="lt-link" onClick={recomecar}>{tr('Ler de novo')}</button>
+        <button className="lt-link" onClick={fechar}>{tr('Voltar para a estante')}</button>
       </div>
     </div>
   )

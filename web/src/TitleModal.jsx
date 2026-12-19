@@ -8,6 +8,7 @@ import { useSession } from './session'
 import { useShell } from './Shell'
 import { EmBreve, Icon, Modal, STATUS, Tag } from './ds'
 import { src, thumb, boxOf, colecoesOf, byId, valorImg, caminhoImg } from './catalog'
+import { tr, dataCurta } from './idioma'
 
 export default function TitleModal({ t, onClose, back }) {
   const { bySlug, save, remove, profile } = useLibrary()
@@ -41,7 +42,7 @@ export default function TitleModal({ t, onClose, back }) {
         const book = await api(`/titles/${t.id}/read${profile?.id ? `?perfil=${profile.id}` : ''}`)
         if (!book.paginas) {
           if (entry?.status !== 'lido') await save(t.id, { status: 'lendo' })
-          setMsg({ ok: true, text: 'Este livro ainda está sendo preparado. Ele ficou marcado como “lendo” e avisaremos quando estiver pronto.' })
+          setMsg({ ok: true, text: tr('Este livro ainda está sendo preparado. Ele ficou marcado como “lendo” e avisaremos quando estiver pronto.') })
           return
         }
         onClose()
@@ -51,7 +52,7 @@ export default function TitleModal({ t, onClose, back }) {
         window.open(url, '_blank', 'noopener')
       }
     } catch (err) {
-      setMsg({ ok: false, text: err.code === 'assinar' ? 'Para baixar o PDF, é preciso assinar o GBM.' : err.message })
+      setMsg({ ok: false, text: err.code === 'assinar' ? tr('Para baixar o PDF, é preciso assinar o GBM.') : err.message })
     } finally {
       setBusy(null)
     }
@@ -63,13 +64,13 @@ export default function TitleModal({ t, onClose, back }) {
         <div className="tm-lado">
           <span className={`tm-capa${t.em_breve ? ' eb' : ''}`}>
             <img src={src(t.capa)} alt="" />
-            {t.em_breve ? <EmBreve /> : <button className="tm-ler" onClick={() => run('ler')} disabled={!!busy} aria-label="Ler agora"><Icon name="play" size={30} /></button>}
+            {t.em_breve ? <EmBreve /> : <button className="tm-ler" onClick={() => run('ler')} disabled={!!busy} aria-label={tr('Ler agora')}><Icon name="play" size={30} /></button>}
           </span>
           {entry?.status === 'lido' && (
             <div className="tm-like">
-              <span>Gostou?</span>
-              <button aria-pressed={entry.liked === true} onClick={() => like(true)} aria-label="Gostei" title="Gostei"><Icon name="up" size={18} /></button>
-              <button aria-pressed={entry.liked === false} onClick={() => like(false)} aria-label="Não gostei" title="Não gostei"><Icon name="down" size={18} /></button>
+              <span>{tr('Gostou?')}</span>
+              <button aria-pressed={entry.liked === true} onClick={() => like(true)} aria-label={tr('Gostei')} title={tr('Gostei')}><Icon name="up" size={18} /></button>
+              <button aria-pressed={entry.liked === false} onClick={() => like(false)} aria-label={tr('Não gostei')} title={tr('Não gostei')}><Icon name="down" size={18} /></button>
             </div>
           )}
           {!t.em_breve && <Compartilhar t={t} className="share-lado" />}
@@ -79,7 +80,7 @@ export default function TitleModal({ t, onClose, back }) {
 
           {box && (
             <div className="tm-box">
-              <small>Volume {box.index + 1} de {box.total} do box <b>{box.grupo.titulo}</b></small>
+              <small>{tr('Volume {a} de {b} do box', { a: box.index + 1, b: box.total })} <b>{tr(box.grupo.titulo)}</b></small>
               <div className="tm-vols">
                 {box.grupo.titulos.map((id, k) => byId[id] && (
                   <button key={id} className={id === t.id ? 'atual' : ''} onClick={() => id !== t.id && pushTitle(byId[id])} title={byId[id].titulo}>
@@ -90,14 +91,14 @@ export default function TitleModal({ t, onClose, back }) {
                 ))}
               </div>
               {box.index > 0 && bySlug[box.grupo.titulos[box.index - 1]]?.status !== 'lido' && (
-                <p className="muted sm">Para uma experiência melhor, leia antes <b>{byId[box.grupo.titulos[box.index - 1]]?.titulo}</b>.</p>
+                <p className="muted sm">{tr('Para uma experiência melhor, leia antes')} <b>{byId[box.grupo.titulos[box.index - 1]]?.titulo}</b>.</p>
               )}
-              <button className="tlink sm" onClick={() => pushGroup(box.grupo)}>Ver o roteiro do box</button>
+              <button className="tlink sm" onClick={() => pushGroup(box.grupo)}>{tr('Ver o roteiro do box')}</button>
             </div>
           )}
           {colecoes.map((g) => (
             <div key={g.id} className="tm-box tm-col">
-              <small>Faz parte da coleção <b>{g.titulo}</b>, para ler em qualquer ordem</small>
+              <small>{tr('Faz parte da coleção')} <b>{tr(g.titulo)}</b>{tr(', para ler em qualquer ordem')}</small>
               <div className="tm-vols">
                 {g.titulos.map((id) => byId[id] && (
                   <button key={id} className={id === t.id ? 'atual' : ''} onClick={() => id !== t.id && pushTitle(byId[id])} title={byId[id].titulo}>
@@ -106,36 +107,36 @@ export default function TitleModal({ t, onClose, back }) {
                   </button>
                 ))}
               </div>
-              <button className="tlink sm" onClick={() => pushGroup(g)}>Ver a coleção</button>
+              <button className="tlink sm" onClick={() => pushGroup(g)}>{tr('Ver a coleção')}</button>
             </div>
           ))}
 
           {(t.valores?.length > 0 || t.caminhos?.length > 0) && (
             <dl className="tm-meta">
               {t.valores?.length > 0 && (
-                <div><dt>{t.valores.length === 1 ? 'Valor' : 'Valores'}</dt><dd>
-                  {t.valores.map((v) => <span className="tm-tag v" key={v}><img src={valorImg(v)} alt="" />{v}</span>)}
+                <div><dt>{tr(t.valores.length === 1 ? 'Valor' : 'Valores')}</dt><dd>
+                  {t.valores.map((v) => <span className="tm-tag v" key={v}><img src={valorImg(v)} alt="" />{tr(v)}</span>)}
                 </dd></div>
               )}
               {t.caminhos?.length > 0 && (
-                <div><dt>{t.caminhos.length === 1 ? 'Jornada' : 'Jornadas'}</dt><dd>
-                  {t.caminhos.map((c) => <span className="tm-tag j" key={c}><img src={caminhoImg(c)} alt="" />{c}</span>)}
+                <div><dt>{tr(t.caminhos.length === 1 ? 'Jornada' : 'Jornadas')}</dt><dd>
+                  {t.caminhos.map((c) => <span className="tm-tag j" key={c}><img src={caminhoImg(c)} alt="" />{tr(c)}</span>)}
                 </dd></div>
               )}
             </dl>
           )}
-          {o && <p className="tm-later"><small>Quando crescer, {o.tipo === 'livro' ? 'leia' : 'assista'}</small><b>{o.titulo}</b>{o.autor && <span>de {o.autor}</span>}</p>}
+          {o && <p className="tm-later"><small>{tr(o.tipo === 'livro' ? 'Quando crescer, leia' : 'Quando crescer, assista')}</small><b>{o.titulo}</b>{o.autor && <span>{tr('de')} {o.autor}</span>}</p>}
 
           <div className="tm-status">
-            <small>Na estante</small>
+            <small>{tr('Na estante')}</small>
             {entry?.status === 'lendo' ? (
-              <span className="tm-situacao"><Tag tone={STATUS.lendo.tone} icon="book">Lendo{entry.page && entry.pages_total ? ` · página ${entry.page} de ${entry.pages_total}` : ''}</Tag></span>
+              <span className="tm-situacao"><Tag tone={STATUS.lendo.tone} icon="book">{tr('Lendo')}{entry.page && entry.pages_total ? ` · ${tr('página {a} de {b}', { a: entry.page, b: entry.pages_total })}` : ''}</Tag></span>
             ) : entry?.status === 'lido' ? (
-              <span className="tm-situacao"><Tag tone={STATUS.lido.tone} icon="check">Lido{entry.finished_at ? ` em ${new Date(entry.finished_at).toLocaleDateString('pt-BR')}` : ''}</Tag></span>
+              <span className="tm-situacao"><Tag tone={STATUS.lido.tone} icon="check">{tr('Lido')}{entry.finished_at ? ` ${tr('em {d}', { d: dataCurta(entry.finished_at) })}` : ''}</Tag></span>
             ) : (
-              <div className="seg" role="group" aria-label="Lista de leitura">
+              <div className="seg" role="group" aria-label={tr('Lista de leitura')}>
                 <button aria-pressed={entry?.status === 'quero_ler'} className="s-quero_ler" onClick={alternarQueroLer}>
-                  <Icon name="bookmark" size={16} />{STATUS.quero_ler.label}
+                  <Icon name="bookmark" size={16} />{tr(STATUS.quero_ler.label)}
                 </button>
               </div>
             )}
@@ -143,14 +144,14 @@ export default function TitleModal({ t, onClose, back }) {
 
           {t.em_breve ? (
           <div className="acts">
-            <button className="btn btn-main" disabled><Icon name="clock" size={18} />Em breve</button>
-            <p className="muted sm">Esta história ainda está sendo ilustrada. Marque como “Quero ler” para ela aparecer na sua lista quando abrir.</p>
+            <button className="btn btn-main" disabled><Icon name="clock" size={18} />{tr('Em breve')}</button>
+            <p className="muted sm">{tr('Esta história ainda está sendo ilustrada. Marque como “Quero ler” para ela aparecer na sua lista quando abrir.')}</p>
           </div>
           ) : (
           <div className="acts">
-            <button className="btn btn-main" onClick={() => run('ler')} disabled={!!busy}><Icon name="play" size={18} />{busy === 'ler' ? 'Abrindo…' : gratis ? 'Ler 2 páginas grátis' : entry?.status === 'lendo' && entry.page > 0 ? 'Continuar lendo' : 'Ler agora'}</button>
-            <button className="btn btn-ghost" onClick={() => run('baixar')} disabled={!!busy}><Icon name="download" size={18} />{busy === 'baixar' ? 'Gerando…' : 'Baixar PDF'}</button>
-            {gratis && <p className="muted sm">No teste grátis, você lê as 2 primeiras páginas de cada livro. Para ler o livro inteiro e baixar o PDF, <a href="#/assinatura" onClick={onClose}>assine o GBM</a>.</p>}
+            <button className="btn btn-main" onClick={() => run('ler')} disabled={!!busy}><Icon name="play" size={18} />{tr(busy === 'ler' ? 'Abrindo…' : gratis ? 'Ler 2 páginas grátis' : entry?.status === 'lendo' && entry.page > 0 ? 'Continuar lendo' : 'Ler agora')}</button>
+            <button className="btn btn-ghost" onClick={() => run('baixar')} disabled={!!busy}><Icon name="download" size={18} />{tr(busy === 'baixar' ? 'Gerando…' : 'Baixar PDF')}</button>
+            {gratis && <p className="muted sm">{tr('No teste grátis, você lê as 2 primeiras páginas de cada livro. Para ler o livro inteiro e baixar o PDF,')} <a href="#/assinatura" onClick={onClose}>{tr('assine o GBM')}</a>.</p>}
           </div>
           )}
           {msg && <p className={msg.ok ? 'form-ok' : 'form-error'}>{msg.text}</p>}

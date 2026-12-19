@@ -1,6 +1,7 @@
 // Design system GBM: componentes base da plataforma (referência visual em #/design).
 import { useEffect, useRef, useState } from 'react'
 import { thumb } from './catalog'
+import { tr } from './idioma'
 
 // Ícones de traço (24×24), um só estilo para toda a plataforma.
 const P = {
@@ -85,7 +86,7 @@ export const STATUS = {
 export function Tag({ tone = 'mute', children, icon }) {
   return <span className={`tag t-${tone}`}>{icon && <Icon name={icon} size={13} />}{children}</span>
 }
-export const StatusTag = ({ status }) => (STATUS[status] ? <Tag tone={STATUS[status].tone}>{STATUS[status].label}</Tag> : null)
+export const StatusTag = ({ status }) => (STATUS[status] ? <Tag tone={STATUS[status].tone}>{tr(STATUS[status].label)}</Tag> : null)
 
 export function Badge({ children, tone = 'orange' }) {
   return <span className={`badge t-${tone}`}>{children}</span>
@@ -149,7 +150,7 @@ export function PageHead({ title, sub, children }) {
 }
 
 // Selo das capas de títulos que ainda não abriram para leitura (capa em preto e branco).
-export const EmBreve = ({ small }) => <i className={`eb-tag${small ? ' sm' : ''}`}>Em breve</i>
+export const EmBreve = ({ small }) => <i className={`eb-tag${small ? ' sm' : ''}`}>{tr('Em breve')}</i>
 
 // Capa clicável com etiqueta de status e linha de apoio (motivo da recomendação, box…).
 export function Cover({ t, status, note, onClick, size, rank }) {
@@ -159,7 +160,7 @@ export function Cover({ t, status, note, onClick, size, rank }) {
         <img loading="lazy" decoding="async" src={thumb(t.capa)} alt="" />
         {t.em_breve && <EmBreve />}
         {status && <span className="cv-tag"><StatusTag status={status} /></span>}
-        <b>{rank && <span className="cv-rank" aria-label={`${rank}º em alta`}>#{rank}</span>}{t.titulo}</b>
+        <b>{rank && <span className="cv-rank" aria-label={tr('{n}º em alta', { n: rank })}>#{rank}</span>}{t.titulo}</b>
       </span>
       {note && <small className="cv-note">{note}</small>}
     </button>
@@ -212,8 +213,8 @@ export function Modal({ title, onClose, children, wide, back }) {
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal-card${wide ? ' wide' : ''}`}>
-        <button className="x" onClick={onClose} aria-label="Fechar"><Icon name="x" /></button>
-        {back && <button className="m-voltar" onClick={back.onClick}><Icon name="back" size={16} />Voltar para <b>{back.label}</b></button>}
+        <button className="x" onClick={onClose} aria-label={tr('Fechar')}><Icon name="x" /></button>
+        {back && <button className="m-voltar" onClick={back.onClick}><Icon name="back" size={16} />{tr('Voltar para')} <b>{back.label}</b></button>}
         {title && <h2>{title}</h2>}
         {children}
       </div>
@@ -241,7 +242,7 @@ export function useLocalState(key, initial) {
 
 // Carregando: estrelas que acendem enquanto a tela busca tudo o que precisa (a tela só aparece inteira).
 // sobrio: indicador simples, sem estrelas (área administrativa).
-export function Carregando({ texto = 'Carregando…', tela, sobrio }) {
+export function Carregando({ texto = tr('Carregando…'), tela, sobrio }) {
   return (
     <div className={`carregando${tela ? ' tela' : ''}${sobrio ? ' sobrio' : ''}`} role="status" aria-live="polite">
       <span className="carregando-ceu" aria-hidden="true"><i /><i /><i /></span>

@@ -4,6 +4,8 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { Card, Icon } from './ds'
+import { byId } from './catalog'
+import { tr } from './idioma'
 
 const TIPOS = [
   ['lembrar', 'Lembrar o que aconteceu'],
@@ -21,7 +23,7 @@ const SOBRE = {
   sentimento: 'Perguntas sobre o que os personagens sentiram.',
 }
 const pct = (r) => (r && r.total ? r.acertos / r.total : null)
-const nivel = (p) => (p == null ? null : p >= 0.8 ? ['firme', 'ok'] : p >= 0.5 ? ['indo bem', 'meio'] : ['em construção', 'cresce'])
+const nivel = (p) => (p == null ? null : p >= 0.8 ? [tr('firme'), 'ok'] : p >= 0.5 ? [tr('indo bem'), 'meio'] : [tr('em construção'), 'cresce'])
 
 export default function Compreensao({ profile, versao, dados, meia }) {
   const [c, setC] = useState(dados || null)
@@ -42,25 +44,26 @@ export default function Compreensao({ profile, versao, dados, meia }) {
   const p100 = (x) => `${Math.round(x * 100)}%`
   // Tendência: os últimos livros comparados com a média de sempre.
   const rumo = (h, r) => (h == null || r == null ? null : r - h > 0.05 ? 'sobe' : h - r > 0.05 ? 'desce' : 'igual')
-  const ROTULO = { sobe: '▲ melhorando', desce: '▼ caindo', igual: '= estável' }
+  const ROTULO = { sobe: `▲ ${tr('melhorando')}`, desce: `▼ ${tr('caindo')}`, igual: `= ${tr('estável')}` }
   const geral = comTend ? rumo(hist, atual) : null
 
   return (
-    <Card className={`comp${meia ? ' meia' : ' span-2'}`} title="Compreensão da leitura"
-      sub={hist == null ? 'Aparece depois do primeiro quiz' : `Acertos no quiz, em ${n} ${n === 1 ? 'livro' : 'livros'}`}
-      action={<span className="comp-pai" title="O quiz mede a leitura feita juntos, não a criança sozinha. Vale a primeira tentativa de cada livro.">Para o adulto</span>}>
+    <Card className={`comp${meia ? ' meia' : ' span-2'}`} title={tr('Compreensão da leitura')}
+      sub={hist == null ? tr('Aparece depois do primeiro quiz') : tr('Acertos no quiz, em {n} livro|Acertos no quiz, em {n} livros', { n })}
+      action={<span className="comp-pai" title={tr('O quiz mede a leitura feita juntos, não a criança sozinha. Vale a primeira tentativa de cada livro.')}>{tr('Para o adulto')}</span>}>
       {hist == null ? (
-        <p className="muted">Quando {profile.name} terminar o quiz de um livro, o resultado aparece aqui.</p>
+        <p className="muted">{tr('Quando {nome} terminar o quiz de um livro, o resultado aparece aqui.', { nome: profile.name })}</p>
       ) : (
         <div className="comp-corpo">
           <div className="comp-topo">
-            <p className="comp-num tem-dica" tabIndex={0}><b>{p100(hist)}</b><span>de acertos<br />desde o início</span>
-              <span className="comp-tip" role="tooltip"><b>Desde o início</b><span>{c.historico.acertos} de {c.historico.total} perguntas certas na primeira tentativa, em {n} {n === 1 ? 'livro' : 'livros'}.</span></span></p>
-            {geral && <p className={`comp-rumo ${geral} tem-dica`} tabIndex={0}><b>{ROTULO[geral]}</b><span>{p100(atual)} nos últimos {jan} livros</span>
-              <span className="comp-tip" role="tooltip"><b>Últimos {jan} livros</b><span>{c.recentes.acertos} de {c.recentes.total} certas ({p100(atual)}), contra {p100(hist)} desde o início: {Math.abs(Math.round((atual - hist) * 100))} {Math.abs(Math.round((atual - hist) * 100)) === 1 ? 'ponto' : 'pontos'} {atual >= hist ? 'acima' : 'abaixo'}.</span></span></p>}
+            <p className="comp-num tem-dica" tabIndex={0}><b>{p100(hist)}</b><span>{tr('de acertos')}<br />{tr('desde o início')}</span>
+              <span className="comp-tip" role="tooltip"><b>{tr('Desde o início')}</b><span>{tr('{a} de {b} perguntas certas na primeira tentativa, em {n} livro.|{a} de {b} perguntas certas na primeira tentativa, em {n} livros.', { a: c.historico.acertos, b: c.historico.total, n })}</span></span></p>
+            {geral && <p className={`comp-rumo ${geral} tem-dica`} tabIndex={0}><b>{ROTULO[geral]}</b><span>{tr('{p} nos últimos {n} livros', { p: p100(atual), n: jan })}</span>
+              <span className="comp-tip" role="tooltip"><b>{tr('Últimos {n} livros', { n: jan })}</b><span>{tr(atual >= hist ? '{a} de {b} certas ({p}), contra {h} desde o início: {n} ponto acima.|{a} de {b} certas ({p}), contra {h} desde o início: {n} pontos acima.' : '{a} de {b} certas ({p}), contra {h} desde o início: {n} ponto abaixo.|{a} de {b} certas ({p}), contra {h} desde o início: {n} pontos abaixo.', { a: c.recentes.acertos, b: c.recentes.total, p: p100(atual), h: p100(hist), n: Math.abs(Math.round((atual - hist) * 100)) })}</span></span></p>}
           </div>
           <ul className="comp-tipos">
-            {TIPOS.map(([k, label]) => {
+            {TIPOS.map(([k, rot]) => {
+              const label = tr(rot)
               const h = pct(c.por_tipo_historico?.[k])
               const r = comTend ? pct(c.por_tipo?.[k]) : null
               const t = rumo(h, r)
@@ -79,16 +82,16 @@ export default function Compreensao({ profile, versao, dados, meia }) {
                   <small className={nv ? `nv-${nv[1]}` : ''}>{nv ? nv[0] : '—'}</small>
                   <span className="comp-tip" role="tooltip">
                     <b>{label}</b>
-                    <span className="muted">{SOBRE[k]}</span>
-                    {ch ? <span><span className="cmp-lg base" />Desde o início: <b>{p100(h)}</b> ({ch.acertos} de {ch.total})</span> : <span>Ainda sem perguntas deste tipo.</span>}
-                    {cr && comTend && <span><span className={`cmp-lg ${t === 'sobe' ? 'sobe' : t === 'desce' ? 'desce' : 'base'}`} />Últimos {jan} livros: <b>{p100(r)}</b> ({cr.acertos} de {cr.total}){t === 'sobe' ? `, ${pts} pontos acima` : t === 'desce' ? `, ${pts} pontos abaixo` : ', igual à média'}</span>}
+                    <span className="muted">{tr(SOBRE[k])}</span>
+                    {ch ? <span><span className="cmp-lg base" />{tr('Desde o início:')} <b>{p100(h)}</b> ({tr('{a} de {b}', { a: ch.acertos, b: ch.total })})</span> : <span>{tr('Ainda sem perguntas deste tipo.')}</span>}
+                    {cr && comTend && <span><span className={`cmp-lg ${t === 'sobe' ? 'sobe' : t === 'desce' ? 'desce' : 'base'}`} />{tr('Últimos {n} livros:', { n: jan })} <b>{p100(r)}</b> ({tr('{a} de {b}', { a: cr.acertos, b: cr.total })}){t === 'sobe' ? tr(', {n} pontos acima', { n: pts }) : t === 'desce' ? tr(', {n} pontos abaixo', { n: pts }) : tr(', igual à média')}</span>}
                   </span>
                 </li>
               )
             })}
           </ul>
-          {comTend && <p className="comp-leg muted sm"><span><span className="cmp-lg base" />desde o início</span><span><span className="cmp-lg sobe" />subiu nos últimos {jan}</span><span><span className="cmp-lg desce" />caiu nos últimos {jan}</span></p>}
-          {dica && <p className="comp-dica"><Icon name="book" size={16} /><span>Releiam <b>{dica.titulo}</b>, página {dica.reler.pagina}</span></p>}
+          {comTend && <p className="comp-leg muted sm"><span><span className="cmp-lg base" />{tr('desde o início')}</span><span><span className="cmp-lg sobe" />{tr('subiu nos últimos {n}', { n: jan })}</span><span><span className="cmp-lg desce" />{tr('caiu nos últimos {n}', { n: jan })}</span></p>}
+          {dica && <p className="comp-dica"><Icon name="book" size={16} /><span>{tr('Releiam')} <b>{byId[dica.slug]?.titulo || dica.titulo}</b>, {tr('página {n}', { n: dica.reler.pagina })}</span></p>}
         </div>
       )}
     </Card>

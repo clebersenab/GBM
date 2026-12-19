@@ -5,6 +5,7 @@ import { useShell } from '../Shell'
 import { Card, Cover, Empty, PageHead, Segmented } from '../ds'
 import { byId } from '../catalog'
 import { quando } from './Inicio'
+import { tr } from '../idioma'
 
 const FILTERS = [['todos', 'Todos'], ['quero_ler', 'Quero ler'], ['lendo', 'Lendo'], ['lido', 'Lidos']]
 
@@ -23,23 +24,23 @@ export default function Lista() {
 
   return (
     <div className="page">
-      <PageHead title="Minha lista" sub="Os livros que vocês marcaram, com o que já foi lido e o que está em andamento">
-        <label className="select"><span>Ordenar</span>
+      <PageHead title={tr('Minha lista')} sub={tr('Os livros que vocês marcaram, com o que já foi lido e o que está em andamento')}>
+        <label className="select"><span>{tr('Ordenar')}</span>
           <select value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option value="recentes">Mais recentes</option><option value="az">De A a Z</option>
+            <option value="recentes">{tr('Mais recentes')}</option><option value="az">{tr('De A a Z')}</option>
           </select>
         </label>
       </PageHead>
-      <Segmented label="Filtrar" value={f} onChange={(v) => setParams(v === 'todos' ? {} : { f: v })}
-        options={FILTERS.map(([value, label]) => ({ value, label, count: count(value) }))} />
+      <Segmented label={tr('Filtrar')} value={f} onChange={(v) => setParams(v === 'todos' ? {} : { f: v })}
+        options={FILTERS.map(([value, label]) => ({ value, label: tr(label), count: count(value) }))} />
       {list.length ? (
         <div className="cover-grid">
           {list.map((e) => <Cover key={e.slug} t={byId[e.slug]} status={e.status} note={quando(e.updated_at)} onClick={openTitle} />)}
         </div>
       ) : (
-        <Card><Empty icon="bookmark" title={f === 'todos' ? 'A lista está vazia' : 'Nenhum livro neste filtro'}
-          action={<Link className="btn btn-main" to="/explorar">Explorar o catálogo</Link>}>
-          Abra um livro e toque em “Quero ler” para guardar aqui.
+        <Card><Empty icon="bookmark" title={tr(f === 'todos' ? 'A lista está vazia' : 'Nenhum livro neste filtro')}
+          action={<Link className="btn btn-main" to="/explorar">{tr('Explorar o catálogo')}</Link>}>
+          {tr('Abra um livro e toque em “Quero ler” para guardar aqui.')}
         </Empty></Card>
       )}
     </div>

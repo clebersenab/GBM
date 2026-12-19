@@ -40,7 +40,7 @@ class SubscriptionController < ApplicationController
     charges = access[:reason] == "assinatura" && sub.source == "gateway"
     {
       kind: access[:reason], # liberado | assinatura | sem_acesso | bloqueado
-      plan: sub&.plan,
+      plan: sub&.plan, plan_nome: sub&.plano&.nome,
       price: sub&.plano&.preco,
       period_end: period_end,
       next_charge_at: (period_end if charges && !a.renewal_canceled?),

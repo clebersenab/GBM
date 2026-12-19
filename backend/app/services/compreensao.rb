@@ -13,7 +13,7 @@ class Compreensao
   end
 
   def to_h
-    todas = @profile.quiz_attempts.includes(:title).order(:created_at).to_a
+    todas = @profile.tentativas.includes(:title).order(:created_at).to_a # no idioma em que a criança está lendo
     primeiras = todas.select { |a| a.numero == 1 }.reverse # mais recente primeiro
     melhores = todas.group_by(&:title_id).transform_values { |as| as.map(&:acertos).max }
     recentes = primeiras.first(JANELA)

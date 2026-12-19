@@ -5,10 +5,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
 import { Card, Empty, Icon } from '../ds'
+import { tr, dataMesLongo } from '../idioma'
 
-const DIAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
-const NOMES_DIA = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo']
-const mes = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+const DIAS = () => tr('S,T,Q,Q,S,S,D').split(',')
+const NOMES_DIA = () => tr('segunda,terça,quarta,quinta,sexta,sábado,domingo').split(',')
+const mes = (d) => dataMesLongo(`${d}T12:00:00`)
 
 // Cada noite de leitura acende uma estrelinha no céu. Cada marco (10, 25, 50, 100, 200 e 365
 // noites) revela uma constelação de verdade, inteira, na ordem de dificuldade para achar no céu
@@ -101,7 +102,7 @@ export function CeuEstrelas({ c }) {
   const { figuras, noites, largura, altura } = useMemo(() => montar(c.estrelas.length, reveladas), [c.estrelas.length, reveladas])
   const nomes = figuras.map((f) => f.nome)
   return (
-    <div className={`ceu-ceu${altura > SLOT ? ' alto' : ''}`} role="img" aria-label={`Céu com ${c.total} ${c.total === 1 ? 'estrela acesa' : 'estrelas acesas'}${nomes.length ? ` e ${nomes.length === 1 ? 'a constelação' : 'as constelações'} ${nomes.join(', ')}` : ''}`}>
+    <div className={`ceu-ceu${altura > SLOT ? ' alto' : ''}`} role="img" aria-label={`${tr('Céu com {n} estrela acesa|Céu com {n} estrelas acesas', { n: c.total })}${nomes.length ? ` ${tr('e a constelação {c}|e as constelações {c}', { n: nomes.length, c: nomes.map((x) => tr(x)).join(', ') })}` : ''}`}>
       <svg className="ceu-svg" viewBox={`0 0 ${largura} ${altura}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         {noites.map(([x, y], i) => (
           <Estrela key={`n${i}`} x={x} y={y} t={i === noites.length - 1 ? 2.6 : 1.1 + ((i * 37) % 10) / 20} cor={i % 3 ? '#fff4e0' : '#ffd65a'}
@@ -118,21 +119,21 @@ export function CeuEstrelas({ c }) {
       </svg>
       <i className="ceu-cadente" aria-hidden="true" />
       <div className="ceu-base">
-        <div><b>{c.total}</b><span>{c.total === 1 ? 'noite de leitura juntos' : 'noites de leitura juntos'}</span></div>
-        {c.desde && <span className="ceu-desde">desde<br />{mes(c.desde)}</span>}
+        <div><b>{c.total}</b><span>{tr(c.total === 1 ? 'noite de leitura juntos' : 'noites de leitura juntos')}</span></div>
+        {c.desde && <span className="ceu-desde">{tr('desde')}<br />{mes(c.desde)}</span>}
       </div>
     </div>
   )
 }
 
-export const estrelas = (n) => `${n} ${n === 1 ? 'estrela' : 'estrelas'}`
+export const estrelas = (n) => tr('{n} estrela|{n} estrelas', { n })
 
 export function Semana({ s }) {
   return (
-    <div className="ceu-semana" role="list" aria-label="Noites desta semana">
+    <div className="ceu-semana" role="list" aria-label={tr('Noites desta semana')}>
       {s.dias.map((d, i) => (
-        <span key={d.data} role="listitem" className={`${d.lida ? 'lida' : ''}${d.hoje ? ' hoje' : ''}`} aria-label={`${NOMES_DIA[i]}: ${d.lida ? 'teve leitura' : 'sem leitura'}`}>
-          <i><Icon name="star" size={16} /></i>{DIAS[i]}
+        <span key={d.data} role="listitem" className={`${d.lida ? 'lida' : ''}${d.hoje ? ' hoje' : ''}`} aria-label={`${NOMES_DIA()[i]}: ${tr(d.lida ? 'teve leitura' : 'sem leitura')}`}>
+          <i><Icon name="star" size={16} /></i>{DIAS()[i]}
         </span>
       ))}
     </div>
@@ -147,31 +148,31 @@ export function CeuPainel({ c }) {
   const base = ant ? ant.n : 0
   const pct = prox ? Math.round(((c.total - base) / (prox.n - base)) * 100) : 100
   return (
-    <Card title="Céu da família" sub="Cada noite de leitura juntos acende uma estrela" className="span-2 ceu-painel">
+    <Card title={tr('Céu da família')} sub={tr('Cada noite de leitura juntos acende uma estrela')} className="span-2 ceu-painel">
       {c.total === 0 ? (
-        <Empty icon="star" title="O céu está esperando a primeira estrela">Na primeira noite em que vocês lerem juntos, ela acende aqui.</Empty>
+        <Empty icon="star" title={tr('O céu está esperando a primeira estrela')}>{tr('Na primeira noite em que vocês lerem juntos, ela acende aqui.')}</Empty>
       ) : (
         <div className="ceu-grade">
           <CeuEstrelas c={c} />
           <div className="ceu-col">
             <section className="ceu-bloco">
-              <div className="ceu-bloco-h"><h4>Esta semana</h4><b className="ceu-meta">{estrelas(n)}</b></div>
+              <div className="ceu-bloco-h"><h4>{tr('Esta semana')}</h4><b className="ceu-meta">{estrelas(n)}</b></div>
               <Semana s={c.semana} />
-              <p className="muted sm">{n ? 'Cada noite de leitura desta semana já acendeu uma estrela no céu.' : 'Na primeira noite de leitura desta semana, uma estrela acende no céu.'}</p>
+              <p className="muted sm">{tr(n ? 'Cada noite de leitura desta semana já acendeu uma estrela no céu.' : 'Na primeira noite de leitura desta semana, uma estrela acende no céu.')}</p>
             </section>
             {prox && (
               <section className="ceu-bloco">
-                <div className="ceu-bloco-h"><h4>{ant ? 'Próxima constelação' : 'Primeira constelação'}</h4><span className="muted sm">{prox.n - c.total === 1 ? 'falta 1 noite' : `faltam ${prox.n - c.total} noites`}</span></div>
+                <div className="ceu-bloco-h"><h4>{tr(ant ? 'Próxima constelação' : 'Primeira constelação')}</h4><span className="muted sm">{tr('falta {n} noite|faltam {n} noites', { n: prox.n - c.total })}</span></div>
                 <div className="ceu-barra"><i style={{ width: `${pct}%` }} /></div>
                 <ul className="ceu-marcos">
-                  {c.marcos.slice(0, 4).map((m) => <li key={m.n} className={m.em ? 'ok' : ''}><b>{m.n}</b><span>{m.nome}</span></li>)}
+                  {c.marcos.slice(0, 4).map((m) => <li key={m.n} className={m.em ? 'ok' : ''}><b>{m.n}</b><span>{tr(m.nome)}</span></li>)}
                 </ul>
               </section>
             )}
             {ant && (
               <section className="ceu-conquista">
-                <p className="eyebrow">Constelação acesa em {mes(ant.em)}</p>
-                <h4>{ant.n} noites de leitura juntos: constelação {ant.de || 'de'} {ant.nome}</h4>
+                <p className="eyebrow">{tr('Constelação acesa em {d}', { d: mes(ant.em) })}</p>
+                <h4>{tr('{n} noites de leitura juntos: constelação {de} {nome}', { n: ant.n, de: ant.de || 'de', nome: tr(ant.nome) })}</h4>
               </section>
             )}
           </div>

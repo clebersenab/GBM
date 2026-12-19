@@ -5,6 +5,7 @@ import { SITE, doSite } from './site'
 // As exportações são "let": quem importa enxerga sempre a versão atual.
 import embutido from '../../data/catalogo.json'
 import { api } from './api'
+import { definirIdioma } from './idioma'
 
 const CACHE = 'gbm-catalogo'
 export let TITULOS, VALORES, CAMINHOS, GRUPOS, GRUPOS_TODOS, FILEIRAS, CATEGORIAS, LANCAMENTOS, byId, grupoById
@@ -19,6 +20,7 @@ export const publicadosPrimeiro = (lista, livro = (x) => x) =>
 
 // Troca título e sinopse pelos do idioma da criança (quando o livro já tem tradução). Devolve true se mudou.
 export function aplicarIdioma(idioma) {
+  definirIdioma(idioma)
   if (idioma === idiomaAtual) return false
   idiomaAtual = idioma
   if (cru) aplicar(cru)

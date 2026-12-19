@@ -6,6 +6,7 @@ import { FormError, Submit } from '../ui'
 import { Modal } from '../ds'
 import { avatarImg } from '../catalog'
 import { Logo, ThemeToggle } from '../theme'
+import { tr, definirIdioma } from '../idioma'
 
 export const AVATARS = ['raposa', 'leao', 'baleia', 'coruja', 'tartaruga', 'cabra', 'onca', 'papagaio']
 export const BANDS = [['0-2', '0 a 2 anos'], ['3-5', '3 a 5 anos'], ['6-8', '6 a 8 anos']]
@@ -16,6 +17,7 @@ export default function Perfis() {
   const { me, refresh, setProfileId, signOut } = useSession()
   const nav = useNavigate()
   const [novo, setNovo] = useState(false)
+  definirIdioma('pt') // a escolha de perfil é da família, na língua nativa
 
   const open = (p) => {
     setProfileId(p.id)
@@ -31,7 +33,7 @@ export default function Perfis() {
     <main className="perfis">
       <div className="corner"><ThemeToggle /></div>
       <Logo className="perfis-logo" />
-      <h1>{me.profiles.length ? 'Quem vai ler hoje?' : 'Vamos criar o perfil das crianças'}</h1>
+      <h1>{tr(me.profiles.length ? 'Quem vai ler hoje?' : 'Vamos criar o perfil das crianças')}</h1>
       <div className="who">
         {me.profiles.map((p) => (
           <button key={p.id} onClick={() => open(p)}>
@@ -47,9 +49,9 @@ export default function Perfis() {
         )}
       </div>
       <div className="perfis-foot">
-        {me.profiles.length > 0 && <Link className="tlink" to="/conta?aba=criancas" onClick={() => setProfileId(me.profiles[0].id)}>Gerenciar perfis</Link>}
+        {me.profiles.length > 0 && <Link className="tlink" to="/conta?aba=criancas" onClick={() => setProfileId(me.profiles[0].id)}>{tr('Gerenciar perfis')}</Link>}
         {(me.admin || me.editor) && <Link className="tlink" to="/admin">{me.admin ? "Administração" : "Edição de histórias"}</Link>}
-        <button className="tlink perfis-sair" onClick={async () => { await signOut(); nav('/entrar') }}>Sair da conta</button>
+        <button className="tlink perfis-sair" onClick={async () => { await signOut(); nav('/entrar') }}>{tr('Sair da conta')}</button>
       </div>
       {novo && <ProfileForm onClose={() => setNovo(false)} onDone={async (p) => { await refresh(); setNovo(false); if (!me.profiles.length) open(p) }} />}
     </main>
@@ -78,14 +80,14 @@ export function ProfileForm({ profile, onClose, onDone }) {
     }
   }
   return (
-    <Modal wide onClose={onClose} title={profile ? `Editar ${profile.name}` : 'Novo perfil'}>
+    <Modal wide onClose={onClose} title={profile ? tr('Editar {nome}', { nome: profile.name }) : tr('Novo perfil')}>
       <form onSubmit={submit} className="stack">
         <label className="field">
-          <span>Nome ou apelido da criança</span>
+          <span>{tr('Nome ou apelido da criança')}</span>
           <div className="field-box"><input required maxLength={30} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
         </label>
         <fieldset className="avatars">
-          <legend>Escolha um bichinho</legend>
+          <legend>{tr('Escolha um bichinho')}</legend>
           <div className="av-trilho">
             {AVATARS.map((a) => (
               <button type="button" key={a} aria-pressed={form.avatar === a} aria-label={a} onClick={() => setForm({ ...form, avatar: a })}>
@@ -95,14 +97,14 @@ export function ProfileForm({ profile, onClose, onDone }) {
           </div>
         </fieldset>
         <label className="field">
-          <span>Data de nascimento <small>mostra em que ano cada clássico da estante do futuro poderá ser lido</small></span>
+          <span>{tr('Data de nascimento')} <small>{tr('mostra em que ano cada clássico da estante do futuro poderá ser lido')}</small></span>
           <div className="field-box">
             <input type="date" required value={form.birth_date} min={LIMITES().min} max={LIMITES().max}
               onChange={(e) => setForm({ ...form, birth_date: e.target.value })} />
           </div>
         </label>
         <FormError error={error} />
-        <Submit busy={busy}>{profile ? 'Salvar' : 'Criar perfil'}</Submit>
+        <Submit busy={busy}>{tr(profile ? 'Salvar' : 'Criar perfil')}</Submit>
       </form>
     </Modal>
   )

@@ -6,6 +6,7 @@ import { useShell } from './Shell'
 import { Cover, Icon, Modal, StatusTag, Tag } from './ds'
 import Rail from './Rail'
 import { thumb, byId } from './catalog'
+import { tr } from './idioma'
 
 // Arte do grupo; sem arte própria, um mosaico com as capas das obras.
 export function GroupArt({ g, className = '' }) {
@@ -26,17 +27,17 @@ export default function GroupModal({ g, onClose, back }) {
   const open = (t) => pushTitle(t)
 
   return (
-    <Modal title={g.titulo} onClose={onClose} back={back} wide>
+    <Modal title={tr(g.titulo)} onClose={onClose} back={back} wide>
       <GroupArt g={g} className="gm-art" />
       <div className="gm-meta">
-        {isBox ? <Tag tone="purple">Box · {vols.length} volumes</Tag> : <Tag tone="blue">Coleção · {vols.length} {vols.length === 1 ? 'livro' : 'livros'}</Tag>}
-        <span className="muted sm">{isBox ? 'Leia em ordem' : 'Leia em qualquer ordem'}</span>
+        {isBox ? <Tag tone="purple">{tr('Box · {n} volumes', { n: vols.length })}</Tag> : <Tag tone="blue">{tr('Coleção · {n} livro|Coleção · {n} livros', { n: vols.length })}</Tag>}
+        <span className="muted sm">{tr(isBox ? 'Leia em ordem' : 'Leia em qualquer ordem')}</span>
       </div>
-      {g.descricao && <p className="gm-desc">{g.descricao}</p>}
+      {g.descricao && <p className="gm-desc">{tr(g.descricao)}</p>}
 
       {isBox ? (
         <>
-          <h3 className="gm-h">Roteiro de leitura</h3>
+          <h3 className="gm-h">{tr('Roteiro de leitura')}</h3>
           <ol className="route">
             {vols.map((v, i) => (
               <li key={v.id}>
@@ -48,7 +49,7 @@ export default function GroupModal({ g, onClose, back }) {
                     <small>{v.sinopse}</small>
                     <span className="rt-tags">
                       <StatusTag status={bySlug[v.id]?.status} />
-                      {next?.id === v.id && <Tag tone="purple" icon="play">{i === 0 ? 'Comece por aqui' : 'Próximo'}</Tag>}
+                      {next?.id === v.id && <Tag tone="purple" icon="play">{tr(i === 0 ? 'Comece por aqui' : 'Próximo')}</Tag>}
                     </span>
                   </span>
                   <Icon name="chev" size={18} />
@@ -59,7 +60,7 @@ export default function GroupModal({ g, onClose, back }) {
         </>
       ) : (
         <>
-          <h3 className="gm-h">Livros da coleção</h3>
+          <h3 className="gm-h">{tr('Livros da coleção')}</h3>
           <div className="gm-rail">
             <Rail>{vols.map((v) => <Cover key={v.id} t={v} status={bySlug[v.id]?.status} onClick={open} />)}</Rail>
           </div>
