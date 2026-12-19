@@ -135,6 +135,8 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
   const folha = folhas[i]
   // Respostas do quiz ficam aqui (e não dentro da pergunta) para sobreviver às viradas de página.
   const [resp, setResp] = useState(() => (book.quiz || []).map(() => null))
+  // Ordem das opções na tela, sorteada a cada tentativa: a certa muda de posição de pergunta para pergunta.
+  const [ordens, setOrdens] = useState(() => embaralharQuiz(book.quiz))
   const quizK = (f) => (typeof f === 'string' && /^q\d+$/.test(f) ? Number(f.slice(1)) : -1)
   const pagina = typeof folha === 'number' ? folha + 1 : folha === 'capa' ? 0 : N
 
@@ -166,7 +168,7 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
   }, [folha, resp]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const escolher = (k, o) => setResp((r) => (r[k] != null ? r : r.map((x, n) => (n === k ? o : x))))
-  const deNovo = () => { tentativa.current += 1; setResp(book.quiz.map(() => null)); ir(() => folhas.indexOf('q0')) }
+  const deNovo = () => { tentativa.current += 1; setOrdens(embaralharQuiz(book.quiz)); setResp(book.quiz.map(() => null)); ir(() => folhas.indexOf('q0')) }
 
   // Virar a página: a folha gira sobre a lombada (ou sobre a borda esquerda, no celular).
   const virandoRef = useRef(false)
@@ -260,7 +262,7 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
     if (f === 'capa') return <Capa book={book} comecar={prox} />
     if (typeof f === 'number') return <Pagina p={book.paginas[f]} n={f} perguntas={perguntas} escala={escala} />
     if (f === 'vocab') return <Vocabulario itens={book.vocabulario} />
-    if (quizK(f) >= 0) return <QuizPergunta qs={book.quiz} k={quizK(f)} resp={resp} escolher={escolher} prox={prox} />
+    if (quizK(f) >= 0) return <QuizPergunta qs={book.quiz} k={quizK(f)} ordem={ordens[quizK(f)]} resp={resp} escolher={escolher} prox={prox} />
     if (f === 'resultado') return <Resultado qs={book.quiz} resp={resp} entry={entry} denovo={deNovo} seguir={prox} />
     if (f === 'assine') return <Assine book={book} total={total} lidas={N} nav={nav} fechar={fechar} />
     return <Fim book={book} entry={entry} save={save} {...extras} />
@@ -871,7 +873,24 @@ function Vocabulario({ itens, semTitulo }) {
 }
 
 // Uma pergunta do quiz é uma página do livro. Dá para pular: no resultado ela aparece como sem resposta.
-function QuizPergunta({ qs, k, resp, escolher, prox }) {
+// Sorteia a ordem das opções de cada pergunta. A posição da resposta certa é distribuída entre as perguntas
+// (primeira, segunda, terceira…, em ordem sorteada), para nunca ficar sempre no mesmo lugar; as erradas ocupam o resto ao acaso.
+// As respostas continuam guardadas pelo índice original, o mesmo do gabarito.
+function embaralharQuiz(quiz) {
+  const qs = quiz || []
+  const sorteia = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }
+  const maior = Math.max(1, ...qs.map((q) => q.opcoes?.length || 0))
+  const posicoes = sorteia(Array.from({ length: qs.length }, (_, k) => k % maior))
+  return qs.map((q, k) => {
+    const n = q.opcoes?.length || 0
+    const certa = Number.isInteger(q.certa) ? q.certa : 0
+    const erradas = sorteia([...Array(n).keys()].filter((i) => i !== certa))
+    const pos = Math.min(posicoes[k] ?? 0, n - 1)
+    return [...erradas.slice(0, pos), certa, ...erradas.slice(pos)]
+  })
+}
+
+function QuizPergunta({ qs, k, ordem, resp, escolher, prox }) {
   const q = qs[k]
   const esc = resp[k]
   const estado = (n) => (n === k ? (esc == null ? 'agora' : esc === q.certa ? 'acesa' : 'apagada') : resp[n] == null ? (n < k ? 'pulada' : 'vazia') : resp[n] === qs[n].certa ? 'acesa' : 'apagada')
@@ -898,7 +917,7 @@ function QuizPergunta({ qs, k, resp, escolher, prox }) {
       </div>
       <h2>{q.pergunta}</h2>
       <div className="lt-opcoes">
-        {q.opcoes.map((o, n) => (
+        {(ordem || q.opcoes.map((_, i) => i)).map((n) => [q.opcoes[n], n]).map(([o, n]) => (
           <button key={o} onClick={() => escolher(k, n)} disabled={esc != null}
             className={esc == null ? '' : n === q.certa ? 'certa' : n === esc ? 'errada' : 'apagada'}>
             {esc != null && n === q.certa && <Icon name="check" size={18} />}{o}
