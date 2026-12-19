@@ -90,8 +90,6 @@ export default function Painel() {
         <Kpi titulo="Acesso liberado" valor={d.assinantes.liberados} detalhe="sem pagamento, por prazo definido" />
       </section>
 
-      <CardCustos mes={mes} />
-
       <section className="ad-card">
         <div className="ad-card-h">
           <h2>{vista === 'dia' ? `Receita por dia em ${nomeMes(d.mes)}` : 'Receita nos últimos 12 meses'}</h2>
@@ -123,7 +121,10 @@ export default function Painel() {
           <small className="muted">{d.assinantes.renovacao_cancelada} com renovação cancelada, ainda dentro do período</small></div>
         <div className="ad-card"><h3>Assinaturas vencidas</h3><b className="ad-num">{nm.vencidas}</b><small className="muted">período terminou neste mês</small></div>
       </section>
+
       <p className="muted sm"><Icon name="clock" size={14} /> Sem gateway de pagamento, a receita só aparece quando o pagamento é registrado na ficha do pai.</p>
+
+      <CardCustos mes={mes} />
     </div>
   )
 }
