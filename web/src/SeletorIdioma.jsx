@@ -22,12 +22,13 @@ export default function SeletorIdioma() {
     if (i !== nativa && !liberado) return setAviso(t('idioma.bloqueado'))
     // Troca o idioma e só então recarrega tudo o que depende dele: perfil, catálogo e estante (a estante recarrega sozinha com o novo idioma).
     setTrocando(true)
+    window.dispatchEvent(new Event('gbm-idioma-inicio'))
     try {
       await trocar(i)
       await Promise.allSettled([refresh(), atualizarCatalogo(true)])
       window.dispatchEvent(new Event('gbm-idioma'))
       close()
-    } catch { setAviso(t('idioma.erro')) } finally { setTrocando(false) }
+    } catch { setAviso(t('idioma.erro')); window.dispatchEvent(new Event('gbm-idioma')) } finally { setTrocando(false) }
   }
 
   return (

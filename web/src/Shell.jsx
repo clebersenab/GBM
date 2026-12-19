@@ -34,9 +34,14 @@ export default function Shell() {
   const { idioma } = useIdioma()
   aplicarIdioma(idioma)
   const { ready } = useLibrary()
-  // depois de trocar o idioma e recarregar o catálogo, as telas são montadas de novo com os dados novos
-  const [rodada, setRodada] = useState(0)
-  useEffect(() => { const f = () => setRodada((r) => r + 1); window.addEventListener('gbm-idioma', f); return () => window.removeEventListener('gbm-idioma', f) }, [])
+  // Durante a troca de idioma (perfil, catálogo e estante), as telas ficam no carregamento do começo ao fim,
+  // e só são montadas uma vez, já com tudo novo (antes apareciam, voltavam ao carregamento e apareciam de novo).
+  const [trocando, setTrocando] = useState(false)
+  useEffect(() => {
+    const ini = () => setTrocando(true), fim = () => setTrocando(false)
+    window.addEventListener('gbm-idioma-inicio', ini); window.addEventListener('gbm-idioma', fim)
+    return () => { window.removeEventListener('gbm-idioma-inicio', ini); window.removeEventListener('gbm-idioma', fim) }
+  }, [])
   const [scrolled, setScrolled] = useState(false)
   const loc = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
@@ -77,7 +82,7 @@ export default function Shell() {
             </div>
           </div>
         </header>
-        <main className="content" key={`${idioma}-${rodada}`}>{ready ? <Outlet /> : <Carregando />}</main>
+        <main className="content" key={idioma}>{ready && !trocando ? <Outlet /> : <Carregando />}</main>
         <Nav className="tabbar" mobile />
       </div>
       {topo?.k === 'g' && <GroupModal key={'g' + topo.v.id} g={topo.v} onClose={fechar} back={voltar} />}
