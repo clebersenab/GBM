@@ -6,11 +6,11 @@ import { useShell } from '../Shell'
 import Rail from '../Rail'
 import BookAnim from '../BookAnim'
 import PlantBlock from '../PlantBlock'
-import { Card, Cover, EmBreve, Icon, Stat, StatusTag, Tag } from '../ds'
+import { Card, Carregando, Cover, EmBreve, Icon, Stat, StatusTag, Tag } from '../ds'
 import { api } from '../api'
 import { src, thumb, DESTAQUE_IMG, GRUPOS, LANCAMENTOS, TITULOS, byId, publicadosPrimeiro } from '../catalog'
 import { emphasis, recommend } from '../recommend'
-import { Semana, useCeu } from './Ceu'
+import { Semana } from './Ceu'
 import { tr, dataCurta } from '../idioma'
 
 const saudacao = () => { const h = new Date().getHours(); return tr(h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') }
@@ -26,13 +26,18 @@ export default function Inicio() {
   const lendo = entries.filter((e) => e.status === 'lendo')
   const quero = entries.filter((e) => e.status === 'quero_ler')
   const recs = useMemo(() => recommend(ctx, 14), [entries, signals, profile]) // eslint-disable-line react-hooks/exhaustive-deps
-  const [top, setTop] = useState([])
-  const [alta, setAlta] = useState([])
+  // O Início só aparece com tudo pronto (mais lidos, em alta e as estrelas da semana), para nada surgir depois.
+  const [extra, setExtra] = useState(null)
   useEffect(() => {
+    let vivo = true
     const ler = (r) => r.items.map((x) => ({ t: byId[x.slug], readers: x.readers })).filter((x) => x.t)
-    api('/titles/top').then((r) => setTop(ler(r))).catch(() => {})
-    api('/titles/em-alta').then((r) => setAlta(ler(r))).catch(() => {})
+    Promise.allSettled([api('/titles/top'), api('/titles/em-alta'), api('/ceu')]).then(([t, a, c]) => {
+      if (vivo) setExtra({ top: t.value ? ler(t.value) : [], alta: a.value ? ler(a.value) : [], ceu: c.value || false })
+    })
+    return () => { vivo = false }
   }, [])
+  const top = extra?.top || []
+  const alta = extra?.alta || []
 
   // Boxes começados e não terminados: o próximo volume abre os Recomendados, com a posição no box.
   const boxes = GRUPOS.filter((g) => g.tipo === 'box' && g.titulos.some((id) => bySlug[id])).map((g) => {
@@ -43,11 +48,12 @@ export default function Inicio() {
   // Banner: um lançamento em destaque (o primeiro da ordem de lançamentos).
   const destaque = byId[LANCAMENTOS.find((id) => byId[id] && !byId[id].em_breve)] || byId[LANCAMENTOS[0]]
 
+  if (!extra) return <Carregando />
   return (
     <div className="dash">
       <p className="greet">{saudacao()}, {profile.name}! {lidos.length ? <>{tr('Vocês já leram')} <b>{tr('{n} livro|{n} livros', { n: lidos.length })}</b> {tr('juntos.')}</> : tr('Que história vamos ler hoje?')}</p>
 
-      <RitmoSemana />
+      <RitmoSemana c={extra.ceu} />
 
       {destaque && (
         <section className="hero-card">
@@ -160,11 +166,9 @@ function ConviteCrescendo({ entries, lidos, name }) {
 }
 
 // A semana (estrelas acesas nesta semana, sem meta) fica no Início porque é ela que convida a ler hoje; o céu inteiro mora no Crescendo.
-function RitmoSemana() {
-  const c = useCeu()
+function RitmoSemana({ c }) {
   const nav = useNavigate()
-  if (c === false) return null
-  if (!c) return <div className="ritmo esqueleto" aria-hidden="true" />
+  if (!c) return null
   const n = c.semana.noites
   return (
     <button className="ritmo" onClick={() => nav('/crescendo')} aria-label={tr('Ver o céu da família no Crescendo')}>

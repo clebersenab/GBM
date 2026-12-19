@@ -4,7 +4,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from './session'
 import { useLibrary } from './library'
 import { Logo, ThemeToggle } from './theme'
-import { Icon, Badge, useDismiss } from './ds'
+import { Icon, Badge, useDismiss, Carregando } from './ds'
 import { thumb, avatarImg, aplicarIdioma } from './catalog'
 import { useIdioma, tr } from './idioma'
 import SeletorIdioma from './SeletorIdioma'
@@ -33,6 +33,7 @@ export default function Shell() {
   // Idioma da criança ativa: o catálogo troca título e sinopse antes de desenhar as telas.
   const { idioma } = useIdioma()
   aplicarIdioma(idioma)
+  const { ready } = useLibrary()
   // depois de trocar o idioma e recarregar o catálogo, as telas são montadas de novo com os dados novos
   const [rodada, setRodada] = useState(0)
   useEffect(() => { const f = () => setRodada((r) => r + 1); window.addEventListener('gbm-idioma', f); return () => window.removeEventListener('gbm-idioma', f) }, [])
@@ -76,7 +77,7 @@ export default function Shell() {
             </div>
           </div>
         </header>
-        <main className="content" key={`${idioma}-${rodada}`}><Outlet /></main>
+        <main className="content" key={`${idioma}-${rodada}`}>{ready ? <Outlet /> : <Carregando />}</main>
         <Nav className="tabbar" mobile />
       </div>
       {topo?.k === 'g' && <GroupModal key={'g' + topo.v.id} g={topo.v} onClose={fechar} back={voltar} />}
