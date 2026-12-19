@@ -1,5 +1,6 @@
 class ReadingEntry < ApplicationRecord
   STATUSES = %w[quero_ler lendo lido].freeze
+  ORDEM = { "quero_ler" => 0, "lendo" => 1, "lido" => 2 }.freeze
 
   belongs_to :child_profile
   belongs_to :title

@@ -13,4 +13,17 @@ class EstanteRemoverTest < ActionDispatch::IntegrationTest
     assert_equal ["gi-olha"], gi.reading_entries.reload.map { |e| e.title.slug }
     assert gi.reading_entries.first.liked
   end
+
+  test "a situação só avança e a avaliação só vale depois de ler" do
+    pai = login("pai@exemplo.com")
+    gi = pai.child_profiles.create!(name: "Gi")
+    title("gi-olha")
+    put "/profiles/#{gi.id}/library/gi-olha", params: { status: "quero_ler", liked: true }, headers: auth, as: :json
+    e = gi.reading_entries.first
+    assert_equal ["quero_ler", nil], [e.status, e.liked]
+    put "/profiles/#{gi.id}/library/gi-olha", params: { status: "lido", page: 15, pages_total: 15 }, headers: auth, as: :json
+    put "/profiles/#{gi.id}/library/gi-olha", params: { status: "quero_ler" }, headers: auth, as: :json
+    put "/profiles/#{gi.id}/library/gi-olha", params: { status: "lendo", liked: false }, headers: auth, as: :json
+    assert_equal ["lido", false], [e.reload.status, e.liked]
+  end
 end

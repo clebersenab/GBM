@@ -391,6 +391,8 @@ textarea:focus{outline:0;border-color:var(--blue)}
 .tm-vols i{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:var(--green);color:#062a16;display:grid;place-items:center}
 .tm-status{display:grid;gap:8px}
 .tm-status>small{color:var(--mute);font-size:13px;font-weight:700}
+.tm-situacao{display:inline-flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--ink);justify-self:start}
+.tm-situacao.lido{color:var(--green,#2e7d4f)}
 .tm-like{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
 .tm-like button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
 .tm-like button[aria-pressed=true]{border-color:var(--green);color:var(--green)}

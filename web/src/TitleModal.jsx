@@ -22,19 +22,16 @@ export default function TitleModal({ t, onClose, back }) {
   const box = boxOf(t)
   const colecoes = colecoesOf(t)
 
-  async function setStatus(status) {
+  // Na estante, a família só escolhe "Quero ler". "Lendo" e "Lido" vêm da leitura de verdade, no leitor.
+  async function alternarQueroLer() {
     setMsg(null)
     try {
-      if (entry?.status === status) {
-        // tocar no botão já marcado só desfaz "quero ler"; leitura em andamento ou terminada fica guardada
-        if (status === 'quero_ler') await remove(t.id)
-        return
-      }
-      await save(t.id, { status })
+      if (entry?.status === 'quero_ler') await remove(t.id)
+      else if (!entry) await save(t.id, { status: 'quero_ler' })
     } catch (err) { setMsg({ ok: false, text: err.message }) }
   }
   async function like(v) {
-    try { await save(t.id, { status: 'lido', liked: entry?.liked === v ? null : v }) } catch (err) { setMsg({ ok: false, text: err.message }) }
+    try { await save(t.id, { liked: entry?.liked === v ? null : v }) } catch (err) { setMsg({ ok: false, text: err.message }) }
   }
 
   async function run(kind) {
@@ -131,13 +128,17 @@ export default function TitleModal({ t, onClose, back }) {
 
           <div className="tm-status">
             <small>Na estante</small>
-            <div className="seg" role="group" aria-label="Status de leitura">
-              {Object.entries(STATUS).filter(([k]) => !t.em_breve || k === 'quero_ler').map(([k, s]) => (
-                <button key={k} aria-pressed={entry?.status === k} className={`s-${k}`} onClick={() => setStatus(k)}>
-                  {entry?.status === k && <Icon name="check" size={14} />}{s.label}
+            {entry?.status === 'lendo' ? (
+              <p className="tm-situacao"><Icon name="book" size={16} />Lendo{entry.page && entry.pages_total ? ` · página ${entry.page} de ${entry.pages_total}` : ''}</p>
+            ) : entry?.status === 'lido' ? (
+              <p className="tm-situacao lido"><Icon name="check" size={16} />Lido{entry.finished_at ? ` em ${new Date(entry.finished_at).toLocaleDateString('pt-BR')}` : ''}</p>
+            ) : (
+              <div className="seg" role="group" aria-label="Lista de leitura">
+                <button aria-pressed={entry?.status === 'quero_ler'} className="s-quero_ler" onClick={alternarQueroLer}>
+                  {entry?.status === 'quero_ler' && <Icon name="check" size={14} />}{STATUS.quero_ler.label}
                 </button>
-              ))}
-            </div>
+              </div>
+            )}
           </div>
 
           {t.em_breve ? (
