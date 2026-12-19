@@ -135,7 +135,7 @@ export default function TitleModal({ t, onClose, back }) {
             ) : (
               <div className="seg" role="group" aria-label="Lista de leitura">
                 <button aria-pressed={entry?.status === 'quero_ler'} className="s-quero_ler" onClick={alternarQueroLer}>
-                  {entry?.status === 'quero_ler' && <Icon name="check" size={14} />}{STATUS.quero_ler.label}
+                  <Icon name="bookmark" size={16} />{STATUS.quero_ler.label}
                 </button>
               </div>
             )}
