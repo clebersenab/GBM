@@ -97,7 +97,13 @@ function Atividade({ d }) {
           <dl>
             <Linha k="Leitura" v={`${plural(r.lidos, 'obra lida', 'obras lidas')}${r.lendo ? `, ${r.lendo} em andamento` : ''}${r.quero_ler ? `, ${r.quero_ler} na lista` : ''}`} />
             <Linha k="Noites" v={r.noites ? `${r.noites}, de ${data(r.primeira_noite + 'T12:00:00')} a ${data(r.ultima_noite + 'T12:00:00')}` : 'nenhuma ainda'} />
-            <Linha k="Avaliações" v={avaliados ? `gostou de ${r.gostou} e não gostou de ${r.nao_gostou}${r.lidos_sem_avaliacao ? `; ${r.lidos_sem_avaliacao} sem avaliação` : ''}` : 'nenhuma ainda'} />
+            <Linha k="Avaliações" v={avaliados || r.lidos_sem_avaliacao ? (
+              <span className="ad-aval">
+                <span>Gostou: <b>{r.gostou}</b></span>
+                <span>Não gostou: <b>{r.nao_gostou}</b></span>
+                <span>Sem avaliação: <b>{r.lidos_sem_avaliacao}</b></span>
+              </span>
+            ) : 'nenhuma ainda'} />
             <Linha k={<Dica texto="A 1ª tentativa mede a leitura; as seguintes contam como releitura.">Quiz</Dica>} v={q1.respondidas
               ? `${q1.acertos} de ${q1.respondidas} na 1ª tentativa${r.refeitos ? `; refez ${plural(r.refeitos, 'vez', 'vezes')} (${pct(qt.acertos, qt.respondidas)} somando tudo)` : ''}`
               : 'nenhum feito'} />
@@ -118,11 +124,17 @@ function Atividade({ d }) {
           <li key={o.slug}>
             <div>
               <b><a href={`/historias/${o.slug}/`} target="_blank" rel="noreferrer" title="Abrir a página pública da obra">{o.titulo}</a></b>
-              <small className="muted">{STATUS[o.status] || 'Fez o quiz sem marcar a leitura'}{o.status === 'lendo' && o.paginas ? ` · página ${o.pagina} de ${o.paginas}` : ''}{o.terminou ? ` · terminou em ${data(o.terminou)}` : o.comecou ? ` · começou em ${data(o.comecou)}` : ''}</small>
+              <small className="muted">{STATUS[o.status] || '—'}{o.pelo_quiz ? ' pelo quiz (a leitura não ficou registrada)' : ''}{o.status === 'lendo' && o.paginas ? ` · página ${o.pagina} de ${o.paginas}` : ''}{o.terminou ? ` · terminou em ${data(o.terminou)}` : o.comecou ? ` · começou em ${data(o.comecou)}` : ''}</small>
             </div>
             <div className="ad-obra-fim">
-              {o.quiz_primeira ? <small title="Acertos na 1ª tentativa">Quiz {o.quiz_primeira.acertos} de {o.quiz_primeira.total}{o.tentativas > 1 ? ` · refez ${o.tentativas - 1}×` : ''}</small> : <small className="muted">Sem quiz</small>}
-              {o.avaliacao === 'gostou' ? <Selo tom="green">Gostou</Selo> : o.avaliacao === 'nao_gostou' ? <Selo tom="orange">Não gostou</Selo> : <Selo tom="mute">Sem avaliação</Selo>}
+              {o.status === 'lido' && (o.quiz_primeira
+                ? <small title="Acertos na 1ª tentativa">Quiz {o.quiz_primeira.acertos} de {o.quiz_primeira.total}{o.tentativas > 1 ? ` · refez ${o.tentativas - 1}×` : ''}</small>
+                : <small className="muted">Sem quiz</small>)}
+              {o.status === 'lendo' ? <Selo tom="blue">Lendo</Selo>
+                : o.status === 'quero_ler' ? <Selo tom="mute">Na lista</Selo>
+                : o.avaliacao === 'gostou' ? <Selo tom="green">Gostou</Selo>
+                : o.avaliacao === 'nao_gostou' ? <Selo tom="orange">Não gostou</Selo>
+                : <Selo tom="mute">Sem avaliação</Selo>}
             </div>
           </li>
         ))}</ul>

@@ -46,11 +46,15 @@ module Admin
           quiz_ultima: ult && ult != prim ? { acertos: ult.acertos, total: ult.total, em: ult.created_at } : nil,
           tentativas: ts.size }
       end
-      # quiz sem entrada na estante (raro): entra também
-      (por_titulo.keys - entradas.map(&:title_id)).each do |tid|
+      # Quiz feito sem a leitura registrada na estante (leituras de antes do registro de progresso): o quiz fica
+      # no fim do livro, então a obra conta como lida, com a data do quiz como término.
+      so_quiz = por_titulo.keys - entradas.map(&:title_id)
+      so_quiz.each do |tid|
         ts = por_titulo[tid]; prim = ts.find { |t| t.numero == 1 } || ts.first
-        obras << { slug: prim.title.slug, titulo: prim.title.title, status: nil, tentativas: ts.size,
-                   quiz_primeira: { acertos: prim.acertos, total: prim.total, em: prim.created_at } }
+        obras << { slug: prim.title.slug, titulo: prim.title.title, status: "lido", pelo_quiz: true, terminou: prim.created_at,
+                   atualizado: ts.last.created_at, avaliacao: nil, tentativas: ts.size,
+                   quiz_primeira: { acertos: prim.acertos, total: prim.total, em: prim.created_at },
+                   quiz_ultima: ts.last != prim ? { acertos: ts.last.acertos, total: ts.last.total, em: ts.last.created_at } : nil }
       end
       respostas = tentativas.flat_map { |t| Array(t.detalhes).map { |d| d.merge("primeira" => t.numero == 1) } }.reject { |d| d["resposta"].nil? }
       prim = respostas.select { |d| d["primeira"] }
@@ -58,10 +62,10 @@ module Admin
       render json: {
         familia: { id: a.id, nome: a.name.presence || a.email },
         perfil: uso_crianca(a, p),
-        resumo: { lidos: entradas.count { |e| e.status == "lido" }, lendo: entradas.count { |e| e.status == "lendo" },
+        resumo: { lidos: entradas.count { |e| e.status == "lido" } + so_quiz.size, lendo: entradas.count { |e| e.status == "lendo" },
                   quero_ler: entradas.count { |e| e.status == "quero_ler" },
                   gostou: entradas.count { |e| e.liked == true }, nao_gostou: entradas.count { |e| e.liked == false },
-                  lidos_sem_avaliacao: entradas.count { |e| e.status == "lido" && e.liked.nil? },
+                  lidos_sem_avaliacao: entradas.count { |e| e.status == "lido" && e.liked.nil? } + so_quiz.size,
                   noites: p.reading_nights.count, primeira_noite: p.reading_nights.minimum(:noite), ultima_noite: p.reading_nights.maximum(:noite),
                   quizzes: tentativas.count { |t| t.numero == 1 }, refeitos: tentativas.count { |t| t.numero > 1 } },
         perguntas: { primeira: conta.(prim), todas: conta.(respostas),
@@ -174,11 +178,12 @@ module Admin
     def uso_crianca(a, p)
       e = p.reading_entries
       q = p.quiz_attempts.where(numero: 1)
+      so_quiz = p.quiz_attempts.where.not(title_id: e.select(:title_id)).distinct.count(:title_id)
       { id: p.id, nome: p.name, avatar: p.avatar, nascimento: p.birth_date, ano: p.birth_year,
-        lidos: e.where(status: "lido").count, lendo: e.where(status: "lendo").count, quero_ler: e.where(status: "quero_ler").count,
+        lidos: e.where(status: "lido").count + so_quiz, lendo: e.where(status: "lendo").count, quero_ler: e.where(status: "quero_ler").count,
         quizzes: q.count, acerto: (q.sum(:total).positive? ? (100.0 * q.sum(:acertos) / q.sum(:total)).round : nil),
         gostou: e.where(liked: true).count, nao_gostou: e.where(liked: false).count,
-        sem_avaliacao: e.where(status: "lido", liked: nil).count,
+        sem_avaliacao: e.where(status: "lido", liked: nil).count + so_quiz,
         noites: a.reading_nights.where(child_profile_id: p.id).count, ultima_leitura: e.maximum(:updated_at) }
     end
 
