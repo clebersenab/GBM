@@ -1,0 +1,46 @@
+# Consulta só de leitura no banco da DigitalOcean, para investigar dados.
+# O banco aceita conexões só da API; este job libera o IP do runner por alguns minutos e tira a
+# liberação ao final, mesmo se a consulta falhar. O resultado aparece no log, que é público
+# (repositório público): a consulta não deve devolver nome, e-mail ou outro dado pessoal.
+name: Consulta no banco (só leitura)
+on:
+  workflow_dispatch:
+    inputs:
+      arquivo:
+        description: 'Arquivo SQL em scripts/consultas/'
+        required: true
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+      - name: Cliente do Postgres
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-18 >/dev/null
+      - name: Libera o IP do runner
+        id: libera
+        run: |
+          id=$(doctl databases list --format ID,Name --no-header | awk '$2=="gbm-db"{print $1}')
+          ip=$(curl -fsS https://api.ipify.org)
+          doctl databases firewalls append "$id" --rule "ip_addr:$ip" >/dev/null
+          echo "id=$id" >> "$GITHUB_OUTPUT"; echo "ip=$ip" >> "$GITHUB_OUTPUT"
+          uri=$(doctl databases connection "$id" --format URI --no-header); echo "::add-mask::$uri"; echo "URI=$uri" >> "$GITHUB_ENV"
+          sleep 20
+      - name: Consulta
+        run: |
+          f="scripts/consultas/${{ inputs.arquivo }}"
+          test -f "$f"
+          ( echo "BEGIN READ ONLY;"; cat "$f"; echo "ROLLBACK;" ) | /usr/lib/postgresql/18/bin/psql "$URI" -v ON_ERROR_STOP=1 -P pager=off
+      - name: Tira a liberação
+        if: always() && steps.libera.outputs.id != ''
+        run: |
+          uuid=$(doctl databases firewalls list "${{ steps.libera.outputs.id }}" --format UUID,Value --no-header | awk -v ip="${{ steps.libera.outputs.ip }}" '$2==ip{print $1}')
+          for u in $uuid; do doctl databases firewalls remove "${{ steps.libera.outputs.id }}" --uuid "$u"; done
+          doctl databases firewalls list "${{ steps.libera.outputs.id }}" --format Type,Value --no-header

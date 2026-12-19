@@ -11,8 +11,14 @@ class LibraryController < ApplicationController
   def upsert
     title = Title.visible.find_by!(slug: params[:slug])
     entry = @profile.reading_entries.find_or_initialize_by(title: title)
-    entry.status = params[:status] if params.key?(:status)
-    entry.liked = ActiveModel::Type::Boolean.new.cast(params[:liked]) if params.key?(:liked)
+    # A situação só avança (quero ler -> lendo -> lido): ninguém desfaz uma leitura pela estante.
+    # "Lendo" e "lido" chegam do leitor, ao virar as páginas e ao chegar ao fim.
+    if params.key?(:status) && ReadingEntry::ORDEM.key?(params[:status].to_s) &&
+       ReadingEntry::ORDEM[params[:status].to_s] > ReadingEntry::ORDEM.fetch(entry.status.to_s, -1)
+      entry.status = params[:status]
+    end
+    # Avaliar só depois de ler.
+    entry.liked = ActiveModel::Type::Boolean.new.cast(params[:liked]) if params.key?(:liked) && entry.status == "lido"
     %i[page pages_total quiz_score quiz_total].each { |k| entry[k] = params[k].to_i if params.key?(k) && !params[k].nil? }
     entry.diary = params[:diary].to_s.strip.presence if params.key?(:diary)
     entry.status ||= "quero_ler"
