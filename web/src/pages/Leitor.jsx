@@ -144,11 +144,17 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
   useEffect(() => guarda('gbm-leitor-perguntas', perguntas), [perguntas])
 
   // Guarda onde a criança parou (com uma pequena espera para não salvar a cada toque).
+  // O livro conta como lido ao chegar à última página da história: palavras novas, quiz e avaliação são opcionais.
+  // No teste grátis (só as primeiras páginas) nunca conta como lido.
   const lido = useRef(entry?.status === 'lido')
+  const depoisDaHistoria = !gratis && (folha === N - 1 || (typeof folha === 'string' && folha !== 'capa' && folha !== 'assine'))
   useEffect(() => {
     const t = setTimeout(() => {
-      if (book.amostra) { guarda(demoKey, { page: pagina, status: folha === 'fim' ? 'lido' : 'lendo' }); return }
-      if (folha === 'fim') { lido.current = true; save(book.slug, { status: 'lido', page: N, pages_total: N }).catch(() => {}); return }
+      if (book.amostra) { guarda(demoKey, { page: pagina, status: depoisDaHistoria ? 'lido' : 'lendo' }); return }
+      if (depoisDaHistoria) {
+        if (!lido.current) { lido.current = true; save(book.slug, { status: 'lido', page: N, pages_total: N }).catch(() => {}) }
+        return
+      }
       if (pagina === 0 || folha === 'assine') return
       save(book.slug, { ...(lido.current ? {} : { status: 'lendo' }), page: pagina, pages_total: total }).catch(() => {})
     }, 600)
