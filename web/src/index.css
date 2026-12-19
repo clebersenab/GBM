@@ -1219,7 +1219,13 @@ button.stat:hover .stat-go{color:var(--tone)}
 .app-nativo body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .app-nativo input, .app-nativo textarea { -webkit-user-select: text; user-select: text; }
 
-/* Minhas palavras: uma tabela por livro */
+/* Minhas palavras: capas das obras e, dentro de cada uma, a tabela */
+.pal-obra-h{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.pal-obra-h img{width:64px;height:96px;object-fit:cover;border-radius:8px;flex:none}
+.pal-obra-h .page-h{margin:0}
+.palavras .pal-tab{max-width:860px}
+.pal-sem-capa{display:grid;align-content:end;gap:4px;aspect-ratio:2/3;border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:14px;text-align:left;color:var(--ink)}
+.pal-sem-capa small{color:var(--mute)}
 .pal-grupo{max-width:860px;margin-bottom:26px}
 .pal-grupo h2{display:flex;align-items:baseline;gap:10px;font:700 18px Poppins,sans-serif;margin:0 0 10px}
 .pal-grupo h2 small{font:600 13px "Nunito Sans",sans-serif;color:var(--mute)}

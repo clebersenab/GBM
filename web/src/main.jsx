@@ -115,6 +115,7 @@ prepararApp().finally(() => { iniciarAtualizacao(); return createRoot(document.g
             <Route path="/estante" element={<Suspense fallback={carregando}><Estante /></Suspense>} />
             <Route path="/ceu" element={<Navigate to="/crescendo" replace />} />
             <Route path="/palavras" element={<Suspense fallback={carregando}><Palavras /></Suspense>} />
+            <Route path="/palavras/:slug" element={<Suspense fallback={carregando}><Palavras /></Suspense>} />
             <Route path="/conta" element={<Conta />} />
             <Route path="/assinatura" element={<Assinatura />} />
             <Route path="/design" element={<DesignSystem />} />
