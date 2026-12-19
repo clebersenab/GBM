@@ -11,20 +11,23 @@ export function LibraryProvider({ children }) {
   const idioma = profile?.idioma_efetivo || 'pt' // cada idioma tem a sua estante
   const [entries, setEntries] = useState([])
   const [signals, setSignals] = useState([])
-  const [ready, setReady] = useState(false)
+  // A estante é de um perfil em um idioma: enquanto a do perfil e idioma atuais não chega, nada da anterior aparece
+  // (antes, ao trocar de idioma, as marcas do idioma anterior apareciam e sumiam logo depois).
+  const chave = `${pid}-${idioma}`
+  const [carregada, setCarregada] = useState(null)
+  const ready = carregada === chave
 
   useEffect(() => {
     if (!pid) return
     let live = true
-    setReady(false)
     Promise.all([api(`/profiles/${pid}/library?idioma=${idioma}`), api(`/profiles/${pid}/signals`)])
       .then(([e, s]) => { if (live) { setEntries(e); setSignals(s) } })
-      .catch(() => {})
-      .finally(() => live && setReady(true))
+      .catch(() => { if (live) { setEntries([]); setSignals([]) } })
+      .finally(() => live && setCarregada(`${pid}-${idioma}`))
     return () => { live = false }
   }, [pid, idioma])
 
-  const bySlug = useMemo(() => Object.fromEntries(entries.map((e) => [e.slug, e])), [entries])
+  const bySlug = useMemo(() => (ready ? Object.fromEntries(entries.map((e) => [e.slug, e])) : {}), [entries, ready])
 
   // Atualiza na hora e confirma com o servidor (desfaz se falhar).
   const save = useCallback(async (slug, patch) => {
@@ -62,7 +65,7 @@ export function LibraryProvider({ children }) {
     return a
   }, [pid, idioma])
 
-  const value = { entries, bySlug, signals, ready, save, remove, signal, quiz, profile }
+  const value = { entries: ready ? entries : [], bySlug, signals: ready ? signals : [], ready, save, remove, signal, quiz, profile }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
