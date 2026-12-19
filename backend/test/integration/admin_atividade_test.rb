@@ -50,6 +50,26 @@ class AdminAtividadeTest < ActionDispatch::IntegrationTest
     assert_equal [0, 0, 1], response.parsed_body["perfis"].first.values_at("gostou", "nao_gostou", "sem_avaliacao")
   end
 
+  test "quiz feito sem a leitura registrada conta como obra lida, sem avaliação" do
+    pai = Account.create!(email: "pai@exemplo.com", password: "segredo123")
+    gi = pai.child_profiles.create!(name: "Gi")
+    t1 = title("gi-olha"); t2 = title("moby-dick"); t3 = title("ayrton-senna")
+    t2.update_columns(quiz: [{ "pergunta" => "a", "opcoes" => %w[x y z], "certa" => 0, "tipo" => "lembrar" }])
+    gi.reading_entries.create!(title: t1, status: "lido", page: 15, pages_total: 15, liked: true)
+    gi.reading_entries.create!(title: t3, status: "lendo", page: 1, pages_total: 16)
+    QuizAttempt.registrar!(gi, t2, [0])
+    admin = login("admin@exemplo.com"); admin.update!(admin: true)
+    get "/admin/pais/#{pai.id}/perfis/#{gi.id}/atividade", headers: auth
+    d = response.parsed_body
+    assert_equal [2, 1], d["resumo"].values_at("lidos", "lendo")
+    assert_equal [1, 0, 1], d["resumo"].values_at("gostou", "nao_gostou", "lidos_sem_avaliacao")
+    o = d["obras"].find { |x| x["slug"] == "moby-dick" }
+    assert_equal ["lido", true], o.values_at("status", "pelo_quiz")
+    assert_equal 3, d["obras"].size
+    get "/admin/pais/#{pai.id}", headers: auth
+    assert_equal [2, 1], response.parsed_body["perfis"].first.values_at("lidos", "sem_avaliacao")
+  end
+
   test "só a equipe vê" do
     pai = Account.create!(email: "pai@exemplo.com", password: "segredo123")
     gi = pai.child_profiles.create!(name: "Gi")
