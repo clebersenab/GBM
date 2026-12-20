@@ -601,3 +601,4 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 @media(max-width:700px){.ad-rank-tab{padding:4px 14px}.ad-rank-tab li{grid-template-columns:28px 44px minmax(0,1fr) auto}.ad-rank-tab .gost{display:none}}
 a.ad-rank-tit{text-decoration:none}
 @media(hover:hover){a.ad-rank-tit:hover{text-decoration:underline}}
+.ad-rank-filtro{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}

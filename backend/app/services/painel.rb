@@ -12,7 +12,10 @@ class Painel
     @mes = (mes.present? ? Time.zone.parse("#{mes}-01").in_time_zone(Z) : @agora).beginning_of_month
   end
 
-  def ranking_h = { itens: ranking.itens, periodo: ranking.periodo }
+  def ranking_h(tudo: false)
+    rk = ranking(tudo: tudo)
+    { itens: rk.itens, periodo: rk.periodo }
+  end
 
   def to_h
     pais = Account.pais
@@ -68,7 +71,7 @@ class Painel
   def lidos(r) = leituras.where(status: "lido", finished_at: r)
 
   # Ranking dos mais lidos até hoje (mês atual) ou até o último dia do mês escolhido.
-  def ranking = Ranking.new(@mes.end_of_month < @agora ? @mes.end_of_month : @agora)
+  def ranking(tudo: false) = Ranking.new(@mes.end_of_month < @agora ? @mes.end_of_month : @agora, janela: tudo ? nil : Ranking::JANELA)
 
   def uso(fim_mes)
     r = @mes..fim_mes
