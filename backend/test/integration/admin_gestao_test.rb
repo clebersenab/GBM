@@ -101,6 +101,10 @@ class AdminGestaoTest < ActionDispatch::IntegrationTest
     r = response.parsed_body["itens"].map { |x| x.values_at("titulo", "posicao", "leituras", "anterior", "variacao", "novo") }
     assert_equal [["Livro A", 1, 3, 2, 1, false], ["Livro B", 2, 2, 1, -1, false], ["Livro C", 3, 1, nil, nil, true],
                   ["Livro D", nil, 0, nil, nil, nil]], r
+    get "/admin/painel/ranking", params: { periodo: "tudo" }, headers: auth
+    r = response.parsed_body["itens"].map { |x| x.values_at("titulo", "posicao", "leituras", "variacao", "novo") }
+    assert_equal [["Livro A", 1, 3, 1, false], ["Livro B", 2, 2, -1, false], ["Livro C", 3, 2, 0, false]], r.first(3), "desde o início conta a leitura de 40 dias atrás"
+    assert response.parsed_body["periodo"]["tudo"]
   end
 
   test "só admin entra" do

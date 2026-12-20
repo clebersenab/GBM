@@ -1,13 +1,14 @@
 # Ranking dos mais lidos, no estilo das paradas do Spotify.
-# Posição = leituras terminadas nos 30 dias até a data de referência (só famílias, todos os idiomas).
-# Movimento = comparado com a posição de ontem (a mesma janela de 30 dias, um dia antes).
+# Posição = leituras terminadas nos 30 dias até a data de referência, ou desde o início (janela nil),
+# só famílias, todos os idiomas. Movimento = comparado com a posição de ontem (o mesmo período, um dia antes).
 # Empate: mais "gostei", depois o título. Livros publicados sem leitura no período ficam no fim, sem posição.
 class Ranking
   JANELA = 30
 
   # ate: fim do dia de referência (hoje, ou o último dia de um mês passado).
-  def initialize(ate)
+  def initialize(ate, janela: JANELA)
     @ate = ate
+    @janela = janela
   end
 
   def itens
@@ -23,12 +24,12 @@ class Ranking
     lista + sem.sort_by { |x| x[:titulo].to_s }
   end
 
-  def periodo = { de: (@ate - (JANELA - 1).days).to_date, ate: @ate.to_date }
+  def periodo = { de: @janela && (@ate - (@janela - 1).days).to_date, ate: @ate.to_date, tudo: @janela.nil? }
 
   private
 
   def posicoes(ate)
-    r = (ate - (JANELA - 1).days).beginning_of_day..ate
+    r = @janela ? (ate - (@janela - 1).days).beginning_of_day..ate : ..ate
     base = ReadingEntry.where(status: "lido", finished_at: r)
                        .where(child_profile_id: ChildProfile.where(account_id: Account.pais.select(:id)).select(:id))
     leituras = base.group(:title_id).count
