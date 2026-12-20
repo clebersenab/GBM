@@ -7,25 +7,30 @@ import { Capacitor } from '@capacitor/core'
 export const EH_APP = Capacitor.isNativePlatform()
 const CHAVE = 'gbm-token'
 
-async function preferencias() {
-  const { Preferences } = await import('@capacitor/preferences')
-  return Preferences
-}
+// Devolve o módulo, nunca o plugin direto: um plugin do Capacitor devolvido por uma função async (ou por um .then)
+// é tratado como promessa, o JavaScript chama Preferences.then(), que não existe, e a espera nunca termina.
+// Foi isso que deixava o app preso na tela de abertura.
+const preferencias = () => import('@capacitor/preferences')
+
+// Nenhuma etapa antes da primeira tela pode travar a abertura: no máximo 1,5 s.
+const noMaximo = (p, ms) => Promise.race([p, new Promise((ok) => setTimeout(ok, ms))])
 
 // Antes de desenhar a primeira tela: devolve ao navegador interno o login guardado no aparelho.
 export async function prepararApp() {
   if (!EH_APP) return
   document.documentElement.classList.add('app-nativo', `app-${Capacitor.getPlatform()}`)
   try {
-    const P = await preferencias()
-    const { value } = await P.get({ key: CHAVE })
-    if (value && !localStorage.getItem(CHAVE)) localStorage.setItem(CHAVE, value)
+    await noMaximo((async () => {
+      const { Preferences } = await preferencias()
+      const { value } = await Preferences.get({ key: CHAVE })
+      if (value && !localStorage.getItem(CHAVE)) localStorage.setItem(CHAVE, value)
+    })(), 1500)
   } catch { /* segue sem: a pessoa entra de novo */ }
 }
 
 export function guardarToken(t) {
   if (!EH_APP) return
-  preferencias().then((P) => (t ? P.set({ key: CHAVE, value: t }) : P.remove({ key: CHAVE }))).catch(() => {})
+  preferencias().then(({ Preferences }) => (t ? Preferences.set({ key: CHAVE, value: t }) : Preferences.remove({ key: CHAVE }))).catch(() => {})
 }
 
 export async function telaPronta(tema) {
