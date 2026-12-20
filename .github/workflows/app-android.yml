@@ -1,4 +1,5 @@
-# Monta o APK de teste do app Android (Capacitor) e deixa para baixar na aba Actions do GitHub.
+# Monta o APK de teste do app Android (Capacitor) e publica com link direto para baixar no celular:
+# https://github.com/clebersenab/GBM/releases/download/android-teste/gbm.apk
 # Roda quando muda a parte nativa do app, ou à mão (Actions > App Android > Run workflow) para pegar a plataforma mais recente.
 name: App Android (APK de teste)
 
@@ -11,6 +12,8 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: web
@@ -36,3 +39,10 @@ jobs:
           name: gbm-android-teste
           path: web/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
+      - name: Publica o APK com link direto (versão de teste "android-teste")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk gbm.apk
+          gh release view android-teste >/dev/null 2>&1 || gh release create android-teste --prerelease --title "GBM para Android (teste)" --notes "APK de teste do app GBM. No celular Android, baixe o gbm.apk e permita instalar apps desta origem quando o aparelho pedir."
+          gh release upload android-teste gbm.apk --clobber
