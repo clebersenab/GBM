@@ -12,6 +12,8 @@ class Painel
     @mes = (mes.present? ? Time.zone.parse("#{mes}-01").in_time_zone(Z) : @agora).beginning_of_month
   end
 
+  def ranking_h = { itens: ranking.itens, periodo: ranking.periodo }
+
   def to_h
     pais = Account.pais
     pag = Payment.all
@@ -65,6 +67,9 @@ class Painel
   def noites = ReadingNight.where(account_id: pais_ids)
   def lidos(r) = leituras.where(status: "lido", finished_at: r)
 
+  # Ranking dos mais lidos até hoje (mês atual) ou até o último dia do mês escolhido.
+  def ranking = Ranking.new(@mes.end_of_month < @agora ? @mes.end_of_month : @agora)
+
   def uso(fim_mes)
     r = @mes..fim_mes
     sess = Session.where(account_id: pais_ids, revoked_at: nil)
@@ -76,9 +81,7 @@ class Painel
     quiz = QuizAttempt.where(child_profile_id: perfis_ids, numero: 1, created_at: r)
     q_total = quiz.sum(:total)
     aval = leituras.where.not(liked: nil).where(updated_at: r)
-    top = lidos_mes.group(:title_id).count.sort_by { |_, n| -n }.first(5)
-    gostou = leituras.where(title_id: top.map(&:first), liked: true, finished_at: r).group(:title_id).count
-    nomes = Title.where(id: top.map(&:first)).pluck(:id, :title).to_h
+    rk = ranking
     {
       ativos: { hoje: ativos.(@agora.beginning_of_day), d7: ativos.(@agora - 7.days), d30: ativos.(@agora - 30.days) },
       familias_leram: familias_leram,
@@ -93,7 +96,8 @@ class Painel
       pdfs: Download.where(account_id: pais_ids, first_downloaded_at: r).count,
       palavras: Palavra.where(child_profile_id: perfis_ids, created_at: r).count,
       outro_idioma: ChildProfile.where(account_id: pais_ids).where("idioma <> lingua_nativa").count,
-      mais_lidos: top.map { |id, n| { titulo: nomes[id], lidos: n, gostou: gostou[id].to_i } }
+      mais_lidos: rk.itens.select { |x| x[:posicao] }.first(5),
+      ranking_periodo: rk.periodo
     }
   end
 
