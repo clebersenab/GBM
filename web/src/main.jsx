@@ -56,6 +56,14 @@ const Fluxo = lazy(() => import('./pages/admin/Fluxo'))
 const Edicao = lazy(() => import('./pages/admin/Edicao'))
 const PerfilAdmin = lazy(() => import('./pages/admin/Perfil'))
 const carregando = <Carregando tela texto="Carregando…" />
+// App: as abas da barra de baixo, montadas lado a lado pela casca do app (na web, cada uma é só uma rota).
+const ABAS_APP = {
+  '/inicio': <Inicio />,
+  '/explorar': <Explorar />,
+  '/lista': <Lista />,
+  '/crescendo': <Suspense fallback={<Carregando />}><Crescendo /></Suspense>,
+  '/palavras': <Suspense fallback={<Carregando />}><Palavras /></Suspense>,
+}
 const carregandoAdmin = <Carregando tela sobrio texto="Carregando…" />
 
 // Só entra quem está logado; sem perfil escolhido vai para "Quem vai ler hoje?".
@@ -108,7 +116,7 @@ prepararApp().finally(() => { iniciarAtualizacao(); return createRoot(document.g
           <Route path="/cadastro" element={EH_APP ? <Navigate to="/entrar" replace /> : <PublicOnly><Cadastro /></PublicOnly>} />
           <Route path="/esqueci" element={<PublicOnly><Esqueci /></PublicOnly>} />
           <Route path="/perfis" element={<Private><Perfis /></Private>} />
-          <Route element={<Private needProfile><LibraryProvider><Shell /></LibraryProvider></Private>}>
+          <Route element={<Private needProfile><LibraryProvider><Shell abas={ABAS_APP} /></LibraryProvider></Private>}>
             <Route path="/inicio" element={<Inicio />} />
             <Route path="/explorar" element={<Explorar />} />
             <Route path="/lista" element={<Lista />} />

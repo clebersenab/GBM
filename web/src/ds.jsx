@@ -1,7 +1,8 @@
 // Design system GBM: componentes base da plataforma (referência visual em #/design).
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { thumb } from './catalog'
 import { tr } from './idioma'
+import { EH_APP, registrarVoltar } from './nativo'
 
 // Ícones de traço (24×24), um só estilo para toda a plataforma.
 const P = {
@@ -203,7 +204,33 @@ function travarRolagem() {
   }
 }
 
-export function Modal({ title, onClose, children, wide, back }) {
+export function Modal(props) {
+  return EH_APP ? <Tela {...props} /> : <JanelaWeb {...props} />
+}
+
+// No app, o que na web é janela vira tela: ocupa o aparelho inteiro, entra pela direita e tem o botão de voltar no alto.
+// O voltar leva à tela anterior da pilha (do livro para a coleção) ou fecha. O botão voltar do Android faz o mesmo.
+function Tela({ title, onClose, children, back }) {
+  const [saindo, setSaindo] = useState(false)
+  const acao = useRef(null)
+  acao.current = back ? back.onClick : onClose
+  const fechar = useCallback(() => { setSaindo(true); setTimeout(() => acao.current(), 200) }, [])
+  useEffect(() => registrarVoltar(fechar), [fechar])
+  return (
+    <div className={`tela${saindo ? ' sai' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div className="tela-top">
+        <button className="tela-voltar" onClick={fechar} aria-label={back ? `${tr('Voltar para')} ${back.label}` : tr('Voltar')}><Icon name="back" size={22} /></button>
+        {back && <span className="tela-ctx">{back.label}</span>}
+      </div>
+      <div className="tela-corpo modal-card">
+        {title && <h2>{title}</h2>}
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function JanelaWeb({ title, onClose, children, wide, back }) {
   useEffect(() => travarRolagem(), [])
   useEffect(() => {
     const key = (e) => e.key === 'Escape' && (back ? back.onClick() : onClose())
