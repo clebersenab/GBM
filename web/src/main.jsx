@@ -43,6 +43,7 @@ const Historia = lazy(() => import('./pages/admin/Historia'))
 const Editores = lazy(() => import('./pages/admin/Editores'))
 const AdminInicio = lazy(() => import('./pages/admin/comum').then((m) => ({ default: m.AdminInicio })))
 const Painel = lazy(() => import('./pages/admin/Painel'))
+const RankingAdmin = lazy(() => import('./pages/admin/Ranking'))
 const Custos = lazy(() => import('./pages/admin/Custos'))
 const Pais = lazy(() => import('./pages/admin/Pais'))
 const Pai = lazy(() => import('./pages/admin/Pai'))
@@ -126,6 +127,7 @@ prepararApp().finally(() => { iniciarAtualizacao(); return createRoot(document.g
             <Route index element={<Suspense fallback={carregandoAdmin}><AdminInicio /></Suspense>} />
             <Route path="painel" element={<Suspense fallback={carregandoAdmin}><Painel area="financeiro" /></Suspense>} />
             <Route path="uso" element={<Suspense fallback={carregandoAdmin}><Painel area="uso" /></Suspense>} />
+            <Route path="uso/ranking" element={<Suspense fallback={carregandoAdmin}><RankingAdmin /></Suspense>} />
             <Route path="custos" element={<Suspense fallback={carregandoAdmin}><Custos /></Suspense>} />
             <Route path="pais" element={<Suspense fallback={carregandoAdmin}><Pais /></Suspense>} />
             <Route path="pais/:id" element={<Suspense fallback={carregandoAdmin}><Pai /></Suspense>} />

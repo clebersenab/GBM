@@ -162,10 +162,6 @@
 .ad-kpi.t-receita{border-left-color:var(--green)}.ad-kpi.t-mrr{border-left-color:var(--blue)}.ad-kpi.t-churn{border-left-color:var(--red)}
 .ad-kpi.t-uso{border-left-color:var(--orange)}.ad-kpi.t-leitura{border-left-color:var(--purple)}
 .ad-grade-uso{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:start}
-.ad-maislidos{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:top}
-.ad-maislidos li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:8px;align-items:baseline;counter-increment:top}
-.ad-maislidos li::before{content:counter(top);font:800 14px Poppins,sans-serif;color:var(--mute);grid-row:span 2}
-.ad-maislidos span{font-weight:600;color:var(--ink);overflow-wrap:anywhere}.ad-maislidos b{font-size:14px;white-space:nowrap}.ad-maislidos small{grid-column:2/4;color:var(--mute);font-size:13px}
 .ad-graf{display:grid;gap:6px}
 .ad-graf-area{position:relative;height:240px;margin-left:64px;border-bottom:1px solid var(--line)}
 .ad-graf-linha{position:absolute;left:0;right:0;border-top:1px dashed color-mix(in srgb,var(--ink) 10%,transparent)}
@@ -584,3 +580,24 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 /* Resumo da criança: avaliações uma por linha */
 .ad-aval{display:grid;gap:2px}
 .ad-aval b{font-weight:700}
+
+/* Ranking dos mais lidos (resumo no painel de uso e tela completa) */
+.ad-rank{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.ad-rank li{display:grid;grid-template-columns:28px 44px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ad-rank li:last-child{border-bottom:0}
+.ad-rank-pos{font:800 18px Poppins,sans-serif;text-align:right;color:var(--ink)}
+.ad-rank-tit{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.ad-rank small{color:var(--mute);font-size:13px;white-space:nowrap}
+.ad-mov{font:800 12px Poppins,sans-serif;text-align:center;white-space:nowrap}
+.ad-mov.sobe{color:var(--green)}.ad-mov.desce{color:var(--red)}.ad-mov.igual{color:var(--mute);font-size:15px}
+.ad-mov.novo{color:var(--on-orange);background:var(--orange);border-radius:99px;padding:2px 6px;font-size:10px;text-transform:uppercase;letter-spacing:.04em;justify-self:center}
+.ad-rank-tab{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 20px}
+.ad-rank-tab li{grid-template-columns:36px 52px minmax(0,1fr) 90px 90px;padding:12px 0}
+.ad-rank-tab .ad-rank-head{font:700 12px Poppins,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.ad-rank-tab .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.ad-rank-tab .fora .ad-rank-tit{color:var(--mute);font-weight:500}
+.ad-rank-legenda{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);align-items:center}
+.ad-rank-legenda span{display:inline-flex;gap:6px;align-items:center}
+@media(max-width:700px){.ad-rank-tab{padding:4px 14px}.ad-rank-tab li{grid-template-columns:28px 44px minmax(0,1fr) auto}.ad-rank-tab .gost{display:none}}
+a.ad-rank-tit{text-decoration:none}
+@media(hover:hover){a.ad-rank-tit:hover{text-decoration:underline}}

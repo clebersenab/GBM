@@ -58,6 +58,7 @@ Rails.application.routes.draw do
   namespace :admin do
     get "accounts", to: "accounts#index"
     get "painel", to: "painel#show"
+    get "painel/ranking", to: "painel#ranking"
     get "custos", to: "custos#show"
     get "r2", to: "r2#show"
     post "r2/migrar", to: "r2#migrar"

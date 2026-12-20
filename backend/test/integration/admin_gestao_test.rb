@@ -78,9 +78,29 @@ class AdminGestaoTest < ActionDispatch::IntegrationTest
     assert_equal [3, 2, 67], u.values_at("iniciados", "lidos", "conclusao")
     assert_equal({ "feitos" => 1, "acerto" => 75 }, u["quiz"])
     assert_equal({ "total" => 2, "gostou" => 1 }, u["avaliacoes"])
-    assert_equal [{ "titulo" => "Gi, olha!", "lidos" => 2, "gostou" => 1 }], u["mais_lidos"]
+    assert_equal [["Gi, olha!", 1, 2, 1, true]], u["mais_lidos"].map { |x| x.values_at("titulo", "posicao", "leituras", "gostou", "novo") }
     hoje = response.parsed_body["dias"].find { |x| x["dia"] == Time.current.in_time_zone("America/Sao_Paulo").day }
     assert_equal [2, 2, 2], hoje.values_at("criancas", "noites", "lidos")
+  end
+
+  test "ranking dos mais lidos com o movimento em relação a ontem" do
+    a = Title.create!(slug: "a", title: "Livro A", status: "publicado", sinopse: "x", capa_path: "images/a.webp")
+    b = Title.create!(slug: "b", title: "Livro B", status: "publicado", sinopse: "x", capa_path: "images/b.webp")
+    c = Title.create!(slug: "c", title: "Livro C", status: "publicado", sinopse: "x", capa_path: "images/c.webp")
+    Title.create!(slug: "d", title: "Livro D", status: "publicado", sinopse: "x", capa_path: "images/d.webp")
+    kids = 5.times.map { |i| @pai.child_profiles.create!(name: "K#{i}", age_band: "3-5") }
+    ontem = 1.day.ago
+    ReadingEntry.create!(child_profile: kids[0], title: b, status: "lido", finished_at: ontem)
+    ReadingEntry.create!(child_profile: kids[1], title: b, status: "lido", finished_at: ontem)
+    ReadingEntry.create!(child_profile: kids[0], title: a, status: "lido", finished_at: ontem)
+    ReadingEntry.create!(child_profile: kids[1], title: a, status: "lido", finished_at: Time.current)
+    ReadingEntry.create!(child_profile: kids[2], title: a, status: "lido", finished_at: Time.current)
+    ReadingEntry.create!(child_profile: kids[3], title: c, status: "lido", finished_at: Time.current)
+    ReadingEntry.create!(child_profile: kids[4], title: c, status: "lido", finished_at: 40.days.ago)
+    get "/admin/painel/ranking", headers: auth
+    r = response.parsed_body["itens"].map { |x| x.values_at("titulo", "posicao", "leituras", "anterior", "variacao", "novo") }
+    assert_equal [["Livro A", 1, 3, 2, 1, false], ["Livro B", 2, 2, 1, -1, false], ["Livro C", 3, 1, nil, nil, true],
+                  ["Livro D", nil, 0, nil, nil, nil]], r
   end
 
   test "só admin entra" do

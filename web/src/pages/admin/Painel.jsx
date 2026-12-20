@@ -58,7 +58,17 @@ function Kpi({ titulo, valor, detalhe, tom = '' }) {
   )
 }
 
-const MES_CHAVE = 'gbm-admin-mes'
+// Movimento no ranking, como nas paradas do Spotify: subiu, desceu, manteve ou entrou hoje.
+export function Movimento({ item }) {
+  if (item.posicao == null) return <span className="ad-mov" aria-hidden="true" />
+  if (item.novo) return <span className="ad-mov novo" title="Entrou hoje no ranking">Novo</span>
+  if (!item.variacao) return <span className="ad-mov igual" title="Manteve a posição de ontem">=</span>
+  const sobe = item.variacao > 0
+  return <span className={`ad-mov ${sobe ? 'sobe' : 'desce'}`} title={`${sobe ? 'Subiu' : 'Desceu'} ${Math.abs(item.variacao)} ${Math.abs(item.variacao) === 1 ? 'posição' : 'posições'} desde ontem`}>{sobe ? '▲' : '▼'}{Math.abs(item.variacao)}</span>
+}
+export const dataCurta = (iso) => { const [, m, d] = iso.split('-'); return `${d}/${m}` }
+
+export const MES_CHAVE = 'gbm-admin-mes'
 const mesAtual = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}` }
 
 export default function Painel({ area = 'financeiro' }) {
@@ -171,11 +181,13 @@ export default function Painel({ area = 'financeiro' }) {
           </details>
         </div>
         <div className="ad-card">
-          <h3>Mais lidos em {nomeM}</h3>
+          <div><h3>Mais lidos</h3><small className="muted">30 dias até {dataCurta(u.ranking_periodo.ate)} · movimento desde o dia anterior</small></div>
           {u.mais_lidos.length
-            ? <ol className="ad-maislidos">{u.mais_lidos.map((t) => <li key={t.titulo}><span>{t.titulo}</span><b>{t.lidos} {t.lidos === 1 ? 'leitura' : 'leituras'}</b><small>{t.gostou} gostaram</small></li>)}</ol>
-            : <p className="muted sm">Nenhum livro terminado neste mês.</p>}
-          <Link className="tlink sm" to="/admin/historias">Ver as histórias</Link>
+            ? <ol className="ad-rank">{u.mais_lidos.map((t) => (
+              <li key={t.id}><b className="ad-rank-pos">{t.posicao}</b><Movimento item={t} /><span className="ad-rank-tit">{t.titulo}</span><small>{t.leituras} {t.leituras === 1 ? 'leitura' : 'leituras'}</small></li>
+            ))}</ol>
+            : <p className="muted sm">Nenhum livro terminado nos últimos 30 dias.</p>}
+          <Link className="tlink sm" to="/admin/uso/ranking">Ver o ranking completo</Link>
         </div>
       </section>
 
