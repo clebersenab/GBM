@@ -1,7 +1,8 @@
-// Painel da administração: primeiro o uso da plataforma (famílias ativas, leitura, quiz, avaliações),
-// depois o financeiro: receita (hoje, mês, ano, últimos 12 meses), MRR, churn, assinantes e o movimento do mês. Sem gateway, a receita é a soma dos pagamentos registrados.
+// Painel da administração, em duas abas. Financeiro (a primeira): receita (hoje, mês, ano, últimos 12 meses), MRR, churn,
+// assinantes, o movimento do mês e os custos de infraestrutura. Uso da plataforma: famílias ativas, leitura, quiz e avaliações.
+// A aba escolhida fica no endereço (?aba=uso). Sem gateway, a receita é a soma dos pagamentos registrados.
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../api'
 import { Carregando, Icon } from '../../ds'
 import { CardCustos } from './Custos'
@@ -62,6 +63,9 @@ export default function Painel() {
   const [mes, setMes] = useState(`${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`)
   const [vista, setVista] = useState('dia')
   const [vistaUso, setVistaUso] = useState('dia')
+  const [busca, setBusca] = useSearchParams()
+  const aba = busca.get('aba') === 'uso' ? 'uso' : 'financeiro'
+  const irPara = (a) => setBusca(a === 'uso' ? { aba: 'uso' } : {}, { replace: true })
   const [d, setD] = useState(null)
   const [erro, setErro] = useState(null)
 
@@ -81,54 +85,16 @@ export default function Painel() {
   return (
     <div className="stack ad-painel">
       <div className="ad-head">
-        <div><h1>Painel</h1><p className="muted">{d.total_pais} {d.total_pais === 1 ? 'família cadastrada' : 'famílias cadastradas'}. A receita soma os pagamentos registrados.</p></div>
+        <div><h1>Painel</h1><p className="muted">{d.total_pais} {d.total_pais === 1 ? 'família cadastrada' : 'famílias cadastradas'}.</p></div>
         <label className="ad-mes"><span>Mês</span><input type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} /></label>
       </div>
 
-      <h2 className="ad-secao">Uso da plataforma</h2>
-      <section className="ad-kpis">
-        <Kpi titulo="Famílias ativas" valor={u.ativos.d30} detalhe={`últimos 30 dias · ${u.ativos.d7} em 7 dias · ${u.ativos.hoje} hoje`} tom="t-uso" />
-        <Kpi titulo={`Crianças que leram em ${nomeM}`} valor={u.criancas_leram} detalhe={`${u.familias_leram} ${u.familias_leram === 1 ? 'família' : 'famílias'}`} tom="t-uso" />
-        <Kpi titulo="Noites de leitura" valor={u.noites} detalhe={u.noites_por_familia == null ? 'nenhuma no mês' : `${num(u.noites_por_familia)} por família que leu`} tom="t-uso" />
-        <Kpi titulo="Livros lidos" valor={u.lidos} detalhe={`${u.iniciados} iniciados · ${pct(u.conclusao)} terminados`} tom="t-uso" />
-        <Kpi titulo="Quiz" valor={pct(u.quiz.acerto)} detalhe={`de acerto na primeira tentativa · ${u.quiz.feitos} ${u.quiz.feitos === 1 ? 'quiz' : 'quizzes'}`} tom="t-leitura" />
-        <Kpi titulo="Gostaram" valor={u.avaliacoes.total ? pct(Math.round((u.avaliacoes.gostou / u.avaliacoes.total) * 100)) : '—'} detalhe={`${u.avaliacoes.gostou} de ${u.avaliacoes.total} ${u.avaliacoes.total === 1 ? 'avaliação' : 'avaliações'}`} tom="t-leitura" />
-        <Kpi titulo="PDFs baixados" valor={u.pdfs} detalhe="livros baixados pela primeira vez" tom="t-leitura" />
-        <Kpi titulo="Palavras tocadas" valor={u.palavras} detalhe={`${u.outro_idioma} ${u.outro_idioma === 1 ? 'criança lê' : 'crianças leem'} em outro idioma`} tom="t-leitura" />
-      </section>
+      <div className="ad-painel-abas" role="tablist">
+        <button role="tab" aria-selected={aba === 'financeiro'} onClick={() => irPara('financeiro')}>Financeiro</button>
+        <button role="tab" aria-selected={aba === 'uso'} onClick={() => irPara('uso')}>Uso da plataforma</button>
+      </div>
 
-      <section className="ad-grade-uso">
-        <div className="ad-card">
-          <div className="ad-card-h">
-            <h2>{vistaUso === 'dia' ? `Crianças que leram, por dia, em ${nomeM}` : 'Crianças que leram nos últimos 12 meses'}</h2>
-            <div className="ad-abas">
-              <button aria-pressed={vistaUso === 'dia'} onClick={() => setVistaUso('dia')}>Por dia</button>
-              <button aria-pressed={vistaUso === 'mes'} onClick={() => setVistaUso('mes')}>Por mês</button>
-            </div>
-          </div>
-          {vistaUso === 'dia'
-            ? <Barras dados={d.dias} valor={(x) => x.criancas} formato={num} inteiro rotulo={(x, curto) => (curto ? String(x.dia) : `Dia ${x.dia}`)} />
-            : <Barras dados={d.meses} valor={(x) => x.criancas} formato={num} inteiro rotulo={(x) => nomeMes(x.mes)} />}
-          <details className="ad-tabela-dados">
-            <summary>Ver em tabela</summary>
-            <table>
-              <thead><tr><th>{vistaUso === 'dia' ? 'Dia' : 'Mês'}</th><th>Crianças que leram</th><th>Noites de leitura</th><th>Livros lidos</th></tr></thead>
-              <tbody>{(vistaUso === 'dia' ? d.dias : d.meses).map((x) => (
-                <tr key={x.dia ?? x.mes}><td>{x.dia ?? nomeMes(x.mes)}</td><td>{x.criancas}</td><td>{x.noites}</td><td>{x.lidos}</td></tr>
-              ))}</tbody>
-            </table>
-          </details>
-        </div>
-        <div className="ad-card">
-          <h3>Mais lidos em {nomeM}</h3>
-          {u.mais_lidos.length
-            ? <ol className="ad-top">{u.mais_lidos.map((t) => <li key={t.titulo}><span>{t.titulo}</span><b>{t.lidos} {t.lidos === 1 ? 'leitura' : 'leituras'}</b><small>{t.gostou} gostaram</small></li>)}</ol>
-            : <p className="muted sm">Nenhum livro terminado neste mês.</p>}
-          <Link className="tlink sm" to="/admin/historias">Ver as histórias</Link>
-        </div>
-      </section>
-
-      <h2 className="ad-secao">Financeiro</h2>
+      {aba === 'financeiro' ? <>
       <section className="ad-kpis">
         <Kpi titulo="Receita de hoje" valor={brl(d.receita.hoje)} tom="t-receita" />
         <Kpi titulo={`Receita de ${nomeMes(d.mes)}`} valor={brl(d.receita.mes)} tom="t-receita" />
@@ -175,6 +141,50 @@ export default function Painel() {
       <p className="muted sm"><Icon name="clock" size={14} /> Sem gateway de pagamento, a receita só aparece quando o pagamento é registrado na ficha do pai.</p>
 
       <CardCustos mes={mes} />
+      </> : <>
+      <section className="ad-kpis">
+        <Kpi titulo="Famílias ativas" valor={u.ativos.d30} detalhe={`últimos 30 dias · ${u.ativos.d7} em 7 dias · ${u.ativos.hoje} hoje`} tom="t-uso" />
+        <Kpi titulo={`Crianças que leram em ${nomeM}`} valor={u.criancas_leram} detalhe={`${u.familias_leram} ${u.familias_leram === 1 ? 'família' : 'famílias'}`} tom="t-uso" />
+        <Kpi titulo="Noites de leitura" valor={u.noites} detalhe={u.noites_por_familia == null ? 'nenhuma no mês' : `${num(u.noites_por_familia)} por família que leu`} tom="t-uso" />
+        <Kpi titulo="Livros lidos" valor={u.lidos} detalhe={`${u.iniciados} iniciados · ${pct(u.conclusao)} terminados`} tom="t-uso" />
+        <Kpi titulo="Quiz" valor={pct(u.quiz.acerto)} detalhe={`de acerto na primeira tentativa · ${u.quiz.feitos} ${u.quiz.feitos === 1 ? 'quiz' : 'quizzes'}`} tom="t-leitura" />
+        <Kpi titulo="Gostaram" valor={u.avaliacoes.total ? pct(Math.round((u.avaliacoes.gostou / u.avaliacoes.total) * 100)) : '—'} detalhe={`${u.avaliacoes.gostou} de ${u.avaliacoes.total} ${u.avaliacoes.total === 1 ? 'avaliação' : 'avaliações'}`} tom="t-leitura" />
+        <Kpi titulo="PDFs baixados" valor={u.pdfs} detalhe="livros baixados pela primeira vez" tom="t-leitura" />
+        <Kpi titulo="Palavras tocadas" valor={u.palavras} detalhe={`${u.outro_idioma} ${u.outro_idioma === 1 ? 'criança lê' : 'crianças leem'} em outro idioma`} tom="t-leitura" />
+      </section>
+
+      <section className="ad-grade-uso">
+        <div className="ad-card">
+          <div className="ad-card-h">
+            <h2>{vistaUso === 'dia' ? `Crianças que leram, por dia, em ${nomeM}` : 'Crianças que leram nos últimos 12 meses'}</h2>
+            <div className="ad-abas">
+              <button aria-pressed={vistaUso === 'dia'} onClick={() => setVistaUso('dia')}>Por dia</button>
+              <button aria-pressed={vistaUso === 'mes'} onClick={() => setVistaUso('mes')}>Por mês</button>
+            </div>
+          </div>
+          {vistaUso === 'dia'
+            ? <Barras dados={d.dias} valor={(x) => x.criancas} formato={num} inteiro rotulo={(x, curto) => (curto ? String(x.dia) : `Dia ${x.dia}`)} />
+            : <Barras dados={d.meses} valor={(x) => x.criancas} formato={num} inteiro rotulo={(x) => nomeMes(x.mes)} />}
+          <details className="ad-tabela-dados">
+            <summary>Ver em tabela</summary>
+            <table>
+              <thead><tr><th>{vistaUso === 'dia' ? 'Dia' : 'Mês'}</th><th>Crianças que leram</th><th>Noites de leitura</th><th>Livros lidos</th></tr></thead>
+              <tbody>{(vistaUso === 'dia' ? d.dias : d.meses).map((x) => (
+                <tr key={x.dia ?? x.mes}><td>{x.dia ?? nomeMes(x.mes)}</td><td>{x.criancas}</td><td>{x.noites}</td><td>{x.lidos}</td></tr>
+              ))}</tbody>
+            </table>
+          </details>
+        </div>
+        <div className="ad-card">
+          <h3>Mais lidos em {nomeM}</h3>
+          {u.mais_lidos.length
+            ? <ol className="ad-maislidos">{u.mais_lidos.map((t) => <li key={t.titulo}><span>{t.titulo}</span><b>{t.lidos} {t.lidos === 1 ? 'leitura' : 'leituras'}</b><small>{t.gostou} gostaram</small></li>)}</ol>
+            : <p className="muted sm">Nenhum livro terminado neste mês.</p>}
+          <Link className="tlink sm" to="/admin/historias">Ver as histórias</Link>
+        </div>
+      </section>
+
+      </>}
     </div>
   )
 }
