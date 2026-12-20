@@ -2,6 +2,8 @@
 # Receita = pagamentos registrados (sem gateway, o admin registra). MRR = soma do valor mensal
 # equivalente das assinaturas ativas pagas (códigos de loja ficam de fora: o valor não passa por aqui).
 # Churn do mês = cancelamentos no mês / assinantes ativos no início do mês.
+# Uso: só famílias (sem a equipe). Famílias ativas pela última atividade do aparelho; leitura pelas
+# noites de leitura, livros iniciados e lidos, quiz (primeira tentativa), avaliações, PDFs e palavras.
 class Painel
   Z = "America/Sao_Paulo".freeze
 
@@ -46,6 +48,7 @@ class Painel
         vencidas: Subscription.joins(:account).merge(Account.pais).where(current_period_end: @mes..[fim_mes, @agora].min).count,
         motivos: cancel_mes.group(:reason).count
       },
+      uso: uso(fim_mes),
       total_pais: pais.count,
       dias: (1..@mes.end_of_month.day).map { |d| dia(@mes + (d - 1).days) },
       meses: (0..11).map { |i| mes_resumo(@agora.beginning_of_month - (11 - i).months) }
@@ -56,15 +59,56 @@ class Painel
 
   def soma(rel) = rel.sum(:valor_centavos) / 100.0
 
+  def pais_ids = Account.pais.select(:id)
+  def perfis_ids = ChildProfile.where(account_id: pais_ids).select(:id)
+  def leituras = ReadingEntry.where(child_profile_id: perfis_ids)
+  def noites = ReadingNight.where(account_id: pais_ids)
+  def lidos(r) = leituras.where(status: "lido", finished_at: r)
+
+  def uso(fim_mes)
+    r = @mes..fim_mes
+    sess = Session.where(account_id: pais_ids, revoked_at: nil)
+    ativos = ->(desde) { sess.where("last_used_at >= ?", desde).distinct.count(:account_id) }
+    noites_mes = noites.where(noite: @mes.to_date..fim_mes.to_date)
+    familias_leram = noites_mes.distinct.count(:account_id)
+    iniciados = leituras.where(started_at: r).count
+    lidos_mes = lidos(r)
+    quiz = QuizAttempt.where(child_profile_id: perfis_ids, numero: 1, created_at: r)
+    q_total = quiz.sum(:total)
+    aval = leituras.where.not(liked: nil).where(updated_at: r)
+    top = lidos_mes.group(:title_id).count.sort_by { |_, n| -n }.first(5)
+    gostou = leituras.where(title_id: top.map(&:first), liked: true, finished_at: r).group(:title_id).count
+    nomes = Title.where(id: top.map(&:first)).pluck(:id, :title).to_h
+    {
+      ativos: { hoje: ativos.(@agora.beginning_of_day), d7: ativos.(@agora - 7.days), d30: ativos.(@agora - 30.days) },
+      familias_leram: familias_leram,
+      criancas_leram: noites_mes.distinct.count(:child_profile_id),
+      noites: noites_mes.count,
+      noites_por_familia: familias_leram.zero? ? nil : (noites_mes.count.to_f / familias_leram).round(1),
+      iniciados: iniciados,
+      lidos: lidos_mes.count,
+      conclusao: iniciados.zero? ? nil : (lidos_mes.count.to_f / iniciados * 100).round,
+      quiz: { feitos: quiz.count, acerto: q_total.zero? ? nil : (quiz.sum(:acertos).to_f / q_total * 100).round },
+      avaliacoes: { total: aval.count, gostou: aval.where(liked: true).count },
+      pdfs: Download.where(account_id: pais_ids, first_downloaded_at: r).count,
+      palavras: Palavra.where(child_profile_id: perfis_ids, created_at: r).count,
+      outro_idioma: ChildProfile.where(account_id: pais_ids).where("idioma <> lingua_nativa").count,
+      mais_lidos: top.map { |id, n| { titulo: nomes[id], lidos: n, gostou: gostou[id].to_i } }
+    }
+  end
+
   def dia(d)
     r = d.beginning_of_day..d.end_of_day
     { dia: d.day, receita: soma(Payment.where(pago_em: r)), cadastros: Account.pais.where(created_at: r).count,
-      novas: Subscription.where(created_at: r).count, cancelamentos: Cancellation.where(reverted_at: nil, created_at: r).count }
+      novas: Subscription.where(created_at: r).count, cancelamentos: Cancellation.where(reverted_at: nil, created_at: r).count,
+      criancas: noites.where(noite: d.to_date).distinct.count(:child_profile_id), noites: noites.where(noite: d.to_date).count, lidos: lidos(r).count }
   end
 
   def mes_resumo(m)
     r = m..m.end_of_month
     { mes: m.strftime("%Y-%m"), receita: soma(Payment.where(pago_em: r)), cadastros: Account.pais.where(created_at: r).count,
-      novas: Subscription.where(created_at: r).count, cancelamentos: Cancellation.where(reverted_at: nil, created_at: r).count }
+      novas: Subscription.where(created_at: r).count, cancelamentos: Cancellation.where(reverted_at: nil, created_at: r).count,
+      criancas: noites.where(noite: m.to_date..m.end_of_month.to_date).distinct.count(:child_profile_id),
+      noites: noites.where(noite: m.to_date..m.end_of_month.to_date).count, lidos: lidos(r).count }
   end
 end
