@@ -1,6 +1,10 @@
 // Estrutura da área logada: menu lateral retrátil + barra superior (busca e menu do usuário).
+// No app (Capacitor) a casca é outra: barra de cima e barra de baixo fixas, e as abas (Início, Explorar, Minha lista,
+// Crescendo, Minhas palavras) ficam montadas lado a lado; trocar de aba desliza na horizontal e cada aba guarda a
+// sua rolagem. As outras telas (conta, assinatura, uma obra de Minhas palavras) entram por cima, pela direita.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { EH_APP } from './nativo'
 import { useSession } from './session'
 import { useLibrary } from './library'
 import { Logo, ThemeToggle } from './theme'
@@ -25,7 +29,7 @@ const NAV = [
   { to: '/palavras', icon: 'palavras', label: 'menu.palavras', outroIdioma: true },
 ]
 
-export default function Shell() {
+export default function Shell({ abas = {} }) {
   // Fichas abertas em pilha: do livro para a coleção e de volta. Abrir pela página começa uma
   // pilha nova; abrir de dentro de uma ficha empilha (e, se aquela ficha já estava na pilha,
   // volta até ela em vez de repetir).
@@ -67,6 +71,18 @@ export default function Shell() {
   const antes = pilha[pilha.length - 2]
   const fechar = () => setPilha([])
   const voltar = antes ? { label: antes.v.titulo, onClick: () => setPilha((s) => s.slice(0, -1)) } : null
+  const fichas = <>
+    {topo?.k === 'g' && <GroupModal key={'g' + topo.v.id} g={topo.v} onClose={fechar} back={voltar} />}
+    {topo?.k === 't' && <TitleModal key={'t' + topo.v.id} t={topo.v} onClose={fechar} back={voltar} />}
+  </>
+  if (EH_APP) {
+    return (
+      <ShellCtx.Provider value={ctx}>
+        <CascaApp abas={abas} idioma={idioma} pronto={ready && !trocando} />
+        {fichas}
+      </ShellCtx.Provider>
+    )
+  }
   return (
     <ShellCtx.Provider value={ctx}>
       <div className="shell">
@@ -85,21 +101,73 @@ export default function Shell() {
         <main className="content" key={idioma}>{ready && !trocando ? <Outlet /> : <Carregando />}</main>
         <Nav className="tabbar" mobile />
       </div>
-      {topo?.k === 'g' && <GroupModal key={'g' + topo.v.id} g={topo.v} onClose={fechar} back={voltar} />}
-      {topo?.k === 't' && <TitleModal key={'t' + topo.v.id} t={topo.v} onClose={fechar} back={voltar} />}
+      {fichas}
     </ShellCtx.Provider>
   )
 }
 
-function Nav({ className, mobile }) {
+function CascaApp({ abas, idioma, pronto }) {
+  const loc = useLocation()
+  const nav = useNavigate()
+  const { idioma: id, nativa } = useIdioma()
+  const caminhos = NAV.filter((it) => !it.outroIdioma || id !== nativa).map((it) => it.to).filter((p) => abas[p])
+  const naAba = caminhos.indexOf(loc.pathname)
+  const ultima = useRef(0)
+  if (naAba >= 0) ultima.current = naAba
+  const ativa = Math.min(ultima.current, caminhos.length - 1)
+  // Na primeira abertura só a aba atual é montada; logo depois as outras, para a troca já encontrar tudo pronto.
+  const [montadas, setMontadas] = useState(() => new Set([caminhos[ativa]]))
+  useEffect(() => { setMontadas((m) => (m.has(caminhos[ativa]) ? m : new Set([...m, caminhos[ativa]]))) }, [ativa, caminhos])
+  useEffect(() => { const t = setTimeout(() => setMontadas(new Set(caminhos)), 900); return () => clearTimeout(t) }, [caminhos.join()])
+  // Tocar de novo na aba aberta volta ao topo dela.
+  const aoTocar = (to) => {
+    if (to !== loc.pathname) return
+    document.querySelector(`.app-aba[data-aba="${to}"]`)?.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  return (
+    <div className="shell app-casca">
+      <header className="hdr">
+        <div className="hdr-in">
+          <NavLink to="/inicio" className="hdr-logo" aria-label="Início"><Logo /></NavLink>
+          <div className="hdr-r">
+            <SearchBox />
+            <SeletorIdioma />
+            <ThemeToggle />
+            <UserMenu />
+          </div>
+        </div>
+      </header>
+      <main className="app-palco" key={idioma}>
+        {pronto ? <>
+          <div className="app-trilho" style={{ transform: `translate3d(${-ativa * 100}%,0,0)` }}>
+            {caminhos.map((p, i) => (
+              <section key={p} className="app-aba" data-aba={p} inert={i !== ativa || naAba < 0}>
+                <div className="content">{montadas.has(p) && abas[p]}</div>
+              </section>
+            ))}
+          </div>
+          {naAba < 0 && (
+            <div className="app-push" key={loc.pathname}>
+              <div className="tela-top"><button className="tela-voltar" onClick={() => nav(-1)} aria-label={tr('Voltar')}><Icon name="back" size={22} /></button></div>
+              <div className="content"><Outlet /></div>
+            </div>
+          )}
+        </> : <Carregando />}
+      </main>
+      <Nav className="tabbar" mobile aoTocar={aoTocar} />
+    </div>
+  )
+}
+
+function Nav({ className, mobile, aoTocar }) {
   const { entries } = useLibrary()
   const { t, idioma, nativa } = useIdioma()
   const lista = entries.filter((e) => e.status !== 'lido').length
   return (
     <nav className={className} aria-label="Navegação principal">
       {NAV.filter((it) => !it.outroIdioma || idioma !== nativa).map((it) => (
-        <NavLink key={it.to} to={it.to} className="nav-a">
-          {mobile && <Icon name={it.icon} size={22} />}
+        <NavLink key={it.to} to={it.to} className="nav-a" onClick={aoTocar ? () => aoTocar(it.to) : undefined}>
+          {mobile && <Icon name={it.icon} size={EH_APP ? 25 : 22} />}
           <span>{t(it.label)}</span>
           {it.badge && lista > 0 && <Badge>{lista}</Badge>}
         </NavLink>

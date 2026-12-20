@@ -4,7 +4,7 @@
   "webDir": "dist-app",
   "backgroundColor": "#0b0e1a",
   "ios": {
-    "contentInset": "always",
+    "contentInset": "never",
     "scrollEnabled": true
   },
   "android": {

@@ -19,6 +19,7 @@ const noMaximo = (p, ms) => Promise.race([p, new Promise((ok) => setTimeout(ok, 
 export async function prepararApp() {
   if (!EH_APP) return
   document.documentElement.classList.add('app-nativo', `app-${Capacitor.getPlatform()}`)
+  iniciarVoltar()
   try {
     await noMaximo((async () => {
       const { Preferences } = await preferencias()
@@ -26,6 +27,25 @@ export async function prepararApp() {
       if (value && !localStorage.getItem(CHAVE)) localStorage.setItem(CHAVE, value)
     })(), 1500)
   } catch { /* segue sem: a pessoa entra de novo */ }
+}
+
+// Botão voltar do Android: fecha primeiro a tela aberta por cima (livro, coleção); sem nenhuma, volta no histórico;
+// na primeira tela, minimiza o app. Cada tela registra a sua função de fechar e tira o registro ao sair.
+const voltas = []
+export function registrarVoltar(fn) {
+  voltas.push(fn)
+  return () => { const i = voltas.lastIndexOf(fn); if (i >= 0) voltas.splice(i, 1) }
+}
+async function iniciarVoltar() {
+  try {
+    const { App } = await import('@capacitor/app')
+    App.addListener('backButton', ({ canGoBack }) => {
+      const fechar = voltas[voltas.length - 1]
+      if (fechar) fechar()
+      else if (canGoBack) window.history.back()
+      else App.minimizeApp().catch(() => App.exitApp())
+    }).catch(() => {})
+  } catch { /* sem o plugin: fica o comportamento padrão */ }
 }
 
 export function guardarToken(t) {
