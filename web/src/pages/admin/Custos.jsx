@@ -77,7 +77,7 @@ export default function Custos() {
     <div className="stack ad-painel">
       <div className="ad-head">
         <div>
-          <p className="muted sm"><Link className="tlink" to="/admin/painel">Painel</Link> / Infraestrutura</p>
+          <p className="muted sm"><Link className="tlink" to="/admin/painel">Financeiro</Link> / Infraestrutura</p>
           <h1>Infraestrutura em {nomeMes(d.mes)}</h1>
           <p className="muted">Valores em dólar. A DigitalOcean vem da cobrança; a Cloudflare é estimada pelo uso.</p>
         </div>

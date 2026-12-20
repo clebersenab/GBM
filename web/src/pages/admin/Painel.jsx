@@ -1,8 +1,8 @@
-// Painel da administração, em duas abas. Financeiro (a primeira): receita (hoje, mês, ano, últimos 12 meses), MRR, churn,
+// Painel da administração, em duas telas do menu Painel. Financeiro (/admin/painel, a que abre primeiro): receita (hoje, mês, ano, últimos 12 meses), MRR, churn,
 // assinantes, o movimento do mês e os custos de infraestrutura. Uso da plataforma: famílias ativas, leitura, quiz e avaliações.
-// A aba escolhida fica no endereço (?aba=uso). Sem gateway, a receita é a soma dos pagamentos registrados.
+// Uso da plataforma fica em /admin/uso. O mês escolhido vale para as duas telas (guardado na sessão do navegador). Sem gateway, a receita é a soma dos pagamentos registrados.
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { api } from '../../api'
 import { Carregando, Icon } from '../../ds'
 import { CardCustos } from './Custos'
@@ -58,14 +58,14 @@ function Kpi({ titulo, valor, detalhe, tom = '' }) {
   )
 }
 
-export default function Painel() {
-  const hoje = new Date()
-  const [mes, setMes] = useState(`${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`)
+const MES_CHAVE = 'gbm-admin-mes'
+const mesAtual = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}` }
+
+export default function Painel({ area = 'financeiro' }) {
+  const [mes, setMesBruto] = useState(() => { try { return sessionStorage.getItem(MES_CHAVE) || mesAtual() } catch { return mesAtual() } })
+  const setMes = (m) => { setMesBruto(m); try { sessionStorage.setItem(MES_CHAVE, m) } catch { /* sem storage */ } }
   const [vista, setVista] = useState('dia')
   const [vistaUso, setVistaUso] = useState('dia')
-  const [busca, setBusca] = useSearchParams()
-  const aba = busca.get('aba') === 'uso' ? 'uso' : 'financeiro'
-  const irPara = (a) => setBusca(a === 'uso' ? { aba: 'uso' } : {}, { replace: true })
   const [d, setD] = useState(null)
   const [erro, setErro] = useState(null)
 
@@ -85,16 +85,11 @@ export default function Painel() {
   return (
     <div className="stack ad-painel">
       <div className="ad-head">
-        <div><h1>Painel</h1><p className="muted">{d.total_pais} {d.total_pais === 1 ? 'família cadastrada' : 'famílias cadastradas'}.</p></div>
+        <div><h1>{area === 'uso' ? 'Uso da plataforma' : 'Financeiro'}</h1><p className="muted">{d.total_pais} {d.total_pais === 1 ? 'família cadastrada' : 'famílias cadastradas'}.</p></div>
         <label className="ad-mes"><span>Mês</span><input type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} /></label>
       </div>
 
-      <div className="ad-painel-abas" role="tablist">
-        <button role="tab" aria-selected={aba === 'financeiro'} onClick={() => irPara('financeiro')}>Financeiro</button>
-        <button role="tab" aria-selected={aba === 'uso'} onClick={() => irPara('uso')}>Uso da plataforma</button>
-      </div>
-
-      {aba === 'financeiro' ? <>
+      {area === 'financeiro' ? <>
       <section className="ad-kpis">
         <Kpi titulo="Receita de hoje" valor={brl(d.receita.hoje)} tom="t-receita" />
         <Kpi titulo={`Receita de ${nomeMes(d.mes)}`} valor={brl(d.receita.mes)} tom="t-receita" />

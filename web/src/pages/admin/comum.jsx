@@ -38,7 +38,10 @@ export const StatusChip = ({ s }) => <span className={`ad-status t-${STATUS[s]?.
 // Menu à esquerda: fixo (aberto) por padrão; pode recolher para só os ícones. A escolha fica guardada.
 // No celular vira uma gaveta aberta pelo botão de menu.
 const MENU = [
-  { to: '/admin/painel', icon: 'grid', label: 'Painel', admin: true },
+  { grupo: 'Painel', icon: 'grid', admin: true, itens: [
+    { to: '/admin/painel', label: 'Financeiro' },
+    { to: '/admin/uso', label: 'Uso da plataforma' },
+  ] },
   { grupo: 'Usuários', icon: 'user', admin: true, itens: [
     { to: '/admin/pais', label: 'Pais' },
     { to: '/admin/equipe', label: 'Gestão' },
