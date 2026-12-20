@@ -20,6 +20,12 @@ export default defineConfig(({ mode }) => {
     // iPads com iPadOS 15 (Safari 15) ainda estão em uso: sem este alvo, o build reescreve
     // "@media (max-width: 900px)" como "@media (width <= 900px)", que o Safari 15 não entende,
     // e todas as regras de tela pequena e de tablet param de valer nesses aparelhos.
-    build: { cssTarget: ['safari14', 'chrome87', 'firefox78', 'edge88'], outDir: app ? 'dist-app' : 'dist' },
+    // App: o WebView de Androids mais antigos não entende o JavaScript mais novo (o padrão do Vite 8 é recente);
+    // se o código nem roda, a tela de abertura fica preta para sempre. No app, o JavaScript sai compatível com Chrome 87 e Safari 14.
+    build: {
+      cssTarget: ['safari14', 'chrome87', 'firefox78', 'edge88'],
+      ...(app ? { target: ['es2020', 'chrome87', 'safari14'] } : {}),
+      outDir: app ? 'dist-app' : 'dist',
+    },
   }
 })
