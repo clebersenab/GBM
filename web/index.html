@@ -13,16 +13,21 @@ window.addEventListener("load",function(){show("ok. "+navigator.userAgent+" | te
     <meta charset="UTF-8" />
     <meta name="robots" content="noindex" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+    /* App (Capacitor): a página ocupa a tela inteira (viewport-fit=cover). Sem isso o iOS informa margem zero no env(safe-area-inset-*),
+       e as barras do app ficavam embaixo do relógio e em cima da barra de gestos. Na web o viewport não muda. */
+    (function(){var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;var m=document.querySelector('meta[name="viewport"]');if(m&&m.content.indexOf("viewport-fit")<0)m.setAttribute("content",m.content+",viewport-fit=cover")})();
+    </script>
 <script>
 // iPad/iPhone: ao girar a tela, o Safari e o Chrome do iPad podiam ampliar a página e não voltar.
 // O Chrome do iPad ignora o limite de escala (maximum-scale) por acessibilidade; por isso, depois de cada giro,
 // se a página ficou ampliada sem a pessoa ter pedido, reescrevemos a escala para forçar a volta a 1.
 // Com ?debug no endereço, cada giro mostra a escala e a largura medidas.
 (function(){var m=document.querySelector('meta[name="viewport"]');if(!m||!/iP(ad|hone|od)|Macintosh/.test(navigator.userAgent)||!("ontouchend" in document))return;
-var B="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1";m.setAttribute("content",B);
+var N=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?",viewport-fit=cover":"";var B="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1"+N;m.setAttribute("content",B);
 var dbg=location.search.indexOf("debug")>=0;
 function info(t){if(!dbg)return;var vv=window.visualViewport,b=document.getElementById("dbg");var s=t+": tela "+innerWidth+"x"+innerHeight+" escala "+(vv?vv.scale.toFixed(2):"?")+" doc "+document.documentElement.scrollWidth;if(b)b.textContent+="\n"+s;else console.log(s)}
-function fix(t){var vv=window.visualViewport;info(t);if(vv&&Math.abs(vv.scale-1)>0.01){m.setAttribute("content","width=device-width,initial-scale=1.001,minimum-scale=1,maximum-scale=1");setTimeout(function(){m.setAttribute("content",B);window.scrollTo(0,window.scrollY);setTimeout(function(){info("corrigido")},150)},40)}}
+function fix(t){var vv=window.visualViewport;info(t);if(vv&&Math.abs(vv.scale-1)>0.01){m.setAttribute("content","width=device-width,initial-scale=1.001,minimum-scale=1,maximum-scale=1"+N);setTimeout(function(){m.setAttribute("content",B);window.scrollTo(0,window.scrollY);setTimeout(function(){info("corrigido")},150)},40)}}
 window.addEventListener("orientationchange",function(){setTimeout(function(){fix("giro")},350);setTimeout(function(){fix("giro+1s")},1000)});})();
 </script>
 

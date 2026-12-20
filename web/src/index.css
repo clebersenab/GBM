@@ -1294,3 +1294,9 @@ button.stat:hover .stat-go{color:var(--tone)}
 /* Leitor: fora das barras, mas respeitando o relógio e a barra de gestos. */
 .app-nativo .leitor{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .app-nativo .search.is-open{top:calc(env(safe-area-inset-top) + 7px)}
+
+/* App: valores e jornadas também sem caixa (antes os livros, de ponta a ponta, passavam por cima da borda da caixa). */
+.app-nativo .app-casca .pblock,.app-nativo .app-casca .plant-block{background:none;border:0;border-radius:0;box-shadow:none;padding:0;animation:none}
+.app-nativo .app-casca .pblock-h,.app-nativo .app-casca .pblock .pb-row .th-t{padding-left:0;padding-right:0}
+.app-nativo .app-casca .pblock .pick-row{margin:0 -16px;padding:0 16px}
+.app-nativo .app-casca .pblock .pb-row{border-top:0;padding-top:6px}

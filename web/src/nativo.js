@@ -19,6 +19,10 @@ const noMaximo = (p, ms) => Promise.race([p, new Promise((ok) => setTimeout(ok, 
 export async function prepararApp() {
   if (!EH_APP) return
   document.documentElement.classList.add('app-nativo', `app-${Capacitor.getPlatform()}`)
+  // Tela inteira: sem viewport-fit=cover o iOS informa margem zero no env(safe-area-inset-*) e as barras do app
+  // ficam embaixo do relógio e da barra de gestos (o index.html já faz isso; aqui é a garantia).
+  const vp = document.querySelector('meta[name="viewport"]')
+  if (vp && !vp.content.includes('viewport-fit')) vp.setAttribute('content', `${vp.content},viewport-fit=cover`)
   iniciarVoltar()
   try {
     await noMaximo((async () => {
