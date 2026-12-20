@@ -68,11 +68,11 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;bo
 .t tr.nos td{background:rgba(242,140,40,.1)}.t tr.nos td:first-child{color:var(--laranja)}
 .t td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* linha do tempo */
-.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;position:relative;margin-top:26px}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;position:relative;margin-top:26px}
 .tl::before{content:'';position:absolute;left:0;right:0;top:19px;height:3px;background:linear-gradient(90deg,var(--laranja),var(--azul),var(--roxo));border-radius:3px;opacity:.7}
 .tl>div{padding:0 14px 0 0;position:relative}
 .tl .dot{width:40px;height:40px;border-radius:50%;background:var(--noite);border:3px solid var(--laranja);display:grid;place-items:center;font:800 15px Poppins;color:var(--laranja);margin-bottom:16px;position:relative}
-.tl>div:nth-child(3) .dot{border-color:#b9a7d9;color:#b9a7d9}.tl>div:nth-child(4) .dot,.tl>div:nth-child(5) .dot{border-color:var(--azul);color:var(--azul)}
+.tl>div:nth-child(3) .dot{border-color:#b9a7d9;color:#b9a7d9}.tl>div:nth-child(4) .dot,.tl>div:nth-child(5) .dot{border-color:var(--azul);color:var(--azul)}.tl>div:nth-child(6) .dot{border-color:var(--roxo);color:var(--roxo)}
 .tl h4{font-size:16px;margin-bottom:4px}.tl .tk{font:700 13px Poppins;color:var(--laranja);margin-bottom:8px}
 .tl p{font-size:13.5px}
 /* 2x2 */
@@ -293,13 +293,14 @@ table.t tr{transition:background .2s}table.t tr:hover td{background:rgba(255,244
 <!-- 11 ROADMAP -->
 <section class="slide" data-i="7">
   <div class="kicker anim">Roteiro do negócio</div>
-  <h2 class="anim">Do e-book ao <span class="c">brinquedo que conta a história</span>, em cinco etapas.</h2>
+  <h2 class="anim">Do e-book ao <span class="c">brinquedo que conta a história</span>, e depois o mundo.</h2>
   <div class="tl anim">
-    <div><div class="dot">1</div><div class="tk">R$ 19,90 ou R$ 24,90/mês</div><h4>Lançamento</h4><p>Assinatura digital da família, com pelo menos 50 títulos no catálogo para começar a cobrar. O plano de R$ 24,90 libera inglês e espanhol.</p></div>
-    <div><div class="dot">2</div><div class="tk">R$ 29,90/mês</div><h4>Assinatura consolidada</h4><p>Catálogo com mais de 100 títulos, coleções e boxes. Ainda abaixo dos R$ 45 por mês do clube físico.</p></div>
+    <div><div class="dot">1</div><div class="tk">R$ 19,90/mês</div><h4>Lançamento</h4><p>Plano único: acesso a todos os e-books, para a família inteira. Pelo menos 50 títulos no catálogo para começar a cobrar.</p></div>
+    <div><div class="dot">2</div><div class="tk">R$ 24,90 e R$ 29,90/mês</div><h4>Catálogo ampliado e idiomas</h4><p>Com o catálogo maior, o plano passa a R$ 24,90. Entra o plano dos e-books em mais idiomas, a R$ 29,90.</p></div>
     <div><div class="dot">3</div><div class="tk">R$ 39,90 + frete</div><h4>Impresso no app</h4><p>A criança gosta de um livro e a família compra a versão impressa ali mesmo, no fim da leitura.</p></div>
-    <div><div class="dot">4</div><div class="tk">R$ 139,90/mês + frete</div><h4>Box dos lançamentos</h4><p>Os 4 lançamentos do mês impressos e entregues em casa, com a plataforma de e-books inclusa.</p></div>
+    <div><div class="dot">4</div><div class="tk">R$ 139,90/mês + frete</div><h4>Box dos lançamentos</h4><p>4 livros impressos por mês, entregues em casa, com todos os e-books em todos os idiomas.</p></div>
     <div><div class="dot">5</div><div class="tk">Preço a definir</div><h4>O boneco que conta a história</h4><p>O personagem principal vira boneco. Em cima da caixa de som, ele conta a história do livro.</p></div>
+    <div><div class="dot">6</div><div class="tk">Fora do Brasil</div><h4>Internacionalização</h4><p>O catálogo já traduzido leva o GBM para a América Latina, os Estados Unidos e o Canadá.</p></div>
   </div>
   <div class="grid g3 anim" style="margin-top:30px">
     <div class="card"><h4>Receita recorrente</h4><p>Assinatura digital e, depois, o box dos lançamentos, que já inclui o digital.</p></div>
@@ -310,9 +311,9 @@ table.t tr{transition:background .2s}table.t tr:hover td{background:rgba(255,244
 
 <!-- 2b IDIOMAS -->
 <section class="slide" data-i="2b">
-  <div class="kicker anim">Novo: idiomas</div>
+  <div class="kicker anim">Etapa 2: idiomas</div>
   <h2 class="anim">A mesma história <span class="c">em inglês e em espanhol.</span></h2>
-  <p class="lead anim" style="max-width:860px">O livro que a criança já conhece em português vira prática de idioma. A troca é por filho: o mais velho lê em inglês, a menor continua em português. Isso leva o GBM até os 12 anos.</p>
+  <p class="lead anim" style="max-width:860px">O livro que a criança já conhece em português vira prática de idioma. A troca é por filho: o mais velho lê em inglês, a menor continua em português. Isso leva o GBM até os 12 anos. Já está pronto na plataforma e entra à venda depois do catálogo ampliado.</p>
   <div class="grid g4 anim" style="margin-top:18px">
     <div class="card"><div class="num">1</div><h4>Tudo no idioma</h4><p>Texto, perguntas, quiz, palavras novas e a própria plataforma mudam junto com o idioma escolhido.</p></div>
     <div class="card"><div class="num">2</div><h4>Toque na palavra</h4><p>Um toque mostra a tradução daquela palavra naquela frase. Segurar o texto mostra a página em português.</p></div>
@@ -320,8 +321,8 @@ table.t tr{transition:background .2s}table.t tr:hover td{background:rgba(255,244
     <div class="card"><div class="num">4</div><h4>Pais acompanham</h4><p>Leitura, quiz e palavras aprendidas aparecem separados por idioma.</p></div>
   </div>
   <div class="grid g2 anim" style="margin-top:16px">
-    <div class="card"><h4 style="color:var(--azul)">E-books somente Português-BR</h4><div class="num" style="font-size:34px">R$ 19,90<small style="font-size:15px;color:var(--branco2)"> /mês</small></div><p>Catálogo completo em português, para a família inteira.</p></div>
-    <div class="card hl"><h4 style="color:var(--laranja)">E-books em todos os idiomas</h4><div class="num" style="font-size:34px">R$ 24,90<small style="font-size:15px;color:var(--branco2)"> /mês</small></div><p>Português, inglês e espanhol. R$ 5 a mais por família, e a tradução de cada livro é feita uma vez só.</p></div>
+    <div class="card"><h4 style="color:var(--azul)">Todos os e-books</h4><div class="num" style="font-size:34px">R$ 24,90<small style="font-size:15px;color:var(--branco2)"> /mês</small></div><p>O plano único, com o catálogo ampliado. No lançamento, R$ 19,90.</p></div>
+    <div class="card hl"><h4 style="color:var(--laranja)">E-books em mais idiomas</h4><div class="num" style="font-size:34px">R$ 29,90<small style="font-size:15px;color:var(--branco2)"> /mês</small></div><p>Português, inglês e espanhol. R$ 5 a mais por família, e a tradução de cada livro é feita uma vez só.</p></div>
   </div>
 </section>
 
@@ -384,11 +385,11 @@ table.t tr{transition:background .2s}table.t tr:hover td{background:rgba(255,244
   <h2 class="anim">Margem alta permite <span class="c">pagar bem quem distribui.</span></h2>
   <div class="two anim" style="align-items:start;margin-top:6px">
     <div class="bars" id="margem">
-      <p style="font:600 13px Poppins;color:var(--cinza);letter-spacing:.06em;text-transform:uppercase">De cada R$ 29,90 de assinatura (estimativa)</p>
-      <div class="bar-row"><span>Impostos (e-book)</span><div class="track"><i class="x" data-w="2.3"></i></div><span class="v">R$ 0,70</span></div>
-      <div class="bar-row"><span>Pagamento e infraestrutura</span><div class="track"><i class="b" data-w="8"></i></div><span class="v">R$ 2,40</span></div>
-      <div class="bar-row"><span>Repasse ao canal (25%)</span><div class="track"><i class="r" data-w="25"></i></div><span class="v">R$ 7,48</span></div>
-      <div class="bar-row"><span>Fica com o GBM</span><div class="track"><i class="g" data-w="64.7"></i></div><span class="v">R$ 19,34</span></div>
+      <p style="font:600 13px Poppins;color:var(--cinza);letter-spacing:.06em;text-transform:uppercase">De cada R$ 24,90 de assinatura (estimativa)</p>
+      <div class="bar-row"><span>Impostos (e-book)</span><div class="track"><i class="x" data-w="2.3"></i></div><span class="v">R$ 0,57</span></div>
+      <div class="bar-row"><span>Pagamento e infraestrutura</span><div class="track"><i class="b" data-w="8"></i></div><span class="v">R$ 1,99</span></div>
+      <div class="bar-row"><span>Repasse ao canal (25%)</span><div class="track"><i class="r" data-w="25"></i></div><span class="v">R$ 6,23</span></div>
+      <div class="bar-row"><span>Fica com o GBM</span><div class="track"><i class="g" data-w="64.7"></i></div><span class="v">R$ 16,11</span></div>
     </div>
     <div class="grid" style="gap:14px">
       <div class="card"><h4>Sem custo físico por assinante</h4><p>Na Leiturinha, 22% da receita é livro e kit, mais frete. No GBM, o custo de cada livro é fixo: produzido uma vez, lido por todas as famílias.</p></div>
@@ -498,19 +499,19 @@ table.t tr{transition:background .2s}table.t tr:hover td{background:rgba(255,244
 <!-- 15 PROJEÇÕES -->
 <section class="slide" data-i="14">
   <div class="kicker anim">Projeções</div>
-  <h2 class="anim">Com 30 mil famílias, <span class="c">cerca de R$ 13 milhões por ano.</span></h2>
+  <h2 class="anim">Com 30 mil famílias, <span class="c">cerca de R$ 12 milhões por ano.</span></h2>
   <table class="t anim" style="margin-top:6px">
     <tr><th>Cenário</th><th style="text-align:right">Famílias</th><th style="text-align:right">Digital</th><th style="text-align:right">No box</th><th style="text-align:right">Assinatura digital / ano</th><th style="text-align:right">Box / ano</th><th style="text-align:right">Impresso avulso / ano</th><th style="text-align:right">Total / ano</th></tr>
     <tr><td>Validação</td><td class="r">1.000</td><td class="r">R$ 19,90</td><td class="r">—</td><td class="r">R$ 239 mil</td><td class="r">—</td><td class="r">R$ 24 mil</td><td class="r">R$ 263 mil</td></tr>
-    <tr><td>Tração</td><td class="r">5.000</td><td class="r">R$ 29,90</td><td class="r">—</td><td class="r">R$ 1,79 mi</td><td class="r">—</td><td class="r">R$ 120 mil</td><td class="r">R$ 1,9 mi</td></tr>
-    <tr class="nos"><td>Meta</td><td class="r">30.000</td><td class="r">R$ 29,90</td><td class="r">1.500 (5%)</td><td class="r">R$ 10,2 mi</td><td class="r">R$ 2,52 mi</td><td class="r">R$ 682 mil</td><td class="r">R$ 13,4 mi</td></tr>
+    <tr><td>Tração</td><td class="r">5.000</td><td class="r">R$ 24,90</td><td class="r">—</td><td class="r">R$ 1,49 mi</td><td class="r">—</td><td class="r">R$ 120 mil</td><td class="r">R$ 1,61 mi</td></tr>
+    <tr class="nos"><td>Meta</td><td class="r">30.000</td><td class="r">R$ 24,90</td><td class="r">1.500 (5%)</td><td class="r">R$ 8,52 mi</td><td class="r">R$ 2,52 mi</td><td class="r">R$ 682 mil</td><td class="r">R$ 11,7 mi</td></tr>
   </table>
   <div class="grid g3 anim" style="margin-top:18px">
     <div class="card"><div class="num" style="font-size:32px">~9%</div><p>30 mil famílias são cerca de 9% dos cadastros ativos da Leiturinha.</p></div>
     <div class="card"><div class="num b" style="font-size:32px">5%</div><p>das famílias no box dos lançamentos, a R$ 139,90 por mês, já somam R$ 2,5 milhões por ano.</p></div>
-    <div class="card"><div class="num v" style="font-size:32px">R$ 3.498</div><p>de receita por família do box em 25 meses, a vida média de uma assinatura na Leiturinha. No digital, são R$ 747.</p></div>
+    <div class="card"><div class="num v" style="font-size:32px">R$ 3.498</div><p>de receita por família do box em 25 meses, a vida média de uma assinatura na Leiturinha. No digital, são R$ 622.</p></div>
   </div>
-  <p class="src anim">Receita bruta, sem descontar repasses de canal. Premissas a validar: o box começa na etapa 4 do roteiro e inclui o acesso digital; 5% das famílias digitais compram um impresso avulso por mês, a R$ 39,90, frete à parte. A margem do box é menor que a do digital, por causa da gráfica e do frete.</p>
+  <p class="src anim">Receita bruta, sem descontar repasses de canal. Premissas a validar: digital a R$ 24,90, sem contar o plano de idiomas (R$ 29,90); o box começa na etapa 4 do roteiro e inclui o acesso digital; 5% das famílias digitais compram um impresso avulso por mês, a R$ 39,90, frete à parte. A margem do box é menor que a do digital, por causa da gráfica e do frete.</p>
 </section>
 
 <!-- 16 SWOT -->
