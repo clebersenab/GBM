@@ -124,7 +124,8 @@ prepararApp().finally(() => { iniciarAtualizacao(); return createRoot(document.g
           <Route path="/previa/:slug" element={<Private equipe><LibraryProvider><Suspense fallback={carregando}><Leitor /></Suspense></LibraryProvider></Private>} />
           <Route path="/admin" element={<Private equipe><Suspense fallback={carregandoAdmin}><AdminLayout /></Suspense></Private>}>
             <Route index element={<Suspense fallback={carregandoAdmin}><AdminInicio /></Suspense>} />
-            <Route path="painel" element={<Suspense fallback={carregandoAdmin}><Painel /></Suspense>} />
+            <Route path="painel" element={<Suspense fallback={carregandoAdmin}><Painel area="financeiro" /></Suspense>} />
+            <Route path="uso" element={<Suspense fallback={carregandoAdmin}><Painel area="uso" /></Suspense>} />
             <Route path="custos" element={<Suspense fallback={carregandoAdmin}><Custos /></Suspense>} />
             <Route path="pais" element={<Suspense fallback={carregandoAdmin}><Pais /></Suspense>} />
             <Route path="pais/:id" element={<Suspense fallback={carregandoAdmin}><Pai /></Suspense>} />
