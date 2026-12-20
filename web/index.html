@@ -34,6 +34,18 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){fix
   </head>
   <body>
     <div id="root"></div>
+    <script>
+    /* App (Capacitor): se as telas não abrirem em 12 s (erro de JavaScript ou WebView antigo), em vez de deixar a tela
+       de abertura preta para sempre, esconde a abertura e mostra o erro e a versão do navegador, para diagnóstico. */
+    (function(){var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;var E=[];
+    window.addEventListener("error",function(e){E.push(e.message+" ("+(e.filename||"").split("/").pop()+":"+e.lineno+")")});
+    window.addEventListener("unhandledrejection",function(e){E.push("promessa: "+(e.reason&&e.reason.message||e.reason))});
+    setTimeout(function(){var r=document.getElementById("root");if(r&&r.childElementCount)return;
+    try{C.Plugins.SplashScreen.hide()}catch(x){}
+    var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;padding:48px 20px;background:#0b0e1a;color:#f5ecd9;font:15px/1.5 sans-serif;overflow:auto;z-index:99999";
+    d.innerHTML="<b style='font-size:18px'>O GBM não conseguiu abrir.</b><p>Tire um print desta tela e mande para o suporte.</p><pre style='white-space:pre-wrap;font:12px/1.4 monospace;color:#f9c58d'></pre>";
+    d.querySelector("pre").textContent=(E.length?E.join("\n"):"sem erro registrado")+"\n\n"+navigator.userAgent;document.body.appendChild(d)},12000)})();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
