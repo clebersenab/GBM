@@ -55,6 +55,34 @@ class AdminGestaoTest < ActionDispatch::IntegrationTest
     assert_in_delta 16.66, response.parsed_body["mrr"], 0.01
   end
 
+  test "painel mostra o uso da plataforma, só das famílias" do
+    t = Title.create!(slug: "gi", title: "Gi, olha!", status: "publicado", sinopse: "x", capa_path: "images/a.webp")
+    t2 = Title.create!(slug: "bento", title: "Bento", status: "publicado", sinopse: "x", capa_path: "images/b.webp")
+    vini = @pai.child_profiles.create!(name: "Vini", age_band: "6-8")
+    ana = @pai.child_profiles.create!(name: "Ana", age_band: "3-5")
+    da_equipe = @eu.child_profiles.create!(name: "Teste", age_band: "3-5")
+    ReadingEntry.create!(child_profile: vini, title: t, status: "lido", liked: true)
+    ReadingEntry.create!(child_profile: ana, title: t, status: "lido", liked: false)
+    ReadingEntry.create!(child_profile: vini, title: t2, status: "lendo")
+    ReadingEntry.create!(child_profile: da_equipe, title: t2, status: "lido", liked: true)
+    ReadingNight.create!(account: @pai, child_profile: vini, noite: Date.current)
+    ReadingNight.create!(account: @pai, child_profile: ana, noite: Date.current)
+    ReadingNight.create!(account: @eu, child_profile: da_equipe, noite: Date.current)
+    QuizAttempt.create!(child_profile: vini, title: t, numero: 1, acertos: 3, total: 4)
+    QuizAttempt.create!(child_profile: vini, title: t, numero: 2, acertos: 4, total: 4)
+    @pai.sessions.create!(token_digest: "x1", expires_at: 1.day.from_now, last_used_at: Time.current)
+    get "/admin/painel", headers: auth
+    u = response.parsed_body["uso"]
+    assert_equal [1, 1, 1], u["ativos"].values_at("hoje", "d7", "d30"), "a sessão do admin fica de fora"
+    assert_equal [1, 2, 2], u.values_at("familias_leram", "criancas_leram", "noites")
+    assert_equal [3, 2, 67], u.values_at("iniciados", "lidos", "conclusao")
+    assert_equal({ "feitos" => 1, "acerto" => 75 }, u["quiz"])
+    assert_equal({ "total" => 2, "gostou" => 1 }, u["avaliacoes"])
+    assert_equal [{ "titulo" => "Gi, olha!", "lidos" => 2, "gostou" => 1 }], u["mais_lidos"]
+    hoje = response.parsed_body["dias"].find { |x| x["dia"] == Time.current.in_time_zone("America/Sao_Paulo").day }
+    assert_equal [2, 2, 2], hoje.values_at("criancas", "noites", "lidos")
+  end
+
   test "só admin entra" do
     @eu.update!(admin: false)
     get "/admin/painel", headers: auth
