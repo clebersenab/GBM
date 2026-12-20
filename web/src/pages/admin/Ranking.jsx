@@ -1,17 +1,13 @@
 // Ranking completo dos mais lidos (Painel › Uso da plataforma › Ver o ranking completo).
 // Posição pelas leituras terminadas nos últimos 30 dias ou desde o início (filtro); o movimento compara com o dia anterior.
-// Livros publicados sem leitura no período aparecem no fim, sem posição.
+// Livros publicados sem leitura no período aparecem no fim, sem posição. Sempre até hoje (sem seletor de mês).
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api'
 import { Carregando } from '../../ds'
-import { Movimento, dataCurta, MES_CHAVE } from './Painel'
-
-const mesAtual = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}` }
+import { Movimento, dataCurta } from './Painel'
 
 export default function Ranking() {
-  const [mes, setMesBruto] = useState(() => { try { return sessionStorage.getItem(MES_CHAVE) || mesAtual() } catch { return mesAtual() } })
-  const setMes = (m) => { setMesBruto(m); try { sessionStorage.setItem(MES_CHAVE, m) } catch { /* sem storage */ } }
   const [periodo, setPeriodoBruto] = useState(() => { try { return sessionStorage.getItem('gbm-admin-ranking') || '30' } catch { return '30' } })
   const setPeriodo = (p) => { setPeriodoBruto(p); try { sessionStorage.setItem('gbm-admin-ranking', p) } catch { /* sem storage */ } }
   const [d, setD] = useState(null)
@@ -20,9 +16,9 @@ export default function Ranking() {
   useEffect(() => {
     let vivo = true
     setD(null)
-    api(`/admin/painel/ranking?mes=${mes}${periodo === 'tudo' ? '&periodo=tudo' : ''}`).then((r) => vivo && setD(r)).catch((e) => vivo && setErro(e.message))
+    api(`/admin/painel/ranking${periodo === 'tudo' ? '?periodo=tudo' : ''}`).then((r) => vivo && setD(r)).catch((e) => vivo && setErro(e.message))
     return () => { vivo = false }
-  }, [mes, periodo])
+  }, [periodo])
 
   if (erro) return <p className="form-error">{erro}</p>
   const comLeitura = d ? d.itens.filter((x) => x.posicao != null) : []
@@ -35,7 +31,6 @@ export default function Ranking() {
           <h1>Mais lidos</h1>
           {d && <p className="muted">Leituras terminadas {d.periodo.tudo ? `desde o início até ${dataCurta(d.periodo.ate)}` : `de ${dataCurta(d.periodo.de)} a ${dataCurta(d.periodo.ate)}`}. O movimento compara com a posição do dia anterior.</p>}
         </div>
-        <label className="ad-mes"><span>Mês</span><input type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} /></label>
       </div>
 
       <div className="ad-rank-filtro">
