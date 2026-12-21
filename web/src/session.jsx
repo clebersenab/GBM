@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { api, getToken, setToken } from './api'
+import { guardarNoAparelho } from './nativo'
 
 const Ctx = createContext(null)
 const PROFILE_KEY = 'gbm-perfil'
@@ -62,6 +63,7 @@ export function SessionProvider({ children }) {
   const setProfileId = (id) => {
     setProfileIdState(id)
     try { id ? localStorage.setItem(PROFILE_KEY, String(id)) : localStorage.removeItem(PROFILE_KEY) } catch { /* sem storage */ }
+    guardarNoAparelho(PROFILE_KEY, id)
   }
   const profile = me?.profiles?.find((p) => p.id === profileId) || null
 

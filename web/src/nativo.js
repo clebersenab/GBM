@@ -27,8 +27,10 @@ export async function prepararApp() {
   try {
     await noMaximo((async () => {
       const { Preferences } = await preferencias()
-      const { value } = await Preferences.get({ key: CHAVE })
-      if (value && !localStorage.getItem(CHAVE)) localStorage.setItem(CHAVE, value)
+      for (const chave of GUARDADAS) {
+        const { value } = await Preferences.get({ key: chave })
+        if (value && !localStorage.getItem(chave)) localStorage.setItem(chave, value)
+      }
     })(), 1500)
   } catch { /* segue sem: a pessoa entra de novo */ }
 }
@@ -50,6 +52,14 @@ async function iniciarVoltar() {
       else App.minimizeApp().catch(() => App.exitApp())
     }).catch(() => {})
   } catch { /* sem o plugin: fica o comportamento padrão */ }
+}
+
+// O armazenamento da página pode ser apagado entre uma abertura e outra do app; o que precisa ficar lembrado
+// (login, perfil escolhido, tema) tem uma cópia no armazenamento do aparelho e volta na abertura.
+const GUARDADAS = [CHAVE, 'gbm-perfil', 'gbm-tema-app']
+export function guardarNoAparelho(chave, valor) {
+  if (!EH_APP) return
+  preferencias().then(({ Preferences }) => (valor ? Preferences.set({ key: chave, value: String(valor) }) : Preferences.remove({ key: chave }))).catch(() => {})
 }
 
 export function guardarToken(t) {
