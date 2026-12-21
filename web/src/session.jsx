@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { api, getToken, setToken } from './api'
+import { api, getToken, setToken, meGuardado, guardarMe } from './api'
 import { guardarNoAparelho } from './nativo'
 
 const Ctx = createContext(null)
@@ -16,13 +16,23 @@ export function SessionProvider({ children }) {
   // edição chega com os perfis antigos; aplicá-la fazia a escolha piscar (marca, desmarca, marca de novo).
   const edicao = useRef({ pendentes: 0, ultima: 0, seq: {} })
 
+  // semRede: a última tentativa de carregar a conta falhou por falta de conexão (não por login inválido).
+  const [semRede, setSemRede] = useState(false)
+
   const refresh = useCallback(async () => {
     if (!getToken()) { setMe(null); setLoading(false); return null }
     try {
       const data = await api('/me')
-      setMe(data)
+      setMe(data); guardarMe(data); setSemRede(false)
       return data
-    } catch {
+    } catch (e) {
+      if (e?.status === 0 && getToken()) {
+        // Sem internet: a pessoa continua logada. Usa a última conta guardada e tenta de novo quando a rede voltar.
+        setSemRede(true)
+        const guardado = meGuardado()
+        if (guardado) setMe((m) => m || guardado)
+        return guardado
+      }
       setMe(null)
       return null
     } finally {
@@ -31,6 +41,13 @@ export function SessionProvider({ children }) {
   }, [])
 
   useEffect(() => { refresh() }, [refresh])
+
+  // A rede voltou: confere a conta de novo.
+  useEffect(() => {
+    const voltou = () => { if (getToken()) refresh() }
+    window.addEventListener('online', voltou)
+    return () => window.removeEventListener('online', voltou)
+  }, [refresh])
 
   // A liberação ou a assinatura pode mudar com a plataforma aberta (o admin libera a conta, o pagamento cai).
   // Ao voltar para a aba, e a cada 5 minutos, confere o /me de novo, para o aviso de teste grátis não ficar velho.
@@ -46,8 +63,10 @@ export function SessionProvider({ children }) {
         if (!data) return
         const e = edicao.current
         const velho = e.pendentes > 0 || e.ultima >= inicio
+        setSemRede(false)
         setMe((m) => {
           const novo = velho && m ? { ...data, profiles: m.profiles } : data
+          guardarMe(novo)
           // Nada mudou: mantém o mesmo objeto, para as telas não reagirem a cada volta para a aba.
           return m && JSON.stringify(m) === JSON.stringify(novo) ? m : novo
         })
@@ -59,7 +78,7 @@ export function SessionProvider({ children }) {
     return () => { document.removeEventListener('visibilitychange', conferir); window.removeEventListener('focus', conferir); clearInterval(t) }
   }, [refresh])
 
-  const signIn = (token, account) => { setToken(token); setMe(account) }
+  const signIn = (token, account) => { setToken(token); setMe(account); guardarMe(account); setSemRede(false) }
   const signOut = async () => {
     try { await api('/auth/session', { method: 'DELETE' }) } catch { /* já expirada */ }
     setToken(null); setMe(null); setProfileId(null)
@@ -89,7 +108,7 @@ export function SessionProvider({ children }) {
   }, [])
 
   return (
-    <Ctx.Provider value={{ me, loading, refresh, signIn, signOut, profile, setProfileId, patchProfile }}>
+    <Ctx.Provider value={{ me, loading, semRede, refresh, signIn, signOut, profile, setProfileId, patchProfile }}>
       {children}
     </Ctx.Provider>
   )

@@ -81,12 +81,27 @@ function lembrarDestino() {
 const daEquipe = (me) => me && (me.admin || me.editor)
 
 function Private({ children, needProfile, equipe }) {
-  const { me, loading, profile } = useSession()
+  const { me, loading, profile, semRede, refresh } = useSession()
   if (loading) return <Carregando tela texto="Carregando…" />
+  // Logado, mas sem internet na primeira abertura (nada guardado ainda): avisa, em vez de mandar para o login.
+  if (!me && semRede) return <SemInternet tentar={refresh} />
   if (!me) { lembrarDestino(); return <Navigate to="/entrar" replace /> }
   if (!equipe && daEquipe(me)) return <Navigate to="/admin" replace />
   if (needProfile && !profile) { lembrarDestino(); return <Navigate to="/perfis" replace /> }
   return children
+}
+
+function SemInternet({ tentar }) {
+  const [tentando, setTentando] = useState(false)
+  return (
+    <div className="sem-internet">
+      <h2>Você está sem internet</h2>
+      <p>Confira o Wi-Fi ou os dados do celular. Sua conta continua conectada.</p>
+      <button className="btn btn-main" disabled={tentando} onClick={async () => { setTentando(true); await tentar(); setTentando(false) }}>
+        {tentando ? 'Tentando…' : 'Tentar de novo'}
+      </button>
+    </div>
+  )
 }
 
 // Baixa em segundo plano as telas sob demanda (só na web; no app elas já vêm no pacote).
