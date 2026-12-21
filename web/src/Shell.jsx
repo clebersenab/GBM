@@ -9,7 +9,7 @@ import { useSession } from './session'
 import { useLibrary } from './library'
 import { Logo, ThemeToggle } from './theme'
 import { Icon, Badge, useDismiss, Carregando } from './ds'
-import { thumb, avatarImg, aplicarIdioma } from './catalog'
+import { thumb, avatarImg, aplicarIdioma, atualizarCatalogo } from './catalog'
 import { useIdioma, tr } from './idioma'
 import SeletorIdioma from './SeletorIdioma'
 import { search } from './search'
@@ -106,9 +106,45 @@ export default function Shell({ abas = {} }) {
   )
 }
 
+// Puxar para atualizar (app, iPhone, iPad e Android): no topo de uma aba, puxar para baixo mostra as estrelas
+// acendendo; soltando depois do ponto, atualiza o perfil, o catálogo e a estante e remonta a aba (que busca de novo
+// as suas fileiras). A rolagem nativa da aba não "puxa e volta", para o gesto ser só este.
+const PUXA_LIMITE = 70
+function usePuxarAtualizar(atualizar) {
+  const [dist, setDist] = useState(0)
+  const [girando, setGirando] = useState(false)
+  const [arrastando, setArrastando] = useState(false)
+  const g = useRef(null)
+  const inicio = (e) => {
+    const el = e.currentTarget
+    if (girando || el.scrollTop > 0) { g.current = null; return }
+    g.current = { y: e.touches[0].clientY, el }
+  }
+  const move = (e) => {
+    if (!g.current) return
+    const dy = e.touches[0].clientY - g.current.y
+    if (dy <= 0 || g.current.el.scrollTop > 0) { if (dist) setDist(0); g.current = dy < 0 ? null : g.current; return }
+    if (!arrastando) setArrastando(true)
+    setDist(Math.min(120, dy * 0.45))
+  }
+  const fim = async () => {
+    if (!g.current) return
+    g.current = null
+    setArrastando(false)
+    if (dist < PUXA_LIMITE) { setDist(0); return }
+    setDist(PUXA_LIMITE); setGirando(true)
+    const espera = new Promise((ok) => setTimeout(ok, 700))
+    try { await Promise.all([atualizar(), espera]) } finally { setGirando(false); setDist(0) }
+  }
+  return { dist, girando, arrastando, eventos: { onTouchStart: inicio, onTouchMove: move, onTouchEnd: fim, onTouchCancel: fim } }
+}
+
 function CascaApp({ abas, idioma, pronto }) {
   const loc = useLocation()
   const nav = useNavigate()
+  const { refresh } = useSession()
+  const { recarregar } = useLibrary()
+  const [versoes, setVersoes] = useState({})
   const { idioma: id, nativa } = useIdioma()
   const caminhos = NAV.filter((it) => !it.outroIdioma || id !== nativa).map((it) => it.to).filter((p) => abas[p])
   const naAba = caminhos.indexOf(loc.pathname)
@@ -119,6 +155,12 @@ function CascaApp({ abas, idioma, pronto }) {
   const [montadas, setMontadas] = useState(() => new Set([caminhos[ativa]]))
   useEffect(() => { setMontadas((m) => (m.has(caminhos[ativa]) ? m : new Set([...m, caminhos[ativa]]))) }, [ativa, caminhos])
   useEffect(() => { const t = setTimeout(() => setMontadas(new Set(caminhos)), 900); return () => clearTimeout(t) }, [caminhos.join()])
+  const atualizar = async () => {
+    await Promise.all([refresh(), atualizarCatalogo(true), recarregar()])
+    const p = caminhos[ativa]
+    setVersoes((v) => ({ ...v, [p]: (v[p] || 0) + 1 }))
+  }
+  const puxa = usePuxarAtualizar(atualizar)
   // Tocar de novo na aba aberta volta ao topo dela.
   const aoTocar = (to) => {
     if (to !== loc.pathname) return
@@ -143,8 +185,13 @@ function CascaApp({ abas, idioma, pronto }) {
         {pronto ? <>
           <div className="app-trilho" style={{ transform: `translate3d(${-ativa * 100}%,0,0)` }}>
             {caminhos.map((p, i) => (
-              <section key={p} className="app-aba" data-aba={p} inert={i !== ativa || naAba < 0}>
-                <div className="content">{montadas.has(p) && abas[p]}</div>
+              <section key={p} className="app-aba" data-aba={p} inert={i !== ativa || naAba < 0} {...(i === ativa ? puxa.eventos : {})}>
+                {i === ativa && (puxa.dist > 0 || puxa.girando) && (
+                  <div className={`app-puxa${puxa.girando ? ' girando' : ''}`} style={{ height: puxa.dist }} aria-hidden="true">
+                    <span className="carregando-ceu" style={{ opacity: Math.min(1, puxa.dist / PUXA_LIMITE) }}><i /><i /><i /></span>
+                  </div>
+                )}
+                <div className="content" key={versoes[p] || 0} style={i === ativa ? { transform: puxa.dist ? `translateY(${puxa.dist}px)` : undefined, transition: puxa.arrastando ? 'none' : 'transform .25s ease' } : undefined}>{montadas.has(p) && abas[p]}</div>
               </section>
             ))}
           </div>

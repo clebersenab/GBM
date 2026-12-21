@@ -1337,3 +1337,9 @@ button.stat:hover .stat-go{color:var(--tone)}
 /* Trocar de perfil: voltar no alto, à esquerda (web e app). */
 .perfis-voltar{position:fixed;top:12px;left:8px;z-index:20}
 .app-nativo .perfis-voltar{top:calc(env(safe-area-inset-top) + 8px)}
+/* Puxar para atualizar: as estrelas aparecem no espaço que o conteúdo abre ao ser puxado; girando, acendem em sequência. */
+.app-nativo .app-aba{overscroll-behavior-y:none;position:relative}
+.app-puxa{position:absolute;top:0;left:0;right:0;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+.app-puxa .carregando-ceu i{animation:none;opacity:.9}
+.app-puxa.girando .carregando-ceu i{animation:acende 1.2s ease-in-out infinite}
+.app-puxa.girando .carregando-ceu i:nth-child(2){animation-delay:.2s}.app-puxa.girando .carregando-ceu i:nth-child(3){animation-delay:.4s}
