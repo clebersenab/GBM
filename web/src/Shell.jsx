@@ -244,7 +244,7 @@ function SearchBox() {
 }
 
 function UserMenu() {
-  const { me, profile, setProfileId, signOut } = useSession()
+  const { me, profile, signOut } = useSession()
   const { t } = useIdioma()
   const [open, setOpen] = useState(false)
   const nav = useNavigate()
@@ -264,7 +264,7 @@ function UserMenu() {
             <img src={avatarImg(profile.avatar)} alt="" />
             <span><b>{profile.name}</b><small>{me.email}</small></span>
           </div>
-          <button role="menuitem" onClick={() => { setProfileId(null); go('/perfis') }}><Icon name="swap" />{t('menu.trocar')}</button>
+          <button role="menuitem" onClick={() => go('/perfis')}><Icon name="swap" />{t('menu.trocar')}</button>
           <button role="menuitem" onClick={() => go('/conta')}><Icon name="edit" />{t('menu.editar')}</button>
           <button role="menuitem" onClick={() => go('/assinatura')}><Icon name="card" />{t('menu.assinatura')}</button>
           {me.admin && <button role="menuitem" onClick={() => go('/design')}><Icon name="palette" />Design system</button>}
