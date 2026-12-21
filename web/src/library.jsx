@@ -65,7 +65,16 @@ export function LibraryProvider({ children }) {
     return a
   }, [pid, idioma])
 
-  const value = { entries: ready ? entries : [], bySlug, signals: ready ? signals : [], ready, save, remove, signal, quiz, profile }
+  // Puxar para atualizar (app): busca a estante de novo sem voltar ao carregamento.
+  const recarregar = useCallback(async () => {
+    if (!pid) return
+    try {
+      const [e, s] = await Promise.all([api(`/profiles/${pid}/library?idioma=${idioma}`), api(`/profiles/${pid}/signals`)])
+      setEntries(e); setSignals(s)
+    } catch { /* fica a estante que já estava */ }
+  }, [pid, idioma])
+
+  const value = { entries: ready ? entries : [], bySlug, signals: ready ? signals : [], ready, save, remove, signal, quiz, profile, recarregar }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
