@@ -1,5 +1,5 @@
 import { SITE } from './site'
-import { telaPronta } from './nativo'
+import { guardarNoAparelho, telaPronta } from './nativo'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { api, getToken } from './api'
 import { useSession } from './session'
@@ -35,6 +35,7 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     try { localStorage.setItem(KEY, theme) } catch { /* sem storage */ }
+    guardarNoAparelho(KEY, theme)
   }, [theme])
 
   const toggle = () => {
