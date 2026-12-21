@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useSession } from '../session'
 import { FormError, Submit } from '../ui'
-import { Modal } from '../ds'
+import { Icon, Modal } from '../ds'
 import { avatarImg } from '../catalog'
 import { Logo, ThemeToggle } from '../theme'
 import { tr, definirIdioma } from '../idioma'
@@ -14,8 +14,11 @@ const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 const LIMITES = () => { const h = new Date(); return { max: iso(h), min: iso(new Date(h.getFullYear() - 18, h.getMonth(), h.getDate())) } }
 
 export default function Perfis() {
-  const { me, refresh, setProfileId, signOut } = useSession()
+  const { me, profile, refresh, setProfileId, signOut } = useSession()
   const nav = useNavigate()
+  const loc = useLocation()
+  // Trocar de perfil não obriga a escolher: quem já está em um perfil pode voltar para onde estava.
+  const voltar = () => (loc.key !== 'default' ? nav(-1) : nav('/inicio'))
   const [novo, setNovo] = useState(false)
   definirIdioma('pt') // a escolha de perfil é da família, na língua nativa
 
@@ -31,6 +34,7 @@ export default function Perfis() {
 
   return (
     <main className="perfis">
+      {profile && <button className="tela-voltar perfis-voltar" onClick={voltar} aria-label={tr('Voltar')}><Icon name="back" size={24} /></button>}
       <div className="corner"><ThemeToggle /></div>
       <Logo className="perfis-logo" />
       <h1>{tr(me.profiles.length ? 'Quem vai ler hoje?' : 'Vamos criar o perfil das crianças')}</h1>

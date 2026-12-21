@@ -1303,12 +1303,13 @@ button.stat:hover .stat-go{color:var(--tone)}
 
 /* App, lote 2 (iPhone, iPad e Android) */
 /* Carregamento sempre no mesmo lugar, no centro da tela: antes aparecia no alto da área das abas e depois pulava para o meio. */
-.app-nativo .carregando.tela,.app-nativo .app-palco>.carregando{position:fixed;inset:0;min-height:0;z-index:1}
-.app-nativo .app-aba .carregando{min-height:60vh}
+.app-nativo .carregando.tela,.app-nativo .app-palco>.carregando{position:fixed;left:0;right:0;top:calc(var(--hdr-h) + 1px + env(safe-area-inset-top));bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));min-height:0;z-index:1}
+/* Carregando de dentro de uma aba: ocupa a altura visível da aba, então o centro cai no mesmo ponto dos outros. */
+.app-nativo .app-aba .carregando{min-height:calc(100svh - var(--hdr-h) - 1px - var(--tab-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 64px);margin-top:16px}
 /* Tela por cima das abas (estante do futuro, conta): o voltar fica na própria barra de cima, no lugar do logo; sem barra extra. */
 .app-nativo .hdr-voltar{margin-left:-8px}
 /* Busca aberta: dentro da barra de cima, abaixo do relógio. */
-.app-nativo .app-casca .search.is-open{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + (var(--hdr-h) - 44px) / 2);width:auto;height:44px;z-index:5;background:var(--bg2);border-color:var(--blue);padding:0 10px 0 4px}
+.app-nativo .app-casca .search.is-open{position:absolute;left:10px;right:10px;top:calc(100% + 8px);width:auto;height:46px;z-index:5;background:var(--bg2);box-shadow:var(--shadow);border-color:var(--blue);padding:0 10px 0 4px}
 .app-nativo .app-casca .search.is-open input{display:block}
 .app-nativo .app-casca .search.is-open .search-clear{display:grid}
 .app-nativo .app-casca .search.is-open kbd{display:none}
@@ -1332,3 +1333,7 @@ button.stat:hover .stat-go{color:var(--tone)}
 .app-nativo .app-casca .card.cr-aberto>.card-h{padding:0}
 /* No app o voltar fica na barra de cima: some o "‹ Crescendo" e similares de dentro das telas. */
 .app-nativo .app-push .voltar{display:none}
+
+/* Trocar de perfil: voltar no alto, à esquerda (web e app). */
+.perfis-voltar{position:fixed;top:12px;left:8px;z-index:20}
+.app-nativo .perfis-voltar{top:calc(env(safe-area-inset-top) + 8px)}
