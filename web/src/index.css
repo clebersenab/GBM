@@ -1367,3 +1367,7 @@ button.stat:hover .stat-go{color:var(--tone)}
 /* Telas bem estreitas (menos de 340 px): a seta dos cards de Lidos, Lendo e Quero ler sai para o nome caber;
    o card inteiro continua tocável. */
 @media(max-width:339px){.stats-3 .stat-go{display:none}.stats-3 .stat{grid-template-areas:"i n n" "l l l"}}
+/* iPad (app): abas de baixo agrupadas no centro, como nos apps do iPad, em vez de espalhadas pela largura toda;
+   no topo, só a foto do perfil, sem o nome e o e-mail ao lado (jeito de site). */
+@media(min-width:700px){.app-nativo .app-casca .tabbar{grid-auto-columns:minmax(0,150px);justify-content:center}}
+.app-nativo .um-name{display:none}
