@@ -1300,3 +1300,35 @@ button.stat:hover .stat-go{color:var(--tone)}
 .app-nativo .app-casca .pblock-h,.app-nativo .app-casca .pblock .pb-row .th-t{padding-left:0;padding-right:0}
 .app-nativo .app-casca .pblock .pick-row{margin:0 -16px;padding:0 16px}
 .app-nativo .app-casca .pblock .pb-row{border-top:0;padding-top:6px}
+
+/* App, lote 2 (iPhone, iPad e Android) */
+/* Carregamento sempre no mesmo lugar, no centro da tela: antes aparecia no alto da área das abas e depois pulava para o meio. */
+.app-nativo .carregando.tela,.app-nativo .app-palco>.carregando{position:fixed;inset:0;min-height:0;z-index:1}
+.app-nativo .app-aba .carregando{min-height:60vh}
+/* Tela por cima das abas (estante do futuro, conta): o voltar fica na própria barra de cima, no lugar do logo; sem barra extra. */
+.app-nativo .hdr-voltar{margin-left:-8px}
+/* Busca aberta: dentro da barra de cima, abaixo do relógio. */
+.app-nativo .app-casca .search.is-open{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + (var(--hdr-h) - 44px) / 2);width:auto;height:44px;z-index:5;background:var(--bg2);border-color:var(--blue);padding:0 10px 0 4px}
+.app-nativo .app-casca .search.is-open input{display:block}
+.app-nativo .app-casca .search.is-open .search-clear{display:grid}
+.app-nativo .app-casca .search.is-open kbd{display:none}
+.app-nativo .app-casca .search.is-open .search-pop{left:-4px;right:-4px;width:auto;min-width:0}
+/* Valores e jornadas: são interativas, então ganham uma faixa de cor de ponta a ponta (seção, não caixa). */
+.app-nativo .app-casca .pblock{margin:0 -16px;padding:26px 16px 22px}
+.app-nativo .app-casca .pblock.k-v{background:color-mix(in srgb,var(--orange) 9%,var(--bg))}
+.app-nativo .app-casca .pblock.k-j{background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+/* Ficha do livro: a faixa de Ler agora e Baixar PDF é sólida, de ponta a ponta, presa no pé da tela (nada passa por trás). */
+.tela .tela-corpo .acts{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom));z-index:3;max-width:none;width:auto;margin:0 -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px}
+.tela .tela-corpo .acts .btn{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap}
+.tela .tela-corpo .acts>p{flex-basis:100%;order:-1;margin:0}
+/* iPad e telas largas: a ficha tem duas colunas e a faixa fica presa no pé da coluna do texto, sem ir de ponta a ponta. */
+@media(min-width:901px){.tela .tela-corpo .acts{margin:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom))}}
+/* Minha lista: as quatro opções na mesma linha. */
+.app-nativo .app-casca [data-aba="/lista"] .seg{display:flex;flex-wrap:nowrap;width:100%;justify-self:stretch}
+.app-nativo .app-casca [data-aba="/lista"] .seg button{flex:1 1 0;justify-content:center;gap:5px;padding:9px 4px;font-size:13px;white-space:nowrap;min-width:0}
+.app-nativo .app-casca [data-aba="/lista"] .seg-n{font-size:11px;padding:0 5px}
+/* Crescendo: jardim de valores, portas e atividade recente sem caixa; separadas por uma linha fina. */
+.app-nativo .app-casca .card.cr-aberto{background:none;border:0;border-radius:0;box-shadow:none;padding:24px 0 0;border-top:1px solid var(--line);animation:none}
+.app-nativo .app-casca .card.cr-aberto>.card-h{padding:0}
+/* No app o voltar fica na barra de cima: some o "‹ Crescendo" e similares de dentro das telas. */
+.app-nativo .app-push .voltar{display:none}

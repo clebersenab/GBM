@@ -41,17 +41,17 @@ export default function Crescendo() {
         <EstanteCard entries={entries} profile={profile} />
         {dados.comp && <Compreensao profile={profile} dados={dados.comp} meia />}
 
-        <Card title={tr('Jardim de valores')} sub={tr('Quanto mais um valor aparece nas leituras, mais ele cresce')}>
+        <Card className="cr-aberto" title={tr('Jardim de valores')} sub={tr('Quanto mais um valor aparece nas leituras, mais ele cresce')}>
           <Garden rows={enf.valores} name={profile.name} />
         </Card>
 
 
 
-        <Card title={tr('Portas que mais chamam {nome}', { nome: profile.name })} sub={tr('Quanto mais aberta, mais a jornada tem a ver: conta o que leu e, principalmente, o que gostou')}>
+        <Card className="cr-aberto" title={tr('Portas que mais chamam {nome}', { nome: profile.name })} sub={tr('Quanto mais aberta, mais a jornada tem a ver: conta o que leu e, principalmente, o que gostou')}>
           <Doors rows={enf.caminhos} name={profile.name} />
         </Card>
 
-        <Card title={tr('Atividade recente')} className="span-2">
+        <Card title={tr('Atividade recente')} className="span-2 cr-aberto">
           {entries.length ? (
             <ol className="timeline">
               {entries.slice(0, 5).map((e) => byId[e.slug] && (

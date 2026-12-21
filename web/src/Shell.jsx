@@ -128,7 +128,9 @@ function CascaApp({ abas, idioma, pronto }) {
     <div className="shell app-casca">
       <header className="hdr">
         <div className="hdr-in">
-          <NavLink to="/inicio" className="hdr-logo" aria-label="Início"><Logo /></NavLink>
+          {naAba < 0
+            ? <button className="tela-voltar hdr-voltar" onClick={() => nav(-1)} aria-label={tr('Voltar')}><Icon name="back" size={24} /></button>
+            : <NavLink to="/inicio" className="hdr-logo" aria-label="Início"><Logo /></NavLink>}
           <div className="hdr-r">
             <SearchBox />
             <SeletorIdioma />
@@ -148,7 +150,6 @@ function CascaApp({ abas, idioma, pronto }) {
           </div>
           {naAba < 0 && (
             <div className="app-push" key={loc.pathname}>
-              <div className="tela-top"><button className="tela-voltar" onClick={() => nav(-1)} aria-label={tr('Voltar')}><Icon name="back" size={22} /></button></div>
               <div className="content"><Outlet /></div>
             </div>
           )}
