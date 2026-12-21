@@ -581,7 +581,28 @@ textarea:focus{outline:0;border-color:var(--blue)}
 @media(max-width:1180px){.stats-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.stats-5{grid-template-columns:1fr 1fr}.stats-5>:last-child{grid-column:1/-1}}
 .stats-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:600px){.stats-3{grid-template-columns:1fr 1fr 1fr;gap:8px}.stats-3 .stat{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}}
+/* Celular, tablet no navegador e apps: cards compactos. Linha de cima: ícone e número lado a lado;
+   linha de baixo: o nome à esquerda e a seta à direita. O computador continua como estava. */
+@media(max-width:900px){
+  .stats-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .stats-3 .stat{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"i n n" "l l g";align-items:center;column-gap:10px;row-gap:6px;padding:12px 12px 10px 14px}
+  .stats-3 .stat>span:nth-child(2){display:contents}
+  .stats-3 .stat-i{grid-area:i;width:34px;height:34px;border-radius:10px}
+  .stats-3 .stat-i svg{width:18px;height:18px}
+  .stats-3 .stat b{grid-area:n;font-size:24px;line-height:1}
+  .stats-3 .stat small{grid-area:l;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stats-3 .stat-go{grid-area:g;margin:0}
+  .stats-3 .stat-go svg{width:16px;height:16px}
+}
+html.app-nativo .stats-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html.app-nativo .stats-3 .stat{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"i n n" "l l g";align-items:center;column-gap:10px;row-gap:6px;padding:12px 12px 10px 14px}
+html.app-nativo .stats-3 .stat>span:nth-child(2){display:contents}
+html.app-nativo .stats-3 .stat-i{grid-area:i;width:34px;height:34px;border-radius:10px}
+html.app-nativo .stats-3 .stat-i svg{width:18px;height:18px}
+html.app-nativo .stats-3 .stat b{grid-area:n;font-size:24px;line-height:1}
+html.app-nativo .stats-3 .stat small{grid-area:l;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.app-nativo .stats-3 .stat-go{grid-area:g;margin:0}
+html.app-nativo .stats-3 .stat-go svg{width:16px;height:16px}
 /* ênfase de valores e jornadas */
 .enf{display:grid;gap:14px}
 .enf-lead{margin:0;padding:12px 14px;border-radius:var(--r-md);background:color-mix(in srgb,var(--tone) 12%,var(--bg2));border-left:4px solid var(--tone);color:var(--ink2)}
