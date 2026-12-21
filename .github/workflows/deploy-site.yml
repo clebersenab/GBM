@@ -36,6 +36,29 @@ jobs:
       - name: Monta o site
         if: steps.s.outputs.ok == 'true'
         run: bash scripts/build-site.sh
+      # Mantém os arquivos das telas dos deploys anteriores (14 dias). Uma aba aberta antes do deploy ainda pede
+      # os arquivos antigos; sem eles, a Cloudflare devolvia a página no lugar do arquivo e a aba recarregava.
+      - name: Recupera as telas dos deploys anteriores
+        if: steps.s.outputs.ok == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: telas-antigas
+          key: telas-antigas-${{ github.run_id }}
+          restore-keys: telas-antigas-
+      - name: Junta as telas antigas às novas
+        if: steps.s.outputs.ok == 'true'
+        run: |
+          mkdir -p telas-antigas
+          find telas-antigas -type f -mtime +14 -delete
+          cp -n telas-antigas/* .site/plataforma/assets/ 2>/dev/null || true
+          cp -n .site/plataforma/assets/* telas-antigas/
+          echo "arquivos de telas publicados: $(ls .site/plataforma/assets | wc -l)"
+      - name: Guarda as telas para o próximo deploy
+        if: steps.s.outputs.ok == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: telas-antigas
+          key: telas-antigas-${{ github.run_id }}
       - name: Pacote de telas dos apps (atualização sem loja)
         if: steps.s.outputs.ok == 'true'
         run: |

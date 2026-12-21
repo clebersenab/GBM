@@ -46,7 +46,11 @@ export function SessionProvider({ children }) {
         if (!data) return
         const e = edicao.current
         const velho = e.pendentes > 0 || e.ultima >= inicio
-        setMe((m) => (velho && m ? { ...data, profiles: m.profiles } : data))
+        setMe((m) => {
+          const novo = velho && m ? { ...data, profiles: m.profiles } : data
+          // Nada mudou: mantém o mesmo objeto, para as telas não reagirem a cada volta para a aba.
+          return m && JSON.stringify(m) === JSON.stringify(novo) ? m : novo
+        })
       }).catch(() => {})
     }
     document.addEventListener('visibilitychange', conferir)

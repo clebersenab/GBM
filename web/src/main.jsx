@@ -33,10 +33,15 @@ import Conta from './pages/Conta'
 import Assinatura from './pages/Assinatura'
 import DesignSystem from './pages/DesignSystem'
 
-const Leitor = lazy(() => import('./pages/Leitor'))
-const Estante = lazy(() => import('./pages/Estante'))
-const Palavras = lazy(() => import('./pages/Palavras'))
-const Crescendo = lazy(() => import('./pages/Crescendo'))
+// Telas carregadas sob demanda. Depois que a plataforma abre, elas são baixadas em segundo plano (PreCarregar):
+// assim, um deploy feito com a aba aberta não deixa a tela sem o arquivo, o que obrigava a recarregar a página
+// (a tela carregava, aparecia, sumia e carregava de novo).
+const telasLeitor = [() => import('./pages/Leitor'), () => import('./pages/Estante'), () => import('./pages/Palavras'), () => import('./pages/Crescendo')]
+const telasAdmin = Object.values(import.meta.glob('./pages/admin/*.jsx'))
+const Leitor = lazy(telasLeitor[0])
+const Estante = lazy(telasLeitor[1])
+const Palavras = lazy(telasLeitor[2])
+const Crescendo = lazy(telasLeitor[3])
 const AdminLayout = lazy(() => import('./pages/admin/comum').then((m) => ({ default: m.AdminLayout })))
 const Historias = lazy(() => import('./pages/admin/Historias'))
 const Historia = lazy(() => import('./pages/admin/Historia'))
@@ -84,6 +89,22 @@ function Private({ children, needProfile, equipe }) {
   return children
 }
 
+// Baixa em segundo plano as telas sob demanda (só na web; no app elas já vêm no pacote).
+// A equipe recebe também as do admin.
+function PreCarregar() {
+  const { me } = useSession()
+  const equipe = daEquipe(me)
+  useEffect(() => {
+    if (EH_APP || !me) return
+    const telas = equipe ? [...telasLeitor, ...telasAdmin] : telasLeitor
+    const baixar = () => telas.forEach((f) => f().catch(() => { /* sem rede: baixa quando a tela abrir */ }))
+    const ocioso = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500))
+    const t = setTimeout(() => ocioso(baixar, { timeout: 4000 }), 2500)
+    return () => clearTimeout(t)
+  }, [!!me, equipe])
+  return null
+}
+
 function PublicOnly({ children }) {
   const { me, loading } = useSession()
   if (loading) return <Carregando tela texto="Carregando…" />
@@ -110,6 +131,7 @@ prepararApp().finally(() => { iniciarAtualizacao(); return createRoot(document.g
     <SessionProvider>
     <ThemeProvider>
       <HashRouter>
+        <PreCarregar />
         <CatalogoAtual>
         <Routes>
           <Route path="/entrar" element={<PublicOnly><Entrar /></PublicOnly>} />
