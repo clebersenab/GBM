@@ -1371,3 +1371,7 @@ button.stat:hover .stat-go{color:var(--tone)}
    no topo, só a foto do perfil, sem o nome e o e-mail ao lado (jeito de site). */
 @media(min-width:700px){.app-nativo .app-casca .tabbar{grid-auto-columns:minmax(0,150px);justify-content:center}}
 .app-nativo .um-name{display:none}
+/* Sem internet na abertura: aviso no lugar da tela, sem deslogar. */
+.sem-internet{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+.sem-internet h2{margin:0;font:700 22px Poppins,sans-serif}
+.sem-internet p{margin:0 0 8px;color:var(--muted,#9aa3b8);max-width:320px}

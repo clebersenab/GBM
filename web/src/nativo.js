@@ -56,7 +56,7 @@ async function iniciarVoltar() {
 
 // O armazenamento da página pode ser apagado entre uma abertura e outra do app; o que precisa ficar lembrado
 // (login, perfil escolhido, tema) tem uma cópia no armazenamento do aparelho e volta na abertura.
-const GUARDADAS = [CHAVE, 'gbm-perfil', 'gbm-tema-app']
+const GUARDADAS = [CHAVE, 'gbm-perfil', 'gbm-tema-app', 'gbm-me']
 export function guardarNoAparelho(chave, valor) {
   if (!EH_APP) return
   preferencias().then(({ Preferences }) => (valor ? Preferences.set({ key: chave, value: String(valor) }) : Preferences.remove({ key: chave }))).catch(() => {})
