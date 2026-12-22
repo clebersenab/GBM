@@ -385,8 +385,9 @@
 .lt-pp.lado .lt-pp-medida{padding:0}
 .lt-pp .lt-conversa{max-width:none;margin:0;font-size:.72em}
 /* destaques escolhidos à mão no texto: refrão (*...*) e som (!!...!!) */
-.lt-refrao{color:#b4520c;font-weight:700;font-size:1.08em}
-.lt-som{font-weight:700;font-size:1.22em;letter-spacing:.06em;color:#b4520c;display:inline-block;transform:rotate(-2deg)}
+.lt-refrao{color:#b4520c;font-weight:400}
+.lt-destaque{color:#b4520c;font-weight:800}
+.lt-som{color:#b4520c;font:800 1.22em/1 Poppins,system-ui,sans-serif;letter-spacing:.03em}
 /* número da página com uma estrela de cada lado, no tom escuro da cor da ilustração */
 .lt-pp-num{position:absolute;left:0;right:0;bottom:12px;z-index:3;display:flex;justify-content:center;align-items:center;gap:8px;font:700 15px "Nunito Sans",system-ui,sans-serif;color:var(--dest,#7a4a1e)}
 .lt-pp-num svg{width:15px;height:15px;fill:var(--dest,#7a4a1e);opacity:.8}

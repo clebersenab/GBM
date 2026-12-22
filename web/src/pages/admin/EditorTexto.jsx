@@ -1,18 +1,19 @@
 // Mini editor do texto de uma página, feito para o GBM.
-// Só os destaques que o leitor sabe mostrar: Refrão (frase que se repete, para ler junto) e Som
-// (barulho ou grito, para ler com a voz), mais a Fala (linha nova com travessão).
-// O texto continua guardado como antes: *refrão* e !!som!!; quem escreve nunca vê esses sinais.
+// Só os destaques que o leitor sabe mostrar: Refrão (frase que se repete, para ler junto), Som
+// (barulho ou grito, para ler com a voz) e Destaque (palavra ou frase com força), mais a Fala (linha nova com travessão).
+// O texto fica guardado como *refrão*, !!som!! e ==destaque==; quem escreve nunca vê esses sinais.
 import { useEffect, useRef, useState } from 'react'
 
-const TIPOS = { refrao: { abre: '*', fecha: '*' }, som: { abre: '!!', fecha: '!!' } }
+const TIPOS = { refrao: { abre: '*', fecha: '*' }, som: { abre: '!!', fecha: '!!' }, destaque: { abre: '==', fecha: '==' } }
 
 // "*a* b !!c!!" -> [{t:'a',k:'refrao'},{t:' b ',k:null},{t:'c',k:'som'}]
 export function partes(texto) {
   const out = []
-  for (const p of (texto || '').split(/(\*[^*\n]+\*|!![^!\n]+!!)/g)) {
+  for (const p of (texto || '').split(/(\*[^*\n]+\*|!![^!\n]+!!|==[^=\n]+==)/g)) {
     if (!p) continue
     if (/^\*[^*]+\*$/.test(p)) out.push({ t: p.slice(1, -1), k: 'refrao' })
     else if (/^!![^!]+!!$/.test(p)) out.push({ t: p.slice(2, -2), k: 'som' })
+    else if (/^==[^=]+==$/.test(p)) out.push({ t: p.slice(2, -2), k: 'destaque' })
     else out.push({ t: p, k: null })
   }
   return out
@@ -33,7 +34,7 @@ function montar(chars) {
     if (k && pedaco.trim()) {
       const ini = pedaco.match(/^\s*/)[0], fim = pedaco.match(/\s*$/)[0]
       s += ini + TIPOS[k].abre + pedaco.trim() + TIPOS[k].fecha + fim
-    } else s += k ? pedaco : pedaco.replace(/\*/g, '').replace(/!!/g, '!')
+    } else s += k ? pedaco : pedaco.replace(/\*/g, '').replace(/!!/g, '!').replace(/==/g, '=')
     i = j
   }
   return s
@@ -43,7 +44,7 @@ const caracteres = (texto) => partes(texto).flatMap((p) => [...p.t].map((c) => (
 
 function html(texto) {
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
-  const nome = { refrao: 'Refrão', som: 'Som' }
+  const nome = { refrao: 'Refrão', som: 'Som', destaque: 'Destaque' }
   return partes(texto).map((p) => (p.k ? `<span class="ed-${p.k}" data-k="${p.k}" title="${nome[p.k]}">${esc(p.t)}</span>` : esc(p.t))).join('') + '<br>'
 }
 
@@ -118,7 +119,7 @@ function colocarCursor(raiz, alvo) {
   andar(raiz)
 }
 
-export default function EditorTexto({ valor, onChange, disabled, rotulo, rodape }) {
+export default function EditorTexto({ valor, onChange, disabled, rotulo, rodape, pagina }) {
   const ref = useRef(null)
   const ultimo = useRef(null)
   const [ativo, setAtivo] = useState(null) // destaque do trecho selecionado (ou de onde está o cursor)
@@ -230,7 +231,7 @@ export default function EditorTexto({ valor, onChange, disabled, rotulo, rodape 
   const colar = (ev) => { ev.preventDefault(); guardar(false); document.execCommand('insertText', false, ev.clipboardData.getData('text/plain')) }
 
   // A barra é uma só, presa no alto da tela: ela age na página em que o cursor está.
-  const api = { marcar, fala, desfazer, refazer, ativo, podeDesfazer: hist.current.antes.length > 0, podeRefazer: hist.current.depois.length > 0, id: rotulo }
+  const api = { marcar, fala, desfazer, refazer, ativo, pagina, podeDesfazer: hist.current.antes.length > 0, podeRefazer: hist.current.depois.length > 0, id: rotulo }
   const apiRef = useRef(api); apiRef.current = api
   const focado = useRef(false)
   useEffect(() => { if (focado.current) publicar(apiRef.current) })
@@ -251,9 +252,16 @@ let atual = null
 const ouvintes = new Set()
 function publicar(api) { atual = api; ouvintes.forEach((f) => f(api)) }
 
-const Bt = ({ on, disabled, pressed, dica, rotulo, children, icone }) => (
-  <button type="button" className={`ed-bt${icone ? ' so-ico' : ''}`} disabled={disabled} aria-pressed={pressed} aria-label={icone ? rotulo : undefined}
-    onMouseDown={(e) => e.preventDefault()} onClick={on} data-dica={dica}>{children}</button>
+// Dica de cada botão: o que faz e, nos destaques, um exemplo de como fica no livro.
+const Bt = ({ on, disabled, pressed, dica, titulo, exemplo, rotulo, children, icone }) => (
+  <span className="ed-bt-w">
+    <button type="button" className={`ed-bt${icone ? ' so-ico' : ''}`} disabled={disabled} aria-pressed={pressed} aria-label={icone ? rotulo : undefined}
+      onMouseDown={(e) => e.preventDefault()} onClick={on}>{children}</button>
+    <span className="ed-dica" role="tooltip">
+      {titulo && <b>{titulo}</b>}<span>{dica}</span>
+      {exemplo && <span className="ed-ex">{exemplo}</span>}
+    </span>
+  </span>
 )
 
 export function BarraTexto() {
@@ -263,23 +271,36 @@ export function BarraTexto() {
   return (
     <div className={`ed-barra${off ? ' off' : ''}`} role="toolbar" aria-label="Ferramentas do texto">
       <div className="ed-grupo">
-        <Bt icone rotulo="Desfazer" dica="Desfazer (Ctrl+Z)" disabled={off || !ed.podeDesfazer} on={() => ed.desfazer()}>
+        <Bt icone rotulo="Desfazer" titulo="Desfazer" dica="Volta a última mudança (Ctrl+Z)" disabled={off || !ed.podeDesfazer} on={() => ed.desfazer()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg></Bt>
-        <Bt icone rotulo="Refazer" dica="Refazer (Ctrl+Shift+Z)" disabled={off || !ed.podeRefazer} on={() => ed.refazer()}>
+        <Bt icone rotulo="Refazer" titulo="Refazer" dica="Refaz o que você desfez (Ctrl+Shift+Z)" disabled={off || !ed.podeRefazer} on={() => ed.refazer()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" /></svg></Bt>
       </div>
-      <div className="ed-grupo">
-        <Bt dica="Refrão: a frase que se repete na história, para a criança ler junto" disabled={off} pressed={ed?.ativo === 'refrao'} on={() => ed.marcar('refrao')}>
+      <div className="ed-grupo ed-formato">
+        <Bt titulo="Refrão" dica="A frase que se repete na história, para a criança ler junto. Muda só a cor." exemplo={<>Toda noite ele dizia: <span className="ed-refrao">Luz acesa, mar tranquilo!</span></>} disabled={off} pressed={ed?.ativo === 'refrao'} on={() => ed.marcar('refrao')}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" /></svg><span>Refrão</span></Bt>
-        <Bt dica="Som: barulho ou grito para ler com a voz (BUM!, Socorro!)" disabled={off} pressed={ed?.ativo === 'som'} on={() => ed.marcar('som')}>
+        <Bt titulo="Som" dica="Barulho ou grito, para ler com a voz. Letra maior e diferente." exemplo={<>De repente, <span className="ed-som">BUM!</span> Caiu o trovão.</>} disabled={off} pressed={ed?.ativo === 'som'} on={() => ed.marcar('som')}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg><span>Som</span></Bt>
+        <Bt titulo="Destaque" dica="Uma palavra ou frase que merece força na leitura. Negrito e cor." exemplo={<>Era o barco <span className="ed-destaque">mais rápido</span> do porto.</>} disabled={off} pressed={ed?.ativo === 'destaque'} on={() => ed.marcar('destaque')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h7a4 4 0 0 1 0 8H7zM7 12h8a4 4 0 0 1 0 8H7z" /></svg><span>Destaque</span></Bt>
         <i className="ed-sep" aria-hidden="true" />
-        <Bt dica="Fala: começa uma linha nova com travessão" disabled={off} on={() => ed.fala()}>
+        <Bt titulo="Fala" dica="Começa uma linha nova com travessão, para o diálogo." exemplo={<>O pescador gritou:<br />— Volta para casa!</>} disabled={off} on={() => ed.fala()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM8 10.5h8" /></svg><span>Fala</span></Bt>
       </div>
+      <div className="ed-grupo">
+        <span className="ed-pag">{off ? 'Página' : `Página ${ed.pagina?.n ?? ''}`}</span>
+        <Bt icone rotulo="Subir a página" titulo="Subir a página" dica="Troca de lugar com a página de cima" disabled={off || !ed.pagina?.subir} on={() => ed.pagina.subir()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></Bt>
+        <Bt icone rotulo="Descer a página" titulo="Descer a página" dica="Troca de lugar com a página de baixo" disabled={off || !ed.pagina?.descer} on={() => ed.pagina.descer()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></Bt>
+        <Bt icone rotulo="Nova página depois desta" titulo="Nova página" dica="Cria uma página em branco logo depois desta" disabled={off || !ed.pagina?.adicionar} on={() => ed.pagina.adicionar()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M13 12v6M10 15h6" /></svg></Bt>
+        <Bt icone rotulo="Excluir a página" titulo="Excluir a página" dica="Tira esta página. Dá para desfazer no aviso que aparece." disabled={off || !ed.pagina?.excluir} on={() => ed.pagina.excluir()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg></Bt>
+      </div>
       <small className="ed-ajuda">{off ? 'Clique no texto de uma página para escrever.'
-        : ed.ativo ? `${ed.id}: trecho com ${ed.ativo === 'refrao' ? 'Refrão' : 'Som'}. Toque no botão marcado para tirar.`
-          : `${ed.id}. Selecione um trecho e escolha o destaque.`}</small>
+        : ed.ativo ? `Trecho com ${{ refrao: 'Refrão', som: 'Som', destaque: 'Destaque' }[ed.ativo]}: toque no botão marcado para tirar.`
+          : 'Selecione um trecho e escolha o destaque.'}</small>
     </div>
   )
 }

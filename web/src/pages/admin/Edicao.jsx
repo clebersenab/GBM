@@ -109,6 +109,8 @@ export default function Edicao() {
   const { me } = useSession()
   const nav = useNavigate()
   const [e, setE] = useState(null)
+  const [excluida, setExcluida] = useState(null)
+  useEffect(() => { if (!excluida) return; const t = setTimeout(() => setExcluida(null), 10000); return () => clearTimeout(t) }, [excluida])
   const [rasc, setRasc] = useState(null) // o que a pessoa está editando
   const [aba, setAba] = useState(null)
   const [erro, setErro] = useState(null)
@@ -198,7 +200,18 @@ export default function Edicao() {
   const setPag = (i, patch) => setRasc((r) => ({ ...r, paginas: r.paginas.map((p, k) => (k === i ? { ...p, ...patch } : p)) }))
   const mover = (i, d) => setRasc((r) => { const ps = [...r.paginas]; [ps[i], ps[i + d]] = [ps[i + d], ps[i]]; return { ...r, paginas: ps } })
   const inserir = (i) => setRasc((r) => { const ps = [...r.paginas]; ps.splice(i + 1, 0, { texto: '', pergunta: '', image_id: null }); return { ...r, paginas: ps } })
-  const tirar = (i) => { if (window.confirm(`Tirar a página ${i + 1}?`)) setRasc((r) => ({ ...r, paginas: r.paginas.filter((_, k) => k !== i) })) }
+  // Excluir não pergunta nada: a página some na hora e o aviso no alto permite desfazer.
+  const tirar = (i) => {
+    setExcluida({ i, pagina: rasc.paginas[i] })
+    setRasc((r) => ({ ...r, paginas: r.paginas.filter((_, k) => k !== i) }))
+  }
+  const voltarExcluida = () => {
+    if (!excluida) return
+    setRasc((r) => { const ps = [...r.paginas]; ps.splice(excluida.i, 0, excluida.pagina); return { ...r, paginas: ps } })
+    const i = excluida.i; setExcluida(null); focar(i)
+  }
+  // Depois de mover ou criar, o cursor vai junto com a página, para a barra continuar agindo nela.
+  const focar = (i) => setTimeout(() => { const el = document.querySelectorAll('.fx-pag .ed-area')[i]; if (el) { el.focus(); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) } }, 30)
   const iaPag = e.ia?.paginas || []
 
   async function acao(a, extra = {}) {
@@ -358,7 +371,12 @@ export default function Edicao() {
 
       {aba === 'texto' && (
         <>
-          {podeTexto && <div className="fx-barra-texto"><BarraTexto /></div>}
+          {podeTexto && (
+            <div className="fx-barra-texto">
+              <BarraTexto />
+              {excluida && <p className="fx-excluida" role="status">Página {excluida.i + 1} excluída.<button className="tlink sm" onClick={voltarExcluida}>Desfazer</button></p>}
+            </div>
+          )}
           <p className="muted sm fx-resumo">{[`${nPag} páginas`, foraDaFaixa, vazias ? `${vazias} sem texto` : null, totalErros ? `${totalErros} ${totalErros === 1 ? 'problema' : 'problemas'} para corrigir` : null].filter(Boolean).join(' · ')}{!vazias && !totalErros && !foraDaFaixa && ' · pronto para enviar'}</p>
           {rasc.paginas.length === 0 && podeTexto && <button className="btn btn-ghost" onClick={() => inserir(-1)}>Criar a primeira página</button>}
           <ol className="fx-paginas">
@@ -369,20 +387,17 @@ export default function Edicao() {
                 <li key={i} className={`fx-pag${erros.length ? ' com-erro' : ''}`}>
                   <div className="fx-pag-topo">
                     <b>Página {i + 1}</b>
-                    {podeTexto && (
-                      <span className="fx-pag-ctrl">
-                        <button className="fx-ico" disabled={i === 0} onClick={() => mover(i, -1)} aria-label="Subir a página" data-dica="Subir a página"><Icon name="seta_cima" size={18} /></button>
-                        <button className="fx-ico" disabled={i === rasc.paginas.length - 1} onClick={() => mover(i, 1)} aria-label="Descer a página" data-dica="Descer a página"><Icon name="seta_baixo" size={18} /></button>
-                        <button className="fx-ico" onClick={() => inserir(i)} aria-label="Adicionar uma página depois desta" data-dica="Adicionar página depois desta"><Icon name="mais" size={18} /></button>
-                        <button className="fx-ico perigo" onClick={() => tirar(i)} aria-label="Excluir esta página" data-dica="Excluir esta página"><Icon name="lixeira" size={18} /></button>
-                      </span>
-                    )}
                   </div>
                   <div className="fx-pag-g">
                     {p.image_url && <img src={p.image_url} alt="" className="fx-pag-img" />}
                     <div className="fx-pag-campos">
                       <EditorTexto valor={p.texto} disabled={!podeTexto} rotulo={`Página ${i + 1}`} onChange={(texto) => setPag(i, { texto })}
-                        rodape={<Contador n={semMarcas(p.texto).length} max={lim.texto} />} />
+                        rodape={<Contador n={semMarcas(p.texto).length} max={lim.texto} />}
+                        pagina={{ n: i + 1,
+                          subir: i > 0 ? () => { mover(i, -1); focar(i - 1) } : null,
+                          descer: i < rasc.paginas.length - 1 ? () => { mover(i, 1); focar(i + 1) } : null,
+                          adicionar: () => { inserir(i); focar(i + 1) },
+                          excluir: () => tirar(i) }} />
                       {erros.map((x) => <small key={x} className="form-error">• {x}</small>)}
                       {avisos.map((x) => <small key={x} className="fx-avisinho">• {x}</small>)}
                     </div>
@@ -521,7 +536,7 @@ function DadosHistoria({ e, lim }) {
         {e.caminhos.length > 0 && <><dt>Jornadas</dt><dd>{e.caminhos.join(' · ')}</dd></>}
         {e.briefing && <><dt>Orientação</dt><dd className="fx-briefing">{e.briefing}</dd></>}
         <dt>Regras</dt>
-        <dd>{lim.paginas_min} a {lim.paginas_max} páginas, até {lim.texto} caracteres cada · sem lição de moral explícita · use os destaques do editor: <span className="ed-refrao">Refrão</span> para a frase que se repete, <span className="ed-som">Som</span> para barulhos e gritos, e <b>— Fala</b> para os diálogos</dd>
+        <dd>{lim.paginas_min} a {lim.paginas_max} páginas, até {lim.texto} caracteres cada · sem lição de moral explícita · use os destaques do editor: <span className="ed-refrao">Refrão</span> para a frase que se repete, <span className="ed-som">Som</span> para barulhos e gritos, <span className="ed-destaque">Destaque</span> para dar força a uma palavra ou frase, e <b>— Fala</b> para os diálogos</dd>
       </dl>
     </section>
   )

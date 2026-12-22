@@ -509,7 +509,7 @@ def miolo(L, dados, livro, imgs, multiplo_de_4):
     creditos(L, dados, livro, total)
     for p, arq in zip(paginas, imgs[1:]):
         img = jpeg(arq, 1536, 92) if L.grafica else jpeg(arq)
-        pagina_historia(L, img, re.sub(r'\*([^*\n]+)\*|!!([^!\n]+)!!', lambda m: m.group(1) or m.group(2), p['text'] or ''), p.get('parent_question'))  # sem as marcas de destaque do leitor
+        pagina_historia(L, img, re.sub(r'\*([^*\n]+)\*|!!([^!\n]+)!!|==([^=\n]+)==', lambda m: m.group(1) or m.group(2) or m.group(3), p['text'] or ''), p.get('parent_question'))  # sem as marcas de destaque do leitor
     if dados.get('vocabulario'):
         palavras_novas(L, dados['vocabulario'])
     if dados.get('quiz'):

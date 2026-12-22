@@ -649,10 +649,11 @@ function TextoRico({ texto, expressoes, simples }) {
   const g = useContext(GlosCtx)
   const toca = g && !simples
   const dentro = (t) => (toca ? <Tocavel trecho={t} expressoes={expressoes || []} /> : t)
-  const partes = texto.split(/(\*[^*\n]+\*|!![^!\n]+!!)/g)
+  const partes = texto.split(/(\*[^*\n]+\*|!![^!\n]+!!|==[^=\n]+==)/g)
   return partes.map((t, k) => {
     if (/^\*[^*]+\*$/.test(t)) return <b key={k} className="lt-refrao">{dentro(t.slice(1, -1))}</b>
     if (/^!![^!]+!!$/.test(t)) return <b key={k} className="lt-som">{dentro(t.slice(2, -2))}</b>
+    if (/^==[^=]+==$/.test(t)) return <b key={k} className="lt-destaque">{dentro(t.slice(2, -2))}</b>
     return toca ? <Tocavel key={k} trecho={t} expressoes={expressoes || []} /> : t
   })
 }
