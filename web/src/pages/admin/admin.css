@@ -613,9 +613,8 @@ a.ad-rank-tit{text-decoration:none}
 /* Mini editor do texto (escrita): barra presa à área, como um editor; destaques como no leitor */
 .ed{display:grid;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
 .ed:focus-within{border-color:var(--blue)}
-.ed-barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 10px 24px -16px rgba(0,0,0,.6)}
+.ed-barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:var(--card);border-bottom:1.5px solid var(--line)}
 .ed-barra.off .ed-grupo{opacity:.55}
-.fx-barra-texto{position:sticky;top:52px;z-index:20;margin:0 -6px 14px;padding:8px 6px;background:var(--bg)}
 .ed-rodape{display:flex;justify-content:flex-end;padding:4px 14px 8px;font-size:13px;color:var(--mute)}
 .ed-grupo{display:flex;align-items:center;gap:2px;padding:3px;border-radius:10px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
 .ed-bt{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--ink2);font:700 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
@@ -636,14 +635,13 @@ a.ad-rank-tit{text-decoration:none}
 /* A página em que se está escrevendo fica marcada (a barra do alto age nela) */
 .fx-pag:focus-within{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
 @media(max-width:600px){
-  .fx-barra-texto{top:56px}
   .ed-barra{flex-wrap:nowrap;gap:6px;padding:6px}
   .ed-ajuda{display:none}
   .ed-bt{padding:0 8px;gap:4px;font-size:13px}.ed-bt.so-ico{padding:0 7px}
   .ed-sep{margin:0 2px}
 }
 .ed-pag{font:800 13px "Nunito Sans",system-ui,sans-serif;color:var(--mute);padding:0 8px 0 6px;white-space:nowrap}
-.fx-excluida{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.fx-excluida{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px}
 @media(max-width:600px){.ed-barra{flex-wrap:wrap}.ed-pag{display:none}.ed-formato{order:-1;flex-basis:100%;justify-content:space-between}}
 /* Dicas dos botões do editor, com exemplo de como fica no livro */
 .ed-bt-w{position:relative;display:inline-flex}
@@ -654,3 +652,6 @@ a.ad-rank-tit{text-decoration:none}
 @media(hover:hover){.ed-bt-w:hover .ed-dica{opacity:1}}
 .ed-bt-w:has(.ed-bt:focus-visible) .ed-dica{opacity:1}
 .ed-grupo .ed-bt-w:first-child .ed-dica{left:0;transform:none}
+.fx-confirma{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 0;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1.5px solid var(--red);box-shadow:0 16px 32px -14px rgba(0,0,0,.6)}
+.fx-confirma p{margin:0;font-size:14px}.fx-confirma>div{display:flex;gap:8px}
+.fx-confirma-sim{background:var(--red);color:#fff;border-color:var(--red)}

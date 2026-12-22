@@ -230,27 +230,20 @@ export default function EditorTexto({ valor, onChange, disabled, rotulo, rodape,
   // Colar sempre como texto simples: negrito, cores e fontes de outros lugares não entram.
   const colar = (ev) => { ev.preventDefault(); guardar(false); document.execCommand('insertText', false, ev.clipboardData.getData('text/plain')) }
 
-  // A barra é uma só, presa no alto da tela: ela age na página em que o cursor está.
-  const api = { marcar, fala, desfazer, refazer, ativo, pagina, podeDesfazer: hist.current.antes.length > 0, podeRefazer: hist.current.depois.length > 0, id: rotulo }
-  const apiRef = useRef(api); apiRef.current = api
-  const focado = useRef(false)
-  useEffect(() => { if (focado.current) publicar(apiRef.current) })
+  // Cada caixa de texto tem a sua barra, logo acima dela.
+  const api = { marcar, fala, desfazer, refazer, ativo, pagina, podeDesfazer: hist.current.antes.length > 0, podeRefazer: hist.current.depois.length > 0 }
 
   return (
     <div className={`ed${disabled ? ' off' : ''}`}>
+      {!disabled && <BarraTexto ed={api} />}
       <div ref={ref} className="ed-area" contentEditable={!disabled} suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={rotulo}
-        onFocus={() => { focado.current = true; publicar(apiRef.current) }}
-        onBlur={() => { focado.current = false; setTimeout(() => { if (!focado.current && atual?.id === rotulo) publicar(null) }, 150) }}
         onBeforeInput={antesDeDigitar} onInput={mudou} onKeyDown={tecla} onPaste={colar} spellCheck lang="pt-BR" />
       {rodape && <div className="ed-rodape">{rodape}</div>}
     </div>
   )
 }
 
-// Barra de destaques, uma para a tela toda. Fica presa no alto e age na página que está sendo escrita.
-let atual = null
-const ouvintes = new Set()
-function publicar(api) { atual = api; ouvintes.forEach((f) => f(api)) }
+// Barra do editor, acima de cada caixa de texto.
 
 // Dica de cada botão: o que faz e, nos destaques, um exemplo de como fica no livro.
 const Bt = ({ on, disabled, pressed, dica, titulo, exemplo, rotulo, children, icone }) => (
@@ -264,10 +257,8 @@ const Bt = ({ on, disabled, pressed, dica, titulo, exemplo, rotulo, children, ic
   </span>
 )
 
-export function BarraTexto() {
-  const [ed, setEd] = useState(atual)
-  useEffect(() => { ouvintes.add(setEd); return () => ouvintes.delete(setEd) }, [])
-  const off = !ed
+function BarraTexto({ ed }) {
+  const off = false
   return (
     <div className={`ed-barra${off ? ' off' : ''}`} role="toolbar" aria-label="Ferramentas do texto">
       <div className="ed-grupo">
@@ -288,18 +279,16 @@ export function BarraTexto() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM8 10.5h8" /></svg><span>Fala</span></Bt>
       </div>
       <div className="ed-grupo">
-        <span className="ed-pag">{off ? 'Página' : `Página ${ed.pagina?.n ?? ''}`}</span>
         <Bt icone rotulo="Subir a página" titulo="Subir a página" dica="Troca de lugar com a página de cima" disabled={off || !ed.pagina?.subir} on={() => ed.pagina.subir()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></Bt>
         <Bt icone rotulo="Descer a página" titulo="Descer a página" dica="Troca de lugar com a página de baixo" disabled={off || !ed.pagina?.descer} on={() => ed.pagina.descer()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></Bt>
         <Bt icone rotulo="Nova página depois desta" titulo="Nova página" dica="Cria uma página em branco logo depois desta" disabled={off || !ed.pagina?.adicionar} on={() => ed.pagina.adicionar()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M13 12v6M10 15h6" /></svg></Bt>
-        <Bt icone rotulo="Excluir a página" titulo="Excluir a página" dica="Tira esta página. Dá para desfazer no aviso que aparece." disabled={off || !ed.pagina?.excluir} on={() => ed.pagina.excluir()}>
+        <Bt icone rotulo="Excluir a página" titulo="Excluir a página" dica="Tira esta página, depois de você confirmar." disabled={off || !ed.pagina?.excluir} on={() => ed.pagina.excluir()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg></Bt>
       </div>
-      <small className="ed-ajuda">{off ? 'Clique no texto de uma página para escrever.'
-        : ed.ativo ? `Trecho com ${{ refrao: 'Refrão', som: 'Som', destaque: 'Destaque' }[ed.ativo]}: toque no botão marcado para tirar.`
+      <small className="ed-ajuda">{ed.ativo ? `Trecho com ${{ refrao: 'Refrão', som: 'Som', destaque: 'Destaque' }[ed.ativo]}: toque no botão marcado para tirar.`
           : 'Selecione um trecho e escolha o destaque.'}</small>
     </div>
   )
