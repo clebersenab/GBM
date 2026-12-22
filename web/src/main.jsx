@@ -32,6 +32,8 @@ import Lista from './pages/Lista'
 import Conta from './pages/Conta'
 import Assinatura from './pages/Assinatura'
 import DesignSystem from './pages/DesignSystem'
+// A moldura do admin (menu lateral e barra de cima) vem no pacote principal: aparece de uma vez, sem carregar antes.
+import { AdminLayout, AdminInicio } from './pages/admin/comum'
 
 // Telas carregadas sob demanda. Depois que a plataforma abre, elas são baixadas em segundo plano (PreCarregar):
 // assim, um deploy feito com a aba aberta não deixa a tela sem o arquivo, o que obrigava a recarregar a página
@@ -42,11 +44,9 @@ const Leitor = lazy(telasLeitor[0])
 const Estante = lazy(telasLeitor[1])
 const Palavras = lazy(telasLeitor[2])
 const Crescendo = lazy(telasLeitor[3])
-const AdminLayout = lazy(() => import('./pages/admin/comum').then((m) => ({ default: m.AdminLayout })))
 const Historias = lazy(() => import('./pages/admin/Historias'))
 const Historia = lazy(() => import('./pages/admin/Historia'))
 const Editores = lazy(() => import('./pages/admin/Editores'))
-const AdminInicio = lazy(() => import('./pages/admin/comum').then((m) => ({ default: m.AdminInicio })))
 const Painel = lazy(() => import('./pages/admin/Painel'))
 const RankingAdmin = lazy(() => import('./pages/admin/Ranking'))
 const Custos = lazy(() => import('./pages/admin/Custos'))
@@ -70,6 +70,8 @@ const ABAS_APP = {
   '/palavras': <Suspense fallback={<Carregando />}><Palavras /></Suspense>,
 }
 const carregandoAdmin = <Carregando tela sobrio texto="Carregando…" />
+// Dentro da moldura do admin: o carregamento fica no conteúdo, com o menu no lugar (sem tela cheia por cima).
+const carregandoAdminDentro = <Carregando sobrio texto="Carregando…" />
 
 // Só entra quem está logado; sem perfil escolhido vai para "Quem vai ler hoje?".
 // Quem chega de fora direto em um livro (ex.: "Ler agora" da página pública) volta para ele depois de entrar e escolher o perfil.
@@ -114,7 +116,7 @@ function PreCarregar() {
     const telas = equipe ? [...telasLeitor, ...telasAdmin] : telasLeitor
     const baixar = () => telas.forEach((f) => f().catch(() => { /* sem rede: baixa quando a tela abrir */ }))
     const ocioso = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500))
-    const t = setTimeout(() => ocioso(baixar, { timeout: 4000 }), 2500)
+    const t = setTimeout(() => ocioso(baixar, { timeout: 4000 }), equipe ? 100 : 2500)
     return () => clearTimeout(t)
   }, [!!me, equipe])
   return null
@@ -168,26 +170,26 @@ prepararApp().finally(() => { iniciarAtualizacao(); return createRoot(document.g
           </Route>
           <Route path="/ler/:slug" element={<Private needProfile><LibraryProvider><Suspense fallback={<Carregando tela texto="Abrindo o livro…" />}><Leitor /></Suspense></LibraryProvider></Private>} />
           <Route path="/previa/:slug" element={<Private equipe><LibraryProvider><Suspense fallback={carregando}><Leitor /></Suspense></LibraryProvider></Private>} />
-          <Route path="/admin" element={<Private equipe><Suspense fallback={carregandoAdmin}><AdminLayout /></Suspense></Private>}>
-            <Route index element={<Suspense fallback={carregandoAdmin}><AdminInicio /></Suspense>} />
-            <Route path="painel" element={<Suspense fallback={carregandoAdmin}><Painel area="financeiro" /></Suspense>} />
-            <Route path="uso" element={<Suspense fallback={carregandoAdmin}><Painel area="uso" /></Suspense>} />
-            <Route path="uso/ranking" element={<Suspense fallback={carregandoAdmin}><RankingAdmin /></Suspense>} />
-            <Route path="custos" element={<Suspense fallback={carregandoAdmin}><Custos /></Suspense>} />
-            <Route path="pais" element={<Suspense fallback={carregandoAdmin}><Pais /></Suspense>} />
-            <Route path="pais/:id" element={<Suspense fallback={carregandoAdmin}><Pai /></Suspense>} />
-            <Route path="pais/:id/crianca/:perfilId" element={<Suspense fallback={carregandoAdmin}><CriancaAdmin /></Suspense>} />
-            <Route path="planos" element={<Suspense fallback={carregandoAdmin}><Planos /></Suspense>} />
-            <Route path="colecoes" element={<Suspense fallback={carregandoAdmin}><Colecoes tipo="colecao" /></Suspense>} />
-            <Route path="boxes" element={<Suspense fallback={carregandoAdmin}><Colecoes tipo="box" /></Suspense>} />
-            <Route path="fileiras" element={<Suspense fallback={carregandoAdmin}><Fileiras /></Suspense>} />
-            <Route path="vitrine" element={<Suspense fallback={carregandoAdmin}><Vitrine /></Suspense>} />
-            <Route path="historias" element={<Suspense fallback={carregandoAdmin}><Historias /></Suspense>} />
-            <Route path="historia/:id" element={<Suspense fallback={carregandoAdmin}><Historia /></Suspense>} />
-            <Route path="equipe" element={<Suspense fallback={carregandoAdmin}><Editores /></Suspense>} />
-            <Route path="fluxo" element={<Suspense fallback={carregandoAdmin}><Fluxo /></Suspense>} />
-            <Route path="edicao/:id" element={<Suspense fallback={carregandoAdmin}><Edicao /></Suspense>} />
-            <Route path="perfil" element={<Suspense fallback={carregandoAdmin}><PerfilAdmin /></Suspense>} />
+          <Route path="/admin" element={<Private equipe><AdminLayout /></Private>}>
+            <Route index element={<AdminInicio />} />
+            <Route path="painel" element={<Suspense fallback={carregandoAdminDentro}><Painel area="financeiro" /></Suspense>} />
+            <Route path="uso" element={<Suspense fallback={carregandoAdminDentro}><Painel area="uso" /></Suspense>} />
+            <Route path="uso/ranking" element={<Suspense fallback={carregandoAdminDentro}><RankingAdmin /></Suspense>} />
+            <Route path="custos" element={<Suspense fallback={carregandoAdminDentro}><Custos /></Suspense>} />
+            <Route path="pais" element={<Suspense fallback={carregandoAdminDentro}><Pais /></Suspense>} />
+            <Route path="pais/:id" element={<Suspense fallback={carregandoAdminDentro}><Pai /></Suspense>} />
+            <Route path="pais/:id/crianca/:perfilId" element={<Suspense fallback={carregandoAdminDentro}><CriancaAdmin /></Suspense>} />
+            <Route path="planos" element={<Suspense fallback={carregandoAdminDentro}><Planos /></Suspense>} />
+            <Route path="colecoes" element={<Suspense fallback={carregandoAdminDentro}><Colecoes tipo="colecao" /></Suspense>} />
+            <Route path="boxes" element={<Suspense fallback={carregandoAdminDentro}><Colecoes tipo="box" /></Suspense>} />
+            <Route path="fileiras" element={<Suspense fallback={carregandoAdminDentro}><Fileiras /></Suspense>} />
+            <Route path="vitrine" element={<Suspense fallback={carregandoAdminDentro}><Vitrine /></Suspense>} />
+            <Route path="historias" element={<Suspense fallback={carregandoAdminDentro}><Historias /></Suspense>} />
+            <Route path="historia/:id" element={<Suspense fallback={carregandoAdminDentro}><Historia /></Suspense>} />
+            <Route path="equipe" element={<Suspense fallback={carregandoAdminDentro}><Editores /></Suspense>} />
+            <Route path="fluxo" element={<Suspense fallback={carregandoAdminDentro}><Fluxo /></Suspense>} />
+            <Route path="edicao/:id" element={<Suspense fallback={carregandoAdminDentro}><Edicao /></Suspense>} />
+            <Route path="perfil" element={<Suspense fallback={carregandoAdminDentro}><PerfilAdmin /></Suspense>} />
           </Route>
           <Route path="/admin/editores" element={<Navigate to="/admin/equipe" replace />} />
           <Route path="/cultivar" element={<Navigate to="/inicio" replace />} />
