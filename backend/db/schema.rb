@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_19_000003) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_22_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -74,6 +74,68 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_000003) do
     t.index ["image_id"], name: "index_book_pages_on_image_id"
     t.index ["title_id", "position"], name: "index_book_pages_on_title_id_and_position", unique: true
     t.index ["title_id"], name: "index_book_pages_on_title_id"
+  end
+
+  create_table "caixa_audios", force: :cascade do |t|
+    t.string "titulo", null: false
+    t.string "url", null: false
+    t.bigint "bytes", null: false
+    t.string "sha256", null: false
+    t.integer "duracao_s", null: false
+    t.integer "versao", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "caixa_bonecos", force: :cascade do |t|
+    t.string "nome", null: false
+    t.bigint "caixa_audio_id", null: false
+    t.bigint "title_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["caixa_audio_id"], name: "index_caixa_bonecos_on_caixa_audio_id"
+    t.index ["title_id"], name: "index_caixa_bonecos_on_title_id"
+  end
+
+  create_table "caixa_etiquetas", force: :cascade do |t|
+    t.string "uid", null: false
+    t.bigint "caixa_boneco_id"
+    t.boolean "bloqueada", default: false, null: false
+    t.integer "leituras", default: 0, null: false
+    t.datetime "ultima_leitura_em"
+    t.bigint "ultima_caixa_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["caixa_boneco_id"], name: "index_caixa_etiquetas_on_caixa_boneco_id"
+    t.index ["uid"], name: "index_caixa_etiquetas_on_uid", unique: true
+    t.index ["ultima_caixa_id"], name: "index_caixa_etiquetas_on_ultima_caixa_id"
+  end
+
+  create_table "caixa_eventos", force: :cascade do |t|
+    t.bigint "caixa_id", null: false
+    t.string "tipo", null: false
+    t.string "uid"
+    t.bigint "caixa_audio_id"
+    t.datetime "em", null: false
+    t.integer "segundos"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["caixa_audio_id"], name: "index_caixa_eventos_on_caixa_audio_id"
+    t.index ["caixa_id"], name: "index_caixa_eventos_on_caixa_id"
+  end
+
+  create_table "caixas", force: :cascade do |t|
+    t.string "serie", null: false
+    t.string "codigo_digest", null: false
+    t.string "token_digest"
+    t.string "firmware"
+    t.datetime "ultimo_contato_em"
+    t.boolean "bloqueada", default: false, null: false
+    t.boolean "demo", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["serie"], name: "index_caixas_on_serie", unique: true
+    t.index ["token_digest"], name: "index_caixas_on_token_digest", unique: true
   end
 
   create_table "cancellations", force: :cascade do |t|
@@ -383,6 +445,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_000003) do
   add_foreign_key "activation_codes", "accounts", column: "redeemed_by_id"
   add_foreign_key "book_pages", "stored_images", column: "image_id"
   add_foreign_key "book_pages", "titles"
+  add_foreign_key "caixa_bonecos", "caixa_audios"
+  add_foreign_key "caixa_bonecos", "titles"
+  add_foreign_key "caixa_etiquetas", "caixa_bonecos"
+  add_foreign_key "caixa_etiquetas", "caixas", column: "ultima_caixa_id"
+  add_foreign_key "caixa_eventos", "caixa_audios"
+  add_foreign_key "caixa_eventos", "caixas"
   add_foreign_key "cancellations", "accounts"
   add_foreign_key "child_profiles", "accounts"
   add_foreign_key "contatos", "accounts"
