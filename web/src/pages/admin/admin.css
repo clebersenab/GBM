@@ -627,8 +627,9 @@ a.ad-rank-tit{text-decoration:none}
 .ed-ajuda{color:var(--mute);font-size:13px}
 .ed-area{min-height:160px;color:var(--ink);padding:16px 18px;font:400 18px/1.65 "Nunito Sans",system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;outline:none}
 .ed.off{background:transparent}.ed.off .ed-area{opacity:.85}
-.ed-refrao{color:var(--v-ink);font-weight:700}
-.ed-som{color:var(--v-ink);font-weight:800;letter-spacing:.05em;display:inline-block;transform:rotate(-2deg)}
+.ed-refrao{color:var(--v-ink)}
+.ed-destaque{color:var(--v-ink);font-weight:800}
+.ed-som{color:var(--v-ink);font:800 1.22em/1 Poppins,system-ui,sans-serif;letter-spacing:.03em}
 /* Na escrita, a ilustração é só uma miniatura de referência; o texto ganha o espaço */
 .fx-pag-img{width:120px}
 
@@ -641,3 +642,15 @@ a.ad-rank-tit{text-decoration:none}
   .ed-bt{padding:0 8px;gap:4px;font-size:13px}.ed-bt.so-ico{padding:0 7px}
   .ed-sep{margin:0 2px}
 }
+.ed-pag{font:800 13px "Nunito Sans",system-ui,sans-serif;color:var(--mute);padding:0 8px 0 6px;white-space:nowrap}
+.fx-excluida{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px}
+@media(max-width:600px){.ed-barra{flex-wrap:wrap}.ed-pag{display:none}.ed-formato{order:-1;flex-basis:100%;justify-content:space-between}}
+/* Dicas dos botões do editor, com exemplo de como fica no livro */
+.ed-bt-w{position:relative;display:inline-flex}
+.ed-dica{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:280px;display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);box-shadow:0 16px 32px -12px rgba(0,0,0,.6);color:var(--ink2);font:400 13px/1.45 "Nunito Sans",system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .12s .25s;z-index:40;text-align:left}
+.ed-dica b{color:var(--ink);font-size:14px}
+.ed-ex{margin-top:4px;padding:8px 10px;border-radius:8px;background:#fbf3e2;color:#2b2118;font:400 15px/1.5 Andika,"Nunito Sans",sans-serif}
+.ed-ex .ed-refrao,.ed-ex .ed-destaque,.ed-ex .ed-som{color:#b4520c}
+@media(hover:hover){.ed-bt-w:hover .ed-dica{opacity:1}}
+.ed-bt-w:has(.ed-bt:focus-visible) .ed-dica{opacity:1}
+.ed-grupo .ed-bt-w:first-child .ed-dica{left:0;transform:none}

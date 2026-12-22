@@ -55,7 +55,7 @@ class Edicao < ApplicationRecord
       texto = p["texto"].to_s
       erros << "texto da página #{n}" if texto.strip.empty?
       # o limite conta o que a criança lê: os sinais de destaque (*refrão* e !!som!!) não entram
-      erros << "página #{n} passa de #{TEXTO_MAX} caracteres" if texto.gsub(/\*([^*\n]+)\*/, '\\1').gsub(/!!([^!\n]+)!!/, '\\1').length > TEXTO_MAX
+      erros << "página #{n} passa de #{TEXTO_MAX} caracteres" if texto.gsub(/\*([^*\n]+)\*/, '\\1').gsub(/!!([^!\n]+)!!/, '\\1').gsub(/==([^=\n]+)==/, '\\1').length > TEXTO_MAX
       erros << "página #{n} usa \"#{texto[PROIBIDAS]}\"" if texto.match?(PROIBIDAS)
     end
     erros
