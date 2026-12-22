@@ -6,7 +6,7 @@ import { api, upload } from '../../api'
 import { useSession } from '../../session'
 import { Carregando, Icon } from '../../ds'
 import { CAMINHOS, VALORES } from '../../catalog'
-import EditorTexto, { semMarcas } from './EditorTexto'
+import EditorTexto, { BarraTexto, semMarcas } from './EditorTexto'
 import { Escolha } from './comum'
 import { prepararImagem } from './imagem'
 import { ETAPAS, desde, nomeEtapa, podePegar } from './Fluxo'
@@ -358,6 +358,7 @@ export default function Edicao() {
 
       {aba === 'texto' && (
         <>
+          {podeTexto && <div className="fx-barra-texto"><BarraTexto /></div>}
           <p className="muted sm fx-resumo">{[`${nPag} páginas`, foraDaFaixa, vazias ? `${vazias} sem texto` : null, totalErros ? `${totalErros} ${totalErros === 1 ? 'problema' : 'problemas'} para corrigir` : null].filter(Boolean).join(' · ')}{!vazias && !totalErros && !foraDaFaixa && ' · pronto para enviar'}</p>
           {rasc.paginas.length === 0 && podeTexto && <button className="btn btn-ghost" onClick={() => inserir(-1)}>Criar a primeira página</button>}
           <ol className="fx-paginas">
@@ -380,8 +381,8 @@ export default function Edicao() {
                   <div className="fx-pag-g">
                     {p.image_url && <img src={p.image_url} alt="" className="fx-pag-img" />}
                     <div className="fx-pag-campos">
-                      <div className="ad-campo"><span>Texto <Contador n={semMarcas(p.texto).length} max={lim.texto} /></span>
-                        <EditorTexto valor={p.texto} disabled={!podeTexto} rotulo={`Texto da página ${i + 1}`} onChange={(texto) => setPag(i, { texto })} /></div>
+                      <EditorTexto valor={p.texto} disabled={!podeTexto} rotulo={`Página ${i + 1}`} onChange={(texto) => setPag(i, { texto })}
+                        rodape={<Contador n={semMarcas(p.texto).length} max={lim.texto} />} />
                       {erros.map((x) => <small key={x} className="form-error">• {x}</small>)}
                       {avisos.map((x) => <small key={x} className="fx-avisinho">• {x}</small>)}
                     </div>
