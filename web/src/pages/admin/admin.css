@@ -655,3 +655,7 @@ a.ad-rank-tit{text-decoration:none}
 .fx-confirma{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 0;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1.5px solid var(--red);box-shadow:0 16px 32px -14px rgba(0,0,0,.6)}
 .fx-confirma p{margin:0;font-size:14px}.fx-confirma>div{display:flex;gap:8px}
 .fx-confirma-sim{background:var(--red);color:#fff;border-color:var(--red)}
+.fx-excluida{position:sticky;top:60px;z-index:15;box-shadow:0 12px 24px -14px rgba(0,0,0,.6)}
+.fx-excluida span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-excluida-x{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer}
+@media(hover:hover){.fx-excluida-x:hover{background:var(--bg);color:var(--ink)}}

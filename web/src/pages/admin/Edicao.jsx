@@ -110,8 +110,6 @@ export default function Edicao() {
   const nav = useNavigate()
   const [e, setE] = useState(null)
   const [excluida, setExcluida] = useState(null)
-  const [confirmarExcluir, setConfirmarExcluir] = useState(null) // índice da página esperando confirmação
-  useEffect(() => { if (!excluida) return; const t = setTimeout(() => setExcluida(null), 10000); return () => clearTimeout(t) }, [excluida])
   const [rasc, setRasc] = useState(null) // o que a pessoa está editando
   const [aba, setAba] = useState(null)
   const [erro, setErro] = useState(null)
@@ -201,7 +199,8 @@ export default function Edicao() {
   const setPag = (i, patch) => setRasc((r) => ({ ...r, paginas: r.paginas.map((p, k) => (k === i ? { ...p, ...patch } : p)) }))
   const mover = (i, d) => setRasc((r) => { const ps = [...r.paginas]; [ps[i], ps[i + d]] = [ps[i + d], ps[i]]; return { ...r, paginas: ps } })
   const inserir = (i) => setRasc((r) => { const ps = [...r.paginas]; ps.splice(i + 1, 0, { texto: '', pergunta: '', image_id: null }); return { ...r, paginas: ps } })
-  // Excluir pede confirmação (é uma ação crítica); depois de excluída, o aviso no alto ainda permite desfazer.
+  // Excluir não pergunta: a página sai na hora e fica um aviso com Desfazer, como no Gmail,
+  // mas o aviso só some quando a pessoa fecha (não tem tempo para acabar).
   const tirar = (i) => {
     setExcluida({ i, pagina: rasc.paginas[i] })
     setRasc((r) => ({ ...r, paginas: r.paginas.filter((_, k) => k !== i) }))
@@ -372,7 +371,13 @@ export default function Edicao() {
 
       {aba === 'texto' && (
         <>
-          {excluida && <p className="fx-excluida" role="status">Página {excluida.i + 1} excluída.<button className="tlink sm" onClick={voltarExcluida}>Desfazer</button></p>}
+          {excluida && (
+            <p className="fx-excluida" role="status">
+              <span><b>Página {excluida.i + 1} excluída.</b>{semMarcas(excluida.pagina.texto || '').trim() ? ` “${semMarcas(excluida.pagina.texto).trim().slice(0, 60)}${semMarcas(excluida.pagina.texto).trim().length > 60 ? '…' : ''}”` : ''}</span>
+              <button className="tlink sm" onClick={voltarExcluida}>Desfazer</button>
+              <button className="fx-excluida-x" onClick={() => setExcluida(null)} aria-label="Fechar aviso"><Icon name="x" size={16} /></button>
+            </p>
+          )}
           <p className="muted sm fx-resumo">{[`${nPag} páginas`, foraDaFaixa, vazias ? `${vazias} sem texto` : null, totalErros ? `${totalErros} ${totalErros === 1 ? 'problema' : 'problemas'} para corrigir` : null].filter(Boolean).join(' · ')}{!vazias && !totalErros && !foraDaFaixa && ' · pronto para enviar'}</p>
           {rasc.paginas.length === 0 && podeTexto && <button className="btn btn-ghost" onClick={() => inserir(-1)}>Criar a primeira página</button>}
           <ol className="fx-paginas">
@@ -393,16 +398,7 @@ export default function Edicao() {
                           subir: i > 0 ? () => { mover(i, -1); focar(i - 1) } : null,
                           descer: i < rasc.paginas.length - 1 ? () => { mover(i, 1); focar(i + 1) } : null,
                           adicionar: () => { inserir(i); focar(i + 1) },
-                          excluir: () => setConfirmarExcluir(i) }} />
-                      {confirmarExcluir === i && (
-                        <div className="fx-confirma" role="alertdialog" aria-labelledby={`fx-confirma-${i}`}>
-                          <p id={`fx-confirma-${i}`}><b>Excluir a página {i + 1}?</b> O texto dela será apagado{p.image_id ? ', junto com a ilustração ligada a ela' : ''}.</p>
-                          <div>
-                            <button className="btn btn-sm fx-confirma-sim" autoFocus onClick={() => { setConfirmarExcluir(null); tirar(i) }}>Excluir página</button>
-                            <button className="btn btn-ghost btn-sm" onClick={() => { setConfirmarExcluir(null); focar(i) }}>Cancelar</button>
-                          </div>
-                        </div>
-                      )}
+                          excluir: () => tirar(i) }} />
                       {erros.map((x) => <small key={x} className="form-error">• {x}</small>)}
                       {avisos.map((x) => <small key={x} className="fx-avisinho">• {x}</small>)}
                     </div>
