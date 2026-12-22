@@ -2,7 +2,7 @@
 // Só os destaques que o leitor sabe mostrar: Refrão (frase que se repete, para ler junto) e Som
 // (barulho ou grito, para ler com a voz), mais a Fala (linha nova com travessão).
 // O texto continua guardado como antes: *refrão* e !!som!!; quem escreve nunca vê esses sinais.
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const TIPOS = { refrao: { abre: '*', fecha: '*' }, som: { abre: '!!', fecha: '!!' } }
 
@@ -43,7 +43,8 @@ const caracteres = (texto) => partes(texto).flatMap((p) => [...p.t].map((c) => (
 
 function html(texto) {
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
-  return partes(texto).map((p) => (p.k ? `<span class="ed-${p.k}" data-k="${p.k}">${esc(p.t)}</span>` : esc(p.t))).join('') + '<br>'
+  const nome = { refrao: 'Refrão', som: 'Som' }
+  return partes(texto).map((p) => (p.k ? `<span class="ed-${p.k}" data-k="${p.k}" title="${nome[p.k]}">${esc(p.t)}</span>` : esc(p.t))).join('') + '<br>'
 }
 
 // Lê o que está no editor e devolve o texto guardado.
@@ -83,6 +84,25 @@ function posicao(raiz, no, off) {
   return achou ?? n
 }
 
+function colocarSelecao(raiz, a, b) {
+  const achar = (alvo) => {
+    let n = 0, res = null
+    const andar = (x) => {
+      for (const f of x.childNodes) {
+        if (res) return
+        if (f.nodeType === 3) { if (n + f.textContent.length >= alvo) { res = [f, alvo - n]; return } n += f.textContent.length }
+        else if (f.nodeName === 'BR') { n += 1; if (n === alvo) { res = [f.parentNode, [...f.parentNode.childNodes].indexOf(f) + 1]; return } }
+        else andar(f)
+      }
+    }
+    andar(raiz)
+    return res || [raiz, raiz.childNodes.length]
+  }
+  const [na, oa] = achar(a), [nb, ob] = achar(b)
+  const r = document.createRange(); r.setStart(na, oa); r.setEnd(nb, ob)
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r)
+}
+
 function colocarCursor(raiz, alvo) {
   let n = 0
   const andar = (x) => {
@@ -101,6 +121,23 @@ function colocarCursor(raiz, alvo) {
 export default function EditorTexto({ valor, onChange, disabled, rotulo }) {
   const ref = useRef(null)
   const ultimo = useRef(null)
+  const [ativo, setAtivo] = useState(null) // destaque do trecho selecionado (ou de onde está o cursor)
+
+  // Mostra qual destaque está no trecho selecionado: o botão fica pressionado e tocar nele tira.
+  useEffect(() => {
+    const ver = () => {
+      const s = getSelection()
+      if (!ref.current || !s.rangeCount || !ref.current.contains(s.anchorNode)) return setAtivo(null)
+      const sel = selecao()
+      if (!sel) return setAtivo(null)
+      const chars = caracteres(ler(ref.current))
+      const trecho = sel[0] === sel[1] ? [chars[sel[0] - 1] || chars[sel[0]]].filter(Boolean) : chars.slice(sel[0], sel[1]).filter((c) => c.c !== '\n')
+      const k = trecho.length && trecho[0].k && trecho.every((c) => c.k === trecho[0].k) ? trecho[0].k : null
+      setAtivo(k)
+    }
+    document.addEventListener('selectionchange', ver)
+    return () => document.removeEventListener('selectionchange', ver)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Só redesenha quando o texto muda por fora (carregou, trocou pelo rascunho da IA), para o cursor não pular.
   useEffect(() => {
@@ -119,15 +156,28 @@ export default function EditorTexto({ valor, onChange, disabled, rotulo }) {
 
   function marcar(k) {
     if (disabled) return
-    const sel = selecao()
-    if (!sel || sel[0] === sel[1]) { ref.current.focus(); return }
+    let sel = selecao()
+    if (!sel) { ref.current.focus(); return }
     const chars = caracteres(ler(ref.current))
+    if (sel[0] === sel[1]) {
+      // Só o cursor dentro de um destaque: tocar no botão marcado tira o destaque inteiro.
+      let i = sel[0] - 1
+      if (!(chars[i]?.k === k)) i = sel[0]
+      if (chars[i]?.k !== k) { ref.current.focus(); return }
+      let a = i, b = i + 1
+      while (a > 0 && chars[a - 1].k === k && chars[a - 1].c !== '\n') a--
+      while (b < chars.length && chars[b].k === k && chars[b].c !== '\n') b++
+      sel = [a, b]
+    }
     const trecho = chars.slice(sel[0], sel[1]).filter((c) => c.c !== '\n')
     const tirar = trecho.length && trecho.every((c) => c.k === k)
     for (let i = sel[0]; i < sel[1] && i < chars.length; i++) if (chars[i].c !== '\n') chars[i].k = tirar ? null : k
     const v = montar(chars)
     ref.current.innerHTML = html(v); ultimo.current = v; onChange(v)
-    ref.current.focus(); colocarCursor(ref.current, sel[1])
+    ref.current.focus()
+    // mantém o trecho selecionado, para dar para ver o botão pressionado e trocar de ideia
+    colocarSelecao(ref.current, sel[0], sel[1])
+    setAtivo(tirar ? null : k)
   }
 
   function fala() {
@@ -154,10 +204,19 @@ export default function EditorTexto({ valor, onChange, disabled, rotulo }) {
     <div className={`ed${disabled ? ' off' : ''}`}>
       {!disabled && (
         <div className="ed-barra" role="toolbar" aria-label="Destaques do texto">
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => marcar('refrao')} data-dica="Frase que se repete na história, para a criança ler junto. Selecione o trecho e toque aqui."><span className="ed-refrao">Refrão</span></button>
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => marcar('som')} data-dica="Barulho ou grito para ler com a voz: BUM!, Socorro! Selecione e toque aqui."><span className="ed-som">Som</span></button>
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={fala} data-dica="Começa uma fala em linha nova, com travessão.">— Fala</button>
-          <small className="muted">Selecione o trecho e toque no destaque. Tocar de novo tira.</small>
+          <div className="ed-grupo">
+            <button type="button" className="ed-bt" aria-pressed={ativo === 'refrao'} onMouseDown={(e) => e.preventDefault()} onClick={() => marcar('refrao')}
+              data-dica="Refrão: a frase que se repete na história, para a criança ler junto">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" /></svg><span>Refrão</span></button>
+            <button type="button" className="ed-bt" aria-pressed={ativo === 'som'} onMouseDown={(e) => e.preventDefault()} onClick={() => marcar('som')}
+              data-dica="Som: barulho ou grito para ler com a voz (BUM!, Socorro!)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg><span>Som</span></button>
+            <i className="ed-sep" aria-hidden="true" />
+            <button type="button" className="ed-bt" onMouseDown={(e) => e.preventDefault()} onClick={fala}
+              data-dica="Fala: começa uma linha nova com travessão">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM8 10.5h8" /></svg><span>Fala</span></button>
+          </div>
+          <small className="ed-ajuda">{ativo ? `Trecho com ${ativo === 'refrao' ? 'Refrão' : 'Som'}. Toque no botão marcado para tirar.` : 'Selecione um trecho e escolha o destaque.'}</small>
         </div>
       )}
       <div ref={ref} className="ed-area" contentEditable={!disabled} suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={rotulo}
