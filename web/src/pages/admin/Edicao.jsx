@@ -6,6 +6,7 @@ import { api, upload } from '../../api'
 import { useSession } from '../../session'
 import { Carregando, Icon } from '../../ds'
 import { CAMINHOS, VALORES } from '../../catalog'
+import EditorTexto, { semMarcas } from './EditorTexto'
 import { Escolha } from './comum'
 import { prepararImagem } from './imagem'
 import { ETAPAS, desde, nomeEtapa, podePegar } from './Fluxo'
@@ -23,7 +24,8 @@ const TIPO_QUIZ = { lembrar: 'Lembrar', ordem: 'Ordem', porque: 'Por quê', pala
 // Avisos do texto de uma página, na hora em que a pessoa escreve.
 function auditar(texto, lim) {
   const erros = [], avisos = []
-  if (texto.length > lim.texto) erros.push(`passou ${texto.length - lim.texto} caracteres do limite`)
+  const n = semMarcas(texto).length
+  if (n > lim.texto) erros.push(`passou ${n - lim.texto} caracteres do limite`)
   const proib = [...new Set([...texto.matchAll(PROIBIDAS)].map((m) => m[0].toLowerCase()))]
   if (proib.length) erros.push(`troque ${proib.map((p) => `“${p}”`).join(', ')} (escreva “para”, “em um”…)`)
   const cont = {}
@@ -318,7 +320,9 @@ export default function Edicao() {
         {ABAS.map(([k, n]) => <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)}>{n}{k === 'texto' && totalErros > 0 && <b className="fx-badge">{totalErros}</b>}</button>)}
       </div>
 
-      {aba === 'proposta' && (
+      {aba === 'proposta' && !admin && <DadosHistoria e={e} lim={lim} />}
+
+      {aba === 'proposta' && admin && (
         <section className="ad-sec">
           <div className="ad-campos">
             <label className="ad-campo g2"><span>Título</span><input value={rasc.titulo} disabled={!podeDados} onChange={(ev) => set({ titulo: ev.target.value })} /></label>
@@ -354,7 +358,6 @@ export default function Edicao() {
 
       {aba === 'texto' && (
         <>
-          <ComoEscrever e={e} lim={lim} aberto={escrevendo && e.etapa === 'escrita'} />
           <p className="muted sm fx-resumo">{[`${nPag} páginas`, foraDaFaixa, vazias ? `${vazias} sem texto` : null, totalErros ? `${totalErros} ${totalErros === 1 ? 'problema' : 'problemas'} para corrigir` : null].filter(Boolean).join(' · ')}{!vazias && !totalErros && !foraDaFaixa && ' · pronto para enviar'}</p>
           {rasc.paginas.length === 0 && podeTexto && <button className="btn btn-ghost" onClick={() => inserir(-1)}>Criar a primeira página</button>}
           <ol className="fx-paginas">
@@ -377,8 +380,8 @@ export default function Edicao() {
                   <div className="fx-pag-g">
                     {p.image_url && <img src={p.image_url} alt="" className="fx-pag-img" />}
                     <div className="fx-pag-campos">
-                      <label className="ad-campo"><span>Texto <Contador n={p.texto.length} max={lim.texto} /></span>
-                        <textarea rows={5} value={p.texto} disabled={!podeTexto} onChange={(ev) => setPag(i, { texto: ev.target.value })} /></label>
+                      <div className="ad-campo"><span>Texto <Contador n={semMarcas(p.texto).length} max={lim.texto} /></span>
+                        <EditorTexto valor={p.texto} disabled={!podeTexto} rotulo={`Texto da página ${i + 1}`} onChange={(texto) => setPag(i, { texto })} /></div>
                       {erros.map((x) => <small key={x} className="form-error">• {x}</small>)}
                       {avisos.map((x) => <small key={x} className="fx-avisinho">• {x}</small>)}
                     </div>
@@ -498,30 +501,31 @@ export default function Edicao() {
   )
 }
 
-// Guia da escrita dentro da obra: só o essencial desta história e as regras que mais pesam.
+// Dados da história para quem escreve ou ilustra: só leitura, com o que importa para escrever.
 // (O guia completo é o PDF enviado às escritoras.)
-function ComoEscrever({ e, lim, aberto }) {
+function DadosHistoria({ e, lim }) {
   const o = e.obra_mae || {}
   const regra = o.direitos === 'publico' ? { tom: 'ok', txt: 'Domínio público: pode usar nomes, personagens, cenas e falas.' }
     : o.direitos === 'protegida' ? { tom: 'nao', txt: 'Obra protegida: só o tema, com uma história totalmente nova.' } : null
-  const cultiva = [...e.valores, ...e.caminhos]
+  const tipo = { livro: 'Livro', filme: 'Filme', serie: 'Série' }[o.tipo] || ''
   return (
-    <details className="ad-sec fx-guia" open={aberto}>
-      <summary><Icon name="chev" size={18} />Como escrever esta história</summary>
+    <section className="ad-sec fx-guia">
       <dl className="fx-guia-dl">
+        <dt>Título</dt><dd><b>{e.titulo}</b></dd>
+        {e.sinopse && <><dt>Sinopse</dt><dd>{e.sinopse}</dd></>}
         <dt>Obra semente</dt>
-        <dd><b>{o.titulo || 'não informada'}</b>{o.autor && <span className="muted">, {o.autor}</span>}
+        <dd><b>{o.titulo || 'não informada'}</b>{(o.autor || tipo) && <span className="muted">{o.autor ? `, ${o.autor}` : ''}{tipo ? ` · ${tipo}` : ''}</span>}
           {regra && <span className={`fx-direito ${regra.tom}`}>{regra.txt}</span>}</dd>
-        {cultiva.length > 0 && <><dt>Cultiva</dt><dd>{cultiva.join(' · ')}</dd></>}
+        {e.valores.length > 0 && <><dt>Valores</dt><dd>{e.valores.join(' · ')}</dd></>}
+        {e.caminhos.length > 0 && <><dt>Jornadas</dt><dd>{e.caminhos.join(' · ')}</dd></>}
         {e.briefing && <><dt>Orientação</dt><dd className="fx-briefing">{e.briefing}</dd></>}
         <dt>Regras</dt>
-        <dd>{lim.paginas_min} a {lim.paginas_max} páginas, até {lim.texto} caracteres cada · sem lição de moral explícita · destaques com <code>*refrão*</code> e <code>!!som!!</code></dd>
+        <dd>{lim.paginas_min} a {lim.paginas_max} páginas, até {lim.texto} caracteres cada · sem lição de moral explícita · use os destaques do editor: <span className="ed-refrao">Refrão</span> para a frase que se repete, <span className="ed-som">Som</span> para barulhos e gritos, e <b>— Fala</b> para os diálogos</dd>
       </dl>
-    </details>
+    </section>
   )
 }
 
-// PDFs desta versão: só na etapa Para aprovação. O digital é obrigatório para aprovar.
 function ArquivosPdf({ e, onSalvo }) {
   const [enviando, setEnviando] = useState(null)
   const [erro, setErro] = useState(null)
