@@ -285,7 +285,7 @@ function BarraTexto({ ed }) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></Bt>
         <Bt icone rotulo="Nova página depois desta" titulo="Nova página" dica="Cria uma página em branco logo depois desta" disabled={off || !ed.pagina?.adicionar} on={() => ed.pagina.adicionar()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M13 12v6M10 15h6" /></svg></Bt>
-        <Bt icone rotulo="Excluir a página" titulo="Excluir a página" dica="Tira esta página, depois de você confirmar." disabled={off || !ed.pagina?.excluir} on={() => ed.pagina.excluir()}>
+        <Bt icone rotulo="Excluir a página" titulo="Excluir a página" dica="Tira esta página. Um aviso no alto permite desfazer até você fechá-lo." disabled={off || !ed.pagina?.excluir} on={() => ed.pagina.excluir()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg></Bt>
       </div>
       <small className="ed-ajuda">{ed.ativo ? `Trecho com ${{ refrao: 'Refrão', som: 'Som', destaque: 'Destaque' }[ed.ativo]}: toque no botão marcado para tirar.`
