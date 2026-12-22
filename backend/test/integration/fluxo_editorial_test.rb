@@ -194,4 +194,34 @@ class FluxoEditorialTest < ActionDispatch::IntegrationTest
     get "/admin/edicoes", headers: adm
     assert_equal [ids[2], ids[0], ids[1]], response.parsed_body["items"].map { |e| e["id"] }
   end
+
+  test "escritor cria história do zero só com os dados obrigatórios e ela já fica com ele, na escrita" do
+    esc, h = entrar("esc@x.com", escritor: true)
+    post "/admin/edicoes", headers: h, as: :json, params: { titulo: "O Farol" }
+    assert_response :unprocessable_entity
+    falta = response.parsed_body["missing"]
+    assert_includes falta, "sinopse"
+    assert_includes falta, "obra semente"
+    assert_includes falta, "pelo menos um valor ou uma jornada"
+
+    corpo = { titulo: "O Farol", sinopse: "Uma menina cuida do farol da ilha.", valores: ["coragem"],
+              obra_mae: { titulo: "Ao Farol", autor: "Virginia Woolf", tipo: "livro", direitos: "publico" }, escritor_id: 999 }
+    post "/admin/edicoes", headers: h, as: :json, params: corpo
+    assert_response :created
+    e = Edicao.find(response.parsed_body["id"])
+    assert_equal "escrita", e.etapa
+    assert_equal esc, e.escritor
+    assert_equal "Ao Farol", e.obra_mae["titulo"]
+
+    patch "/admin/edicoes/#{e.id}", headers: h, as: :json, params: { titulo: "O Farol da Ilha", sinopse: "Nova sinopse.", caminhos: ["explorar"] }
+    assert_response :success
+    e.reload
+    assert_equal ["O Farol da Ilha", "Nova sinopse.", ["explorar"]], [e.titulo, e.sinopse, e.caminhos]
+  end
+
+  test "escritor não cria versão nova de uma obra existente" do
+    _, h = entrar("esc@x.com", escritor: true)
+    post "/admin/edicoes", headers: h, as: :json, params: { title_id: title("hamlet").id }
+    assert_response :forbidden
+  end
 end

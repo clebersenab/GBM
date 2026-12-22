@@ -1,6 +1,7 @@
 # Fluxo editorial (veja Edicao).
 #   admin: propõe, preenche o rascunho da IA, indica pessoas, envia, devolve, publica e cancela
-#   escritor: pega histórias da fila de escrita, reescreve o texto e envia para ilustração
+#   escritor: cria histórias do zero (já com ele, na escrita), pega da fila de escrita, ajusta título, sinopse,
+#             obra semente, valores e jornadas enquanto escreve, e envia para ilustração (aí o trabalho dele termina)
 #   ilustrador: pega da fila de ilustração, anexa imagens e capa e envia para aprovação
 #   toda a equipe vê todas as edições e a prévia
 module Admin
@@ -29,6 +30,7 @@ module Admin
     # POST /admin/edicoes { titulo, obra_mae, valores, caminhos, briefing, escritor_id, ilustrador_id }  -> história nova
     # POST /admin/edicoes { title_id }                                                                   -> nova versão de uma que já existe
     def create
+      return criar_do_escritor if !admin? && current_account.escritor? && params[:title_id].blank?
       return forbid unless admin?
       e = if params[:title_id].present?
         t = Title.find(params[:title_id])
@@ -106,6 +108,8 @@ module Admin
         @e.capa_image_id = params[:capa_image_id].presence if params.key?(:capa_image_id)
         @e.paginas = limpar_paginas(texto: true, imagem: true) if params.key?(:paginas)
       elsif escrevendo?
+        atribuir_dados(@e)
+        @e.sinopse = params[:sinopse].to_s.strip.presence if params.key?(:sinopse)
         @e.paginas = limpar_paginas(texto: true, imagem: false) if params.key?(:paginas)
       elsif ilustrando?
         @e.capa_image_id = params[:capa_image_id].presence if params.key?(:capa_image_id)
@@ -236,16 +240,47 @@ module Admin
       @e = Edicao.find(params[:id])
     end
 
+    # História criada do zero pelo escritor: com os dados obrigatórios, nasce na escrita, já com ele.
+    def criar_do_escritor
+      faltas = []
+      faltas << "título" if params[:titulo].to_s.strip.blank?
+      faltas << "sinopse" if params[:sinopse].to_s.strip.blank?
+      o = params[:obra_mae].respond_to?(:permit) ? params[:obra_mae].permit(:titulo, :autor, :tipo, :direitos).to_h : {}
+      faltas << "obra semente" if o["titulo"].to_s.strip.blank?
+      faltas << "autor ou diretor da obra semente" if o["autor"].to_s.strip.blank?
+      faltas << "direitos da obra semente" if o["direitos"].to_s.strip.blank?
+      faltas << "pelo menos um valor ou uma jornada" if Array(params[:valores]).reject(&:blank?).empty? && Array(params[:caminhos]).reject(&:blank?).empty?
+      return falta(faltas) if faltas.any?
+
+      nome = params[:titulo].to_s.strip
+      slug = nome.parameterize
+      slug = "#{slug}-#{SecureRandom.hex(2)}" if Title.exists?(slug: slug)
+      e = Edicao.new(title: Title.create!(title: nome, slug: slug, pdf_path: "#{slug}.pdf", status: "rascunho"), titulo: nome)
+      atribuir_dados(e)
+      e.sinopse = params[:sinopse].to_s.strip
+      e.briefing = params[:briefing].to_s.strip.presence
+      e.escritor = current_account
+      e.etapa = "escrita"
+      e.registrar(current_account, "criou a história e começou a escrita")
+      e.save!
+      render json: e.view(request.base_url, completo: true), status: :created
+    end
+
     def atribuir_proposta(e)
-      e.titulo = params[:titulo].to_s.strip if params.key?(:titulo) && params[:titulo].present?
+      atribuir_dados(e)
       e.briefing = params[:briefing].to_s.strip.presence if params.key?(:briefing)
+      e.escritor = params[:escritor_id].presence && Account.find_by(id: params[:escritor_id], escritor: true) if params.key?(:escritor_id)
+      e.ilustrador = params[:ilustrador_id].presence && Account.find_by(id: params[:ilustrador_id], ilustrador: true) if params.key?(:ilustrador_id)
+    end
+
+    # Título, obra semente, valores e jornadas: admin na proposta, escritor enquanto a história está com ele.
+    def atribuir_dados(e)
+      e.titulo = params[:titulo].to_s.strip if params.key?(:titulo) && params[:titulo].present?
       if params.key?(:obra_mae)
         o = params[:obra_mae].respond_to?(:permit) ? params[:obra_mae].permit(:titulo, :autor, :tipo, :idade, :sobre, :imagem_id, :direitos).to_h : {}
         e.obra_mae = o.transform_values { |v| v.to_s.strip }.reject { |_, v| v.blank? }
       end
       %i[valores caminhos].each { |k| e[k] = Array(params[k]).map(&:to_s).map(&:strip).reject(&:blank?).uniq if params.key?(k) }
-      e.escritor = params[:escritor_id].presence && Account.find_by(id: params[:escritor_id], escritor: true) if params.key?(:escritor_id)
-      e.ilustrador = params[:ilustrador_id].presence && Account.find_by(id: params[:ilustrador_id], ilustrador: true) if params.key?(:ilustrador_id)
     end
 
     # O escritor só mexe em texto e pergunta (e pode criar, tirar e mudar páginas de lugar);
