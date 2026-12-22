@@ -1,7 +1,7 @@
 // Página pública de um título: /historias/<slug>/
 // Aberta a todos (sem login), para o Google indexar e para o link ter prévia no WhatsApp.
 // Mostra a ficha, as 2 primeiras páginas como amostra e títulos parecidos. Nunca o quiz.
-const { API, NOME, site, buscar, existe, esc, abs, corta, cache, cabeca, topo, rodape } = require('./_site')
+const { API, NOME, site, buscar, existe, esc, textoRico, abs, corta, cache, cabeca, topo, rodape } = require('./_site')
 
 const ICONE = {
   share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
@@ -58,7 +58,7 @@ module.exports = async (req, res) => {
   const folhas = (t.amostra || []).map((p, i) => `
         <div class="folha${i === 0 ? ' on' : ''}" role="group" aria-roledescription="página" aria-label="Página ${i + 1}"${i ? ' aria-hidden="true"' : ''}>
           <figure class="ilus">${p.imagem ? `<img src="${esc(abs(base, p.imagem))}" alt="Ilustração da página ${i + 1} de ${esc(t.titulo)}" ${i ? 'loading="lazy"' : ''} width="1536" height="1024">` : ''}</figure>
-          <div class="papel"><p>${esc(p.texto)}</p><span class="num">${i + 1}</span></div>
+          <div class="papel"><p>${textoRico(p.texto)}</p><span class="num">${i + 1}</span></div>
         </div>`).join('')
   const ultimaImg = (t.amostra || []).slice(-1)[0]?.imagem
   const amostra = folhas && `${folhas}

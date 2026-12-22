@@ -40,6 +40,9 @@ async function existe(url) {
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+// Texto da página como no leitor: *refrão* e !!som!! (os destaques do editor do GBM) e as quebras de linha das falas.
+const textoRico = (t) => esc(String(t ?? '').replace(/\s+$/, ''))
+  .replace(/!!([^!\n]+)!!/g, '<b class="som">$1</b>').replace(/\*([^*\n]+)\*/g, '<b class="refrao">$1</b>').replace(/\n/g, '<br>')
 const abs = (base, u) => (!u ? '' : /^https?:/.test(u) ? u : `${base}/${u.replace(/^\.?\//, '')}`)
 const corta = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)) + '…' }
 
@@ -97,6 +100,7 @@ section{margin-top:56px}section>h2{font-size:26px;margin-bottom:6px}section>p{co
 .folha .papel{position:relative;display:flex;flex-direction:column;justify-content:center;padding:7% 9% 9%;background:#fbf3e2;color:#2b2118;font:clamp(17px,1.75vw,22px)/1.65 Andika,"Nunito Sans",sans-serif}
 .folha .papel::before{content:"";position:absolute;inset:0 auto 0 0;width:28px;background:linear-gradient(90deg,rgba(80,50,20,.16),transparent)}
 .folha .papel p{margin:0}
+.folha .papel .refrao{color:#b4520c;font-weight:700;font-size:1.08em}.folha .papel .som{color:#b4520c;font-weight:700;font-size:1.22em;letter-spacing:.06em;display:inline-block;transform:rotate(-2deg)}
 .folha .num{position:absolute;left:0;right:0;bottom:4%;text-align:center;font:700 13px Poppins,sans-serif;color:#6b5a48}
 .folha.fim .papel{text-align:center;align-items:center;gap:16px}
 .folha.fim .papel b{font:800 clamp(22px,2.3vw,30px)/1.2 Poppins,sans-serif;color:#2b2118}
@@ -202,4 +206,4 @@ function rodape() {
   return `<footer><span>© ${new Date().getFullYear()} ${esc(NOME)}</span><span><a href="/">Início</a> · <a href="/#catalogo">Todas as histórias</a> · <a href="/#preco">Assinatura</a></span></footer>`
 }
 
-module.exports = { API, NOME, site, buscar, existe, esc, abs, corta, cache, cabeca, topo, rodape }
+module.exports = { API, NOME, site, buscar, existe, esc, textoRico, abs, corta, cache, cabeca, topo, rodape }
