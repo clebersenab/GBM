@@ -19,6 +19,18 @@ export function Situacao({ s }) {
   return <span className={`ad-status t-${x.tone}`}>{s.cancelando ? 'Cancelando' : x.label}</span>
 }
 
+// Último acesso: hoje e ontem com a hora; depois, só a data. Sem registro: "nunca".
+function acesso(v) {
+  if (!v) return <span className="muted">nunca</span>
+  const d = new Date(v), hoje = new Date()
+  const dia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const dif = Math.round((dia(hoje) - dia(d)) / 86400000)
+  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+  if (dif === 0) return `hoje, ${hora}`
+  if (dif === 1) return `ontem, ${hora}`
+  return d.toLocaleDateString('pt-BR')
+}
+
 export default function Pais() {
   const nav = useNavigate()
   const [sp, setSp] = useSearchParams()
@@ -61,7 +73,7 @@ export default function Pais() {
       {!d ? <Carregando texto="Buscando os cadastros…" /> : d.pais.length === 0 ? <p className="ad-vazio muted">Nenhum cadastro aqui.</p> : (
         <div className="ad-tabela-wrap">
           <table className="ad-tabela">
-            <thead><tr><th>Nome</th><th>Situação</th><th>Plano</th><th>Vence em</th><th>Crianças</th><th>Cadastro</th></tr></thead>
+            <thead><tr><th>Nome</th><th>Situação</th><th>Plano</th><th>Vence em</th><th>Crianças</th><th>Cadastro</th><th>Último acesso</th></tr></thead>
             <tbody>
               {d.pais.map((p) => (
                 <tr key={p.id} onClick={() => nav(`/admin/pais/${p.id}`)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && nav(`/admin/pais/${p.id}`)}>
@@ -71,6 +83,7 @@ export default function Pais() {
                   <td>{data(p.vence_em)}</td>
                   <td>{p.perfis}</td>
                   <td>{data(p.cadastro)}</td>
+                  <td>{acesso(p.ultimo_acesso)}</td>
                 </tr>
               ))}
             </tbody>

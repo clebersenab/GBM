@@ -16,8 +16,10 @@ module Admin
       pagina = [params[:pagina].to_i, 1].max
       contas = rel.includes(:subscription, :child_profiles).order("accounts.created_at DESC").offset((pagina - 1) * POR_PAGINA).limit(POR_PAGINA)
       planos = Plan.por_slug
+      # Último acesso: o uso mais recente de qualquer sessão da família (o app atualiza a cada pedido).
+      acessos = Session.where(account_id: contas.map(&:id)).group(:account_id).maximum(:last_used_at)
       render json: { contagem: contagem, pagina: pagina, por_pagina: POR_PAGINA,
-                     pais: contas.map { |a| linha(a, planos) } }
+                     pais: contas.map { |a| linha(a, planos).merge(ultimo_acesso: acessos[a.id]) } }
     end
 
     # GET /admin/pais/:id
