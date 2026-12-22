@@ -55,6 +55,15 @@ Rails.application.routes.draw do
 
   post "codes/redeem", to: "activation_codes#redeem"
 
+  # Caixa de áudio (protótipo): ver o documento "Caixa GBM: especificação do servidor de áudio"
+  namespace :caixa, module: "caixa/v1", path: "caixa/v1", as: "caixa_v1" do
+    post "ativar", to: "caixas#ativar"
+    get "status", to: "caixas#status"
+    get "etiquetas/:uid", to: "etiquetas#show"
+    get "catalogo", to: "catalogo#show"
+    post "eventos", to: "eventos#create"
+  end
+
   namespace :admin do
     get "accounts", to: "accounts#index"
     get "painel", to: "painel#show"
