@@ -609,3 +609,18 @@ a.ad-rank-tit{text-decoration:none}
 .ad-etiquetas code{font-size:.9em;letter-spacing:.02em}
 .ad-etiqueta-nova{display:flex;gap:8px;margin:8px 0;max-width:520px}
 .ad-etiqueta-nova input{flex:1;min-width:0}
+
+/* Mini editor do texto (escrita): os destaques aparecem como no leitor, sem sinais */
+.ed{display:grid;gap:8px}
+.ed-barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ed-barra button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;font:700 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer;min-height:36px}
+@media(hover:hover){.ed-barra button:hover{border-color:var(--orange)}}
+.ed-barra small{font-size:13px}
+.ed-area{min-height:210px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;font:400 18px/1.65 "Nunito Sans",system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;outline:none}
+.ed-area:focus{border-color:var(--blue)}
+.ed.off .ed-area{opacity:.85}
+.ed-refrao{color:var(--v-ink);font-weight:700}
+.ed-som{color:var(--v-ink);font-weight:800;letter-spacing:.05em;display:inline-block;transform:rotate(-2deg)}
+.ed-barra .ed-som{transform:none}
+/* Na escrita, a ilustração é só uma miniatura de referência; o texto ganha o espaço */
+.fx-pag-img{width:120px}
