@@ -602,3 +602,10 @@ button.ad-quem>span{display:grid;line-height:1.2}button.ad-quem small{color:var(
 a.ad-rank-tit{text-decoration:none}
 @media(hover:hover){a.ad-rank-tit:hover{text-decoration:underline}}
 .ad-rank-filtro{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+
+/* Caixa de áudio: etiquetas da obra */
+.ad-etiquetas{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ad-etiquetas li{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ad-etiquetas code{font-size:.9em;letter-spacing:.02em}
+.ad-etiqueta-nova{display:flex;gap:8px;margin:8px 0;max-width:520px}
+.ad-etiqueta-nova input{flex:1;min-width:0}

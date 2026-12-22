@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_22_000002) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_22_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -85,28 +85,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_22_000002) do
     t.integer "versao", default: 1, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-  end
-
-  create_table "caixa_bonecos", force: :cascade do |t|
-    t.string "nome", null: false
-    t.bigint "caixa_audio_id", null: false
     t.bigint "title_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["caixa_audio_id"], name: "index_caixa_bonecos_on_caixa_audio_id"
-    t.index ["title_id"], name: "index_caixa_bonecos_on_title_id"
+    t.boolean "demo", default: false, null: false
+    t.index ["title_id"], name: "index_caixa_audios_on_title_id"
   end
 
   create_table "caixa_etiquetas", force: :cascade do |t|
     t.string "uid", null: false
-    t.bigint "caixa_boneco_id"
     t.boolean "bloqueada", default: false, null: false
     t.integer "leituras", default: 0, null: false
     t.datetime "ultima_leitura_em"
     t.bigint "ultima_caixa_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["caixa_boneco_id"], name: "index_caixa_etiquetas_on_caixa_boneco_id"
+    t.bigint "title_id"
+    t.index ["title_id"], name: "index_caixa_etiquetas_on_title_id"
     t.index ["uid"], name: "index_caixa_etiquetas_on_uid", unique: true
     t.index ["ultima_caixa_id"], name: "index_caixa_etiquetas_on_ultima_caixa_id"
   end
@@ -445,10 +438,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_22_000002) do
   add_foreign_key "activation_codes", "accounts", column: "redeemed_by_id"
   add_foreign_key "book_pages", "stored_images", column: "image_id"
   add_foreign_key "book_pages", "titles"
-  add_foreign_key "caixa_bonecos", "caixa_audios"
-  add_foreign_key "caixa_bonecos", "titles"
-  add_foreign_key "caixa_etiquetas", "caixa_bonecos"
+  add_foreign_key "caixa_audios", "titles"
   add_foreign_key "caixa_etiquetas", "caixas", column: "ultima_caixa_id"
+  add_foreign_key "caixa_etiquetas", "titles"
   add_foreign_key "caixa_eventos", "caixa_audios"
   add_foreign_key "caixa_eventos", "caixas"
   add_foreign_key "cancellations", "accounts"
