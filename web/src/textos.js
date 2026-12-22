@@ -16,6 +16,7 @@ export default {
   'Música': ['Music', 'Música'],
   'Direito': ['Law', 'Derecho'],
   'Servir e proteger': ['Serve and Protect', 'Servir y proteger'],
+  'Esporte': ['Sports', 'Deporte'],
   'Clássicos da literatura': ['Literary classics', 'Clásicos de la literatura'],
   'Do cinema e das séries': ['From movies and TV', 'Del cine y las series'],
   'Histórias reais': ['True stories', 'Historias reales'],

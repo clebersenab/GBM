@@ -14,7 +14,8 @@
   "Ciência e Inovação",
   "Música",
   "Direito",
-  "Servir e proteger"
+  "Servir e proteger",
+  "Esporte"
  ],
  "fileiras_landing": [
   "Clássicos da literatura",
@@ -271,7 +272,9 @@
     "Perseverança",
     "Coragem"
    ],
-   "caminhos": [],
+   "caminhos": [
+    "Esporte"
+   ],
    "volume": null,
    "fileiras": [
     "Histórias reais"
