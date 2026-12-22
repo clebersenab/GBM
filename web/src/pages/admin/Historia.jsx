@@ -196,6 +196,7 @@ export default function Historia() {
           ) : <p className="muted sm">Ainda sem PDF. Peça ao Claude: “gerar o PDF de {h.titulo}”.</p>}
         </section>
       )}
+      {admin && !nova && <CaixaEtiquetas id={id} />}
       <section className="ad-sec">
         <h2>Dados da história {!admin && <small>preenchidos pelo administrador</small>}</h2>
         <div className="ad-dados">
@@ -369,5 +370,64 @@ function OndeAparece({ slug }) {
         </ul>
       )}
     </div>
+  )
+}
+
+// Caixa de áudio: as etiquetas NFC dos bonecos desta obra. Cada boneco vendido tem a sua etiqueta.
+function CaixaEtiquetas({ id }) {
+  const [d, setD] = useState(null)
+  const [uid, setUid] = useState('')
+  const [msg, setMsg] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const url = `/admin/titles/${id}/etiquetas`
+
+  useEffect(() => { api(url).then(setD).catch(() => setD({ etiquetas: [], sem_cadastro: [] })) }, [url])
+
+  async function ligar(codigo) {
+    setBusy(true); setMsg(null)
+    try {
+      const r = await api(url, { method: 'POST', body: { uid: codigo } })
+      setD(r); setUid('')
+      setMsg({ ok: true, text: r.aviso || 'Etiqueta ligada a esta obra.' })
+    } catch (err) { setMsg({ ok: false, text: err.message }) } finally { setBusy(false) }
+  }
+
+  async function desligar(codigo) {
+    setBusy(true); setMsg(null)
+    try { setD(await api(`${url}/${codigo}`, { method: 'DELETE' })) } catch (err) { setMsg({ ok: false, text: err.message }) } finally { setBusy(false) }
+  }
+
+  const quando = (iso) => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''
+
+  return (
+    <section className="ad-sec">
+      <h2>Caixa de áudio <small>{d ? `${d.etiquetas.length} ${d.etiquetas.length === 1 ? 'etiqueta' : 'etiquetas'}` : ''}</small></h2>
+      {!d ? <p className="muted sm">Carregando…</p> : (
+        <>
+          <p className="muted sm">{d.audio ? `Narração para a caixa: ${Math.round(d.audio.duracao_s / 60)} min.` : 'Ainda sem narração para a caixa. Na caixa de demonstração, as etiquetas desta obra tocam o áudio de demonstração.'}</p>
+          {d.etiquetas.length > 0 && (
+            <ul className="ad-etiquetas">
+              {d.etiquetas.map((e) => (
+                <li key={e.uid}><code>{e.uid}</code><small className="muted">{e.leituras ? `${e.leituras} ${e.leituras === 1 ? 'leitura' : 'leituras'}` : 'nunca lida'}</small><button className="tlink sm" disabled={busy} onClick={() => desligar(e.uid)}>Desligar</button></li>
+              ))}
+            </ul>
+          )}
+          <form className="ad-etiqueta-nova" onSubmit={(ev) => { ev.preventDefault(); if (uid.trim()) ligar(uid.trim()) }}>
+            <input value={uid} onChange={(ev) => setUid(ev.target.value)} placeholder="Código da etiqueta, ex.: 04A1B2C3D4E580" />
+            <button className="btn btn-main btn-sm" disabled={busy || !uid.trim()}>Ligar</button>
+          </form>
+          {d.sem_cadastro.length > 0 && (
+            <div className="ad-campo"><span>Lidas pelas caixas, sem obra</span>
+              <ul className="ad-etiquetas">
+                {d.sem_cadastro.map((e) => (
+                  <li key={e.uid}><code>{e.uid}</code><small className="muted">{quando(e.ultima_leitura_em)}</small><button className="tlink sm" disabled={busy} onClick={() => ligar(e.uid)}>Ligar a esta obra</button></li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {msg && <p className={msg.ok ? 'form-ok' : 'form-error'}>{msg.text}</p>}
+        </>
+      )}
+    </section>
   )
 }

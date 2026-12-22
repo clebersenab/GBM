@@ -90,6 +90,7 @@ Rails.application.routes.draw do
         post :transition
         get :preview
       end
+      resources :etiquetas, only: %i[index create destroy], controller: "caixa_etiquetas"
     end
     resources :images, only: %i[create update]
     resources :edicoes, only: %i[index show create update destroy] do

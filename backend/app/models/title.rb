@@ -10,6 +10,8 @@ class Title < ApplicationRecord
   has_many :reading_entries, dependent: :restrict_with_error
   has_many :quiz_attempts, dependent: :restrict_with_error
   has_many :palavras, dependent: :nullify
+  has_many :caixa_etiquetas, dependent: :nullify
+  has_many :caixa_audios, dependent: :nullify
   has_many :pages, -> { order(:position) }, class_name: "BookPage", dependent: :destroy
   belongs_to :editor, class_name: "Account", optional: true
   belongs_to :cover_image, class_name: "StoredImage", optional: true

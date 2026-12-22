@@ -2,11 +2,10 @@ require "test_helper"
 
 class CaixaApiTest < ActionDispatch::IntegrationTest
   setup do
-    CaixaEvento.delete_all; CaixaEtiqueta.delete_all; CaixaBoneco.delete_all; CaixaAudio.delete_all; ::Caixa.delete_all
-    @audio = CaixaAudio.create!(titulo: "Santos Dumont", url: "https://exemplo/sd.mp3", bytes: 1000, sha256: "ab" * 32, duracao_s: 600)
-    @demo_audio = CaixaAudio.create!(titulo: "Demo", url: "https://exemplo/demo.mp3", bytes: 500, sha256: "cd" * 32, duracao_s: 24)
-    @boneco = CaixaBoneco.create!(nome: "Santos Dumont", audio: @audio)
-    CaixaBoneco.create!(nome: CaixaBoneco::DEMONSTRACAO, audio: @demo_audio)
+    CaixaEvento.delete_all; CaixaEtiqueta.delete_all; CaixaAudio.delete_all; ::Caixa.delete_all
+    @obra = title("santos-dumont")
+    @audio = CaixaAudio.create!(titulo: "Santos Dumont", title: @obra, url: "https://exemplo/sd.mp3", bytes: 1000, sha256: "ab" * 32, duracao_s: 600)
+    @demo_audio = CaixaAudio.create!(titulo: "Demo", demo: true, url: "https://exemplo/demo.mp3", bytes: 500, sha256: "cd" * 32, duracao_s: 24)
     @caixa = ::Caixa.create!(serie: "GBM-0001", codigo_digest: ::Caixa.digest("ABCD-EFGH-JKMN-PQRS"), demo: false)
   end
 
@@ -52,11 +51,11 @@ class CaixaApiTest < ActionDispatch::IntegrationTest
   end
 
   test "etiqueta cadastrada devolve boneco e áudio" do
-    CaixaEtiqueta.create!(uid: "04A1B2C3D4E580", boneco: @boneco)
+    CaixaEtiqueta.create!(uid: "04A1B2C3D4E580", title: @obra)
     get "/caixa/v1/etiquetas/04:a1:b2:c3:d4:e5:80", headers: com_token
     assert_response :success
     corpo = response.parsed_body
-    assert_equal "Santos Dumont", corpo["boneco"]["nome"]
+    assert_equal "santos-dumont", corpo["obra"]["slug"]
     assert_equal @audio.sha256, corpo["audio"]["sha256"]
     assert_equal false, corpo["demo"]
     assert_equal 1, CaixaEtiqueta.find_by(uid: "04A1B2C3D4E580").leituras
@@ -67,7 +66,7 @@ class CaixaApiTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_equal "etiqueta_desconhecida", response.parsed_body["erro"]
     etiqueta = CaixaEtiqueta.find_by!(uid: "04FFFFFFFFFF80")
-    assert_nil etiqueta.boneco
+    assert_nil etiqueta.title
     assert_equal @caixa, etiqueta.ultima_caixa
   end
 
@@ -77,11 +76,40 @@ class CaixaApiTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal true, response.parsed_body["demo"]
     assert_equal @demo_audio.id, response.parsed_body["audio"]["id"]
-    assert_nil CaixaEtiqueta.find_by!(uid: "04FFFFFFFFFF80").boneco
+    assert_nil CaixaEtiqueta.find_by!(uid: "04FFFFFFFFFF80").title
+  end
+
+  test "obra sem narração: 404 fora do demo, áudio demo na caixa demo" do
+    outra = title("hamlet")
+    CaixaEtiqueta.create!(uid: "04B1B2C3D4E580", title: outra)
+    h = com_token
+    get "/caixa/v1/etiquetas/04B1B2C3D4E580", headers: h
+    assert_response :not_found
+    assert_equal "audio_indisponivel", response.parsed_body["erro"]
+    @caixa.update!(demo: true)
+    get "/caixa/v1/etiquetas/04B1B2C3D4E580", headers: h
+    assert_response :success
+    assert_equal "hamlet", response.parsed_body["obra"]["slug"]
+    assert_equal true, response.parsed_body["demo"]
+  end
+
+  test "admin liga, lista e desliga etiquetas de uma obra" do
+    login("admin@exemplo.com").update!(admin: true)
+    CaixaEtiqueta.create!(uid: "04CCCCCCCCCC80", leituras: 2, ultima_leitura_em: Time.current)
+    post "/admin/titles/#{@obra.id}/etiquetas", params: { uid: "04:cc:cc:cc:cc:cc:80" }, headers: auth, as: :json
+    assert_response :success
+    assert_equal ["04CCCCCCCCCC80"], response.parsed_body["etiquetas"].map { |e| e["uid"] }
+    assert_equal [], response.parsed_body["sem_cadastro"]
+    assert_equal @obra, CaixaEtiqueta.find_by(uid: "04CCCCCCCCCC80").title
+    post "/admin/titles/#{@obra.id}/etiquetas", params: { uid: "zz" }, headers: auth, as: :json
+    assert_response :unprocessable_entity
+    delete "/admin/titles/#{@obra.id}/etiquetas/04CCCCCCCCCC80", headers: auth
+    assert_response :success
+    assert_nil CaixaEtiqueta.find_by(uid: "04CCCCCCCCCC80").title
   end
 
   test "etiqueta bloqueada dá 410" do
-    CaixaEtiqueta.create!(uid: "04A1B2C3D4E580", boneco: @boneco, bloqueada: true)
+    CaixaEtiqueta.create!(uid: "04A1B2C3D4E580", title: @obra, bloqueada: true)
     get "/caixa/v1/etiquetas/04A1B2C3D4E580", headers: com_token
     assert_response :gone
   end
@@ -92,7 +120,7 @@ class CaixaApiTest < ActionDispatch::IntegrationTest
   end
 
   test "catálogo traz etiquetas, áudios e só o que mudou depois da versão" do
-    CaixaEtiqueta.create!(uid: "04A1B2C3D4E580", boneco: @boneco)
+    CaixaEtiqueta.create!(uid: "04A1B2C3D4E580", title: @obra)
     CaixaEtiqueta.create!(uid: "04000000000000")   # sem cadastro: não entra
     h = com_token
     get "/caixa/v1/catalogo", headers: h

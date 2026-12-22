@@ -12,15 +12,16 @@ module Caixa::V1
       etiqueta.registrar_leitura!(caixa)
       return erro(:gone, "etiqueta_bloqueada") if etiqueta.bloqueada?
 
-      boneco = etiqueta.boneco
-      demo = boneco.nil? && caixa.demo? && (boneco = CaixaBoneco.demonstracao)
-      return erro(:not_found, "etiqueta_desconhecida") unless boneco
+      obra = etiqueta.title
+      audio = etiqueta.audio
+      demo = audio.nil? && caixa.demo? && (audio = CaixaAudio.demonstracao)
+      return erro(:not_found, obra ? "audio_indisponivel" : "etiqueta_desconhecida") unless audio
 
       render json: {
         uid: uid,
         demo: !!demo,
-        boneco: { id: boneco.id, nome: boneco.nome },
-        audio: boneco.audio.como_json
+        obra: obra && { id: obra.id, slug: obra.slug, titulo: obra.title },
+        audio: audio.como_json
       }
     end
   end
