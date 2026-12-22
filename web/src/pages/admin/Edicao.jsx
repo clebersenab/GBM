@@ -125,6 +125,8 @@ export default function Edicao() {
   const podeTexto = aberta && (admin || escrevendo)
   const podeImagem = aberta && (admin || ilustrando)
   const podeProposta = aberta && admin
+  // Título, obra semente, valores, jornadas e sinopse: o escritor também ajusta enquanto a história está com ele.
+  const podeDados = aberta && (admin || escrevendo)
 
   function receber(v, trocarAba) {
     setE(v)
@@ -136,7 +138,7 @@ export default function Edicao() {
     enviado.current = JSON.stringify(r)
     if (trocarAba) {
       const papel = v.etapa === 'escrita' ? 'texto' : v.etapa === 'ilustracao' ? 'imagens' : v.etapa === 'aprovacao' ? 'quiz' : 'proposta'
-      setAba(papel)
+      setAba(me.admin || papel === 'texto' || (papel === 'imagens' && me.ilustrador) ? papel : 'proposta')
     }
   }
 
@@ -153,7 +155,7 @@ export default function Edicao() {
       const { capa_url: _c, paginas: _p, ...resto } = rasc
       return { ...resto, paginas: pags(true, true) }
     }
-    if (escrevendo) return { paginas: pags(true, false) }
+    if (escrevendo) return { titulo: rasc.titulo, sinopse: rasc.sinopse, obra_mae: rasc.obra_mae, valores: rasc.valores, caminhos: rasc.caminhos, paginas: pags(true, false) }
     if (ilustrando) return { capa_image_id: rasc.capa_image_id, paginas: pags(false, true) }
     return null
   }, [rasc]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -228,7 +230,10 @@ export default function Edicao() {
   const nPag = rasc.paginas.length
   const foraDaFaixa = nPag < lim.paginas_min ? `faltam ${lim.paginas_min - nPag} páginas` : nPag > lim.paginas_max ? `sobram ${nPag - lim.paginas_max} páginas` : null
 
-  const ABAS = [['proposta', 'Proposta'], ['texto', 'Texto'], ['imagens', 'Ilustrações'], ['quiz', 'Perguntas, quiz e glossário'], ['ia', 'Rascunho da IA'], ['historico', 'Histórico']]
+  // O escritor vê só o que é dele: os dados da história, o texto (com o rascunho da IA ao lado) e o histórico.
+  const ABAS = admin
+    ? [['proposta', 'Proposta'], ['texto', 'Texto'], ['imagens', 'Ilustrações'], ['quiz', 'Perguntas, quiz e glossário'], ['ia', 'Rascunho da IA'], ['historico', 'Histórico']]
+    : [['proposta', 'Dados da história'], ['texto', 'Texto'], ...(me.ilustrador ? [['imagens', 'Ilustrações']] : []), ['historico', 'Histórico']]
 
   return (
     <div className="fx">
@@ -316,17 +321,19 @@ export default function Edicao() {
       {aba === 'proposta' && (
         <section className="ad-sec">
           <div className="ad-campos">
-            <label className="ad-campo g2"><span>Título</span><input value={rasc.titulo} disabled={!podeProposta} onChange={(ev) => set({ titulo: ev.target.value })} /></label>
+            <label className="ad-campo g2"><span>Título</span><input value={rasc.titulo} disabled={!podeDados} onChange={(ev) => set({ titulo: ev.target.value })} /></label>
           </div>
           <div className="ad-campos">
-            <label className="ad-campo g2"><span>Obra semente <small>vai em “Quando crescer”, nunca no texto</small></span><input value={rasc.obra_mae.titulo || ''} disabled={!podeProposta} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, titulo: ev.target.value } })} /></label>
-            <label className="ad-campo"><span>Autor ou diretor</span><input value={rasc.obra_mae.autor || ''} disabled={!podeProposta} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, autor: ev.target.value } })} /></label>
-            <label className="ad-campo"><span>Tipo</span><select value={rasc.obra_mae.tipo || 'livro'} disabled={!podeProposta} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, tipo: ev.target.value } })}><option value="livro">Livro</option><option value="filme">Filme</option><option value="serie">Série</option></select></label>
-            <label className="ad-campo"><span>Direitos <small>decide o que a escritora pode usar</small></span><select value={rasc.obra_mae.direitos || ''} disabled={!podeProposta} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, direitos: ev.target.value } })}><option value="">Não informado</option><option value="publico">Domínio público</option><option value="protegida">Protegida (direitos autorais)</option></select></label>
+            <label className="ad-campo g2"><span>Obra semente <small>vai em “Quando crescer”, nunca no texto</small></span><input value={rasc.obra_mae.titulo || ''} disabled={!podeDados} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, titulo: ev.target.value } })} /></label>
+            <label className="ad-campo"><span>Autor ou diretor</span><input value={rasc.obra_mae.autor || ''} disabled={!podeDados} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, autor: ev.target.value } })} /></label>
+            <label className="ad-campo"><span>Tipo</span><select value={rasc.obra_mae.tipo || 'livro'} disabled={!podeDados} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, tipo: ev.target.value } })}><option value="livro">Livro</option><option value="filme">Filme</option><option value="serie">Série</option></select></label>
+            <label className="ad-campo"><span>Direitos <small>decide o que a escritora pode usar</small></span><select value={rasc.obra_mae.direitos || ''} disabled={!podeDados} onChange={(ev) => set({ obra_mae: { ...rasc.obra_mae, direitos: ev.target.value } })}><option value="">Não informado</option><option value="publico">Domínio público</option><option value="protegida">Protegida (direitos autorais)</option></select></label>
           </div>
-          <div className="ad-campo"><span>Valores</span><Escolha cor="v" opcoes={VALORES} valor={rasc.valores} disabled={!podeProposta} onChange={(valores) => set({ valores })} /></div>
-          <div className="ad-campo"><span>Jornadas</span><Escolha cor="j" opcoes={CAMINHOS} valor={rasc.caminhos} disabled={!podeProposta} onChange={(caminhos) => set({ caminhos })} /></div>
-          <label className="ad-campo"><span>Orientação para a equipe</span><textarea rows={4} value={rasc.briefing} disabled={!podeProposta} onChange={(ev) => set({ briefing: ev.target.value })} placeholder="O que esta história precisa mostrar e o que evitar." /></label>
+          {!admin && <label className="ad-campo"><span>Sinopse <Contador n={rasc.sinopse.length} max={260} /></span>
+            <textarea rows={3} value={rasc.sinopse} disabled={!podeDados} maxLength={260} onChange={(ev) => set({ sinopse: ev.target.value })} /></label>}
+          <div className="ad-campo"><span>Valores</span><Escolha cor="v" opcoes={VALORES} valor={rasc.valores} disabled={!podeDados} onChange={(valores) => set({ valores })} /></div>
+          <div className="ad-campo"><span>Jornadas</span><Escolha cor="j" opcoes={CAMINHOS} valor={rasc.caminhos} disabled={!podeDados} onChange={(caminhos) => set({ caminhos })} /></div>
+          {(admin || rasc.briefing) && <label className="ad-campo"><span>Orientação para a equipe</span><textarea rows={4} value={rasc.briefing} disabled={!podeProposta} onChange={(ev) => set({ briefing: ev.target.value })} placeholder="O que esta história precisa mostrar e o que evitar." /></label>}
           {admin && (
             <div className="ad-campos">
               <label className="ad-campo"><span>Escritor <small>vazio = fila aberta</small></span>
@@ -437,7 +444,7 @@ export default function Edicao() {
           <section className="ad-sec">
             <h2>Sinopse</h2>
             <label className="ad-campo"><span>Usada no catálogo e na página pública <Contador n={rasc.sinopse.length} max={260} /></span>
-              <textarea rows={3} value={rasc.sinopse} disabled={!podeProposta} maxLength={260} onChange={(ev) => set({ sinopse: ev.target.value })} /></label>
+              <textarea rows={3} value={rasc.sinopse} disabled={!podeDados} maxLength={260} onChange={(ev) => set({ sinopse: ev.target.value })} /></label>
           </section>
           <section className="ad-sec">
             <h2>Perguntas para conversar <small className="muted">{rasc.paginas.filter((p) => p.pergunta).length} de {rasc.paginas.length} páginas</small></h2>

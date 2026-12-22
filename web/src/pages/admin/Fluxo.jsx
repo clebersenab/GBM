@@ -106,34 +106,41 @@ function Reprovada({ e, arraste, onMover }) {
   )
 }
 
-function NovaProposta({ onCriar }) {
-  const [f, setF] = useState({ titulo: '', obra_mae: { titulo: '', autor: '', tipo: 'livro' }, valores: [], caminhos: [], briefing: '' })
+// Admin propõe (vai para a Proposta). Escritor cria do zero: com os dados obrigatórios, a história já nasce com ele, na escrita.
+function NovaProposta({ onCriar, escritor }) {
+  const [f, setF] = useState({ titulo: '', sinopse: '', obra_mae: { titulo: '', autor: '', tipo: 'livro', direitos: '' }, valores: [], caminhos: [], briefing: '' })
   const [erro, setErro] = useState(null)
   const [busy, setBusy] = useState(false)
   const obra = (k) => (ev) => setF({ ...f, obra_mae: { ...f.obra_mae, [k]: ev.target.value } })
   async function criar(ev) {
     ev.preventDefault()
+    if (escritor && !f.sinopse.trim()) return setErro('Escreva a sinopse.')
     if (!f.obra_mae.titulo.trim()) return setErro('Informe a obra semente.')
+    if (escritor && !f.obra_mae.autor.trim()) return setErro('Informe o autor ou diretor da obra semente.')
+    if (escritor && !f.obra_mae.direitos) return setErro('Diga se a obra semente é de domínio público ou protegida.')
     if (!f.valores.length && !f.caminhos.length) return setErro('Escolha pelo menos um valor ou uma jornada.')
     setBusy(true); setErro(null)
     try { onCriar(await api('/admin/edicoes', { method: 'POST', body: f })) } catch (e) { setErro(e.message); setBusy(false) }
   }
   return (
     <form className="ad-sec fx-nova" onSubmit={criar}>
-      <div className="ad-sec-head"><h2>Propor uma história</h2></div>
+      <div className="ad-sec-head"><h2>{escritor ? 'Nova história' : 'Propor uma história'}</h2></div>
+      {escritor && <p className="muted sm">Todos os campos são obrigatórios, menos as anotações. A história fica com você, na escrita, e o título e os outros dados podem mudar enquanto você escreve.</p>}
       <div className="ad-campos">
         <label className="ad-campo g2"><span>Título provisório</span><input required value={f.titulo} onChange={(ev) => setF({ ...f, titulo: ev.target.value })} placeholder="Pode mudar depois" /></label>
       </div>
+      {escritor && <label className="ad-campo"><span>Sinopse <small>{f.sinopse.length} de 260</small></span><textarea rows={3} maxLength={260} value={f.sinopse} onChange={(ev) => setF({ ...f, sinopse: ev.target.value })} placeholder="Em duas ou três frases, do que trata a história" /></label>}
       <div className="ad-campos">
         <label className="ad-campo g2"><span>Obra semente <small>o clássico que a história prepara</small></span><input value={f.obra_mae.titulo} onChange={obra('titulo')} placeholder="Ex.: Moby Dick" /></label>
         <label className="ad-campo"><span>Autor ou diretor</span><input value={f.obra_mae.autor} onChange={obra('autor')} /></label>
         <label className="ad-campo"><span>Tipo</span><select value={f.obra_mae.tipo} onChange={obra('tipo')}><option value="livro">Livro</option><option value="filme">Filme</option><option value="serie">Série</option></select></label>
+        {escritor && <label className="ad-campo"><span>Direitos</span><select value={f.obra_mae.direitos} onChange={obra('direitos')}><option value="">Escolha</option><option value="publico">Domínio público</option><option value="protegida">Protegida (direitos autorais)</option></select></label>}
       </div>
       <div className="ad-campo"><span>Valores</span><Escolha cor="v" opcoes={VALORES} valor={f.valores} onChange={(valores) => setF({ ...f, valores })} /></div>
       <div className="ad-campo"><span>Jornadas</span><Escolha cor="j" opcoes={CAMINHOS} valor={f.caminhos} onChange={(caminhos) => setF({ ...f, caminhos })} /></div>
-      <label className="ad-campo"><span>Orientação para a equipe <small>opcional</small></span><textarea rows={3} value={f.briefing} onChange={(ev) => setF({ ...f, briefing: ev.target.value })} placeholder="O que esta história precisa mostrar, o que evitar, para que idade pensa mais…" /></label>
+      <label className="ad-campo"><span>{escritor ? 'Anotações' : 'Orientação para a equipe'} <small>opcional</small></span><textarea rows={3} value={f.briefing} onChange={(ev) => setF({ ...f, briefing: ev.target.value })} placeholder="O que esta história precisa mostrar, o que evitar, para que idade pensa mais…" /></label>
       {erro && <p className="form-error">{erro}</p>}
-      <div><button className="btn btn-main" disabled={busy}>{busy ? 'Criando…' : 'Criar proposta'}</button></div>
+      <div><button className="btn btn-main" disabled={busy}>{busy ? 'Criando…' : escritor ? 'Criar e começar a escrever' : 'Criar proposta'}</button></div>
     </form>
   )
 }
@@ -283,7 +290,7 @@ export default function Fluxo() {
   if (nova) return (
     <>
       <div className="ad-crumbs"><button className="tlink sm" onClick={() => setNova(false)}><Icon name="chev" size={16} />Voltar para o fluxo</button></div>
-      <NovaProposta onCriar={(e) => nav(`/admin/edicao/${e.id}`)} />
+      <NovaProposta escritor={!me.admin} onCriar={(e) => nav(`/admin/edicao/${e.id}`)} />
     </>
   )
 
@@ -292,9 +299,12 @@ export default function Fluxo() {
       <div className="ad-head">
         <div>
           <h1>Fluxo editorial</h1>
-          <p className="muted">Proposta, escrita, ilustração e aprovação; no fim, aprovadas ou reprovadas. A versão que está no ar só muda quando a nova é aprovada.</p>
+          <p className="muted">{me.admin
+            ? 'Proposta, escrita, ilustração e aprovação; no fim, aprovadas ou reprovadas. A versão que está no ar só muda quando a nova é aprovada.'
+            : me.escritor ? 'As histórias com você e as que esperam alguém para escrever. Quando você envia para ilustração, a história segue com a equipe.' : 'As histórias com você e as que esperam alguém na sua etapa.'}</p>
         </div>
         {me.admin && <button className="btn btn-main" onClick={() => setNova(true)}><Icon name="sparkle" size={18} />Propor história</button>}
+        {!me.admin && me.escritor && <button className="btn btn-main" onClick={() => setNova(true)}><Icon name="sparkle" size={18} />Nova história</button>}
       </div>
 
       {erro && <p className="form-error">{erro}</p>}
@@ -312,7 +322,7 @@ export default function Fluxo() {
         </section>
       )}
 
-      {dados && (
+      {dados && me.admin && (
         <>
           <div className="ad-bar fx-bar">
             <h2 className="fx-sub">Quadro</h2>
