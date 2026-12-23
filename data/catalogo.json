@@ -121,7 +121,8 @@
     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/198"
    },
    "valores": [
-    "Perseverança"
+    "Perseverança",
+    "Autoconfiança"
    ],
    "caminhos": [
     "Música"
@@ -152,7 +153,8 @@
    "valores": [
     "Coragem",
     "Perseverança",
-    "Amizade"
+    "Amizade",
+    "Cooperação"
    ],
    "caminhos": [],
    "volume": null,
@@ -180,7 +182,8 @@
    },
    "valores": [
     "Curiosidade",
-    "Perseverança"
+    "Perseverança",
+    "Autoconfiança"
    ],
    "caminhos": [
     "Ciência e Inovação"
@@ -246,7 +249,9 @@
    },
    "valores": [
     "Coragem",
-    "Amizade"
+    "Amizade",
+    "Gentileza",
+    "Cooperação"
    ],
    "caminhos": [],
    "volume": null,
@@ -274,7 +279,8 @@
    },
    "valores": [
     "Perseverança",
-    "Coragem"
+    "Coragem",
+    "Autoconfiança"
    ],
    "caminhos": [
     "Esporte"
@@ -306,7 +312,8 @@
    },
    "valores": [
     "Curiosidade",
-    "Coragem"
+    "Coragem",
+    "Autenticidade"
    ],
    "caminhos": [],
    "volume": 1,
@@ -334,7 +341,8 @@
    },
    "valores": [
     "Perseverança",
-    "Amizade"
+    "Amizade",
+    "Autoconfiança"
    ],
    "caminhos": [],
    "volume": 2,
