@@ -143,6 +143,12 @@ function CatalogoAtual({ children }) {
   return <div key={versao} style={{ display: 'contents' }}>{children}</div>
 }
 
+// Card de valor ou de jornada que ainda não tem imagem publicada: some em vez de aparecer quebrado.
+window.addEventListener('error', (e) => {
+  const el = e.target
+  if (el && el.tagName === 'IMG' && /\/images\/t\/cards\//.test(el.src)) el.style.visibility = 'hidden'
+}, true)
+
 prepararApp().finally(() => { iniciarAtualizacao(); return createRoot(document.getElementById('root')).render(
   <StrictMode>
     <SessionProvider>
