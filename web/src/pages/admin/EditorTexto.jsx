@@ -67,22 +67,30 @@ function ler(raiz) {
   return montar(chars)
 }
 
-// Posição (em caracteres do texto visível) de um ponto da seleção.
+// Posição (em caracteres do texto visível) de um ponto da seleção. Conta do mesmo jeito que ler():
+// quando o navegador cria blocos (<div>, <p>) ao colar ou ditar, cada bloco vale uma quebra de linha.
+// Sem isso, o destaque caía deslocado uma letra para cada linha anterior.
 function posicao(raiz, no, off) {
-  let n = 0, achou = null
+  const ini = new Map(), fim = new Map()
+  let n = 0, ult = null
   const andar = (x) => {
     for (const f of x.childNodes) {
-      if (achou !== null) return
-      if (f === no) { achou = n + (f.nodeType === 3 ? off : 0); if (f.nodeType !== 3) { let m = 0; for (let i = 0; i < off; i++) m += tam(f.childNodes[i]); achou = n + m } return }
-      if (f.nodeType === 3) n += f.textContent.length
-      else if (f.nodeName === 'BR') n += 1
-      else andar(f)
+      if (f.nodeType === 3) {
+        const t = f.textContent
+        ini.set(f, n); n += t.length; if (t) ult = t[t.length - 1]; fim.set(f, n)
+      } else if (f.nodeName === 'BR') {
+        ini.set(f, n); n += 1; ult = '\n'; fim.set(f, n)
+      } else {
+        if ((f.nodeName === 'DIV' || f.nodeName === 'P') && n && ult !== '\n') { n += 1; ult = '\n' }
+        ini.set(f, n); andar(f); fim.set(f, n)
+      }
     }
   }
-  const tam = (f) => (!f ? 0 : f.nodeType === 3 ? f.textContent.length : f.nodeName === 'BR' ? 1 : [...f.childNodes].reduce((a, c) => a + tam(c), 0))
-  if (no === raiz) { let m = 0; for (let i = 0; i < off; i++) m += tam(raiz.childNodes[i]); return m }
   andar(raiz)
-  return achou ?? n
+  if (no.nodeType === 3) return (ini.get(no) ?? n) + off
+  const filhos = no.childNodes
+  if (off < filhos.length) return ini.get(filhos[off]) ?? n
+  return no === raiz ? n : (fim.get(no) ?? n)
 }
 
 function colocarSelecao(raiz, a, b) {
@@ -228,7 +236,20 @@ export default function EditorTexto({ valor, onChange, disabled, rotulo, rodape,
     if (ev.key === 'Enter') { ev.preventDefault(); guardar(false); document.execCommand('insertLineBreak') }
   }
   // Colar sempre como texto simples: negrito, cores e fontes de outros lugares não entram.
-  const colar = (ev) => { ev.preventDefault(); guardar(false); document.execCommand('insertText', false, ev.clipboardData.getData('text/plain')) }
+  // Colar entra como texto puro e o editor se redesenha: o insertText do navegador criava um <div> por linha.
+  const colar = (ev) => {
+    ev.preventDefault()
+    if (disabled) return
+    const txt = ev.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n')
+    if (!txt) return
+    guardar(false)
+    const chars = caracteres(ler(ref.current))
+    const [a, b] = selecao() || [chars.length, chars.length]
+    chars.splice(a, Math.max(0, Math.min(b, chars.length) - a), ...[...txt].map((c) => ({ c, k: null })))
+    const v = montar(chars)
+    ref.current.innerHTML = html(v); ultimo.current = v; onChange(v)
+    ref.current.focus(); colocarCursor(ref.current, a + txt.length)
+  }
 
   // Cada caixa de texto tem a sua barra, logo acima dela.
   const api = { marcar, fala, desfazer, refazer, ativo, pagina, podeDesfazer: hist.current.antes.length > 0, podeRefazer: hist.current.depois.length > 0 }
