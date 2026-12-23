@@ -264,6 +264,11 @@ button.ad-grupo-t:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 
 /* fluxo editorial: uma história */
 .fx-topo-acoes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fx-exp{position:relative}
+.fx-exp-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:210px;padding:6px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);box-shadow:0 16px 32px -12px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}
+.fx-exp-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 12px;border-radius:8px;text-align:left;background:none;border:0;color:inherit;cursor:pointer;font:inherit}
+.fx-exp-menu button:hover,.fx-exp-menu button:focus-visible{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.fx-exp-menu small{color:var(--mute);font-size:.8em}
 .fx-salvo{color:var(--mute);font-size:13px}
 .fx-etapas{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;counter-reset:e}
 .fx-etapas li{display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--line);color:var(--mute)}

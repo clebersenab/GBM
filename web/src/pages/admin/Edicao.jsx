@@ -4,11 +4,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, upload } from '../../api'
 import { useSession } from '../../session'
-import { Carregando, Icon } from '../../ds'
+import { Carregando, Icon, useDismiss } from '../../ds'
 import { CAMINHOS, VALORES } from '../../catalog'
 import EditorTexto, { semMarcas } from './EditorTexto'
 import { Escolha } from './comum'
 import { prepararImagem } from './imagem'
+import { exportarDocx, exportarPdf } from './exportar'
 import { ETAPAS, desde, nomeEtapa, podePegar } from './Fluxo'
 
 const PROIBIDAS = /\b(pra|pro|pras|pros|num|numa|nuns|numas)\b/gi
@@ -101,6 +102,36 @@ function Etapas({ etapa }) {
       ))}
       <li className={fim ? 'atual' : ''}><span>{fim ? <Icon name="check" size={14} /> : 5}</span><b>Publicada</b><small>No catálogo</small></li>
     </ol>
+  )
+}
+
+// Exporta só "Página N" e o texto de cada página, em Word ou PDF. Serve para qualquer pessoa que abriu a história,
+// mesmo sem tê-la pegado.
+function Exportar({ titulo, paginas }) {
+  const [aberto, setAberto] = useState(false)
+  const [gerando, setGerando] = useState(false)
+  const fechar = () => setAberto(false)
+  const ref = useDismiss(aberto, fechar)
+  const vazia = !paginas.some((p) => semMarcas(p.texto || '').trim())
+  async function gerar(tipo) {
+    setAberto(false)
+    setGerando(true)
+    try { tipo === 'pdf' ? await exportarPdf(titulo, paginas) : exportarDocx(titulo, paginas) } finally { setGerando(false) }
+  }
+  return (
+    <div className="fx-exp" ref={ref}>
+      <button className="btn btn-ghost btn-sm" aria-haspopup="menu" aria-expanded={aberto} disabled={vazia || gerando}
+        title={vazia ? 'Ainda não há texto para exportar.' : 'Baixa o texto da história, página por página.'}
+        onClick={() => setAberto((a) => !a)}>
+        <Icon name="download" size={16} />{gerando ? 'Gerando…' : 'Exportar'}
+      </button>
+      {aberto && (
+        <div className="fx-exp-menu" role="menu">
+          <button role="menuitem" onClick={() => gerar('docx')}><b>Word</b><small>.docx, para editar</small></button>
+          <button role="menuitem" onClick={() => gerar('pdf')}><b>PDF</b><small>para ler ou imprimir</small></button>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -266,6 +297,7 @@ export default function Edicao() {
             {salvando === 'salvando' ? 'Salvando…' : salvando?.erro ? <span className="form-error">Não salvou: {salvando.erro}</span> : salvando instanceof Date ? `Salvo às ${salvando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''}
           </span>
           <button className="btn btn-ghost btn-sm" onClick={previa}><Icon name="play" size={16} />Pré-visualizar</button>
+          <Exportar titulo={rasc.titulo || e.titulo} paginas={rasc.paginas} />
         </div>
       </div>
 
