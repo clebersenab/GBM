@@ -71,7 +71,8 @@ module Admin
     PDF_MAX = 80.megabytes
     def arquivo
       return forbid unless admin?
-      return forbid("os PDFs são enviados na etapa Para aprovação") unless @e.etapa == "aprovacao"
+      # Na etapa Para aprovação ou depois de publicada (para corrigir o PDF de um livro que já está no ar)
+      return forbid("os PDFs são enviados na etapa Para aprovação") unless %w[aprovacao publicada].include?(@e.etapa)
       tipo = params[:tipo].to_s
       return forbid("tipo de arquivo desconhecido") unless Title::ARQUIVOS.include?(tipo)
       file = params.require(:file)
@@ -84,7 +85,11 @@ module Admin
       return render(json: { error: "o envio para o armazenamento falhou; tente de novo" }, status: :bad_gateway) unless R2.tamanho(chave) == dados.bytesize
       @e.arquivos = @e.arquivos.to_h.merge(tipo => R2.url(chave))
       @e.registrar(current_account, "enviou o #{NOMES_ARQUIVO[tipo]}")
-      @e.save!
+      Edicao.transaction do
+        @e.save!
+        # Livro já publicado: o arquivo novo vai direto para o que está no ar
+        @e.title.update!(arquivos: @e.title.arquivos.to_h.merge(tipo => @e.arquivos[tipo])) if @e.etapa == "publicada"
+      end
       render json: @e.view(request.base_url, completo: true)
     end
     NOMES_ARQUIVO = { "digital" => "PDF digital", "miolo" => "miolo para gráfica", "capa" => "capa para gráfica" }.freeze

@@ -77,6 +77,14 @@ class FluxoEditorialTest < ActionDispatch::IntegrationTest
     assert_equal 12, t.pages.count
     assert_equal img.id, t.cover_image_id
     assert t.lancamento, "obra publicada pela primeira vez entra sozinha em Lançamentos"
+
+    # Livro já no ar: um PDF corrigido substitui o do título na hora
+    com_r2_simulado(guardados) do
+      post "/admin/edicoes/#{id}/arquivo?tipo=digital", params: { file: Rack::Test::UploadedFile.new(StringIO.new("%PDF-1.7 corrigido"), "application/pdf", original_filename: "x.pdf") }, headers: adm
+      assert_response :ok
+    end
+    novo = response.parsed_body["arquivos"]["digital"]
+    assert_equal novo, t.reload.arquivo_url("digital")
   end
 
   test "republicar obra que já estava no ar não a devolve para Lançamentos" do
