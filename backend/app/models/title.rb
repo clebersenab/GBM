@@ -27,6 +27,14 @@ class Title < ApplicationRecord
   validate :quiz_shape, :vocabulario_shape
 
   before_create { self.position ||= (Title.maximum(:position) || 0) + 1 }
+  # Obra publicada pela primeira vez entra sozinha em Lançamentos (vira o primeiro da fileira).
+  # Republicar uma versão nova de uma obra que já estava no ar não mexe na escolha feita no admin.
+  before_save :lancar_na_primeira_publicacao
+
+  def lancar_na_primeira_publicacao
+    return if new_record? || will_save_change_to_lancamento? # escolha explícita no mesmo salvamento vale
+    self.lancamento = true if status == "publicado" && status_in_database != "publicado" && published_at_in_database.nil?
+  end
 
   ARQUIVOS = %w[digital miolo capa].freeze
   # Os PDFs ficam no site (Vercel), em /arquivos/<código>/; aqui guardamos o caminho.

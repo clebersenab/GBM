@@ -1,0 +1,58 @@
+# Rotina da publicação: a cada 15 minutos confere o catálogo da API e, se uma obra foi publicada
+# (ou teve a capa trocada) no admin, atualiza o site sozinho:
+#   - capa local e miniatura (images/capas, images/t/capas);
+#   - catálogo de reserva da landing (data/catalogo.json);
+#   - prévia do WhatsApp (images/og/<slug>.jpg).
+# Se algo mudou, grava na main e publica o site. Sem mudança, não faz nada.
+# Lançamentos não precisa daqui: a API já põe a obra publicada pela primeira vez na frente da fileira.
+name: Sincronizar o site com o catálogo
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+concurrency: sincronizar-site
+permissions:
+  contents: write
+  actions: write
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependências
+        run: |
+          pip install -q pillow
+          # Fontes da prévia do WhatsApp (as mesmas do scripts/og.py)
+          d=/usr/share/fonts/truetype/google-fonts
+          sudo mkdir -p $d
+          sudo curl -sfL -o $d/Poppins-Bold.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-Bold.ttf
+          sudo curl -sfL -o $d/Lora-Italic-Variable.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora-Italic%5Bwght%5D.ttf"
+      - name: Catálogo e capas
+        id: sinc
+        run: python3 scripts/sincronizar_site.py
+      - name: Miniaturas
+        run: python3 scripts/thumbs.py
+      - name: Prévias do WhatsApp
+        run: |
+          python3 scripts/og.py
+          if [ -n "${{ steps.sinc.outputs.trocadas }}" ]; then
+            python3 scripts/og.py ${{ steps.sinc.outputs.trocadas }}
+            # o WhatsApp guarda a prévia por dias: muda o endereço da imagem para ele buscar a nova
+            n=$(grep -oP 'images/og/\$\{slug\}\.jpg\?v=\K\d+' api/historia.js)
+            sed -i "s|images/og/\${slug}.jpg?v=$n|images/og/\${slug}.jpg?v=$((n+1))|" api/historia.js
+          fi
+      - name: Grava e publica
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A data/catalogo.json data/capas-origem.json images/capas images/t/capas images/og api/historia.js
+          if git diff --cached --quiet; then echo "nada mudou"; exit 0; fi
+          git -c user.name="GBM (rotina)" -c user.email="rotina@gbm.local" commit -q -m "Catálogo do site em dia com a API [sincronia]"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          # push feito com o token do Actions não dispara outros workflows: chama o deploy do site direto
+          gh workflow run deploy-site.yml --ref main

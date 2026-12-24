@@ -76,6 +76,15 @@ class FluxoEditorialTest < ActionDispatch::IntegrationTest
     assert t.published?
     assert_equal 12, t.pages.count
     assert_equal img.id, t.cover_image_id
+    assert t.lancamento, "obra publicada pela primeira vez entra sozinha em Lançamentos"
+  end
+
+  test "republicar obra que já estava no ar não a devolve para Lançamentos" do
+    t = title("velha")
+    t.update!(status: "publicado", published_at: 1.month.ago, lancamento: false)
+    t.update!(status: "em_revisao")
+    t.update!(status: "publicado")
+    assert_not t.reload.lancamento
   end
 
   test "versão nova de história publicada não muda o que está no ar até publicar" do
