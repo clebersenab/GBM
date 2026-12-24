@@ -18,7 +18,7 @@ Saída (em pasta_saida):
 
 Estrutura do miolo (a mesma numeração vale para o digital):
   1 folha de rosto · 2 créditos e ficha catalográfica · 3.. história · palavras novas · vamos lembrar ·
-  quando crescer (só no digital) · desenhe aqui · (páginas em branco até o múltiplo de 4, só na gráfica) · colofão na última.
+  desenhe aqui · (páginas em branco até o múltiplo de 4, só na gráfica) · colofão na última.
 As páginas 1 e 2 contam, mas não mostram número, como em todo livro.
 """
 import io
@@ -512,8 +512,8 @@ def miolo(L, dados, livro, imgs, multiplo_de_4):
     """Desenha o miolo; termina com a página do colofão aberta (para o digital ainda colocar a contracapa depois)."""
     paginas = dados['pages']
     obra = dados.get('obra_mae') or {}
-    # Quando crescer só no PDF digital: os impressos não fazem referência à obra semente
-    crescer = bool(obra.get('titulo')) and not L.grafica
+    # Nenhum PDF (digital ou gráfica) faz referência à obra semente: ela fica só na plataforma (Estante do futuro)
+    crescer = False
     extras = int(bool(dados.get('vocabulario'))) + int(bool(dados.get('quiz'))) + int(crescer) + 1  # + desenhe
     conteudo = 2 + len(paginas) + extras + 1  # + colofão
     total = conteudo + ((-conteudo) % 4 if multiplo_de_4 else 0)
