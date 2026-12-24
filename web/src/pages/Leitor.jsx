@@ -3,6 +3,7 @@
 // texto sempre fora da imagem, nada de jogos ou pontos de toque dentro da história.
 // Extras: continua de onde parou, perguntas opcionais para o adulto, vocabulário,
 // quiz e diário da leitura no fim.
+import { tamanhoDoTexto } from '../tamanhoTexto'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import '@fontsource/andika/latin-400.css'
@@ -589,21 +590,6 @@ function Capa({ book, comecar, soTexto }) {
 //   atravessa o vinco; diminui até o texto caber na outra coluna.
 // A área protegida e as cores vêm da API (o navegador não pode ler os pixels de imagens de outro domínio).
 const CORTE_MAX = 0.25
-const TOPO_MAX = 240
-const PAGINA_MIN = 300
-const TOPO_LINHAS = 3
-const PAGINA_LINHAS = 6
-// Tamanho do texto da página, pelos caracteres e pelas linhas (cada quebra de linha ocupa uma linha inteira:
-// um diálogo de poucas palavras e muitas falas ocupa tanto espaço quanto um texto comprido).
-// curto: até 240 caracteres e até 3 linhas (o texto corre pelas duas páginas embaixo da ilustração); longo: mais de 300 caracteres ou 6 linhas ou mais; médio: o resto.
-export function tamanhoDoTexto(texto) {
-  const t = semMarcasTxt(texto || '').trim()
-  const linhas = t.split('\n').filter((l) => l.trim()).length
-  if (t.length <= TOPO_MAX && linhas <= TOPO_LINHAS) return 'curto'
-  if (t.length > PAGINA_MIN || linhas >= PAGINA_LINHAS) return 'longo'
-  return 'medio'
-}
-const semMarcasTxt = (t) => t.replace(/\*([^*\n]+)\*/g, '$1').replace(/!!([^!\n]+)!!/g, '$1')
 const LADOS_MAX = 0.18
 const PROT_PADRAO = [0.1, 0.9, 0.08, 0.92]
 

@@ -7,7 +7,8 @@ import { useSession } from '../../session'
 import { Carregando, Icon, useDismiss } from '../../ds'
 import { CAMINHOS, VALORES } from '../../catalog'
 import EditorTexto, { semMarcas } from './EditorTexto'
-import { Escolha } from './comum'
+import { tamanhoDoTexto, TAMANHOS } from '../../tamanhoTexto'
+import { Dica, Escolha } from './comum'
 import { prepararImagem } from './imagem'
 import { exportarDocx, exportarPdf } from './exportar'
 import { ETAPAS, desde, nomeEtapa, podePegar } from './Fluxo'
@@ -50,8 +51,14 @@ function Copiar({ texto, rotulo = 'Copiar' }) {
   )
 }
 
-function Contador({ n, max }) {
-  return <small className={`fx-cont${n > max ? ' erro' : n > max * 0.9 ? ' quase' : ''}`}>{n}/{max}</small>
+function Contador({ n, max, texto }) {
+  const t = semMarcas(texto || '').trim() ? TAMANHOS[tamanhoDoTexto(texto)] : null
+  return (
+    <small className="fx-cont-linha">
+      <span className={`fx-cont${n > max ? ' erro' : n > max * 0.9 ? ' quase' : ''}`}>{n}/{max}</span>
+      {t && <span className="fx-tam">· <Dica texto={t.explica}>{t.nome}</Dica></span>}
+    </small>
+  )
 }
 
 // Envio de imagem com conferência de formato antes de enviar.
@@ -425,7 +432,7 @@ export default function Edicao() {
                     {p.image_url && <img src={p.image_url} alt="" className="fx-pag-img" />}
                     <div className="fx-pag-campos">
                       <EditorTexto valor={p.texto} disabled={!podeTexto} rotulo={`Página ${i + 1}`} onChange={(texto) => setPag(i, { texto })}
-                        rodape={<Contador n={semMarcas(p.texto).length} max={lim.texto} />}
+                        rodape={<Contador n={semMarcas(p.texto).length} max={lim.texto} texto={p.texto} />}
                         pagina={{ n: i + 1,
                           subir: i > 0 ? () => { mover(i, -1); focar(i - 1) } : null,
                           descer: i < rasc.paginas.length - 1 ? () => { mover(i, 1); focar(i + 1) } : null,
