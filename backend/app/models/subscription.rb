@@ -7,9 +7,11 @@ class Subscription < ApplicationRecord
   belongs_to :account
 
   # Paga de verdade: veio do pagamento online ou a família tem pagamento registrado pelo admin.
-  # Assinatura ativada pelo admin sem pagamento é cortesia: não entra no MRR nem conta como paga.
+  # Assinatura ativada pelo admin sem pagamento não é assinatura: é acesso liberado, como os outros.
   scope :pagas, -> { where(source: "gateway").or(where(source: "admin", account_id: Payment.select(:account_id))) }
-  scope :cortesia, -> { where(source: "admin").where.not(account_id: Payment.select(:account_id)) }
+  scope :liberadas_pelo_admin, -> { where(source: "admin").where.not(account_id: Payment.select(:account_id)) }
+  # O que conta como assinatura no painel: paga ou por código de loja.
+  scope :reais, -> { pagas.or(where(source: "codigo")) }
 
   validate :plano_existe
   validates :status, inclusion: { in: STATUSES }

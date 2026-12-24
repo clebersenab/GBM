@@ -107,7 +107,7 @@ export default function Painel({ area = 'financeiro' }) {
         <Kpi titulo="Últimos 12 meses" valor={brl(d.receita.ultimos_12)} tom="t-receita" />
         <Kpi titulo="MRR" valor={brl(d.mrr)} detalhe="receita mensal recorrente das assinaturas pagas" tom="t-mrr" />
         <Kpi titulo="Churn do mês" valor={d.churn == null ? '—' : `${d.churn.toLocaleString('pt-BR')}%`} detalhe={d.base_churn ? `${nm.cancelamentos} de ${d.base_churn} assinantes no início do mês` : 'sem assinantes no início do mês'} tom="t-churn" />
-        <Kpi titulo="Assinantes ativos" valor={d.assinantes.ativos} detalhe={`${d.assinantes.pagos} pagos · ${d.assinantes.cortesia ?? 0} cortesia · ${d.assinantes.por_codigo} por código`} />
+        <Kpi titulo="Assinantes ativos" valor={d.assinantes.ativos} detalhe={`${d.assinantes.pagos} pagos · ${d.assinantes.por_codigo} por código`} />
         <Kpi titulo="Acesso liberado" valor={d.assinantes.liberados} detalhe="sem pagamento, por prazo definido" />
       </section>
 

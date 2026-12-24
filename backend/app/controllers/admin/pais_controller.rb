@@ -230,7 +230,9 @@ module Admin
       case f
       when "pagantes" then rel.where(ativa, t: agora).merge(Subscription.pagas)
       when "codigo" then rel.where(ativa, t: agora).where(subscriptions: { source: "codigo" })
-      when "liberados" then rel.where(access_status: "liberado").where("access_from <= :t AND access_until >= :t", t: agora)
+      when "liberados"
+        rel.where(access_status: "liberado").where("access_from <= :t AND access_until >= :t", t: agora)
+           .or(rel.where(ativa, t: agora).merge(Subscription.liberadas_pelo_admin))
       when "cancelando" then rel.where.not(renewal_canceled_at: nil).where(ativa, t: agora)
       when "bloqueados" then rel.where(access_status: "bloqueado")
       when "sem_acesso"
