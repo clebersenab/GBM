@@ -28,6 +28,17 @@ class AdminGestaoTest < ActionDispatch::IntegrationTest
     assert_equal 12, p["meses"].size
   end
 
+  test "assinatura ativada pelo admin sem pagamento é cortesia: fora do MRR e dos pagantes" do
+    post "/admin/pais/#{@sem.id}/assinatura", params: { acao: "ajustar", plano: "mensal", ate: 1.year.from_now.iso8601 }, headers: auth
+    assert_response :success
+    get "/admin/painel", headers: auth
+    p = response.parsed_body
+    assert_equal 0, p["mrr"]
+    assert_equal [1, 0, 1], p["assinantes"].values_at("ativos", "pagos", "cortesia")
+    get "/admin/pais", params: { filtro: "pagantes" }, headers: auth
+    assert_empty response.parsed_body["pais"]
+  end
+
   test "lista de pais filtra e não mostra a equipe" do
     post "/admin/pais/#{@pai.id}/pagamentos", params: { plano: "mensal" }, headers: auth
     get "/admin/pais", headers: auth

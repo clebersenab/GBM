@@ -228,7 +228,7 @@ module Admin
 
     def filtrar(rel, f, ativa, agora)
       case f
-      when "pagantes" then rel.where(ativa, t: agora).where.not(subscriptions: { source: "codigo" })
+      when "pagantes" then rel.where(ativa, t: agora).merge(Subscription.pagas)
       when "codigo" then rel.where(ativa, t: agora).where(subscriptions: { source: "codigo" })
       when "liberados" then rel.where(access_status: "liberado").where("access_from <= :t AND access_until >= :t", t: agora)
       when "cancelando" then rel.where.not(renewal_canceled_at: nil).where(ativa, t: agora)
