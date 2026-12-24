@@ -97,6 +97,15 @@ def jpeg(caminho, largura_max=1400, qualidade=82):
     return ImageReader(buf), im.width, im.height
 
 
+def idade_obra(idade):
+    """'14+' vira 'a partir de 14 anos'; 'Livre' vira 'classificação livre'."""
+    idade = (idade or '').strip()
+    if not idade:
+        return None
+    n = re.sub(r'\D', '', idade)
+    return f"a partir de {n} anos" if n else f"classificação {idade.lower()}"
+
+
 def esc(t):
     return t.replace('&', '&amp;').replace('<', '&lt;').replace('\n', '<br/>')
 
@@ -312,7 +321,8 @@ def creditos(L, dados, livro, total_paginas):
              f"      ISBN {isbn}\n\n"
              f"      1. Literatura infantojuvenil. I. Título.")
     if obra.get('titulo'):
-        ficha += f"\n      Inspirado em: {obra['titulo']}{', ' + obra['autor'] if obra.get('autor') else ''}."
+        if obra.get('direitos') != 'protegida':  # obra protegida é só semente: não entra na ficha como base do livro
+            ficha += f"\n      Inspirado em: {obra['titulo']}{', ' + obra['autor'] if obra.get('autor') else ''}."
     p = par(ficha, tam=9, entrelinha=1.35)
     _, ph = p.wrap(fw - 10 * mm, fh)
     p.drawOn(c, fx + 5 * mm, fy + fh - 5 * mm - ph)
@@ -458,7 +468,7 @@ def quando_crescer(L, obra):
     for ln in quebrar(obra['titulo'], 'Poppins-Bold', 22, largura):
         c.drawString(me, y, ln)
         y -= 10 * mm
-    det = ', '.join(x for x in [obra.get('autor'), (f"a partir de {obra['idade'].replace('+', '')} anos" if obra.get('idade') else None)] if x)
+    det = ', '.join(x for x in [obra.get('autor'), idade_obra(obra.get('idade'))] if x)
     if det:
         c.setFillColor(TINTA2)
         c.setFont('Andika', 14)
