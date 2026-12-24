@@ -1,4 +1,4 @@
-import { StrictMode, Suspense, lazy, useEffect, useState } from 'react'
+import { StrictMode, Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Carregando } from './ds'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
@@ -130,16 +130,44 @@ function PublicOnly({ children }) {
 
 // Busca o catálogo atualizado e redesenha as telas se ele mudou. No meio de uma leitura,
 // espera a pessoa sair do livro para não perder a página.
+// Confere ao abrir (tentando de novo se a rede ainda não estiver pronta), logo depois do login,
+// sempre que a plataforma ou o app volta para a frente e a cada 5 minutos. Assim uma obra recém-publicada
+// aparece sem precisar recarregar a página nem fechar o app.
 function CatalogoAtual({ children }) {
   const [versao, setVersao] = useState(0)
+  const { me } = useSession()
+  const pendente = useRef(false)
+  const ultima = useRef(0)
+  const lendo = () => location.hash.startsWith('#/ler/')
+  const aplicar = () => { if (pendente.current && !lendo()) { pendente.current = false; setVersao((v) => v + 1) } }
+  const conferir = useRef(null)
+  conferir.current = async (tentativas = 1) => {
+    ultima.current = Date.now()
+    for (let i = 0; i < tentativas; i++) {
+      try {
+        if (await atualizarCatalogo()) { pendente.current = true; aplicar() }
+        return
+      } catch { await new Promise((ok) => setTimeout(ok, 3000 * (i + 1))) }
+    }
+  }
   useEffect(() => {
-    let pendente = false
-    const lendo = () => location.hash.startsWith('#/ler/')
-    const aplicar = () => { if (pendente && !lendo()) { pendente = false; setVersao((v) => v + 1) } }
-    atualizarCatalogo().then((mudou) => { pendente = mudou; aplicar() }).catch(() => {})
+    conferir.current(4)
+    // De volta para a frente: confere se passou meio minuto desde a última vez.
+    const voltar = () => { if (document.visibilityState === 'visible' && Date.now() - ultima.current > 30000) conferir.current(2) }
+    document.addEventListener('visibilitychange', voltar)
+    window.addEventListener('focus', voltar)
     window.addEventListener('hashchange', aplicar)
-    return () => window.removeEventListener('hashchange', aplicar)
-  }, [])
+    const t = setInterval(() => conferir.current(), 5 * 60000)
+    let app
+    if (EH_APP) import('@capacitor/app').then(({ App }) => App.addListener('appStateChange', ({ isActive }) => { if (isActive) voltar() })).then((h) => { app = h }).catch(() => {})
+    return () => {
+      document.removeEventListener('visibilitychange', voltar); window.removeEventListener('focus', voltar)
+      window.removeEventListener('hashchange', aplicar); clearInterval(t); app?.remove()
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // Entrou na conta: confere de novo, para o Início já abrir com os lançamentos do dia.
+  const quem = me?.id
+  useEffect(() => { if (quem) conferir.current(3) }, [quem])
   return <div key={versao} style={{ display: 'contents' }}>{children}</div>
 }
 
