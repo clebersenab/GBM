@@ -1,7 +1,7 @@
 # Números do painel da administração. Datas no fuso de São Paulo.
 # Receita = pagamentos registrados (sem gateway, o admin registra). MRR = soma do valor mensal
-# equivalente das assinaturas ativas pagas: pagamento online ou com pagamento registrado. Códigos de
-# loja e assinaturas ativadas pelo admin sem pagamento (cortesia) ficam de fora.
+# equivalente das assinaturas ativas pagas: pagamento online ou com pagamento registrado (códigos de
+# loja ficam de fora). Assinatura ativada pelo admin sem pagamento conta como acesso liberado.
 # Churn do mês = cancelamentos no mês / assinantes ativos no início do mês.
 # Uso: só famílias (sem a equipe). Famílias ativas pela última atividade do aparelho; leitura pelas
 # noites de leitura, livros iniciados e lidos, quiz (primeira tentativa), avaliações, PDFs e palavras.
@@ -23,10 +23,14 @@ class Painel
     pag = Payment.all
     fim_mes = @mes.end_of_month
     planos = Plan.por_slug
-    ativas = Subscription.where(status: "active").where("current_period_end > ?", @agora).joins(:account).merge(Account.pais)
+    todas_ativas = Subscription.where(status: "active").where("current_period_end > ?", @agora).joins(:account).merge(Account.pais)
+    ativas = todas_ativas.reais
+    subs = Subscription.reais.joins(:account).merge(Account.pais)
+    liberados = pais.where(access_status: "liberado").where("access_from <= :t AND access_until >= :t", t: @agora)
+                    .or(pais.where(id: todas_ativas.liberadas_pelo_admin.select(:account_id)))
     pagas = ativas.pagas
     mrr = pagas.sum { |s| planos[s.plan]&.mensal_centavos.to_i } / 100.0
-    base = Subscription.joins(:account).merge(Account.pais).where("subscriptions.created_at < ?", @mes).where("current_period_end >= ?", @mes).count
+    base = subs.where("subscriptions.created_at < ?", @mes).where("current_period_end >= ?", @mes).count
     cancel_mes = Cancellation.where(reverted_at: nil, created_at: @mes..fim_mes)
     {
       mes: @mes.strftime("%Y-%m"),
@@ -42,17 +46,16 @@ class Painel
       assinantes: {
         ativos: ativas.count,
         pagos: pagas.count,
-        cortesia: ativas.cortesia.count,
         por_codigo: ativas.where(source: "codigo").count,
         por_plano: ativas.group(:plan).count,
-        liberados: pais.where(access_status: "liberado").where("access_from <= :t AND access_until >= :t", t: @agora).count,
+        liberados: liberados.count,
         renovacao_cancelada: pais.where.not(renewal_canceled_at: nil).joins(:subscription).merge(ativas).count
       },
       no_mes: {
         cadastros: pais.where(created_at: @mes..fim_mes).count,
-        novas_assinaturas: Subscription.joins(:account).merge(Account.pais).where(created_at: @mes..fim_mes).count,
+        novas_assinaturas: subs.where(created_at: @mes..fim_mes).count,
         cancelamentos: cancel_mes.count,
-        vencidas: Subscription.joins(:account).merge(Account.pais).where(current_period_end: @mes..[fim_mes, @agora].min).count,
+        vencidas: subs.where(current_period_end: @mes..[fim_mes, @agora].min).count,
         motivos: cancel_mes.group(:reason).count
       },
       uso: uso(fim_mes),
@@ -109,14 +112,14 @@ class Painel
   def dia(d)
     r = d.beginning_of_day..d.end_of_day
     { dia: d.day, receita: soma(Payment.where(pago_em: r)), cadastros: Account.pais.where(created_at: r).count,
-      novas: Subscription.where(created_at: r).count, cancelamentos: Cancellation.where(reverted_at: nil, created_at: r).count,
+      novas: Subscription.reais.where(created_at: r).count, cancelamentos: Cancellation.where(reverted_at: nil, created_at: r).count,
       criancas: noites.where(noite: d.to_date).distinct.count(:child_profile_id), noites: noites.where(noite: d.to_date).count, lidos: lidos(r).count }
   end
 
   def mes_resumo(m)
     r = m..m.end_of_month
     { mes: m.strftime("%Y-%m"), receita: soma(Payment.where(pago_em: r)), cadastros: Account.pais.where(created_at: r).count,
-      novas: Subscription.where(created_at: r).count, cancelamentos: Cancellation.where(reverted_at: nil, created_at: r).count,
+      novas: Subscription.reais.where(created_at: r).count, cancelamentos: Cancellation.where(reverted_at: nil, created_at: r).count,
       criancas: noites.where(noite: m.to_date..m.end_of_month.to_date).distinct.count(:child_profile_id),
       noites: noites.where(noite: m.to_date..m.end_of_month.to_date).count, lidos: lidos(r).count }
   end
