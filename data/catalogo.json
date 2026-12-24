@@ -67,6 +67,7 @@
   }
  ],
  "lancamentos_ordem": [
+  "os-tres-gatos",
   "gi-olha",
   "ayrton-senna",
   "alice-atraves-do-espelho",
@@ -97,6 +98,7 @@
     "Curiosidade"
    ],
    "caminhos": [],
+   "traducoes": null,
    "volume": null,
    "fileiras": [
     "Clássicos da literatura"
@@ -106,7 +108,24 @@
    "lancamento": true,
    "box": null,
    "colecoes": [],
-   "em_breve": false
+   "em_breve": false,
+   "folhear": [
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/166",
+     "texto": "Ismael tinha dez anos quando subiu em um navio pela primeira vez.\nO navio se chamava Peregrino e cheirava a sal, a corda molhada e a aventura.\nIsmael queria conhecer o…",
+     "pagina": 1
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/171",
+     "texto": "Em uma manhã de sol, ele viu: baleias! Uma família inteira, nadando juntas, mães e filhotes. Os jatos de água brilhavam como fontes.\nIsmael ficou tanto tempo olhando que…",
+     "pagina": 6
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/176",
+     "texto": "Ao amanhecer, o capitão Amaro viu um jato de água perto do navio.\n— Lá vem ela! Todos aos barcos!\nIsmael ficou quieto. Ele tinha visto a baleia primeiro, mas não queria…",
+     "pagina": 11
+    }
+   ]
   },
   {
    "id": "as-baquetas-do-bento",
@@ -127,6 +146,7 @@
    "caminhos": [
     "Música"
    ],
+   "traducoes": null,
    "volume": null,
    "fileiras": [
     "Do cinema e das séries"
@@ -136,7 +156,24 @@
    "lancamento": true,
    "box": null,
    "colecoes": [],
-   "em_breve": false
+   "em_breve": false,
+   "folhear": [
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/182",
+     "texto": "Na casa do Bento, todo dia tinha show. O sofá virava palco, os baldes viravam tambores e a lanterna virava a luz do espetáculo.\n— Senhoras e senhores... com vocês,…",
+     "pagina": 1
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/187",
+     "texto": "Em casa, Bento treinava todo dia depois da escola. Treinava antes do jantar, depois do jantar e até a hora de dormir.\nEle queria ser o melhor. Queria acertar a virada de…",
+     "pagina": 6
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/192",
+     "texto": "Em casa, Bento treinou o segredo no palco de sofá. Acendeu a luz, ligou a fumaça, respirou fundo e bateu quatro vezes na perna.\nA família fez de conta que era a…",
+     "pagina": 11
+    }
+   ]
   },
   {
    "id": "shackleton-e-o-navio-no-gelo",
@@ -157,6 +194,7 @@
     "Cooperação"
    ],
    "caminhos": [],
+   "traducoes": null,
    "volume": null,
    "fileiras": [
     "Histórias reais"
@@ -166,7 +204,24 @@
    "lancamento": true,
    "box": null,
    "colecoes": [],
-   "em_breve": false
+   "em_breve": false,
+   "folhear": [
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/132",
+     "texto": "Lá no fundo do mundo fica a Antártida, uma terra coberta de gelo, tão fria que ninguém mora lá.\nErnest Shackleton tinha um sonho: atravessar a Antártida a pé, de um lado…",
+     "pagina": 1
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/137",
+     "texto": "Para andar no gelo, cada um só podia carregar poucas coisas, bem leves.\nO banjo era pesado, e Hussey o deixou para trás, triste.\nShackleton pegou o instrumento e…",
+     "pagina": 6
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/142",
+     "texto": "Finalmente, a ilha apareceu!\nMas eles chegaram pela costa errada. A estação ficava do outro lado de montanhas que ninguém tinha atravessado.\nShackleton, o capitão e um…",
+     "pagina": 11
+    }
+   ]
   },
   {
    "id": "santos-dumont-e-o-sonho-de-voar",
@@ -188,6 +243,7 @@
    "caminhos": [
     "Ciência e Inovação"
    ],
+   "traducoes": null,
    "volume": null,
    "fileiras": [
     "Histórias reais",
@@ -200,7 +256,24 @@
    "colecoes": [
     "colecao-herois-do-brasil"
    ],
-   "em_breve": false
+   "em_breve": false,
+   "folhear": [
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/114",
+     "texto": "Na fazenda de café da família, depois do jantar, o menino Alberto Santos Dumont e seus irmãos adoravam brincar de “Passarinho voa”.\nSe alguém perguntava “Pombo voa?”,…",
+     "pagina": 1
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/119",
+     "texto": "Aos 15 anos, em São Paulo, Alberto viu um balão enorme subir pelos ares, levando um homem lá dentro.\nQue espetáculo!\nA multidão aplaudia, os olhos brilhavam e Alberto…",
+     "pagina": 6
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/125",
+     "texto": "Mas ainda faltava o maior desejo: voar em uma máquina mais pesada que o ar, sem balão, que subisse com a força do próprio motor.\nEntão, Alberto construiu o 14-bis: asas…",
+     "pagina": 12
+    }
+   ]
   },
   {
    "id": "o-balcao-de-irineu",
@@ -221,6 +294,7 @@
    "caminhos": [
     "Empreender"
    ],
+   "traducoes": null,
    "volume": null,
    "fileiras": [
     "Histórias reais",
@@ -233,7 +307,24 @@
    "colecoes": [
     "colecao-herois-do-brasil"
    ],
-   "em_breve": false
+   "em_breve": false,
+   "folhear": [
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/149",
+     "texto": "Lá no sul do Brasil, onde o campo é largo e o vento não para, morava um menino chamado Irineu.\nEle gostava de contar tudo: os bois do pasto, os cavalos da cerca, as…",
+     "pagina": 1
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/154",
+     "texto": "Um dia, o dono do armazém perdeu tudo e ficou devendo dinheiro a muita gente. Formou-se uma fila no balcão, todos querendo receber.\nIrineu abriu o livro de contas e…",
+     "pagina": 6
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/159",
+     "texto": "Irineu não tinha esquecido os trens da Inglaterra. Mandou buscar de lá trilhos e uma locomotiva, e seus homens abriram caminho perto do Rio.\nEm 1854, chegou o grande…",
+     "pagina": 11
+    }
+   ]
   },
   {
    "id": "o-diamante-da-gi",
@@ -254,6 +345,7 @@
     "Cooperação"
    ],
    "caminhos": [],
+   "traducoes": null,
    "volume": null,
    "fileiras": [
     "Clássicos da literatura"
@@ -263,7 +355,24 @@
    "lancamento": true,
    "box": null,
    "colecoes": [],
-   "em_breve": false
+   "em_breve": false,
+   "folhear": [
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/215",
+     "texto": "Era dia do festival de dança do Aladim. No camarim, vestida de menina da vila, a Gi espiava as moças mais velhas.\nElas eram as destaques, as convidadas para dançar à…",
+     "pagina": 1
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/224",
+     "texto": "No fundo do jardim, em um cantinho, estava a lâmpada. A Gi pegou com cuidado.\nNo caminho de volta, colheu uma frutinha de diamante, bem pequena, e guardou no bolso.",
+     "pagina": 6
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/229",
+     "texto": "— Posso realizar outros desejos — disse o gênio. — Quer ser a destaque do festival? Faço isso agora mesmo, e as meninas mais velhas ficam lá atrás.\nA Gi pensou nelas,…",
+     "pagina": 11
+    }
+   ]
   },
   {
    "id": "ayrton-senna",
@@ -285,6 +394,7 @@
    "caminhos": [
     "Esporte"
    ],
+   "traducoes": null,
    "volume": null,
    "fileiras": [
     "Histórias reais"
@@ -296,7 +406,24 @@
    "colecoes": [
     "colecao-herois-do-brasil"
    ],
-   "em_breve": false
+   "em_breve": false,
+   "folhear": [
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/272",
+     "texto": "Em São Paulo, havia um menino chamado Ayrton, que em casa todos chamavam de Beco. Ele era desajeitado: tropeçava, derrubava as coisas, custava a acertar.\nQuando ele…",
+     "pagina": 1
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/277",
+     "texto": "Anos depois, Ayrton chegou à Fórmula 1, a corrida dos carros mais rápidos do mundo. O carro dele, branco e azul, era fraco.\nEm Mônaco, na primeira vez que correu lá,…",
+     "pagina": 6
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/282",
+     "texto": "Mas a disputa com Prost ficou dura demais. Em duas corridas no Japão, os carros dos dois bateram, e cada batida decidiu um campeonato.\nCada um achava que a culpa era do…",
+     "pagina": 11
+    }
+   ]
   },
   {
    "id": "alice-no-pais-das-maravilhas",
@@ -316,6 +443,7 @@
     "Autenticidade"
    ],
    "caminhos": [],
+   "traducoes": null,
    "volume": 1,
    "fileiras": [
     "Clássicos da literatura"
@@ -325,7 +453,24 @@
    "lancamento": true,
    "box": "box-alice",
    "colecoes": [],
-   "em_breve": false
+   "em_breve": false,
+   "folhear": [
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/237",
+     "texto": "Em uma tarde quente, Alice estava na beira do rio, ao lado da irmã, que lia um livro sem figuras.\nPara passar o tempo, Alice fez uma corrente de margaridas e prendeu uma…",
+     "pagina": 1
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/242",
+     "texto": "Sem perceber, Alice foi diminuindo de novo, até cair dentro do lago das próprias lágrimas.\nNadando ali estavam um rato, um pato, um papagaio e outros bichos, todos…",
+     "pagina": 6
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/247",
+     "texto": "Alice se cansou daquele chá sem fim. Em uma árvore havia uma passagem, e por ela Alice voltou ao corredor das portas.\nDesta vez, pegou a chavinha, mordeu o pedacinho…",
+     "pagina": 11
+    }
+   ]
   },
   {
    "id": "alice-atraves-do-espelho",
@@ -345,6 +490,7 @@
     "Autoconfiança"
    ],
    "caminhos": [],
+   "traducoes": null,
    "volume": 2,
    "fileiras": [
     "Clássicos da literatura"
@@ -354,7 +500,24 @@
    "lancamento": true,
    "box": "box-alice",
    "colecoes": [],
-   "em_breve": false
+   "em_breve": false,
+   "folhear": [
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/255",
+     "texto": "Lá fora nevava. Alice estava na poltrona, com a gatinha preta Kitty enrolada em um novelo de lã vermelha.\nNo livro em cima da mesa, Alice guardava uma margarida seca,…",
+     "pagina": 1
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/260",
+     "texto": "Alice pulou o primeiro riacho e encontrou dois gêmeos gordinhos, de braços dados.\nEram tão iguais que nem eles sabiam direito quem era quem.\nQuando Alice estendeu as…",
+     "pagina": 6
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/265",
+     "texto": "Um Cavaleiro Vermelho chegou galopando:\n— Alice, você é minha prisioneira!\nLogo atrás veio o Cavaleiro Branco:\n— Não é, não! Eu vim salvá-la!\nOs dois começaram a lutar,…",
+     "pagina": 11
+    }
+   ]
   },
   {
    "id": "gi-olha",
@@ -373,6 +536,16 @@
     "Curiosidade"
    ],
    "caminhos": [],
+   "traducoes": {
+    "en": {
+     "titulo": "Gi, Look!",
+     "sinopse": "When boredom came, Gi grabbed the phone. Every time she heard \"Gi, look!\" she said \"In a minute…\", while life went by without her. Like in the tale The Magic Thread, where a boy skips the boring parts and misses the best, life doesn't wait for us to look up."
+    },
+    "es": {
+     "titulo": "¡Gi, mira!",
+     "sinopse": "Cuando llegaba el aburrimiento, Gi tomaba el celular. Y a cada \"¡Gi, mira!\" respondía \"Ya voy…\", mientras la vida pasaba sin ella. Como en el cuento El hilo mágico, la vida no espera a que levantemos la vista de la pantalla."
+    }
+   },
    "volume": null,
    "fileiras": [
     "Do cinema e das séries"
@@ -382,7 +555,72 @@
    "lancamento": true,
    "box": null,
    "colecoes": [],
-   "em_breve": false
+   "em_breve": false,
+   "folhear": [
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/290",
+     "texto": "Tem coisa que demora demais: a fila do mercado, a sala de espera, a viagem de carro.\nQuando o tédio chegava, a Gi já sabia o que fazer.\nPegava o celular. Ou ligava a TV.",
+     "pagina": 1
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/295",
+     "texto": "À tarde, foi a hora do banho do cachorrinho. A Gi ficou lá dentro, vendo mais um vídeo.\nNo meio do banho, o cachorrinho escapou e saiu correndo pelo quintal, todo…",
+     "pagina": 6
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/300",
+     "texto": "Naquela noite, na cama, a Gi tentou lembrar do dia.\nLembrou de um vídeo. De outro vídeo. De mais um.\nO balão, a batida, o banho do cachorrinho, o amigo novo do Bento, a…",
+     "pagina": 11
+    }
+   ]
+  },
+  {
+   "id": "os-tres-gatos",
+   "titulo": "Os três gatos",
+   "sinopse": "Caramela gosta de conforto, comida e liberdade. Quando Paçoca chega à casa, ela precisa aprender a dividir seus espaços. Mas uma fuga inesperada revela a força dos laços entre os três gatos.",
+   "obra_mae": {
+    "tipo": "filme",
+    "autor": "Hiroyuki Morita",
+    "idade": "Livre",
+    "sobre": "Depois de salvar um gato de ser atropelado, a estudante Haru é convidada para o Reino dos Gatos, um lugar onde os gatos falam e vivem como gente.",
+    "titulo": "O Reino dos Gatos (2002)",
+    "direitos": "protegida",
+    "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/308"
+   },
+   "valores": [
+    "Amizade",
+    "Gentileza",
+    "Família"
+   ],
+   "caminhos": [],
+   "traducoes": null,
+   "volume": null,
+   "fileiras": [
+    "Do cinema e das séries"
+   ],
+   "vitrine": true,
+   "capa": "images/capas/os-tres-gatos.webp?v=77202ee4",
+   "lancamento": true,
+   "box": null,
+   "colecoes": [],
+   "em_breve": false,
+   "folhear": [
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/310",
+     "texto": "Meu nome é Caramela. Estou esparramada no quintal, preguiçosa que sou, tomando um solzinho. Quando me deito ao sol, meus pelos dourados parecem raios de luz.\nGosto de…",
+     "pagina": 1
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/316",
+     "texto": "Baião tinha suas responsabilidades. E eu tinha as minhas: acompanhar tudo, investigar cada barulhinho e garantir que ==ninguém mexesse na minha comida.==\nVivíamos assim…",
+     "pagina": 7
+    },
+    {
+     "imagem": "https://gbm-api-sxnqb.ondigitalocean.app/images/323",
+     "texto": "E Baião parecia disposto a esperar o tempo que fosse necessário.\nNão sei exatamente o que conversaram. Gatos têm seus próprios segredos. Gosto de imaginar que Baião…",
+     "pagina": 14
+    }
+   ]
   }
  ]
 }
