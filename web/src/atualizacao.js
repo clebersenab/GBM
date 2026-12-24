@@ -2,7 +2,8 @@
 // - O app instalado traz um pacote de telas. A cada abertura e a cada volta ao app, confere o manifesto
 //   publicado com o site (/app-ota/manifesto.json). Se houver pacote mais novo e compatível com a parte nativa
 //   instalada, baixa em segundo plano, confere o sha256 e deixa marcado para a próxima abertura.
-// - Nunca troca a tela com a criança no meio de uma leitura: o pacote novo só entra quando o app reabre.
+// - Nunca troca a tela com a criança no meio de uma leitura nem com o editor aberto: o pacote novo entra na hora
+//   se a tela estiver livre; senão, na próxima troca de tela ou na volta ao app (ou quando o app reabre).
 // - Se o pacote novo não abrir (não chama notifyAppReady em 10 s), o plugin volta sozinho para o anterior.
 // - Mudança na parte nativa (plugin novo, permissão, Capacitor) sobe o número da versão nativa e o
 //   nativo_min em web/app-nativo.json: apps antigos deixam de receber pacotes até atualizar pela loja.
@@ -22,7 +23,10 @@ export async function iniciarAtualizacao() {
   CapacitorUpdater.notifyAppReady().catch(() => {})
 
   let marcado = null
+  let pronto = null // pacote baixado que ainda não entrou
   let conferindo = false
+  const ocupada = () => /^#\/(ler|previa)\/|^#\/admin\/edicao\//.test(window.location.hash)
+  const aplicar = () => { if (pronto && !ocupada()) CapacitorUpdater.set({ id: pronto }).catch(() => {}) }
   const conferir = async () => {
     if (conferindo) return
     conferindo = true
@@ -34,10 +38,13 @@ export async function iniciarAtualizacao() {
       const pacote = await CapacitorUpdater.download({ url: m.url, version: m.versao, checksum: m.sha256 })
       await CapacitorUpdater.next({ id: pacote.id })
       marcado = m.versao
+      pronto = pacote.id
+      aplicar()
     } catch { /* sem rede ou pacote ruim: tenta na próxima volta */ } finally {
       conferindo = false
     }
   }
   conferir()
-  App.addListener('appStateChange', ({ isActive }) => { if (isActive) conferir() })
+  App.addListener('appStateChange', ({ isActive }) => { if (isActive) { aplicar(); conferir() } })
+  window.addEventListener('hashchange', aplicar)
 }

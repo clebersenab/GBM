@@ -10,6 +10,7 @@ import { atualizarCatalogo } from './catalog'
 import Shell from './Shell'
 import { prepararApp, EH_APP } from './nativo'
 import { iniciarAtualizacao } from './atualizacao'
+import { iniciarVersaoSite, conferirVersaoAgora } from './versaoSite'
 
 // Depois de um deploy, uma aba aberta com a versão antiga tenta baixar telas (admin, leitor) que não existem mais,
 // e a tela fica em branco. Nesse caso, recarrega uma vez para pegar a versão nova (no máximo a cada 30 s, para não entrar em laço).
@@ -167,7 +168,7 @@ function CatalogoAtual({ children }) {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // Entrou na conta: confere de novo, para o Início já abrir com os lançamentos do dia.
   const quem = me?.id
-  useEffect(() => { if (quem) conferir.current(3) }, [quem])
+  useEffect(() => { if (quem) { conferir.current(3); conferirVersaoAgora() } }, [quem])
   return <div key={versao} style={{ display: 'contents' }}>{children}</div>
 }
 
@@ -177,7 +178,7 @@ window.addEventListener('error', (e) => {
   if (el && el.tagName === 'IMG' && /\/images\/t\/cards\//.test(el.src)) el.style.visibility = 'hidden'
 }, true)
 
-prepararApp().finally(() => { iniciarAtualizacao(); return createRoot(document.getElementById('root')).render(
+prepararApp().finally(() => { iniciarAtualizacao(); iniciarVersaoSite(); return createRoot(document.getElementById('root')).render(
   <StrictMode>
     <SessionProvider>
     <ThemeProvider>
