@@ -1,6 +1,7 @@
 # Números do painel da administração. Datas no fuso de São Paulo.
 # Receita = pagamentos registrados (sem gateway, o admin registra). MRR = soma do valor mensal
-# equivalente das assinaturas ativas pagas (códigos de loja ficam de fora: o valor não passa por aqui).
+# equivalente das assinaturas ativas pagas: pagamento online ou com pagamento registrado. Códigos de
+# loja e assinaturas ativadas pelo admin sem pagamento (cortesia) ficam de fora.
 # Churn do mês = cancelamentos no mês / assinantes ativos no início do mês.
 # Uso: só famílias (sem a equipe). Famílias ativas pela última atividade do aparelho; leitura pelas
 # noites de leitura, livros iniciados e lidos, quiz (primeira tentativa), avaliações, PDFs e palavras.
@@ -23,7 +24,7 @@ class Painel
     fim_mes = @mes.end_of_month
     planos = Plan.por_slug
     ativas = Subscription.where(status: "active").where("current_period_end > ?", @agora).joins(:account).merge(Account.pais)
-    pagas = ativas.where.not(source: "codigo")
+    pagas = ativas.pagas
     mrr = pagas.sum { |s| planos[s.plan]&.mensal_centavos.to_i } / 100.0
     base = Subscription.joins(:account).merge(Account.pais).where("subscriptions.created_at < ?", @mes).where("current_period_end >= ?", @mes).count
     cancel_mes = Cancellation.where(reverted_at: nil, created_at: @mes..fim_mes)
@@ -41,6 +42,7 @@ class Painel
       assinantes: {
         ativos: ativas.count,
         pagos: pagas.count,
+        cortesia: ativas.cortesia.count,
         por_codigo: ativas.where(source: "codigo").count,
         por_plano: ativas.group(:plan).count,
         liberados: pais.where(access_status: "liberado").where("access_from <= :t AND access_until >= :t", t: @agora).count,

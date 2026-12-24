@@ -6,6 +6,11 @@ class Subscription < ApplicationRecord
 
   belongs_to :account
 
+  # Paga de verdade: veio do pagamento online ou a família tem pagamento registrado pelo admin.
+  # Assinatura ativada pelo admin sem pagamento é cortesia: não entra no MRR nem conta como paga.
+  scope :pagas, -> { where(source: "gateway").or(where(source: "admin", account_id: Payment.select(:account_id))) }
+  scope :cortesia, -> { where(source: "admin").where.not(account_id: Payment.select(:account_id)) }
+
   validate :plano_existe
   validates :status, inclusion: { in: STATUSES }
   validates :source, inclusion: { in: SOURCES }
