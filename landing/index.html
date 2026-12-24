@@ -140,6 +140,9 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .cover img{aspect-ratio:2/3;width:100%;object-fit:cover}
 .cover b{position:absolute;left:0;right:0;bottom:0;padding:36px 10px 10px;font:700 14px/1.2 Poppins,sans-serif;color:#fff;background:linear-gradient(0deg,rgba(8,9,16,.95) 30%,rgba(8,9,16,0))}
 .cover:hover{transform:translateY(-4px)}
+.cover.mais{display:grid;place-items:center;aspect-ratio:2/3;align-self:flex-start;background:var(--card);border:1.5px dashed color-mix(in srgb,var(--ink) 28%,transparent);box-shadow:none}
+.cover.mais span{font:700 15px/1.35 Poppins,sans-serif;color:var(--ink);text-align:center;padding:0 14px}
+.cover.mais small{display:block;margin-top:6px;font:500 12px/1.3 Poppins,sans-serif;color:var(--mute)}
 .badge{position:absolute;top:10px;left:10px;font:700 12px Poppins,sans-serif;padding:4px 10px;border-radius:999px;z-index:2}
 .b-new{background:var(--orange);color:var(--on-orange)}
 .b-box{background:var(--purple);color:#fff}
@@ -976,12 +979,15 @@ const rail=(inner,c="")=>`<div class="rail rv${c}"><button class="arr prev" aria
 const row=(title,color,count,inner,sub="")=>`<div class="row"><div class="row-h"><h3><i style="background:${color}"></i>${title}</h3><span>${count}</span></div>${sub?`<p class="row-sub">${sub}</p>`:""}${rail(inner,sub?" grps":"")}</div>`;
 const boxCard=g=>{const n=g.titulos.length;return `<button class="grp box" data-grp="${g.id}"><div class="art"><img loading="lazy" src="${UT(g.arte)}" alt=""><span class="badge b-box">${n} volumes · em ordem</span></div><b>${g.titulo}</b><span class="vols-mini">${g.titulos.map((_,i)=>`<i>${i+1}</i>`).join("<em>›</em>")}</span></button>`};
 const colCard=g=>`<button class="grp col" data-grp="${g.id}"><div class="art"><img loading="lazy" src="${UT(g.arte)}" alt=""><span class="badge b-col">Coleção · ${g.titulos.length} títulos</span></div><b>${g.titulo}</b></button>`;
+const LIM_LANC=10,LIM_FIL=12,FILS={};
 function rows(){
  const vit=T.filter(x=>x.vitrine&&x.capa);
- const lan=pubPrimeiro((cat.lancamentos_ordem||[]).map(byId).filter(x=>x&&x.capa));
+ /* Limite por fileira, para a landing não carregar o catálogo inteiro de uma vez: Lançamentos mostra os mais
+    recentes; nas outras fileiras, o fim tem "Ver todas", que traz o resto ali mesmo, só quando a pessoa pede. */
+ const lan=pubPrimeiro((cat.lancamentos_ordem||[]).map(byId).filter(x=>x&&x.capa)).slice(0,LIM_LANC);
  const boxes=G.filter(g=>g.vitrine&&g.tipo=="box"&&g.titulos.length), cols=G.filter(g=>g.vitrine&&g.tipo=="colecao"&&g.titulos.length);
  $("#rows").innerHTML=row("Lançamentos","var(--orange)",`${lan.length} ${lan.length==1?"título":"títulos"}`,lan.map(x=>cover(x,'<span class="badge b-new">Novo</span>')).join(""))
-  +cat.fileiras_landing.filter(n=>!["Histórias de fé","Histórias reais e de fé"].includes(n)).map(n=>{const l=vit.filter(x=>x.fileiras.includes(n));return l.length?row(n,COL[n]||"var(--ink)",`${l.length} ${l.length==1?"título":"títulos"}`,l.map(x=>cover(x)).join("")):""}).join("")
+  +cat.fileiras_landing.filter(n=>!["Histórias de fé","Histórias reais e de fé"].includes(n)).map(n=>{const l=vit.filter(x=>x.fileiras.includes(n));FILS[n]=l;return l.length?row(n,COL[n]||"var(--ink)",`${l.length} ${l.length==1?"título":"títulos"}`,l.slice(0,LIM_FIL).map(x=>cover(x)).join("")+(l.length>LIM_FIL?`<button class="cover mais" data-mais="${n}"><span>Ver todas as ${l.length}<small>mais ${l.length-LIM_FIL} nesta fileira</small></span></button>`:"")):""}).join("")
   +(boxes.length?row("Boxes","var(--purple)",`${boxes.length} ${boxes.length==1?"box":"boxes"}`,boxes.map(boxCard).join(""),"Histórias com continuação: um volume depende do outro, e a leitura segue em ordem."):"")
   +(cols.length?row("Coleções","var(--blue)",`${cols.length} ${cols.length==1?"coleção":"coleções"}`,cols.map(colCard).join(""),"Histórias do mesmo tema, para ler em qualquer ordem."):"");
  /* três livros publicados: um clássico, um filme e uma história real; se algum sair, entra outro publicado */
@@ -1082,6 +1088,7 @@ document.addEventListener("click",e=>{
  const ar=e.target.closest(".arr");if(ar){const t=ar.parentElement.querySelector(".track");t.scrollBy({left:(ar.classList.contains("next")?1:-1)*t.clientWidth*.85});return}
  const sh=e.target.closest("[data-share]");if(sh){const x=byId(sh.dataset.share);if(navigator.share){navigator.share({title:x.titulo,text:"Uma história para ler junto com as crianças: "+x.titulo,url:pub(x)}).catch(()=>{})}else{const op=sh.parentElement.querySelector(".m-share-op");op.hidden=!op.hidden}return}
  const cp=e.target.closest("[data-copiar]");if(cp){const u=cp.dataset.copiar;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{cp.textContent="Link copiado";setTimeout(()=>cp.textContent="Copiar link",2500)},()=>prompt("Copie o link:",u));return}
+ const mr=e.target.closest("[data-mais]");if(mr){const l=FILS[mr.dataset.mais]||[],t=mr.parentElement;mr.insertAdjacentHTML("beforebegin",l.slice(LIM_FIL).map(x=>cover(x)).join(""));mr.remove();t.dispatchEvent(new Event("scroll"));return}
  const c=e.target.closest("[data-id]");if(c){openTitle(byId(c.dataset.id));return}
  const g=e.target.closest("[data-grp]");if(g){openGroup(G.find(y=>y.id==g.dataset.grp));return}
  if(e.target.closest(".x")||e.target===M){close();return}
