@@ -40,6 +40,7 @@ jobs:
       DO_BILLING_TOKEN: ${{ secrets.DO_BILLING_TOKEN }}
       CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
       CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - name: Confere os segredos
         id: s
@@ -58,7 +59,7 @@ jobs:
           for v in SECRET_KEY_BASE R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET R2_PUBLIC_URL R2_SERVIR \
                    SMTP_ADDRESS SMTP_PORT SMTP_USERNAME SMTP_PASSWORD MAIL_FROM APP_HOST GOOGLE_CLIENT_ID ADMIN_EMAILS \
                    LIBERAR_EMAIL LIBERAR_PASSWORD LIBERAR_NAME LIBERAR_ADMIN \
-                   DO_BILLING_TOKEN CF_ANALYTICS_TOKEN CF_ACCOUNT_ID; do
+                   DO_BILLING_TOKEN CF_ANALYTICS_TOKEN CF_ACCOUNT_ID GEMINI_API_KEY; do
             [ -z "${!v}" ] && { echo "sem $v (pulado)"; continue; }
             KEY="$v" VAL="${!v}" yq -i '.services[0].envs += [{"key": strenv(KEY), "value": strenv(VAL), "type": "SECRET", "scope": "RUN_TIME"}]' "$RUNNER_TEMP/app.yaml"
             echo "com $v"
