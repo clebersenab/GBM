@@ -4,6 +4,7 @@ class NarracaoTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   setup do
+    ENV["SECRET_KEY_BASE"] ||= "segredo-de-teste"
     @eu = login("admin@gbm.com")
     @eu.update!(admin: true)
     @obra = title("gatos-narrados")
@@ -32,12 +33,9 @@ class NarracaoTest < ActionDispatch::IntegrationTest
       arq
     end
     ENV["GEMINI_API_KEY"] = "teste"
-    ENV["ALINHAR_PYTHON"] = Rails.root.join("test/fixtures/files/alinhar_falso.py").to_s
-    Narrador.define_method(:baixar) { |url| guardados[url.sub("https://r2.exemplo/", "")] }
     yield guardados
   ensure
     ENV.delete("GEMINI_API_KEY")
-    ENV.delete("ALINHAR_PYTHON")
     originais&.each { |m, f| R2.define_singleton_method(m, f) }
     load Rails.root.join("app/services/narrador.rb")
   end
@@ -95,6 +93,24 @@ class NarracaoTest < ActionDispatch::IntegrationTest
       assert_response :conflict
       assert_equal "ja_gerada", response.parsed_body["code"]
     end
+
+    # sem a sincronização das palavras, ainda não aprova
+    post "/admin/titles/#{@obra.id}/narracao/aprovar", headers: auth
+    assert_response :unprocessable_entity
+
+    # a tarefa do GitHub Actions pede o pendente (com o texto) e devolve os tempos de cada palavra
+    interno = { "X-Interno" => OpenSSL::HMAC.hexdigest("SHA256", ENV.fetch("SECRET_KEY_BASE"), "narracao-alinhar") }
+    get "/interno/narracoes/pendentes", headers: { "X-Interno" => "errado" }
+    assert_response :unauthorized
+    get "/interno/narracoes/pendentes", headers: interno
+    pend = response.parsed_body["narracoes"].find { |x| x["id"] == Narracao.find_by!(title: @obra).id }
+    assert_equal %w[Meu nome é Caramela. Estou no sol.], pend["paginas"][0]["palavras"]
+    errado = { paginas: [{ pagina: 1, palavras: [[0, 1]], duracao: 3 }, { pagina: 2, palavras: [[0, 1]], duracao: 3 }] }
+    post "/interno/narracoes/#{pend['id']}/palavras", params: errado.to_json, headers: interno.merge("Content-Type" => "application/json")
+    assert_response :bad_request
+    certo = { paginas: [{ pagina: 1, palavras: Array.new(7) { |i| [i, i + 0.9] }, duracao: 7.2 }, { pagina: 2, palavras: Array.new(3) { |i| [i, i + 0.9] }, duracao: 3.1 }] }
+    post "/interno/narracoes/#{pend['id']}/palavras", params: certo.to_json, headers: interno.merge("Content-Type" => "application/json")
+    assert_response :success
 
     post "/admin/titles/#{@obra.id}/narracao/aprovar", headers: auth
     assert_response :success
