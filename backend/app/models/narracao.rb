@@ -18,6 +18,10 @@ class Narracao < ApplicationRecord
   # (antes da primeira, uma média de 30 s por página).
   def falta_s
     return nil unless tarefa.present? && total.to_i.positive?
+    if tarefa == "alinhar" # fila de até 5 min no GitHub Actions + preparo (~2 min) + ~4 s por página
+      fim = (tarefa_iniciada_em || Time.current) + 5.minutes + 120 + total * 4
+      return [(fim - Time.current).round, 30].max
+    end
     feitos = progresso.to_i
     ritmo = feitos.positive? && tarefa_iniciada_em ? (Time.current - tarefa_iniciada_em) / feitos : 30
     [(total - feitos) * ritmo, 0].max.round

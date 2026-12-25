@@ -1,0 +1,40 @@
+# Sincroniza a narração com as palavras do leitor (alinhamento forçado MMS), a cada 5 minutos.
+# Quando não há nada pendente, termina em segundos (nem instala o torch). O texto dos livros nunca vai para o log.
+name: Sincronizar narração
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+concurrency: sincronizar-narracao
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Há narração esperando?
+        id: fila
+        run: echo "n=$(python3 scripts/sincronizar_narracao.py contar)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.fila.outputs.n != '0'
+        with:
+          python-version: "3.11"
+      - name: Modelo e bibliotecas (em cache)
+        if: steps.fila.outputs.n != '0'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/torch
+          key: mms-fa-torch251-v1
+      - name: Instala o alinhador
+        if: steps.fila.outputs.n != '0'
+        run: |
+          pip install -q torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q unidecode numpy
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Sincroniza
+        if: steps.fila.outputs.n != '0'
+        run: python3 scripts/sincronizar_narracao.py

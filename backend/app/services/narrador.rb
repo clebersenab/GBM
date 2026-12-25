@@ -65,37 +65,15 @@ class Narrador
   # Palavras de uma página como o leitor conta: sem as marcas do editor (==, *, !!), separadas por espaço.
   def self.palavras(texto) = texto.to_s.gsub(/==|!!|\*/, "").split(/\s+/).reject(&:empty?)
 
-  # Marca o tempo de cada palavra em cada página (para o leitor acompanhar o áudio palavra por palavra).
-  # Não chama o Gemini: só escuta os MP3 já guardados. Se falhar, a narração continua valendo sem as marcas.
+  # Pede a sincronização das palavras: o alinhamento forçado roda no GitHub Actions (tarefa "Sincronizar narração",
+  # a cada 5 minutos), que devolve o tempo de cada palavra de cada página. Até lá o Ouvir agora não aparece no leitor.
+  # Não chama o Gemini: só os MP3 já guardados são usados.
   def alinhar!
-    textos = @n.title.pages.map(&:text)
-    # Não mexe no status: uma narração aprovada continua no leitor enquanto as palavras são marcadas.
-    @n.update!(tarefa: "alinhar", progresso: 0, total: @n.paginas.size, erro: nil, tarefa_iniciada_em: Time.current)
-    novas = Dir.mktmpdir("alinhar") do |dir|
-      @n.paginas.map do |p|
-        k = p["pagina"].to_i - 1
-        arq = File.join(dir, "p#{k}.mp3")
-        File.binwrite(arq, baixar(p["url"]))
-        entrada = { audio: arq, palavras: self.class.palavras(textos[k]), idioma: @n.idioma[0, 2] }.to_json
-        saida, err, st = Open3.capture3(ENV.fetch("ALINHAR_PYTHON", "python3"), Rails.root.join("bin/alinhar.py").to_s, stdin_data: entrada)
-        raise Erro, "não consegui marcar as palavras da página #{k + 1}: #{err.to_s.lines.last.to_s.strip[0, 160]}" unless st.success?
-        r = JSON.parse(saida)
-        avancar!
-        p.merge("palavras" => r["palavras"], "duracao" => r["duracao"])
-      end
-    end
-    @n.update!(paginas: novas, tarefa: nil)
-  rescue StandardError => e
-    @n.update!(tarefa: nil, erro: "Marcação das palavras: #{e.message.to_s[0, 300]}")
+    limpas = @n.paginas.map { |p| p.except("palavras") }
+    @n.update!(paginas: limpas, tarefa: "alinhar", progresso: 0, total: limpas.size, erro: nil, tarefa_iniciada_em: Time.current)
   end
 
   private
-
-  def baixar(url)
-    resp = Net::HTTP.get_response(URI(url))
-    raise Erro, "não consegui baixar o áudio de uma página (#{resp.code})" unless resp.is_a?(Net::HTTPSuccess)
-    resp.body
-  end
 
   def trabalhar(tarefa, total)
     @n.update!(status: "gerando", tarefa: tarefa, progresso: 0, total: total, erro: nil, tarefa_iniciada_em: Time.current)

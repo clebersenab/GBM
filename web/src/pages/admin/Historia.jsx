@@ -408,7 +408,7 @@ function Narracao({ id }) {
   }
 
   const situacao = !n ? 'Sem roteiro de narração ainda.'
-    : n.tarefa === 'alinhar' ? `Sincronizando a narração com as palavras do leitor: página ${n.progresso} de ${n.total}.${faltam(n.falta_s)} O Ouvir agora só aparece para as famílias quando terminar.`
+    : n.tarefa === 'alinhar' ? `Sincronizando a narração com as palavras do leitor.${faltam(n.falta_s)} O Ouvir agora só aparece para as famílias quando terminar.`
     : n.status === 'gerando' ? `Gerando ${n.tarefa === 'audicao' ? 'a audição das vozes' : 'o livro'}: ${n.progresso} de ${n.total}.${faltam(n.falta_s)}`
     : n.status === 'erro' ? `A última geração parou: ${n.erro}`
     : n.status === 'aprovada' && !n.sincronizada ? `Aprovada na voz ${n.voz}, mas falta a sincronização com as palavras: o Ouvir agora ainda não aparece no leitor.`
