@@ -549,7 +549,7 @@ function tocaveis(trecho, expressoes, dic) {
 function Tocavel({ trecho, expressoes, contador }) {
   const g = useContext(GlosCtx)
   return tocaveis(trecho, expressoes, g.dic).map((t, k) => typeof t === 'string' ? (contador ? <Fragment key={k}>{contador(t, `s${k}`)}</Fragment> : t) : (
-    <span key={k} className={`lt-pal${g.aberto?.termo === t.termo ? ' is-on' : ''}`} role="button" tabIndex={0} data-w={contador?.numeros(t.termo)}
+    <span key={k} className={`lt-pal${contador ? ' lt-w' : ''}${g.aberto?.termo === t.termo ? ' is-on' : ''}`} role="button" tabIndex={0} data-w={contador?.numeros(t.termo)}
       onClick={(e) => { e.stopPropagation(); g.mostrar(t.termo, t.traducao, e.currentTarget) }}
       onKeyDown={(e) => { if (e.key === 'Enter') g.mostrar(t.termo, t.traducao, e.currentTarget) }}>{t.termo}</span>
   ))
