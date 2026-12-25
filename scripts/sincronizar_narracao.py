@@ -73,7 +73,8 @@ def main():
     bundle = torchaudio.pipelines.MMS_FA
     modelo = bundle.get_model(with_star=False).eval()
     tokenizador, alinhador = bundle.get_tokenizer(), bundle.get_aligner()
-    dicionario = set(bundle.get_dict(star=None).keys())
+    # "-" é o símbolo vazio do modelo (blank) e "*" o curinga: palavras com hífen (encontrá-lo) ficam só com as letras
+    dicionario = set(bundle.get_dict(star=None).keys()) - {"-", "*"}
     for n in pendentes:
         try:
             saida = []
