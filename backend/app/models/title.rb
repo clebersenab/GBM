@@ -99,13 +99,13 @@ class Title < ApplicationRecord
     { slug: slug, titulo: titulo_em(idioma), capa: capa_url(base), amostra: amostra, paginas: list.presence,
       vocabulario: tr ? vocabulario_em(tr) : vocabulario, quiz: tr ? quiz_em(tr) : quiz, quando_crescer: obra,
       idioma: idioma, nativa: nativa, dicionario: (tr && idioma != nativa) ? tr["dicionario"].to_h : nil,
-      narracao: (narracao_leitor(list.size, equipe: equipe) unless amostra || tr) }.compact
+      narracao: (narracao_leitor(list.size, equipe: equipe, idioma: idioma) unless amostra) }.compact
   end
 
   # Narração aprovada para o leitor: um áudio por página, na mesma ordem das páginas (nil se não houver ou se não bater).
   # A equipe (admin) já ouve a narração gerada antes da aprovação, para conferir no leitor de verdade.
-  def narracao_leitor(total, equipe: false)
-    n = equipe ? narracoes.find_by(idioma: Idiomas::ORIGEM, status: %w[pronta aprovada]) : Narracao.do_leitor(id)
+  def narracao_leitor(total, equipe: false, idioma: Idiomas::ORIGEM)
+    n = equipe ? narracoes.find_by(idioma: idioma, status: %w[pronta aprovada]) : Narracao.do_leitor(id, idioma)
     return nil unless n && n.paginas.size == total && n.sincronizada? # só com narração e sincronia completas
     { voz: n.voz, paginas: n.paginas.sort_by { |p| p["pagina"].to_i }.map { |p| { url: p["url"], duracao: p["duracao"] || p["duracao_s"], palavras: p["palavras"] }.compact } }
   end

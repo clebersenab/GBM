@@ -95,6 +95,7 @@ Rails.application.routes.draw do
         get :preview
       end
       resources :etiquetas, only: %i[index create destroy], controller: "caixa_etiquetas"
+      put "traducoes/:idioma", to: "traducoes#update"
       resource :narracao, only: %i[show update], controller: "narracoes" do
         post :gerar
         post :aprovar

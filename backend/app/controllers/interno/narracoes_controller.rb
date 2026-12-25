@@ -8,7 +8,7 @@ module Interno
     # GET /interno/narracoes/pendentes
     def pendentes
       lista = Narracao.where(tarefa: "alinhar").includes(title: :pages).map do |n|
-        textos = n.title.pages.map(&:text)
+        textos = n.textos_do_livro
         paginas = n.paginas.map { |p| { pagina: p["pagina"], url: p["url"], palavras: Narrador.palavras(textos[p["pagina"].to_i - 1]) } }
         { id: n.id, idioma: n.idioma, paginas: paginas }
       end
@@ -25,7 +25,7 @@ module Interno
       end
       corpo = JSON.parse(request.raw_post)
       recebidas = Array(corpo["paginas"]).index_by { |p| p["pagina"].to_i }
-      textos = n.title.pages.map(&:text)
+      textos = n.textos_do_livro
       novas = n.paginas.map do |p|
         num = p["pagina"].to_i
         r = recebidas[num] or return render(json: { error: "faltou a página #{num}" }, status: :bad_request)

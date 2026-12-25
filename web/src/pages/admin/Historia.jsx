@@ -379,14 +379,21 @@ function OndeAparece({ slug }) {
 // Fluxo: roteiro (texto do livro com as indicações de leitura) → audição das vozes → livro → ouvir e aprovar.
 const minutos = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s` : `${s} s`)
 const faltam = (s) => (s == null ? '' : s < 60 ? ' Falta menos de 1 minuto.' : ` Faltam cerca de ${Math.round(s / 60)} min.`)
+const IDIOMAS_NARRACAO = [['pt', 'Português'], ['en', 'Inglês'], ['es', 'Espanhol']]
 function Narracao({ id }) {
+  const [idioma, setIdioma] = useState('pt')
+  return <NarracaoIdioma key={idioma} id={id} idioma={idioma} trocar={setIdioma} />
+}
+function NarracaoIdioma({ id, idioma, trocar }) {
   const [d, setD] = useState(null)
   const [msg, setMsg] = useState(null)
   const [busy, setBusy] = useState(false)
   const [voz, setVoz] = useState('')
   const [refazer, setRefazer] = useState(false)
   const [detalhes, setDetalhes] = useState(false)
-  const url = `/admin/titles/${id}/narracao`
+  const base = `/admin/titles/${id}/narracao`
+  const comIdioma = (caminho = '') => `${base}${caminho}?idioma=${idioma}`
+  const url = comIdioma()
   const n = d?.narracao
 
   const carregar = () => api(url).then((r) => { setD(r); setVoz((v) => v || r.narracao?.voz || '') }).catch(() => setD({ configurado: false, narracao: null }))
@@ -400,7 +407,7 @@ function Narracao({ id }) {
 
   async function agir(caminho, body, ok) {
     setBusy(true); setMsg(null)
-    try { setD(await api(`${url}${caminho}`, { method: caminho ? 'POST' : 'PUT', body })); if (ok) setMsg({ ok: true, text: ok }) } catch (err) { setMsg({ ok: false, text: err.message }) } finally { setBusy(false); setRefazer(false) }
+    try { setD(await api(comIdioma(caminho), { method: caminho ? 'POST' : 'PUT', body })); if (ok) setMsg({ ok: true, text: ok }) } catch (err) { setMsg({ ok: false, text: err.message }) } finally { setBusy(false); setRefazer(false) }
   }
   async function enviarRoteiro(arquivo) {
     if (!arquivo) return
@@ -421,6 +428,11 @@ function Narracao({ id }) {
   return (
     <section className="ad-sec">
       <h2>Narração <small>{n?.livro ? minutos(n.livro.duracao_s) : ''}</small></h2>
+      <div className="ad-narr-idiomas" role="tablist" aria-label="Idioma da narração">
+        {IDIOMAS_NARRACAO.map(([cod, nome]) => (
+          <button key={cod} role="tab" aria-selected={cod === idioma} className={cod === idioma ? 'on' : ''} onClick={() => trocar(cod)}>{nome}</button>
+        ))}
+      </div>
       {!d ? <p className="muted sm">Carregando…</p> : (
         <>
           <p className="muted sm">{situacao}</p>

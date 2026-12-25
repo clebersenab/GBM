@@ -5,7 +5,8 @@ module Admin
     before_action :require_admin
     before_action do
       @title = Title.find(params[:title_id])
-      @n = Narracao.find_or_initialize_by(title: @title, idioma: params[:idioma].presence || Idiomas::ORIGEM)
+      idioma = Idiomas.valido?(params[:idioma]) ? params[:idioma] : Idiomas::ORIGEM
+      @n = Narracao.find_or_initialize_by(title: @title, idioma: idioma)
     end
 
     # GET /admin/titles/:title_id/narracao
@@ -39,6 +40,7 @@ module Admin
       end
       return render(json: { error: "Falta a chave do Gemini no servidor (segredo GEMINI_API_KEY)." }, status: :unprocessable_entity) unless Narrador.configurado?
       return render(json: { error: "Ainda não há roteiro para esta obra." }, status: :unprocessable_entity) if @n.roteiro.blank?
+      return render(json: { error: "Este idioma ainda não tem a tradução publicada." }, status: :unprocessable_entity) if @n.textos_do_livro.empty?
       erros = @n.conferir
       return render(json: { error: "O texto do livro mudou depois do roteiro: #{erros.first(3).join('; ')}" }, status: :unprocessable_entity) if erros.any?
       return render(json: { error: "Já há uma geração em andamento." }, status: :conflict) if @n.status == "gerando" && @n.updated_at > 20.minutes.ago

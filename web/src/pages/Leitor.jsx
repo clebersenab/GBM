@@ -283,7 +283,7 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
         if (marcada.current?.chave !== chave) {
           desmarcar()
           if (k >= 0 && !virando) {
-            const els = [...document.querySelectorAll(`.lt-pp[data-pag="${player.pag}"] .lt-pp-txt:not(.lt-pp-medida) [data-w="${k}"]`)]
+            const els = [...document.querySelectorAll(`.lt-pp[data-pag="${player.pag}"] .lt-pp-txt:not(.lt-pp-medida) [data-w~="${k}"]`)]
             els.forEach((el) => el.classList.add('lt-falada'))
             marcada.current = Object.assign(els, { chave })
           }
@@ -546,10 +546,10 @@ function tocaveis(trecho, expressoes, dic) {
   return out
 }
 
-function Tocavel({ trecho, expressoes }) {
+function Tocavel({ trecho, expressoes, contador }) {
   const g = useContext(GlosCtx)
-  return tocaveis(trecho, expressoes, g.dic).map((t, k) => typeof t === 'string' ? t : (
-    <span key={k} className={`lt-pal${g.aberto?.termo === t.termo ? ' is-on' : ''}`} role="button" tabIndex={0}
+  return tocaveis(trecho, expressoes, g.dic).map((t, k) => typeof t === 'string' ? (contador ? <Fragment key={k}>{contador(t, `s${k}`)}</Fragment> : t) : (
+    <span key={k} className={`lt-pal${g.aberto?.termo === t.termo ? ' is-on' : ''}`} role="button" tabIndex={0} data-w={contador?.numeros(t.termo)}
       onClick={(e) => { e.stopPropagation(); g.mostrar(t.termo, t.traducao, e.currentTarget) }}
       onKeyDown={(e) => { if (e.key === 'Enter') g.mostrar(t.termo, t.traducao, e.currentTarget) }}>{t.termo}</span>
   ))
@@ -787,8 +787,14 @@ function TextoRico({ texto, expressoes, simples, palavras }) {
     if (!emPalavra) { n += 1; emPalavra = true }
     return <span key={`${base}-${j}`} className="lt-w" data-w={n}>{c}</span>
   })
-  const dentro = (t, k = 0) => (toca ? <Tocavel trecho={t} expressoes={expressoes || []} /> : palavras ? contar(t, k) : t)
-  if (palavras && !toca) {
+  // números das palavras de um termo tocável (uma expressão pode ter várias palavras), sem desenhar nada
+  contar.numeros = (termo) => termo.split(/(\s+)/).filter(Boolean).flatMap((c) => {
+    if (/^\s+$/.test(c)) { emPalavra = false; return [] }
+    if (!emPalavra) { n += 1; emPalavra = true }
+    return [n]
+  }).filter((v, i, a) => a.indexOf(v) === i).join(' ')
+  const dentro = (t, k = 0) => (toca ? <Tocavel trecho={t} expressoes={expressoes || []} contador={palavras ? contar : null} /> : palavras ? contar(t, k) : t)
+  if (palavras) {
     return partes.map((t, k) => {
       if (/^\*[^*]+\*$/.test(t)) return <b key={k} className="lt-refrao">{dentro(t.slice(1, -1), k)}</b>
       if (/^!![^!]+!!$/.test(t)) return <b key={k} className="lt-som">{dentro(t.slice(2, -2), k)}</b>
@@ -971,7 +977,7 @@ function Pagina({ p, n, perguntas, escala, palavras }) {
   const segurar = useSegurar(() => g?.frase(p.texto_nativo))
   const corpo = (
     <>
-      {g ? <p className="lt-glos" lang={g.idioma} {...segurar}><TextoRico texto={texto} expressoes={p.expressoes} /></p> : <p><TextoRico texto={texto} palavras={palavras} /></p>}
+      {g ? <p className="lt-glos" lang={g.idioma} {...segurar}><TextoRico texto={texto} expressoes={p.expressoes} palavras={palavras} /></p> : <p><TextoRico texto={texto} palavras={palavras} /></p>}
       {conversa && <aside className="lt-conversa"><small>{tr('Para conversar')}</small>{p.pergunta}</aside>}
     </>
   )
