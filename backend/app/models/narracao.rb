@@ -31,9 +31,15 @@ class Narracao < ApplicationRecord
 
   def self.normal(t) = t.to_s.gsub(MARCA, " ").gsub(/==|!!|\*/, "").unicode_normalize(:nfc).gsub(/\s+/, " ").strip
 
+  # Texto de cada página no idioma desta narração (português ou a tradução publicada).
+  def textos_do_livro
+    return title.pages.map(&:text) if idioma == Idiomas::ORIGEM
+    Array(title.traducao(idioma)&.dig("paginas")).map { |p| p["texto"].to_s }
+  end
+
   # Diferenças entre o roteiro e o texto publicado: lista vazia quando nenhuma palavra mudou.
   def conferir
-    textos = title.pages.map(&:text)
+    textos = textos_do_livro
     pags = Array(roteiro["paginas"])
     erros = []
     erros << "o livro tem #{textos.size} páginas e o roteiro tem #{pags.size}" if textos.size != pags.size

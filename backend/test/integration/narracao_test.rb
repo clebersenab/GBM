@@ -59,6 +59,21 @@ class NarracaoTest < ActionDispatch::IntegrationTest
     assert_nil @obra.reload.narracao_leitor(2), "sem as palavras marcadas, o leitor não mostra o Ouvir agora"
   end
 
+  test "tradução enviada pelo admin fica no banco e a narração em inglês confere com ela" do
+    tr = { titulo: "Cats", sinopse: "S", paginas: [{ origem: { texto: @obra.pages[0].text, pergunta: "?" }, texto: "My name is ==Caramela==.", pergunta: "?" },
+                                                  { origem: { texto: @obra.pages[1].text, pergunta: "?" }, texto: "Baião thought differently.", pergunta: "?" }] }
+    put "/admin/titles/#{@obra.id}/traducoes/en", params: { traducao: tr.to_json }, headers: auth
+    assert_response :success
+    assert_equal "Cats", @obra.reload.traducao("en")["titulo"]
+    put "/admin/titles/#{@obra.id}/traducoes/xx", params: { traducao: tr.to_json }, headers: auth
+    assert_response :unprocessable_entity
+    rot = @roteiro.merge("paginas" => [{ "pagina" => 1, "falas" => [{ "estilo" => "lazy", "texto" => "<yawn> My name is Caramela." }] },
+                                        { "pagina" => 2, "falas" => [{ "estilo" => "dry", "texto" => "Baião thought differently." }] }])
+    put "/admin/titles/#{@obra.id}/narracao?idioma=en", params: { roteiro: rot.to_json }, headers: auth
+    assert_response :success
+    assert_equal "en", response.parsed_body.dig("narracao", "idioma")
+  end
+
   test "sem a chave do Gemini, não gera" do
     put "/admin/titles/#{@obra.id}/narracao", params: { roteiro: @roteiro.to_json }, headers: auth
     assert_response :success

@@ -680,3 +680,6 @@ a.ad-rank-tit{text-decoration:none}
 .ad-narr-amostra{display:grid;gap:2px}
 .ad-narr-confirma{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
 .ad-narr-roteiro{cursor:pointer;justify-self:start}
+.ad-narr-idiomas{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.ad-narr-idiomas button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;font:600 14px "Nunito Sans",sans-serif;color:var(--mute);cursor:pointer;margin-bottom:-1px}
+.ad-narr-idiomas button.on{color:var(--ink);border-bottom-color:var(--orange)}
