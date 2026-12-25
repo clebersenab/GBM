@@ -11,6 +11,18 @@ class Narracao < ApplicationRecord
 
   def self.do_leitor(title_id, idioma = Idiomas::ORIGEM) = find_by(title_id: title_id, idioma: idioma, status: "aprovada")
 
+  # Completa = áudio de todas as páginas e o tempo de cada palavra marcado. Só então vai para o leitor.
+  def sincronizada? = paginas.present? && paginas.all? { |p| p["palavras"].present? }
+
+  # Segundos que faltam para a tarefa em andamento terminar, pelo ritmo das páginas já feitas
+  # (antes da primeira, uma média de 30 s por página).
+  def falta_s
+    return nil unless tarefa.present? && total.to_i.positive?
+    feitos = progresso.to_i
+    ritmo = feitos.positive? && tarefa_iniciada_em ? (Time.current - tarefa_iniciada_em) / feitos : 30
+    [(total - feitos) * ritmo, 0].max.round
+  end
+
   def falas_total = Array(roteiro["paginas"]).sum { |p| Array(p["falas"]).size }
 
   def self.normal(t) = t.to_s.gsub(MARCA, " ").gsub(/==|!!|\*/, "").unicode_normalize(:nfc).gsub(/\s+/, " ").strip
@@ -33,6 +45,7 @@ class Narracao < ApplicationRecord
   def admin_view
     {
       id: id, idioma: idioma, status: status, tarefa: tarefa, progresso: progresso, total: total, erro: erro,
+      falta_s: falta_s, sincronizada: sincronizada?,
       voz: voz || roteiro["voz"], modelo: modelo || roteiro["modelo"], vozes_audicao: Array(roteiro["vozes_audicao"]),
       paginas_audicao: Array(roteiro["paginas_audicao"]), falas: falas_total, paginas_roteiro: Array(roteiro["paginas"]).size,
       divergencias: roteiro.present? ? conferir : [], audicao: audicao, paginas: paginas,

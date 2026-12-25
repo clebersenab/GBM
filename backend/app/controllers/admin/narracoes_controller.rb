@@ -55,6 +55,7 @@ module Admin
     # POST /admin/titles/:title_id/narracao/aprovar
     def aprovar
       return render(json: { error: "Gere o livro antes de aprovar." }, status: :unprocessable_entity) unless @n.status == "pronta" && @n.livro_url.present? && @n.paginas.present?
+      return render(json: { error: "A sincronização com as palavras do leitor ainda não terminou. Aprove quando ela acabar." }, status: :unprocessable_entity) unless @n.sincronizada?
       Narracao.transaction do
         @n.update!(status: "aprovada", aprovada_em: Time.current)
         if @n.idioma == Idiomas::ORIGEM && CaixaAudio.where(title_id: @title.id, url: @n.livro_url).none?

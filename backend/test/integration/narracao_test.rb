@@ -50,6 +50,17 @@ class NarracaoTest < ActionDispatch::IntegrationTest
     assert_match "página 2", response.parsed_body["error"]
   end
 
+  test "sem a sincronização das palavras, não aprova nem vai para o leitor" do
+    n = Narracao.create!(title: @obra, roteiro: @roteiro, voz: "Leda", status: "pronta", livro_url: "https://r2.exemplo/l.mp3",
+                         livro_bytes: 10, livro_sha256: "ab", livro_duracao_s: 9,
+                         paginas: [{ "pagina" => 1, "url" => "https://r2.exemplo/1.mp3" }, { "pagina" => 2, "url" => "https://r2.exemplo/2.mp3" }])
+    post "/admin/titles/#{@obra.id}/narracao/aprovar", headers: auth
+    assert_response :unprocessable_entity
+    assert_match "sincronização", response.parsed_body["error"]
+    n.update!(status: "aprovada")
+    assert_nil @obra.reload.narracao_leitor(2), "sem as palavras marcadas, o leitor não mostra o Ouvir agora"
+  end
+
   test "sem a chave do Gemini, não gera" do
     put "/admin/titles/#{@obra.id}/narracao", params: { roteiro: @roteiro.to_json }, headers: auth
     assert_response :success

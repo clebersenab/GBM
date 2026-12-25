@@ -106,7 +106,7 @@ class Title < ApplicationRecord
   # A equipe (admin) já ouve a narração gerada antes da aprovação, para conferir no leitor de verdade.
   def narracao_leitor(total, equipe: false)
     n = equipe ? narracoes.find_by(idioma: Idiomas::ORIGEM, status: %w[pronta aprovada]) : Narracao.do_leitor(id)
-    return nil unless n && n.paginas.size == total
+    return nil unless n && n.paginas.size == total && n.sincronizada? # só com narração e sincronia completas
     { voz: n.voz, paginas: n.paginas.sort_by { |p| p["pagina"].to_i }.map { |p| { url: p["url"], duracao: p["duracao"] || p["duracao_s"], palavras: p["palavras"] }.compact } }
   end
 

@@ -378,6 +378,7 @@ function OndeAparece({ slug }) {
 // Narração da história (Gemini TTS). Gerada uma vez e guardada no nosso servidor; o leitor e a caixa só tocam o arquivo.
 // Fluxo: roteiro (texto do livro com as indicações de leitura) → audição das vozes → livro → ouvir e aprovar.
 const minutos = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s` : `${s} s`)
+const faltam = (s) => (s == null ? '' : s < 60 ? ' Falta menos de 1 minuto.' : ` Faltam cerca de ${Math.round(s / 60)} min.`)
 function Narracao({ id }) {
   const [d, setD] = useState(null)
   const [msg, setMsg] = useState(null)
@@ -407,9 +408,10 @@ function Narracao({ id }) {
   }
 
   const situacao = !n ? 'Sem roteiro de narração ainda.'
-    : n.tarefa === 'alinhar' ? `${n.status === 'aprovada' ? 'Aprovada na voz ' + n.voz + '. ' : ''}Preparando a leitura sincronizada: página ${n.progresso} de ${n.total}…`
-    : n.status === 'gerando' ? `Gerando ${n.tarefa === 'audicao' ? 'a audição das vozes' : 'o livro'}: ${n.progresso} de ${n.total}…`
+    : n.tarefa === 'alinhar' ? `Sincronizando a narração com as palavras do leitor: página ${n.progresso} de ${n.total}.${faltam(n.falta_s)} O Ouvir agora só aparece para as famílias quando terminar.`
+    : n.status === 'gerando' ? `Gerando ${n.tarefa === 'audicao' ? 'a audição das vozes' : 'o livro'}: ${n.progresso} de ${n.total}.${faltam(n.falta_s)}`
     : n.status === 'erro' ? `A última geração parou: ${n.erro}`
+    : n.status === 'aprovada' && !n.sincronizada ? `Aprovada na voz ${n.voz}, mas falta a sincronização com as palavras: o Ouvir agora ainda não aparece no leitor.`
     : n.status === 'aprovada' ? `Aprovada na voz ${n.voz}. Está no leitor e na caixa.`
     : n.livro ? `Livro gerado na voz ${n.voz}. Ouça e aprove.`
     : Object.keys(n.audicao || {}).length ? 'Audição pronta: ouça as vozes e escolha uma.'
@@ -430,7 +432,7 @@ function Narracao({ id }) {
             <div className="ad-narr-livro">
               <audio controls preload="none" src={n.livro.url} />
               <div className="ad-narr-acoes">
-                {n.status !== 'aprovada' && <button className="btn btn-main btn-sm" disabled={busy} onClick={() => agir('/aprovar', null, 'Narração aprovada: já está no leitor e na caixa.')}>Aprovar narração</button>}
+                {n.status !== 'aprovada' && n.sincronizada && <button className="btn btn-main btn-sm" disabled={busy || !!n.tarefa} onClick={() => agir('/aprovar', null, 'Narração aprovada: já está no leitor e na caixa.')}>Aprovar narração</button>}
                 <button className="tlink sm" onClick={() => setDetalhes((v) => !v)}>{detalhes ? 'Esconder as páginas' : 'Detalhes: ouvir por página'}</button>
               </div>
               {detalhes && (
