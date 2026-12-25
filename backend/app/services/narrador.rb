@@ -59,9 +59,43 @@ class Narrador
                  livro_sha256: livro[:sha256], livro_duracao_s: livro[:duracao_s], status: "pronta", aprovada_em: nil)
       avancar!
     end
+    alinhar! if @n.reload.status == "pronta"
+  end
+
+  # Palavras de uma página como o leitor conta: sem as marcas do editor (==, *, !!), separadas por espaço.
+  def self.palavras(texto) = texto.to_s.gsub(/==|!!|\*/, "").split(/\s+/).reject(&:empty?)
+
+  # Marca o tempo de cada palavra em cada página (para o leitor acompanhar o áudio palavra por palavra).
+  # Não chama o Gemini: só escuta os MP3 já guardados. Se falhar, a narração continua valendo sem as marcas.
+  def alinhar!
+    textos = @n.title.pages.map(&:text)
+    status = @n.status
+    @n.update!(status: "gerando", tarefa: "alinhar", progresso: 0, total: @n.paginas.size, erro: nil)
+    novas = Dir.mktmpdir("alinhar") do |dir|
+      @n.paginas.map do |p|
+        k = p["pagina"].to_i - 1
+        arq = File.join(dir, "p#{k}.mp3")
+        File.binwrite(arq, baixar(p["url"]))
+        entrada = { audio: arq, palavras: self.class.palavras(textos[k]), idioma: @n.idioma[0, 2] }.to_json
+        saida, err, st = Open3.capture3(ENV.fetch("ALINHAR_PYTHON", "python3"), Rails.root.join("bin/alinhar.py").to_s, stdin_data: entrada)
+        raise Erro, "não consegui marcar as palavras da página #{k + 1}: #{err.to_s.lines.last.to_s.strip[0, 160]}" unless st.success?
+        r = JSON.parse(saida)
+        avancar!
+        p.merge("palavras" => r["palavras"], "duracao" => r["duracao"])
+      end
+    end
+    @n.update!(paginas: novas, status: status == "gerando" ? "pronta" : status, tarefa: nil)
+  rescue StandardError => e
+    @n.update!(status: status == "gerando" ? "pronta" : status, tarefa: nil, erro: "Marcação das palavras: #{e.message.to_s[0, 300]}")
   end
 
   private
+
+  def baixar(url)
+    resp = Net::HTTP.get_response(URI(url))
+    raise Erro, "não consegui baixar o áudio de uma página (#{resp.code})" unless resp.is_a?(Net::HTTPSuccess)
+    resp.body
+  end
 
   def trabalhar(tarefa, total)
     @n.update!(status: "gerando", tarefa: tarefa, progresso: 0, total: total, erro: nil)

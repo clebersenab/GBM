@@ -83,7 +83,7 @@ class Title < ApplicationRecord
   # Conteúdo do leitor. paginas = nil enquanto a história não tem páginas.
   # Em outro idioma, texto, perguntas, quiz e palavras novas vêm da tradução; o gabarito do quiz é sempre o do português.
   # Quando o idioma da leitura não é o nativo, cada página leva também o glossário do balão e o texto na língua nativa.
-  def reader_view(base, amostra: false, idioma: Idiomas::ORIGEM, nativa: Idiomas::ORIGEM)
+  def reader_view(base, amostra: false, idioma: Idiomas::ORIGEM, nativa: Idiomas::ORIGEM, equipe: false)
     lay = StoredImage.layout_por_id(pages.map(&:image_id))
     tr = idioma == Idiomas::ORIGEM ? nil : traducao(idioma)
     idioma = Idiomas::ORIGEM unless tr
@@ -99,14 +99,15 @@ class Title < ApplicationRecord
     { slug: slug, titulo: titulo_em(idioma), capa: capa_url(base), amostra: amostra, paginas: list.presence,
       vocabulario: tr ? vocabulario_em(tr) : vocabulario, quiz: tr ? quiz_em(tr) : quiz, quando_crescer: obra,
       idioma: idioma, nativa: nativa, dicionario: (tr && idioma != nativa) ? tr["dicionario"].to_h : nil,
-      narracao: (narracao_leitor(list.size) unless amostra || tr) }.compact
+      narracao: (narracao_leitor(list.size, equipe: equipe) unless amostra || tr) }.compact
   end
 
   # Narração aprovada para o leitor: um áudio por página, na mesma ordem das páginas (nil se não houver ou se não bater).
-  def narracao_leitor(total)
-    n = Narracao.do_leitor(id)
+  # A equipe (admin) já ouve a narração gerada antes da aprovação, para conferir no leitor de verdade.
+  def narracao_leitor(total, equipe: false)
+    n = equipe ? narracoes.find_by(idioma: Idiomas::ORIGEM, status: %w[pronta aprovada]) : Narracao.do_leitor(id)
     return nil unless n && n.paginas.size == total
-    { voz: n.voz, paginas: n.paginas.sort_by { |p| p["pagina"].to_i }.map { |p| { url: p["url"], duracao_s: p["duracao_s"] } } }
+    { voz: n.voz, paginas: n.paginas.sort_by { |p| p["pagina"].to_i }.map { |p| { url: p["url"], duracao: p["duracao"] || p["duracao_s"], palavras: p["palavras"] }.compact } }
   end
 
   # ---- Traduções (inglês e espanhol), guardadas em traducoes[idioma] ----

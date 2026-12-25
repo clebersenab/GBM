@@ -32,9 +32,12 @@ class NarracaoTest < ActionDispatch::IntegrationTest
       arq
     end
     ENV["GEMINI_API_KEY"] = "teste"
+    ENV["ALINHAR_PYTHON"] = Rails.root.join("test/fixtures/files/alinhar_falso.py").to_s
+    Narrador.define_method(:baixar) { |url| guardados[url.sub("https://r2.exemplo/", "")] }
     yield guardados
   ensure
     ENV.delete("GEMINI_API_KEY")
+    ENV.delete("ALINHAR_PYTHON")
     originais&.each { |m, f| R2.define_singleton_method(m, f) }
     load Rails.root.join("app/services/narrador.rb")
   end
@@ -91,5 +94,8 @@ class NarracaoTest < ActionDispatch::IntegrationTest
     narr = @obra.reload.narracao_leitor(2)
     assert_equal 2, narr[:paginas].size
     assert_equal "Leda", narr[:voz]
+    # cada palavra da página ganhou o seu tempo, contando como o leitor conta (sem as marcas do editor)
+    assert_equal 7, narr[:paginas][0][:palavras].size, "Meu nome é Caramela. Estou no sol."
+    assert_equal 3, narr[:paginas][1][:palavras].size
   end
 end
