@@ -423,3 +423,26 @@
 .lt-frase small{display:block;font-weight:700;color:#7a4a1e;margin-bottom:6px}
 .lt-frase p{margin:0;white-space:pre-line;font-size:17px;line-height:1.5}
 .lt-frase .lt-ic{position:absolute;top:8px;right:8px}
+
+/* Narração: "Ouvir agora" na capa (discreto, embaixo), player flutuante e a palavra falada marcada de leve */
+.lt-capa{position:relative}
+.lt-ouvir-capa{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;
+  background:none;border:0;color:var(--l-mute);font:600 16px "Nunito Sans",sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer}
+.lt-ouvir-capa:hover,.lt-ouvir-capa:focus-visible{color:var(--l-ink);background:#00000008}
+.leitor.modo-livro .lt-ouvir-capa{left:auto;right:12%;transform:none}
+.lt-player{position:fixed;left:50%;bottom:calc(46px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;
+  display:flex;align-items:center;gap:12px;width:min(560px,calc(100vw - 24px));padding:8px 10px 8px 8px;
+  background:var(--l-panel);border:1px solid var(--l-line);border-radius:999px;box-shadow:0 14px 34px -14px #2b211860;
+  animation:lt-player-entra .25s ease-out}
+@keyframes lt-player-entra{from{opacity:0;transform:translate(-50%,10px)}}
+.lt-player-tocar{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--l-ink);color:var(--l-panel);display:grid;place-items:center;cursor:pointer}
+.lt-player-tocar svg{width:22px;height:22px;fill:currentColor}
+.lt-player-barra{flex:1;height:6px;border-radius:3px;background:var(--l-line);position:relative;cursor:pointer;touch-action:none}
+.lt-player-barra::before{content:"";position:absolute;inset:-14px 0}
+.lt-player-barra i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--l-acc);transition:width .2s linear}
+.lt-player-tempo{flex:none;font:600 13px "Nunito Sans",sans-serif;color:var(--l-mute);font-variant-numeric:tabular-nums}
+.lt-player-fechar{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:none;color:var(--l-mute);display:grid;place-items:center;cursor:pointer}
+.lt-player-fechar:hover{background:#00000008;color:var(--l-ink)}
+.lt-w{border-radius:.25em;transition:background-color .18s ease,box-shadow .18s ease}
+.lt-w.lt-falada{background:color-mix(in srgb,var(--cor,#e9c46a) 26%,transparent);box-shadow:0 0 0 .08em color-mix(in srgb,var(--cor,#e9c46a) 26%,transparent)}
+@media (prefers-reduced-motion:reduce){.lt-w,.lt-player-barra i{transition:none}.lt-player{animation:none}}

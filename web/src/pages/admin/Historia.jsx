@@ -407,7 +407,7 @@ function Narracao({ id }) {
   }
 
   const situacao = !n ? 'Sem roteiro de narração ainda.'
-    : n.status === 'gerando' ? `Gerando ${n.tarefa === 'audicao' ? 'a audição das vozes' : 'o livro'}: ${n.progresso} de ${n.total}…`
+    : n.status === 'gerando' ? (n.tarefa === 'alinhar' ? `Marcando o tempo de cada palavra: página ${n.progresso} de ${n.total}…` : `Gerando ${n.tarefa === 'audicao' ? 'a audição das vozes' : 'o livro'}: ${n.progresso} de ${n.total}…`)
     : n.status === 'erro' ? `A última geração parou: ${n.erro}`
     : n.status === 'aprovada' ? `Aprovada na voz ${n.voz}. Está no leitor e na caixa.`
     : n.livro ? `Livro gerado na voz ${n.voz}. Ouça e aprove.`
@@ -422,6 +422,7 @@ function Narracao({ id }) {
         <>
           <p className="muted sm">{situacao}</p>
           {!d.configurado && <p className="form-error">Falta a chave do Gemini no servidor (segredo GEMINI_API_KEY).</p>}
+          {n?.erro && n.status !== 'erro' && <p className="form-error">{n.erro}</p>}
           {n?.divergencias?.length > 0 && <p className="form-error">O texto do livro mudou depois do roteiro: {n.divergencias[0]}. Peça um roteiro novo antes de gerar.</p>}
 
           {n?.livro && (
@@ -460,6 +461,11 @@ function Narracao({ id }) {
               {!n.livro && (
                 <Dica texto="Gera o livro inteiro na voz escolhida: um áudio por página (para o leitor) e o livro corrido (para a caixa). Fica guardado no servidor.">
                   <button className="btn btn-main btn-sm" disabled={busy || !voz} onClick={() => agir('/gerar', { tarefa: 'livro', voz })}>Gerar o livro na voz {voz || '…'}</button>
+                </Dica>
+              )}
+              {n.livro && (
+                <Dica texto="Escuta os áudios já guardados e marca o tempo de cada palavra, para o leitor acompanhar a narração palavra por palavra. Não gera o áudio de novo.">
+                  <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => agir('/gerar', { tarefa: 'alinhar' })}>{n.paginas.every((p) => p.palavras) ? 'Marcar as palavras de novo' : 'Marcar as palavras'}</button>
                 </Dica>
               )}
               {n.livro && !refazer && <button className="tlink sm" disabled={busy} onClick={() => setRefazer(true)}>Gerar de novo…</button>}

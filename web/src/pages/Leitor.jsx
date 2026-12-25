@@ -4,7 +4,7 @@
 // Extras: continua de onde parou, perguntas opcionais para o adulto, vocabulário,
 // quiz e diário da leitura no fim.
 import { tamanhoDoTexto } from '../tamanhoTexto'
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import '@fontsource/andika/latin-400.css'
 import '@fontsource/andika/latin-700.css'
@@ -198,26 +198,103 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
   const prox = useCallback(() => ir((a) => a + 1), [ir])
   const ant = useCallback(() => ir((a) => a - 1), [ir])
 
-  // Narração ("Ouvir"): toca o áudio da página da história que está aberta. Ao acabar, espera um pouco e vira a
-  // página sozinho, até a última página da história. Virar a página com a mão troca o áudio; desligar para na hora.
-  // O áudio foi gerado uma vez e fica guardado no nosso servidor: o leitor só toca o arquivo.
+  // Narração: "Ouvir agora" abre um player flutuante (sem cobrir o livro). O áudio de cada página foi gerado uma vez e
+  // fica guardado no nosso servidor. O leitor acompanha o áudio: vira para a página que está tocando e marca de leve a
+  // palavra que está sendo falada (tempos marcados no servidor; sem eles, estimados pelo tamanho das palavras).
+  // Virar a página com a mão leva o áudio para o começo daquela página.
   const narr = book.narracao?.paginas?.length === N ? book.narracao : null
-  const [ouvir, setOuvir] = useState(false)
-  const somRef = useRef(null)
+  const [player, setPlayer] = useState(null) // { pag, tocando }
+  const som = useRef(null)
+  const marcada = useRef(null)
+  const duracoes = useMemo(() => (narr ? narr.paginas.map((p) => Number(p.duracao) || 0) : []), [narr])
+  const inicio = useMemo(() => duracoes.reduce((acc, d, k) => [...acc, k ? acc[k - 1] + duracoes[k - 1] + PAUSA_PAGINA : 0], []), [duracoes])
+  const totalSom = duracoes.length ? inicio[N - 1] + duracoes[N - 1] : 0
+  const [agora, setAgora] = useState(0)
+
+  const desmarcar = () => { marcada.current?.forEach((el) => el.classList.remove('lt-falada')); marcada.current = null }
+  const abrirPlayer = useCallback(() => {
+    if (!narr) return
+    const pag = typeof folha === 'number' ? folha : 0
+    if (folha !== pag) ir(() => folhas.indexOf(pag))
+    setPlayer({ pag, tocando: true, de: 0 })
+  }, [narr, folha, folhas, ir])
+  const fecharPlayer = () => { som.current?.pause(); desmarcar(); setPlayer(null) }
+  const alternar = () => setPlayer((p) => p && { ...p, tocando: !p.tocando, de: undefined })
+  const irPara = (seg) => {
+    let pag = 0
+    while (pag < N - 1 && seg >= inicio[pag + 1]) pag++
+    const de = Math.max(0, Math.min(duracoes[pag] || 0, seg - inicio[pag]))
+    if (folha !== pag) ir(() => folhas.indexOf(pag))
+    setPlayer((p) => p && { ...p, pag, de, tocando: true })
+  }
+
+  // troca de página no áudio: carrega o arquivo da página e toca do ponto pedido
   useEffect(() => {
-    const a = somRef.current || (somRef.current = new Audio())
-    if (!ouvir || !narr) { a.pause(); return }
-    if (virando) { a.pause(); return }
-    if (folha === 'capa') { prox(); return }
-    if (typeof folha !== 'number') { setOuvir(false); return }
+    if (!player || !narr) return
+    const a = som.current || (som.current = new Audio())
+    const url = narr.paginas[player.pag].url
+    if (!a.src.endsWith(url)) { a.src = url; a.load() }
+    if (player.de != null) {
+      const de = player.de
+      if (a.readyState >= 1) a.currentTime = de
+      else a.addEventListener('loadedmetadata', () => { a.currentTime = de }, { once: true })
+    }
+    if (player.tocando) a.play().catch(() => setPlayer((p) => p && { ...p, tocando: false }))
+    else a.pause()
+  }, [player?.pag, player?.tocando, player?.de]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // fim da página: pausa curta e segue para a próxima, até o fim da história
+  useEffect(() => {
+    const a = som.current
+    if (!a || !player) return
     let espera
-    const fim = () => { espera = setTimeout(() => (folha < N - 1 ? prox() : setOuvir(false)), 1200) }
-    a.src = narr.paginas[folha].url
+    const fim = () => {
+      if (player.pag >= N - 1) { setPlayer((p) => p && { ...p, tocando: false, de: 0 }); desmarcar(); return }
+      espera = setTimeout(() => {
+        const pag = player.pag + 1
+        ir(() => folhas.indexOf(pag))
+        setPlayer((p) => p && { ...p, pag, de: 0 })
+      }, PAUSA_PAGINA * 1000)
+    }
     a.addEventListener('ended', fim)
-    a.play().catch(() => setOuvir(false))
-    return () => { a.removeEventListener('ended', fim); clearTimeout(espera); a.pause() }
-  }, [ouvir, folha, virando, narr]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => somRef.current?.pause(), [])
+    return () => { a.removeEventListener('ended', fim); clearTimeout(espera) }
+  }, [player?.pag, !!player]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // a página virada com a mão leva o áudio junto
+  useEffect(() => {
+    if (!player || virando || typeof folha !== 'number' || folha === player.pag) return
+    desmarcar()
+    setPlayer((p) => p && { ...p, pag: folha, de: 0 })
+  }, [folha, virando]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // marca a palavra falada (direto no DOM, sem redesenhar a página a cada quadro) e anda a barra de progresso
+  useEffect(() => {
+    if (!player || !narr) return
+    let raf
+    const passo = () => {
+      const a = som.current
+      if (a) {
+        const t = a.currentTime || 0
+        setAgora((v) => (Math.abs(v - (inicio[player.pag] + t)) > 0.2 ? inicio[player.pag] + t : v))
+        const tempos = narr.paginas[player.pag].palavras || estimarTempos(book.paginas[player.pag].texto, duracoes[player.pag] || a.duration || 0)
+        let k = -1
+        for (let j = 0; j < tempos.length; j++) { if (t >= tempos[j][0] - 0.04) k = j; else break }
+        const chave = `${player.pag}:${k}`
+        if (marcada.current?.chave !== chave) {
+          desmarcar()
+          if (k >= 0 && !virando) {
+            const els = [...document.querySelectorAll(`.lt-pp[data-pag="${player.pag}"] .lt-pp-txt:not(.lt-pp-medida) [data-w="${k}"]`)]
+            els.forEach((el) => el.classList.add('lt-falada'))
+            marcada.current = Object.assign(els, { chave })
+          }
+        }
+      }
+      raf = requestAnimationFrame(passo)
+    }
+    raf = requestAnimationFrame(passo)
+    return () => cancelAnimationFrame(raf)
+  }, [player?.pag, !!player, virando]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => som.current?.pause(), [])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -287,8 +364,8 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
   // Conteúdo de cada folha: uma página por vez (imagem em cima e texto embaixo), em qualquer tela.
   const extras = { recomecar: () => ir(() => 0), fechar, nav }
   function unica(f) {
-    if (f === 'capa') return <Capa book={book} comecar={prox} />
-    if (typeof f === 'number') return <Pagina p={book.paginas[f]} n={f} perguntas={perguntas} escala={escala} />
+    if (f === 'capa') return <Capa book={book} comecar={prox} ouvir={narr ? abrirPlayer : null} />
+    if (typeof f === 'number') return <Pagina p={book.paginas[f]} n={f} perguntas={perguntas} escala={escala} palavras={!!narr} />
     if (f === 'vocab') return <Vocabulario itens={book.vocabulario} />
     if (quizK(f) >= 0) return <QuizPergunta qs={book.quiz} k={quizK(f)} ordem={ordens[quizK(f)]} resp={resp} escolher={escolher} prox={prox} />
     if (f === 'resultado') return <Resultado qs={book.quiz} resp={resp} entry={entry} denovo={deNovo} seguir={prox} />
@@ -306,8 +383,8 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
         <button className="lt-ic" onClick={fechar} aria-label={tr('Fechar o livro')}><Icon name="x" size={22} /></button>
         <b className="lt-tit">{book.titulo}</b>
         {narr && (
-          <button className="lt-ic lt-perg" aria-pressed={ouvir} onClick={() => setOuvir((v) => !v)} title={tr('Ouvir a história narrada; a página vira sozinha')}>
-            <Icon name="som" size={20} /><span>{ouvir ? tr('Pausar') : tr('Ouvir')}</span>
+          <button className="lt-ic lt-perg" aria-pressed={!!player} onClick={() => (player ? fecharPlayer() : abrirPlayer())} title={tr('Ouvir a história narrada; o livro acompanha o áudio')}>
+            <Icon name="som" size={20} /><span>{tr('Ouvir')}</span>
           </button>
         )}
         {temPerguntas && (
@@ -320,6 +397,8 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
           <button className="lt-ic" onClick={() => setEscala((v) => Math.min(ESCALAS.length - 1, v + 1))} disabled={escala === ESCALAS.length - 1} aria-label={tr('Aumentar a letra')}>{tr('A+')}</button>
         </div>
       </header>
+
+      {player && <PlayerNarracao tocando={player.tocando} agora={agora} total={totalSom} alternar={alternar} irPara={irPara} fechar={fecharPlayer} />}
 
       {/* Celular deitado não dá uma boa leitura (página pequena demais): pede para virar o aparelho em pé.
           O livro continua montado por baixo, então a leitura volta exatamente onde estava. */}
@@ -592,7 +671,7 @@ function camadasDeBaixo(v, f, i, cls) {
   return [folha(v.para), folha(v.de, v.dir > 0 ? ' lt-sai' : '')]
 }
 
-function Capa({ book, comecar, soTexto }) {
+function Capa({ book, comecar, soTexto, ouvir }) {
   const t = byId[book.slug]
   return (
     <div className={`lt-capa${soTexto ? ' so-texto' : ''}`}>
@@ -602,9 +681,48 @@ function Capa({ book, comecar, soTexto }) {
         {book.aviso && <p className="lt-aviso">{book.aviso}</p>}
         <button className="lt-btn" onClick={comecar}>{tr('Começar a ler')} <Icon name="chev" size={20} /></button>
       </div>
+      {ouvir && <button className="lt-ouvir-capa" onClick={ouvir}><Icon name="som" size={18} />{tr('Ouvir agora')}</button>}
     </div>
   )
 }
+
+// Player flutuante da narração: tocar/pausar, a barra do livro inteiro (toque para pular) e fechar.
+const PAUSA_PAGINA = 1.2
+const relogio = (s) => { const v = Math.max(0, Math.round(s || 0)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}` }
+function PlayerNarracao({ tocando, agora, total, alternar, irPara, fechar }) {
+  const barra = useRef(null)
+  const pular = (ev) => {
+    const r = barra.current.getBoundingClientRect()
+    irPara(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * total)
+  }
+  const pct = total ? Math.min(100, (agora / total) * 100) : 0
+  return (
+    <div className="lt-player" role="region" aria-label={tr('Narração')}>
+      <button className="lt-player-tocar" onClick={alternar} aria-label={tocando ? tr('Pausar') : tr('Continuar')}>
+        {tocando
+          ? <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2" /><rect x="13.5" y="5" width="4" height="14" rx="1.2" /></svg>
+          : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>}
+      </button>
+      <div ref={barra} className="lt-player-barra" onClick={pular} role="slider" aria-valuemin={0} aria-valuemax={Math.round(total)} aria-valuenow={Math.round(agora)} aria-label={tr('Progresso da narração')} tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'ArrowRight') irPara(agora + 10); if (e.key === 'ArrowLeft') irPara(agora - 10) }}>
+        <i style={{ width: `${pct}%` }} />
+      </div>
+      <span className="lt-player-tempo">{relogio(agora)} / {relogio(total)}</span>
+      <button className="lt-player-fechar" onClick={fechar} aria-label={tr('Fechar a narração')}><Icon name="x" size={18} /></button>
+    </div>
+  )
+}
+
+// Sem os tempos marcados no servidor: divide a duração da página pelo tamanho de cada palavra (aproximado).
+function estimarTempos(texto, dur) {
+  const ws = palavrasDe(texto)
+  const pesos = ws.map((w) => Math.max(2, w.replace(/[^\p{L}\p{N}]/gu, '').length) + (/[.!?…]$/.test(w) ? 4 : /[,;:]$/.test(w) ? 2 : 0))
+  const soma = pesos.reduce((a, b) => a + b, 0) || 1
+  let t = 0
+  return pesos.map((p) => { const d = (dur * p) / soma; const r = [t, t + d]; t += d; return r })
+}
+// Palavras da página como o servidor conta: sem as marcas do editor, separadas por espaço.
+const palavrasDe = (texto) => (texto || '').replace(/==|!!|\*/g, '').split(/\s+/).filter(Boolean)
 
 // Página da história: ilustração com recorte ondulado e texto em papel de pergaminho, sem nada sobre a imagem.
 // A página mede o próprio espaço (e o texto) e escolhe a diagramação sozinha, sempre do mesmo jeito para o mesmo
@@ -657,11 +775,27 @@ function movimento(lista, a, b) {
 
 // Destaques escolhidos à mão no texto: *refrão* (laranja e negrito) e !!som!! (letra maior, de cartaz).
 // Com o balão de tradução ativo (outro idioma), cada palavra vira um toque.
-function TextoRico({ texto, expressoes, simples }) {
+function TextoRico({ texto, expressoes, simples, palavras }) {
   const g = useContext(GlosCtx)
   const toca = g && !simples
-  const dentro = (t) => (toca ? <Tocavel trecho={t} expressoes={expressoes || []} /> : t)
   const partes = texto.split(/(\*[^*\n]+\*|!![^!\n]+!!|==[^=\n]+==)/g)
+  // Com narração: cada palavra ganha um número (a contagem atravessa os destaques: "==Miou==." é uma palavra só).
+  let n = -1, emPalavra = false
+  const contar = (t, base) => t.split(/(\s+)/).map((c, j) => {
+    if (!c) return null
+    if (/^\s+$/.test(c)) { emPalavra = false; return c }
+    if (!emPalavra) { n += 1; emPalavra = true }
+    return <span key={`${base}-${j}`} className="lt-w" data-w={n}>{c}</span>
+  })
+  const dentro = (t, k = 0) => (toca ? <Tocavel trecho={t} expressoes={expressoes || []} /> : palavras ? contar(t, k) : t)
+  if (palavras && !toca) {
+    return partes.map((t, k) => {
+      if (/^\*[^*]+\*$/.test(t)) return <b key={k} className="lt-refrao">{dentro(t.slice(1, -1), k)}</b>
+      if (/^!![^!]+!!$/.test(t)) return <b key={k} className="lt-som">{dentro(t.slice(2, -2), k)}</b>
+      if (/^==[^=]+==$/.test(t)) return <b key={k} className="lt-destaque">{dentro(t.slice(2, -2), k)}</b>
+      return <Fragment key={k}>{dentro(t, k)}</Fragment>
+    })
+  }
   return partes.map((t, k) => {
     if (/^\*[^*]+\*$/.test(t)) return <b key={k} className="lt-refrao">{dentro(t.slice(1, -1))}</b>
     if (/^!![^!]+!!$/.test(t)) return <b key={k} className="lt-som">{dentro(t.slice(2, -2))}</b>
@@ -675,7 +809,7 @@ function EstrelaNum() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.8 6.1 6.7.7-5 4.5 1.4 6.6L12 17l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7z" /></svg>
 }
 
-function Pagina({ p, n, perguntas, escala }) {
+function Pagina({ p, n, perguntas, escala, palavras }) {
   const texto = (p.texto || '').replace(/\s+$/, '')
   const raiz = useRef(null)
   const medidor = useRef(null)
@@ -837,7 +971,7 @@ function Pagina({ p, n, perguntas, escala }) {
   const segurar = useSegurar(() => g?.frase(p.texto_nativo))
   const corpo = (
     <>
-      {g ? <p className="lt-glos" lang={g.idioma} {...segurar}><TextoRico texto={texto} expressoes={p.expressoes} /></p> : <p><TextoRico texto={texto} /></p>}
+      {g ? <p className="lt-glos" lang={g.idioma} {...segurar}><TextoRico texto={texto} expressoes={p.expressoes} /></p> : <p><TextoRico texto={texto} palavras={palavras} /></p>}
       {conversa && <aside className="lt-conversa"><small>{tr('Para conversar')}</small>{p.pergunta}</aside>}
     </>
   )
@@ -873,7 +1007,7 @@ function Pagina({ p, n, perguntas, escala }) {
     )
   }
   return (
-    <div ref={raiz} className={cls} style={estiloRaiz}>
+    <div ref={raiz} className={cls} style={estiloRaiz} data-pag={n}>
       <div ref={medidor} className="lt-pp-txt lt-pp-medida" aria-hidden="true">{corpo}</div>
       {conteudo}
     </div>

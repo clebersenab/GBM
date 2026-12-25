@@ -30,6 +30,13 @@ module Admin
 
     # POST /admin/titles/:title_id/narracao/gerar { tarefa: audicao|livro, voz }
     def gerar
+      if params[:tarefa] == "alinhar" # só escuta os MP3 já guardados: não chama o Gemini
+        return render(json: { error: "Gere o livro antes de marcar as palavras." }, status: :unprocessable_entity) if @n.paginas.blank?
+        return render(json: { error: "Já há uma tarefa em andamento." }, status: :conflict) if @n.status == "gerando" && @n.updated_at > 20.minutes.ago
+        @n.update!(tarefa: "alinhar", erro: nil)
+        NarrarJob.perform_later(@n.id, "alinhar")
+        return render(json: view)
+      end
       return render(json: { error: "Falta a chave do Gemini no servidor (segredo GEMINI_API_KEY)." }, status: :unprocessable_entity) unless Narrador.configurado?
       return render(json: { error: "Ainda não há roteiro para esta obra." }, status: :unprocessable_entity) if @n.roteiro.blank?
       erros = @n.conferir

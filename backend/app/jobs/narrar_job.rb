@@ -3,6 +3,10 @@
 class NarrarJob < ApplicationJob
   def perform(narracao_id, tarefa, voz = nil)
     n = Narracao.find(narracao_id)
-    tarefa == "audicao" ? Narrador.new(n).audicao! : Narrador.new(n).livro!(voz.presence || n.voz || n.roteiro["voz"])
+    case tarefa
+    when "audicao" then Narrador.new(n).audicao!
+    when "alinhar" then Narrador.new(n).alinhar!
+    else Narrador.new(n).livro!(voz.presence || n.voz || n.roteiro["voz"])
+    end
   end
 end
