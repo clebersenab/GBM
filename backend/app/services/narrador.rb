@@ -69,8 +69,8 @@ class Narrador
   # Não chama o Gemini: só escuta os MP3 já guardados. Se falhar, a narração continua valendo sem as marcas.
   def alinhar!
     textos = @n.title.pages.map(&:text)
-    status = @n.status
-    @n.update!(status: "gerando", tarefa: "alinhar", progresso: 0, total: @n.paginas.size, erro: nil)
+    # Não mexe no status: uma narração aprovada continua no leitor enquanto as palavras são marcadas.
+    @n.update!(tarefa: "alinhar", progresso: 0, total: @n.paginas.size, erro: nil)
     novas = Dir.mktmpdir("alinhar") do |dir|
       @n.paginas.map do |p|
         k = p["pagina"].to_i - 1
@@ -84,9 +84,9 @@ class Narrador
         p.merge("palavras" => r["palavras"], "duracao" => r["duracao"])
       end
     end
-    @n.update!(paginas: novas, status: status == "gerando" ? "pronta" : status, tarefa: nil)
+    @n.update!(paginas: novas, tarefa: nil)
   rescue StandardError => e
-    @n.update!(status: status == "gerando" ? "pronta" : status, tarefa: nil, erro: "Marcação das palavras: #{e.message.to_s[0, 300]}")
+    @n.update!(tarefa: nil, erro: "Marcação das palavras: #{e.message.to_s[0, 300]}")
   end
 
   private

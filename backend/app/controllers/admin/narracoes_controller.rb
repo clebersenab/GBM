@@ -32,7 +32,7 @@ module Admin
     def gerar
       if params[:tarefa] == "alinhar" # só escuta os MP3 já guardados: não chama o Gemini
         return render(json: { error: "Gere o livro antes de marcar as palavras." }, status: :unprocessable_entity) if @n.paginas.blank?
-        return render(json: { error: "Já há uma tarefa em andamento." }, status: :conflict) if @n.status == "gerando" && @n.updated_at > 20.minutes.ago
+        return render(json: { error: "Já há uma tarefa em andamento." }, status: :conflict) if @n.tarefa.present? && @n.updated_at > 20.minutes.ago
         @n.update!(tarefa: "alinhar", erro: nil)
         NarrarJob.perform_later(@n.id, "alinhar")
         return render(json: view)

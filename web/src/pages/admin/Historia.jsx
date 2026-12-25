@@ -392,10 +392,10 @@ function Narracao({ id }) {
   useEffect(() => { carregar() }, [url]) // eslint-disable-line react-hooks/exhaustive-deps
   // Enquanto gera, confere o andamento a cada 4 segundos.
   useEffect(() => {
-    if (n?.status !== 'gerando') return
+    if (n?.status !== 'gerando' && !n?.tarefa) return
     const t = setInterval(carregar, 4000)
     return () => clearInterval(t)
-  }, [n?.status]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [n?.status, n?.tarefa]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function agir(caminho, body, ok) {
     setBusy(true); setMsg(null)
@@ -407,7 +407,8 @@ function Narracao({ id }) {
   }
 
   const situacao = !n ? 'Sem roteiro de narração ainda.'
-    : n.status === 'gerando' ? (n.tarefa === 'alinhar' ? `Marcando o tempo de cada palavra: página ${n.progresso} de ${n.total}…` : `Gerando ${n.tarefa === 'audicao' ? 'a audição das vozes' : 'o livro'}: ${n.progresso} de ${n.total}…`)
+    : n.tarefa === 'alinhar' ? `${n.status === 'aprovada' ? 'Aprovada na voz ' + n.voz + '. ' : ''}Preparando a leitura sincronizada: página ${n.progresso} de ${n.total}…`
+    : n.status === 'gerando' ? `Gerando ${n.tarefa === 'audicao' ? 'a audição das vozes' : 'o livro'}: ${n.progresso} de ${n.total}…`
     : n.status === 'erro' ? `A última geração parou: ${n.erro}`
     : n.status === 'aprovada' ? `Aprovada na voz ${n.voz}. Está no leitor e na caixa.`
     : n.livro ? `Livro gerado na voz ${n.voz}. Ouça e aprove.`
@@ -451,7 +452,7 @@ function Narracao({ id }) {
             </div>
           )}
 
-          {n && n.status !== 'gerando' && d.configurado && !n.divergencias?.length && (
+          {n && n.status !== 'gerando' && !n.tarefa && d.configurado && !n.divergencias?.length && (
             <div className="ad-narr-acoes">
               {!n.livro && (
                 <Dica texto={`Gera as páginas ${n.paginas_audicao.join(', ')} em ${n.vozes_audicao.length} vozes, para escolher a voz do livro. Custa pouco: só essas páginas.`}>
@@ -461,11 +462,6 @@ function Narracao({ id }) {
               {!n.livro && (
                 <Dica texto="Gera o livro inteiro na voz escolhida: um áudio por página (para o leitor) e o livro corrido (para a caixa). Fica guardado no servidor.">
                   <button className="btn btn-main btn-sm" disabled={busy || !voz} onClick={() => agir('/gerar', { tarefa: 'livro', voz })}>Gerar o livro na voz {voz || '…'}</button>
-                </Dica>
-              )}
-              {n.livro && (
-                <Dica texto="Escuta os áudios já guardados e marca o tempo de cada palavra, para o leitor acompanhar a narração palavra por palavra. Não gera o áudio de novo.">
-                  <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => agir('/gerar', { tarefa: 'alinhar' })}>{n.paginas.every((p) => p.palavras) ? 'Marcar as palavras de novo' : 'Marcar as palavras'}</button>
                 </Dica>
               )}
               {n.livro && !refazer && <button className="tlink sm" disabled={busy} onClick={() => setRefazer(true)}>Gerar de novo…</button>}
