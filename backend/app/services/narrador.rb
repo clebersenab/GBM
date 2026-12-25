@@ -70,7 +70,7 @@ class Narrador
   def alinhar!
     textos = @n.title.pages.map(&:text)
     # Não mexe no status: uma narração aprovada continua no leitor enquanto as palavras são marcadas.
-    @n.update!(tarefa: "alinhar", progresso: 0, total: @n.paginas.size, erro: nil)
+    @n.update!(tarefa: "alinhar", progresso: 0, total: @n.paginas.size, erro: nil, tarefa_iniciada_em: Time.current)
     novas = Dir.mktmpdir("alinhar") do |dir|
       @n.paginas.map do |p|
         k = p["pagina"].to_i - 1
@@ -98,7 +98,7 @@ class Narrador
   end
 
   def trabalhar(tarefa, total)
-    @n.update!(status: "gerando", tarefa: tarefa, progresso: 0, total: total, erro: nil)
+    @n.update!(status: "gerando", tarefa: tarefa, progresso: 0, total: total, erro: nil, tarefa_iniciada_em: Time.current)
     Dir.mktmpdir("narracao") { |dir| yield dir }
     @n.update!(tarefa: nil)
   rescue StandardError => e
