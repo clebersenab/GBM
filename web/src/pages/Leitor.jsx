@@ -278,7 +278,7 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
         setAgora((v) => (Math.abs(v - (inicio[player.pag] + t)) > 0.2 ? inicio[player.pag] + t : v))
         const tempos = narr.paginas[player.pag].palavras || estimarTempos(book.paginas[player.pag].texto, duracoes[player.pag] || a.duration || 0)
         let k = -1
-        for (let j = 0; j < tempos.length; j++) { if (t >= tempos[j][0] - 0.04) k = j; else break }
+        for (let j = 0; j < tempos.length; j++) if (t >= tempos[j][0] - 0.04) k = j
         const chave = `${player.pag}:${k}`
         if (marcada.current?.chave !== chave) {
           desmarcar()

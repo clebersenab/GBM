@@ -58,6 +58,12 @@ def casar(livro, ouvidas, duracao):
             tempos[k] = [round(t, 3), round(t + d, 3)]
             t += d
         i = j
+    # sempre em ordem: cada palavra começa depois (ou junto) da anterior e termina depois de começar
+    ant = 0.0
+    for t in tempos:
+        t[0] = round(max(t[0], ant), 3)
+        t[1] = round(max(t[1], t[0] + 0.05), 3)
+        ant = t[0]
     return tempos
 
 
