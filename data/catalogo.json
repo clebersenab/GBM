@@ -593,7 +593,16 @@
     "Família"
    ],
    "caminhos": [],
-   "traducoes": null,
+   "traducoes": {
+    "en": {
+     "titulo": "The Three Cats",
+     "sinopse": "Caramela loves comfort, food and freedom. When Paçoca arrives at the house, she has to learn to share her spaces. But an unexpected escape reveals how strong the bond between the three cats really is."
+    },
+    "es": {
+     "titulo": "Los tres gatos",
+     "sinopse": "A Caramela le encantan la comodidad, la comida y la libertad. Cuando Paçoca llega a la casa, tiene que aprender a compartir sus espacios. Pero una fuga inesperada revela la fuerza del lazo entre los tres gatos."
+    }
+   },
    "volume": null,
    "fileiras": [
     "Do cinema e das séries"
