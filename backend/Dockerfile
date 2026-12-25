@@ -8,7 +8,7 @@ ENV RAILS_ENV=production \
     BUNDLE_PATH=/usr/local/bundle
 
 RUN apt-get update -qq && \
-    apt-get install -y --no-install-recommends build-essential libpq-dev libyaml-dev curl && \
+    apt-get install -y --no-install-recommends build-essential libpq-dev libyaml-dev curl ffmpeg && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /gbm/backend

@@ -7,7 +7,7 @@ import { api } from '../../api'
 import { useSession } from '../../session'
 import { Icon } from '../../ds'
 import { CAMINHOS, GRUPOS_TODOS, VALORES, atualizarCatalogo, byId } from '../../catalog'
-import { Escolha, ImagemUpload, StatusChip, enviarImagem } from './comum'
+import { Dica, Escolha, ImagemUpload, StatusChip, enviarImagem } from './comum'
 import { API_BASE } from '../../api'
 
 const VAZIA = {
@@ -196,6 +196,7 @@ export default function Historia() {
           ) : <p className="muted sm">Ainda sem PDF. Peça ao Claude: “gerar o PDF de {h.titulo}”.</p>}
         </section>
       )}
+      {admin && !nova && <Narracao id={id} />}
       {admin && !nova && <CaixaEtiquetas id={id} />}
       <section className="ad-sec">
         <h2>Dados da história {!admin && <small>preenchidos pelo administrador</small>}</h2>
@@ -374,6 +375,117 @@ function OndeAparece({ slug }) {
 }
 
 // Caixa de áudio: as etiquetas NFC dos bonecos desta obra. Cada boneco vendido tem a sua etiqueta.
+// Narração da história (Gemini TTS). Gerada uma vez e guardada no nosso servidor; o leitor e a caixa só tocam o arquivo.
+// Fluxo: roteiro (texto do livro com as indicações de leitura) → audição das vozes → livro → ouvir e aprovar.
+const minutos = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s` : `${s} s`)
+function Narracao({ id }) {
+  const [d, setD] = useState(null)
+  const [msg, setMsg] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [voz, setVoz] = useState('')
+  const [refazer, setRefazer] = useState(false)
+  const [detalhes, setDetalhes] = useState(false)
+  const url = `/admin/titles/${id}/narracao`
+  const n = d?.narracao
+
+  const carregar = () => api(url).then((r) => { setD(r); setVoz((v) => v || r.narracao?.voz || '') }).catch(() => setD({ configurado: false, narracao: null }))
+  useEffect(() => { carregar() }, [url]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Enquanto gera, confere o andamento a cada 4 segundos.
+  useEffect(() => {
+    if (n?.status !== 'gerando') return
+    const t = setInterval(carregar, 4000)
+    return () => clearInterval(t)
+  }, [n?.status]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function agir(caminho, body, ok) {
+    setBusy(true); setMsg(null)
+    try { setD(await api(`${url}${caminho}`, { method: caminho ? 'POST' : 'PUT', body })); if (ok) setMsg({ ok: true, text: ok }) } catch (err) { setMsg({ ok: false, text: err.message }) } finally { setBusy(false); setRefazer(false) }
+  }
+  async function enviarRoteiro(arquivo) {
+    if (!arquivo) return
+    agir('', { roteiro: await arquivo.text() }, 'Roteiro guardado. O texto confere com o do livro, palavra por palavra.')
+  }
+
+  const situacao = !n ? 'Sem roteiro de narração ainda.'
+    : n.status === 'gerando' ? `Gerando ${n.tarefa === 'audicao' ? 'a audição das vozes' : 'o livro'}: ${n.progresso} de ${n.total}…`
+    : n.status === 'erro' ? `A última geração parou: ${n.erro}`
+    : n.status === 'aprovada' ? `Aprovada na voz ${n.voz}. Está no leitor e na caixa.`
+    : n.livro ? `Livro gerado na voz ${n.voz}. Ouça e aprove.`
+    : Object.keys(n.audicao || {}).length ? 'Audição pronta: ouça as vozes e escolha uma.'
+    : `Roteiro pronto: ${n.paginas_roteiro} páginas, ${n.falas} falas.`
+  const vozesOuvidas = Object.entries(n?.audicao || {})
+
+  return (
+    <section className="ad-sec">
+      <h2>Narração <small>{n?.livro ? minutos(n.livro.duracao_s) : ''}</small></h2>
+      {!d ? <p className="muted sm">Carregando…</p> : (
+        <>
+          <p className="muted sm">{situacao}</p>
+          {!d.configurado && <p className="form-error">Falta a chave do Gemini no servidor (segredo GEMINI_API_KEY).</p>}
+          {n?.divergencias?.length > 0 && <p className="form-error">O texto do livro mudou depois do roteiro: {n.divergencias[0]}. Peça um roteiro novo antes de gerar.</p>}
+
+          {n?.livro && (
+            <div className="ad-narr-livro">
+              <audio controls preload="none" src={n.livro.url} />
+              <div className="ad-narr-acoes">
+                {n.status !== 'aprovada' && <button className="btn btn-main btn-sm" disabled={busy} onClick={() => agir('/aprovar', null, 'Narração aprovada: já está no leitor e na caixa.')}>Aprovar narração</button>}
+                <button className="tlink sm" onClick={() => setDetalhes((v) => !v)}>{detalhes ? 'Esconder as páginas' : 'Detalhes: ouvir por página'}</button>
+              </div>
+              {detalhes && (
+                <ol className="ad-narr-paginas">
+                  {n.paginas.map((p) => <li key={p.pagina}><span>Página {p.pagina}</span><audio controls preload="none" src={p.url} /></li>)}
+                </ol>
+              )}
+            </div>
+          )}
+
+          {!n?.livro && vozesOuvidas.length > 0 && (
+            <div className="ad-narr-vozes">
+              {vozesOuvidas.map(([nome, pags]) => (
+                <div key={nome} className={`ad-narr-voz${voz === nome ? ' on' : ''}`}>
+                  <label><input type="radio" name="voz-narracao" checked={voz === nome} onChange={() => setVoz(nome)} /> <b>{nome}</b></label>
+                  {pags.map((p) => <div key={p.pagina} className="ad-narr-amostra"><small className="muted">Página {p.pagina}</small><audio controls preload="none" src={p.url} /></div>)}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {n && n.status !== 'gerando' && d.configurado && !n.divergencias?.length && (
+            <div className="ad-narr-acoes">
+              {!n.livro && (
+                <Dica texto={`Gera as páginas ${n.paginas_audicao.join(', ')} em ${n.vozes_audicao.length} vozes, para escolher a voz do livro. Custa pouco: só essas páginas.`}>
+                  <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => agir('/gerar', { tarefa: 'audicao' })}>{vozesOuvidas.length ? 'Gerar a audição de novo' : 'Gerar audição das vozes'}</button>
+                </Dica>
+              )}
+              {!n.livro && (
+                <Dica texto="Gera o livro inteiro na voz escolhida: um áudio por página (para o leitor) e o livro corrido (para a caixa). Fica guardado no servidor.">
+                  <button className="btn btn-main btn-sm" disabled={busy || !voz} onClick={() => agir('/gerar', { tarefa: 'livro', voz })}>Gerar o livro na voz {voz || '…'}</button>
+                </Dica>
+              )}
+              {n.livro && !refazer && <button className="tlink sm" disabled={busy} onClick={() => setRefazer(true)}>Gerar de novo…</button>}
+              {n.livro && refazer && (
+                <span className="ad-narr-confirma">
+                  A narração atual será substituída e o uso do Gemini é cobrado de novo.
+                  <button className="btn btn-main btn-sm" disabled={busy} onClick={() => agir('/gerar', { tarefa: 'livro', voz: n.voz, refazer: '1' })}>Gerar de novo</button>
+                  <button className="tlink sm" onClick={() => setRefazer(false)}>Cancelar</button>
+                </span>
+              )}
+            </div>
+          )}
+
+          {(!n || (!n.livro && n.status !== 'gerando')) && (
+            <label className="ad-narr-roteiro tlink sm">
+              <input type="file" accept="application/json,.json" hidden onChange={(ev) => { enviarRoteiro(ev.target.files?.[0]); ev.target.value = '' }} />
+              {n ? 'Trocar o roteiro (.json)' : 'Enviar o roteiro (.json)'}
+            </label>
+          )}
+          {msg && <p className={msg.ok ? 'form-ok' : 'form-error'}>{msg.text}</p>}
+        </>
+      )}
+    </section>
+  )
+}
+
 function CaixaEtiquetas({ id }) {
   const [d, setD] = useState(null)
   const [uid, setUid] = useState('')

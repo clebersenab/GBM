@@ -12,6 +12,7 @@ class Title < ApplicationRecord
   has_many :palavras, dependent: :nullify
   has_many :caixa_etiquetas, dependent: :nullify
   has_many :caixa_audios, dependent: :nullify
+  has_many :narracoes, class_name: "Narracao", dependent: :destroy
   has_many :pages, -> { order(:position) }, class_name: "BookPage", dependent: :destroy
   belongs_to :editor, class_name: "Account", optional: true
   belongs_to :cover_image, class_name: "StoredImage", optional: true
@@ -97,7 +98,15 @@ class Title < ApplicationRecord
     obra = obra.merge("sobre" => tr["obra_sobre"]) if tr && obra && tr["obra_sobre"].present?
     { slug: slug, titulo: titulo_em(idioma), capa: capa_url(base), amostra: amostra, paginas: list.presence,
       vocabulario: tr ? vocabulario_em(tr) : vocabulario, quiz: tr ? quiz_em(tr) : quiz, quando_crescer: obra,
-      idioma: idioma, nativa: nativa, dicionario: (tr && idioma != nativa) ? tr["dicionario"].to_h : nil }.compact
+      idioma: idioma, nativa: nativa, dicionario: (tr && idioma != nativa) ? tr["dicionario"].to_h : nil,
+      narracao: (narracao_leitor(list.size) unless amostra || tr) }.compact
+  end
+
+  # Narração aprovada para o leitor: um áudio por página, na mesma ordem das páginas (nil se não houver ou se não bater).
+  def narracao_leitor(total)
+    n = Narracao.do_leitor(id)
+    return nil unless n && n.paginas.size == total
+    { voz: n.voz, paginas: n.paginas.sort_by { |p| p["pagina"].to_i }.map { |p| { url: p["url"], duracao_s: p["duracao_s"] } } }
   end
 
   # ---- Traduções (inglês e espanhol), guardadas em traducoes[idioma] ----

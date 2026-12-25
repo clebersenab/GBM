@@ -198,6 +198,27 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
   const prox = useCallback(() => ir((a) => a + 1), [ir])
   const ant = useCallback(() => ir((a) => a - 1), [ir])
 
+  // Narração ("Ouvir"): toca o áudio da página da história que está aberta. Ao acabar, espera um pouco e vira a
+  // página sozinho, até a última página da história. Virar a página com a mão troca o áudio; desligar para na hora.
+  // O áudio foi gerado uma vez e fica guardado no nosso servidor: o leitor só toca o arquivo.
+  const narr = book.narracao?.paginas?.length === N ? book.narracao : null
+  const [ouvir, setOuvir] = useState(false)
+  const somRef = useRef(null)
+  useEffect(() => {
+    const a = somRef.current || (somRef.current = new Audio())
+    if (!ouvir || !narr) { a.pause(); return }
+    if (virando) { a.pause(); return }
+    if (folha === 'capa') { prox(); return }
+    if (typeof folha !== 'number') { setOuvir(false); return }
+    let espera
+    const fim = () => { espera = setTimeout(() => (folha < N - 1 ? prox() : setOuvir(false)), 1200) }
+    a.src = narr.paginas[folha].url
+    a.addEventListener('ended', fim)
+    a.play().catch(() => setOuvir(false))
+    return () => { a.removeEventListener('ended', fim); clearTimeout(espera); a.pause() }
+  }, [ouvir, folha, virando, narr]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => somRef.current?.pause(), [])
+
   useEffect(() => {
     const onKey = (e) => {
       if (e.target.closest('textarea,input')) return
@@ -284,6 +305,11 @@ function Livro({ book, entry, save, quiz, profile, fechar }) {
       <header className="lt-top">
         <button className="lt-ic" onClick={fechar} aria-label={tr('Fechar o livro')}><Icon name="x" size={22} /></button>
         <b className="lt-tit">{book.titulo}</b>
+        {narr && (
+          <button className="lt-ic lt-perg" aria-pressed={ouvir} onClick={() => setOuvir((v) => !v)} title={tr('Ouvir a história narrada; a página vira sozinha')}>
+            <Icon name="som" size={20} /><span>{ouvir ? tr('Pausar') : tr('Ouvir')}</span>
+          </button>
+        )}
         {temPerguntas && (
           <button className="lt-ic lt-perg" aria-pressed={perguntas} onClick={() => setPerguntas((v) => !v)} title={tr('Perguntas para o adulto fazer durante a leitura')}>
             <Icon name="chat" size={20} /><span>{tr('Perguntas')}</span>
