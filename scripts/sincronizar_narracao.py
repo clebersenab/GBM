@@ -14,6 +14,7 @@ Segredo: SECRET_KEY_BASE (o mesmo do servidor), usado só para assinar o pedido 
 import hashlib, hmac, json, os, subprocess, sys, tempfile, urllib.request
 
 API = os.environ.get("API_URL", "https://gbm-api-sxnqb.ondigitalocean.app").rstrip("/")
+UA = "GBM-sincronizar-narracao/1.0"
 
 
 def cabecalho():
@@ -23,7 +24,7 @@ def cabecalho():
 
 def pedir(caminho, corpo=None):
     req = urllib.request.Request(API + caminho, data=json.dumps(corpo).encode() if corpo is not None else None,
-                                 headers=cabecalho(), method="POST" if corpo is not None else "GET")
+                                 headers={**cabecalho(), "User-Agent": UA}, method="POST" if corpo is not None else "GET")
     with urllib.request.urlopen(req, timeout=120) as r:
         return json.load(r)
 
@@ -79,13 +80,15 @@ def main():
             with tempfile.TemporaryDirectory() as dir:
                 for p in n["paginas"]:
                     mp3 = os.path.join(dir, f"p{p['pagina']}.mp3")
-                    urllib.request.urlretrieve(p["url"], mp3)
+                    req = urllib.request.Request(p["url"], headers={"User-Agent": UA})
+                    with urllib.request.urlopen(req, timeout=120) as r, open(mp3, "wb") as f:
+                        f.write(r.read())
                     tempos, duracao = alinhar_pagina(modelo, tokenizador, alinhador, dicionario, mp3, p["palavras"])
                     saida.append({"pagina": p["pagina"], "palavras": tempos, "duracao": duracao})
             pedir(f"/interno/narracoes/{n['id']}/palavras", {"paginas": saida})
             print(f"narração {n['id']}: {len(saida)} páginas sincronizadas")
         except Exception as e:  # avisa o servidor (o admin mostra o erro) e segue para a próxima
-            print(f"narração {n['id']}: falhou ({type(e).__name__})")
+            print(f"narração {n['id']}: falhou ({type(e).__name__} {getattr(e, 'code', '')} {getattr(e, 'url', '')[:40] if hasattr(e, 'url') else ''})")
             try:
                 pedir(f"/interno/narracoes/{n['id']}/palavras", {"erro": f"{type(e).__name__}: {str(e)[:200]}"})
             except Exception:
