@@ -53,29 +53,16 @@ export default function Estante() {
     })
     return [...m.values()].sort((a, b) => a.idade - b.idade)
   }, [d, nasc])
+  const passadas = idadeHoje == null ? [] : paradas.filter((p) => p.idade <= idadeHoje)
+  const futuras = idadeHoje == null ? paradas : paradas.filter((p) => p.idade > idadeHoje)
+  const alcancada = (p) => idadeHoje != null && p.idade <= idadeHoje
 
   if (erro) return <div className="page"><Card><Empty icon="book" title={tr('Não conseguimos abrir a estante agora')}>{erro}</Empty></Card></div>
   if (!d) return <Carregando texto={tr('Abrindo a estante…')} />
 
 
-  return (
-    <div className="page estante-pg">
-      <Link className="tlink sm voltar" to="/crescendo"><Icon name="back" size={16} />{tr('Crescendo')}</Link>
-      <PageHead title={tr('Estante do futuro')} sub={tr('Aqui estão todos os livros que {nome} leu e de que gostou. Cada um guarda um clássico para reencontrar quando crescer.', { nome: profile.name })} />
-
-      {d.obras.length === 0 ? (
-        <Card><Empty icon="book" title={tr('A estante ainda está vazia')}>{tr('Quando vocês terminarem um livro e marcarem que gostaram, o clássico que ele prepara aparece aqui.')}</Empty></Card>
-      ) : (
-        <ol className="tl">
-          <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-            <defs><linearGradient id="tl-grad" x1="0" y1="0" x2="72" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="var(--orange)" /><stop offset="1" stopColor="var(--blue)" /></linearGradient></defs>
-          </svg>
-          <li className="tl-hoje">
-            <div className="tl-marca"><b>{tr('Hoje')}</b>{idadeHoje != null && <small>{tr('{nome} tem {n} ano|{nome} tem {n} anos', { nome: profile.name, n: idadeHoje })}</small>}</div>
-            <p className="tl-hoje-txt">{tr('{n} clássico esperando por {nome} no futuro.|{n} clássicos esperando por {nome} no futuro.', { n: d.obras.length, nome: profile.name })}</p>
-          </li>
-          {paradas.map((p) => (
-            <li key={p.idade} className="tl-parada">
+  const parada = (p) => (
+            <li key={p.idade} className={`tl-parada${alcancada(p) ? ' tl-alcancada' : ''}`}>
               <div className="tl-marca">
                 <b>{tr('Aos {n} anos', { n: p.idade })}</b>
                 {p.ano && <small>{`${tr('em {n}', { n: p.ano })} · ${daqui(p.ano - hoje)}`}</small>}
@@ -99,7 +86,7 @@ export default function Estante() {
                           <path className="tl-seta-p" d="M55.5 4.8 L 66 12.2 L 53.6 15.6 Q 57.6 10.6 55.5 4.8 Z" />
                         </svg>
                         <div className="tl-classico">
-                          <TipoObra tipo={o.tipo} rotulo={tr(filme ? 'Quando crescer, assista' : 'Quando crescer, leia')} />
+                          <TipoObra tipo={o.tipo} rotulo={tr(alcancada(p) ? (filme ? 'Já pode assistir' : 'Já pode ler') : (filme ? 'Quando crescer, assista' : 'Quando crescer, leia'))} />
                           <div className="tl-classico-l">
                             {o.imagem
                               ? <img src={o.imagem} alt={tr(filme ? 'Pôster de {o}' : 'Capa de {o}', { o: o.obra })} loading="lazy" />
@@ -122,7 +109,28 @@ export default function Estante() {
                 })}
               </div>
             </li>
-          ))}
+  )
+
+  return (
+    <div className="page estante-pg">
+      <Link className="tlink sm voltar" to="/crescendo"><Icon name="back" size={16} />{tr('Crescendo')}</Link>
+      <PageHead title={tr('Estante do futuro')} sub={tr('Aqui estão todos os livros que {nome} leu e de que gostou. Cada um guarda um clássico para reencontrar quando crescer.', { nome: profile.name })} />
+
+      {d.obras.length === 0 ? (
+        <Card><Empty icon="book" title={tr('A estante ainda está vazia')}>{tr('Quando vocês terminarem um livro e marcarem que gostaram, o clássico que ele prepara aparece aqui.')}</Empty></Card>
+      ) : (
+        <ol className="tl">
+          <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+            <defs><linearGradient id="tl-grad" x1="0" y1="0" x2="72" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="var(--orange)" /><stop offset="1" stopColor="var(--blue)" /></linearGradient></defs>
+          </svg>
+          {/* Idades já alcançadas vêm antes do Hoje, com a bolinha preenchida: aquilo já pode ser lido ou assistido. */}
+          {passadas.map(parada)}
+          <li className="tl-hoje">
+            <div className="tl-marca"><b>{tr('Hoje')}</b>{idadeHoje != null && <small>{tr('{nome} tem {n} ano|{nome} tem {n} anos', { nome: profile.name, n: idadeHoje })}</small>}</div>
+            {futuras.length > 0 ? <p className="tl-hoje-txt">{tr('{n} clássico esperando por {nome} no futuro.|{n} clássicos esperando por {nome} no futuro.', { n: futuras.length, nome: profile.name })}</p>
+              : <p className="tl-hoje-txt">{tr('Todos os clássicos da estante já podem ser aproveitados.')}</p>}
+          </li>
+          {futuras.map(parada)}
         </ol>
       )}
     </div>
