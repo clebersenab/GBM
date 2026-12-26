@@ -8,10 +8,7 @@ class Ajuste < ApplicationRecord
     a.update!(valor: valor)
   end
 
-  # Vitrine: entram sozinhos os livros do catálogo (publicados ou "em breve") que têm capa; o admin inclui ou tira à mão.
-  def self.vitrine_membros(titulos, base)
-    v = self["vitrine"]
-    auto = titulos.select { |t| t.capa_url(base).present? }.map(&:slug)
-    (auto | Array(v["incluidos"])) - Array(v["excluidos"])
-  end
+  # Vitrine: todo livro do catálogo (publicado ou "em breve") que tem capa. O que a landing mostra é decidido nas
+  # fileiras marcadas para a landing (cada uma mostra até 12 livros, o resto em "Ver todas"); não há ajuste à parte.
+  def self.vitrine_membros(titulos, base) = titulos.select { |t| t.capa_url(base).present? }.map(&:slug)
 end

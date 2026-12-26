@@ -38,12 +38,10 @@ class AdminOrganizacaoTest < ActionDispatch::IntegrationTest
     assert_equal [], c["titulos"].find { |t| t["id"] == "alice-2" }["fileiras"]
   end
 
-  test "vitrine: livros com capa entram sozinhos e o admin tira ou põe" do
-    patch "/admin/vitrine", params: { excluidos: ["alice-2"], incluidos: [] }, headers: auth
-    assert_equal ["alice-1"], response.parsed_body["membros"]
+  test "vitrine: todo livro com capa; a landing é decidida pelas fileiras" do
+    post "/admin/fileiras", params: { nome: "Clássicos", descricao: "x", regra: { tipo: "obra_tipo", valor: "livro" }, landing: true }, headers: auth
     get "/catalog"
-    v = response.parsed_body["titulos"].to_h { |t| [t["id"], t["vitrine"]] }
-    assert_equal({ "alice-1" => true, "alice-2" => false, "filme" => false }, v)
+    response.parsed_body["titulos"].each { |t| assert_equal t["capa"].present?, t["vitrine"], t["id"] }
   end
 
   test "só admin mexe" do
