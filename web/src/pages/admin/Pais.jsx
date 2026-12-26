@@ -10,6 +10,7 @@ export const SITUACAO = {
   liberado: { label: 'Liberado', tone: 'blue' },
   sem_acesso: { label: 'Sem acesso', tone: 'mute' },
   bloqueado: { label: 'Bloqueado', tone: 'red' },
+  excluida: { label: 'Conta excluída', tone: 'mute' },
 }
 const FILTROS = [['todos', 'Todos'], ['pagantes', 'Pagantes'], ['codigo', 'Por código'], ['liberados', 'Liberados'], ['cancelando', 'Cancelando'], ['sem_acesso', 'Sem acesso'], ['bloqueados', 'Bloqueados']]
 export const data = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—')

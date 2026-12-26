@@ -61,7 +61,9 @@ export default function Pai() {
             </div>
           </div>
         </div>
-        <div className="ad-acoes">
+        {f.excluida_em ? (
+          <p className="muted">Conta excluída pela família em {data(f.excluida_em)}. Os dados pessoais foram apagados; ficam só os registros de pagamento.</p>
+        ) : <div className="ad-acoes">
           <button className="btn btn-main btn-sm" onClick={() => setPainel(painel === 'pagar' ? null : 'pagar')}><Icon name="card" size={16} />Registrar pagamento</button>
           <button className="btn btn-ghost btn-sm" onClick={() => setPainel(painel === 'assinatura' ? null : 'assinatura')}>Assinatura</button>
           <button className="btn btn-ghost btn-sm" onClick={() => setPainel(painel === 'liberar' ? null : 'liberar')}>Liberar acesso</button>
@@ -69,7 +71,7 @@ export default function Pai() {
           {f.bloqueado
             ? <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => acao(() => api(`/admin/accounts/${f.id}/access`, { method: 'PUT', body: { status: 'cadastrado' } }), 'Desbloqueado.')}>Desbloquear</button>
             : <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm(`Bloquear o acesso de ${f.email}?`) && acao(() => api(`/admin/accounts/${f.id}/access`, { method: 'PUT', body: { status: 'bloqueado' } }), 'Bloqueado.')}>Bloquear</button>}
-        </div>
+        </div>}
       </section>
       {msg && <p className={msg.ok ? 'form-ok' : 'form-error'}>{msg.text}</p>}
       {painel === 'pagar' && <Pagar f={f} busy={busy} onSalvar={(b) => acao(() => api(`/admin/pais/${f.id}/pagamentos`, { method: 'POST', body: b }), 'Pagamento registrado.')} />}

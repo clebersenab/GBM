@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import { useSession } from '../session'
 import { Card, Icon, PageHead, Segmented, Tag, Toggle } from '../ds'
@@ -16,7 +16,7 @@ export default function Conta() {
       <PageHead title={tr('Editar perfil')} sub={tr('Seus dados de cadastro, a senha e os perfis das crianças')} />
       <Segmented label={tr('Seções')} value={aba} onChange={(v) => setParams(v === 'dados' ? {} : { aba: v })}
         options={[{ value: 'dados', label: tr('Dados da conta') }, { value: 'criancas', label: tr('Crianças') }, { value: 'senha', label: tr('Senha') }, { value: 'aparelhos', label: tr('Aparelhos') }]} />
-      {aba === 'dados' && <Dados />}
+      {aba === 'dados' && <><Dados /><ExcluirConta /></>}
       {aba === 'criancas' && <Criancas />}
       {aba === 'senha' && <Senha />}
       {aba === 'aparelhos' && <Aparelhos />}
@@ -144,6 +144,45 @@ function Criancas() {
         ))}
       </ul>
       {edit && <ProfileForm profile={edit === 'novo' ? null : edit} onClose={() => setEdit(null)} onDone={async () => { await refresh(); setEdit(null) }} />}
+    </Card>
+  )
+}
+
+// Excluir a conta (exigido pelas lojas de apps). Dois passos: o botão abre a confirmação, que explica o que acontece.
+// Sem pagamento, o servidor apaga tudo; com pagamento, apaga os dados pessoais e guarda só o registro da compra.
+function ExcluirConta() {
+  const { me, signOut } = useSession()
+  const nav = useNavigate()
+  const [aberto, setAberto] = useState(false)
+  const [state, setState] = useState({ busy: false, error: null })
+  if (me.admin || me.editor) return null
+  async function excluir() {
+    setState({ busy: true, error: null })
+    try {
+      await api('/me', { method: 'DELETE' })
+      await signOut()
+      nav('/entrar', { replace: true, state: { aviso: tr('Sua conta foi excluída.') } })
+    } catch (err) { setState({ busy: false, error: err.message }) }
+  }
+  return (
+    <Card title={tr('Excluir conta')} sub={tr('Apaga a sua conta e os perfis das crianças')}>
+      {!aberto ? (
+        <div><button type="button" className="btn btn-danger-ghost" onClick={() => setAberto(true)}><Icon name="lixeira" size={18} />{tr('Excluir minha conta')}</button></div>
+      ) : (
+        <div className="stack excluir-conta">
+          <p>{tr('Tem certeza? Isto não pode ser desfeito.')}</p>
+          <ul>
+            <li>{tr('Os perfis das crianças, as leituras, a estante e as palavras salvas são apagados.')}</li>
+            <li>{tr('Você sai de todos os aparelhos e não consegue mais entrar com este e-mail.')}</li>
+            <li>{tr('Se houver uma assinatura, ela é encerrada sem novas cobranças. O registro dos pagamentos fica guardado, sem os seus dados pessoais.')}</li>
+          </ul>
+          <FormError error={state.error} />
+          <div className="excluir-conta-btns">
+            <button type="button" className="btn btn-danger" disabled={state.busy} onClick={excluir}>{state.busy ? tr('Excluindo…') : tr('Excluir de vez')}</button>
+            <button type="button" className="btn btn-ghost" disabled={state.busy} onClick={() => setAberto(false)}>{tr('Cancelar')}</button>
+          </div>
+        </div>
+      )}
     </Card>
   )
 }

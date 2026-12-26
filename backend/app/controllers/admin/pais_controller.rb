@@ -244,6 +244,7 @@ module Admin
     end
 
     def situacao(a)
+      return { motivo: "excluida", acesso: false, cancelando: false } if a.excluida_em
       s = a.access_summary
       { motivo: s[:reason], acesso: s[:full_access], cancelando: a.renewal_canceled? && s[:reason] == "assinatura" }
     end
@@ -275,6 +276,7 @@ module Admin
         assinatura: assinatura(a),
         liberacao: (a.access_status == "liberado" ? { de: a.access_from, ate: a.access_until, vigente: a.released? } : nil),
         bloqueado: a.access_status == "bloqueado",
+        excluida_em: a.excluida_em,
         pagamentos: a.payments.order(pago_em: :desc).map(&:view),
         total_pago: a.payments.sum(:valor_centavos) / 100.0,
         cancelamentos: a.cancellations.order(created_at: :desc).map { |c| { em: c.created_at, nota: c.nps_score, motivo: c.reason, comentario: c.comment, desfeito_em: c.reverted_at } },

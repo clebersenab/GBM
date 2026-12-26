@@ -1,0 +1,52 @@
+{
+ "titulo": "Gi, Look!",
+ "sinopse": "Synthetic test file.",
+ "paginas": [
+  {
+   "origem": {
+    "texto": "x",
+    "pergunta": "x"
+   },
+   "texto": "— *Gi, look!* Some things take forever.",
+   "pergunta": "What did Gi see?",
+   "expressoes": []
+  },
+  {
+   "origem": {
+    "texto": "x",
+    "pergunta": "x"
+   },
+   "texto": "Gi looked. Boredom, gone.",
+   "pergunta": "How did she feel?",
+   "expressoes": []
+  }
+ ],
+ "quiz": [
+  {
+   "pergunta": "Who looked?",
+   "opcoes": [
+    "Gi",
+    "Bento"
+   ],
+   "explica": "Test."
+  }
+ ],
+ "vocabulario": [
+  {
+   "palavra": "Boredom",
+   "significado": "test",
+   "traducao": "tédio"
+  }
+ ],
+ "dicionario": {
+  "boredom": "tédio",
+  "gi": "Gi",
+  "look": "olha"
+ },
+ "origem": {
+  "titulo": "x",
+  "sinopse": "x",
+  "quiz": [],
+  "vocabulario": []
+ }
+}
