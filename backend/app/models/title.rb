@@ -62,7 +62,9 @@ class Title < ApplicationRecord
     { id: slug, titulo: title, sinopse: sinopse.to_s, obra_mae: obra_mae_view(base), valores: valores, caminhos: caminhos,
       traducoes: traducoes_catalogo,
       volume: volume, fileiras: fileiras, vitrine: vitrine, capa: capa_url(base), lancamento: lancamento,
-      box: box.presence, colecoes: colecoes, em_breve: !published? }.merge(folhear_view(base))
+      box: box.presence, colecoes: colecoes, em_breve: !published?,
+      # data para ordenar do mais recente ao mais antigo (a landing mostra os 12 mais recentes de cada fileira)
+      recente: (published_at || created_at)&.iso8601 }.merge(folhear_view(base))
   end
 
   # Título e sinopse nos outros idiomas, para o catálogo trocar junto com o idioma da criança.

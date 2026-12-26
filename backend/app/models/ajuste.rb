@@ -9,6 +9,6 @@ class Ajuste < ApplicationRecord
   end
 
   # Vitrine: todo livro do catálogo (publicado ou "em breve") que tem capa. O que a landing mostra é decidido nas
-  # fileiras marcadas para a landing (cada uma mostra até 12 livros, o resto em "Ver todas"); não há ajuste à parte.
+  # fileiras marcadas para a landing (cada uma mostra os 12 livros mais recentes, o resto em "Ver todas"); não há ajuste à parte.
   def self.vitrine_membros(titulos, base) = titulos.select { |t| t.capa_url(base).present? }.map(&:slug)
 end
