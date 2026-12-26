@@ -271,7 +271,7 @@ export function useLocalState(key, initial) {
 // sobrio: indicador simples, sem estrelas (área administrativa).
 export function Carregando({ texto = tr('Carregando…'), tela, sobrio }) {
   return (
-    <div className={`carregando${tela ? ' tela' : ''}${sobrio ? ' sobrio' : ''}`} role="status" aria-live="polite">
+    <div className={`carregando${tela ? ' carregando-tela' : ''}${sobrio ? ' sobrio' : ''}`} role="status" aria-live="polite">
       <span className="carregando-ceu" aria-hidden="true"><i /><i /><i /></span>
       <span>{texto}</span>
     </div>
