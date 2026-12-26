@@ -19,6 +19,7 @@ class ExclusaoContaTest < ActionDispatch::IntegrationTest
 
   test "com pagamento: a conta é anonimizada e o pagamento fica" do
     @pai.create_subscription!(plan: "mensal", status: "active", source: "admin", current_period_end: 1.month.from_now)
+    @pai.update!(cpf: "529.982.247-25")
     @pai.payments.create!(plan_slug: "mensal", valor_centavos: 1990, pago_em: Time.current)
     delete "/me", headers: auth
     assert_equal "anonimizada", response.parsed_body["resultado"]
@@ -31,6 +32,8 @@ class ExclusaoContaTest < ActionDispatch::IntegrationTest
     assert_equal "bloqueado", a.access_status
     assert_equal "canceled", a.subscription.status
     assert_equal 1, a.payments.count
+    assert_nil a.cpf
+    assert_equal "52998224725", a.payments.first.cpf # o CPF fica só no pagamento
     assert_equal 0, a.child_profiles.count
     assert_equal 0, a.sessions.count
     post "/auth/login", params: { email: "pai@exemplo.com", password: "senha-segura" }, as: :json
