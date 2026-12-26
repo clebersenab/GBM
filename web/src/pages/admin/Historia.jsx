@@ -356,7 +356,7 @@ export default function Historia() {
   )
 }
 
-// Onde a história aparece no catálogo. Coleções, boxes, fileiras e vitrine são cadastrados nas telas próprias do menu.
+// Onde a história aparece no catálogo. Coleções, boxes e fileiras são cadastrados nas telas próprias do menu.
 function OndeAparece({ slug }) {
   const t = slug && byId[slug]
   const grupos = t ? GRUPOS_TODOS.filter((g) => g.titulos?.includes(slug)) : []
@@ -367,7 +367,6 @@ function OndeAparece({ slug }) {
           <li><b>Fileiras:</b> {t.fileiras?.length ? t.fileiras.join(', ') : 'nenhuma'} <Link to="/admin/fileiras">Editar fileiras</Link></li>
           <li><b>Coleções:</b> {grupos.filter((g) => g.tipo !== 'box').map((g) => g.titulo).join(', ') || 'nenhuma'} <Link to="/admin/colecoes">Editar coleções</Link></li>
           <li><b>Box:</b> {grupos.filter((g) => g.tipo === 'box').map((g) => `${g.titulo}, volume ${g.titulos.indexOf(slug) + 1}`).join('; ') || 'nenhum'} <Link to="/admin/boxes">Editar boxes</Link></li>
-          <li><b>Vitrine da landing:</b> {t.vitrine ? 'sim' : 'não'} <Link to="/admin/vitrine">Editar vitrine</Link></li>
         </ul>
       )}
     </div>

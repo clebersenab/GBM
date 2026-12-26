@@ -114,7 +114,6 @@ Rails.application.routes.draw do
     resources :editors, only: %i[index create destroy]
     resources :grupos, only: %i[index create update destroy]
     resources :fileiras, only: %i[index create update destroy]
-    resource :vitrine, only: %i[show update], controller: "vitrine"
     resources :admins, only: %i[index create destroy]
     post "automacao/token", to: "automacao#token"
   end

@@ -61,7 +61,7 @@ export default function Fileiras() {
     <div className="stack">
       <div className="ad-head">
         <div><h1>Fileiras</h1>
-          <p className="muted">As prateleiras do catálogo (na plataforma, em Explorar; na landing, as marcadas). Cada fileira tem uma regra que <b>sugere os livros sozinha</b>; você pode pôr ou tirar qualquer livro à mão.</p></div>
+          <p className="muted">As prateleiras do catálogo: na plataforma, em Explorar; na landing, as marcadas com “na landing”, com os 12 primeiros livros da fileira (o resto aparece em “Ver todas”). Cada fileira tem uma regra que <b>sugere os livros sozinha</b>; você pode pôr ou tirar qualquer livro à mão.</p></div>
         <button className="btn btn-main btn-sm" onClick={() => { setMsg(null); setEdit(vazia) }}><Icon name="sparkle" size={16} />Nova fileira</button>
       </div>
       {msg && <p className={msg.ok ? 'form-ok' : 'form-error'}>{msg.text}</p>}

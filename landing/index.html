@@ -981,7 +981,7 @@ const boxCard=g=>{const n=g.titulos.length;return `<button class="grp box" data-
 const colCard=g=>`<button class="grp col" data-grp="${g.id}"><div class="art"><img loading="lazy" src="${UT(g.arte)}" alt=""><span class="badge b-col">Coleção · ${g.titulos.length} títulos</span></div><b>${g.titulo}</b></button>`;
 const LIM_LANC=10,LIM_FIL=12,FILS={};
 function rows(){
- const vit=T.filter(x=>x.vitrine&&x.capa);
+ const vit=T.filter(x=>x.capa); /* a landing mostra o que as fileiras marcadas têm (12 por fileira) */
  /* Limite por fileira, para a landing não carregar o catálogo inteiro de uma vez: Lançamentos mostra os mais
     recentes; nas outras fileiras, o fim tem "Ver todas", que traz o resto ali mesmo, só quando a pessoa pede. */
  const lan=pubPrimeiro((cat.lancamentos_ordem||[]).map(byId).filter(x=>x&&x.capa)).slice(0,LIM_LANC);
@@ -1022,7 +1022,7 @@ function picked(){
   $("#step3t").textContent="A estante dele aparece aqui";
   $("#hint3").textContent=mode?"Toque em um item do passo 2":"Escolha acima para revelar";
   $("#pickedTxt").innerHTML="Estante do Bento: ? títulos.";
-  $("#pickedRow").innerHTML=T.filter(x=>x.vitrine&&x.capa).slice(0,9).map(x=>`<div class="cover" aria-hidden="true"><img loading="lazy" src="${UT(x.capa)}" alt=""></div>`).join("");
+  $("#pickedRow").innerHTML=T.filter(x=>x.capa).slice(0,9).map(x=>`<div class="cover" aria-hidden="true"><img loading="lazy" src="${UT(x.capa)}" alt=""></div>`).join("");
   fog("#zone3",true);return}
  const key=mode=="valores"?"valores":"caminhos";
  const l=T.filter(x=>x.capa&&x[key].includes(sel));
