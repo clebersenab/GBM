@@ -1,4 +1,5 @@
-# Traduções feitas a partir do português aprovado, guardadas no repositório em content/traducoes/<slug>.<idioma>.json
+# Traduções em arquivo (content/traducoes/<slug>.<idioma>.json). Os textos dos livros não ficam no repositório, que é público:
+# as traduções entram pelo admin (PUT /admin/titles/:id/traducoes/:idioma). Este importador fica para uso local.
 # e carregadas no banco a cada inicialização da API. Um arquivo só é carregado de novo quando muda.
 class TraducoesArquivo
   DIR = Rails.root.join("content", "traducoes")

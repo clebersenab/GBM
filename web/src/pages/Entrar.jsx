@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useSession } from '../session'
 import { AuthShell, Field, FormError, Submit, TextLink } from '../ui'
@@ -10,6 +10,7 @@ import { SITE } from '../site'
 export default function Entrar() {
   const { signIn } = useSession()
   const nav = useNavigate()
+  const aviso = useLocation().state?.aviso // ex.: "Sua conta foi excluída."
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -46,6 +47,7 @@ export default function Entrar() {
         <Field label="E-mail" type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
         <Field label="Senha" type="password" autoComplete="current-password" required value={form.password} onChange={set('password')} />
         <TextLink to="/esqueci" className="tlink right">Esqueci minha senha</TextLink>
+        {aviso && !error && <p className="form-ok">{aviso}</p>}
         <FormError error={error} />
         <Submit busy={busy}>Entrar</Submit>
       </form>

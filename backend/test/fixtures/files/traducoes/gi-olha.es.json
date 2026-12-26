@@ -1,0 +1,51 @@
+{
+ "titulo": "¡Gi, mira!",
+ "sinopse": "Synthetic test file.",
+ "paginas": [
+  {
+   "origem": {
+    "texto": "x",
+    "pergunta": "x"
+   },
+   "texto": "— *¡Gi, mira!* Algunas cosas tardan mucho.",
+   "pergunta": "What did Gi see?",
+   "expressoes": []
+  },
+  {
+   "origem": {
+    "texto": "x",
+    "pergunta": "x"
+   },
+   "texto": "Gi miró. Aburrimiento, fuera.",
+   "pergunta": "How did she feel?",
+   "expressoes": []
+  }
+ ],
+ "quiz": [
+  {
+   "pergunta": "¿Quién miró?",
+   "opcoes": [
+    "Gi",
+    "Bento"
+   ],
+   "explica": "Test."
+  }
+ ],
+ "vocabulario": [
+  {
+   "palavra": "Aburrimiento",
+   "significado": "test",
+   "traducao": "tédio"
+  }
+ ],
+ "dicionario": {
+  "aburrimiento": "tédio",
+  "mira": "olha"
+ },
+ "origem": {
+  "titulo": "x",
+  "sinopse": "x",
+  "quiz": [],
+  "vocabulario": []
+ }
+}

@@ -19,6 +19,7 @@ Rails.application.routes.draw do
   get "me", to: "me#show"
   patch "me/preferences", to: "me#preferences"
   patch "me", to: "me#update"
+  delete "me", to: "me#destroy"
   patch "me/password", to: "me#password"
   get "me/subscription", to: "subscription#show"
   post "me/subscription/cancel", to: "subscription#cancel"

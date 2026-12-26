@@ -9,7 +9,7 @@ class IdiomasTest < ActionDispatch::IntegrationTest
     @livro.pages.create!(position: 1, text: "— *Gi, olha!*", parent_question: "O que a Gi viu?")
     @livro.pages.create!(position: 2, text: "A Gi olhou.")
     @livro.update!(quiz: [{ "pergunta" => "Quem olhou?", "opcoes" => %w[Gi Bento], "certa" => 0, "tipo" => "lembrar", "pagina" => 2 }])
-    TraducoesArquivo.importar!(Rails.root.join("content", "traducoes")) # gi-olha.en.json e gi-olha.es.json de verdade
+    TraducoesArquivo.importar!(Rails.root.join("test", "fixtures", "files", "traducoes")) # arquivos de teste, sem o texto do livro
   end
 
   def plano!(idiomas:)

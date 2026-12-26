@@ -37,6 +37,16 @@ class MeController < ApplicationController
     head :no_content
   end
 
+  # DELETE /me -> a família exclui a própria conta (apagada ou, se houve pagamento, anonimizada).
+  # A equipe não se exclui por aqui: é removida pelo admin.
+  def destroy
+    if current_account.admin? || current_account.editor?
+      return render(json: { error: "Contas da equipe são removidas pelo admin." }, status: :forbidden)
+    end
+    resultado = ExclusaoConta.executar!(current_account)
+    render json: { resultado: resultado }
+  end
+
   # PATCH /me/preferences  { theme: "dark" | "light" }
   def preferences
     theme = params[:theme].to_s
