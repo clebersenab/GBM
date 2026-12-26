@@ -683,3 +683,26 @@ a.ad-rank-tit{text-decoration:none}
 .ad-narr-idiomas{display:flex;gap:4px;border-bottom:1px solid var(--line)}
 .ad-narr-idiomas button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;font:600 14px "Nunito Sans",sans-serif;color:var(--mute);cursor:pointer;margin-bottom:-1px}
 .ad-narr-idiomas button.on{color:var(--ink);border-bottom-color:var(--orange)}
+
+/* Fileiras: lista (cada linha abre a fileira) e a tela de uma fileira */
+.fil-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.fil-item{display:grid;grid-template-columns:auto 1fr;align-items:stretch;gap:8px}
+.fil-ordem{display:grid;align-content:center;gap:4px}
+.fil-seta{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer}
+.fil-seta:hover:not(:disabled){border-color:var(--blue);color:var(--ink)}
+.fil-seta:disabled{opacity:.35;cursor:default}
+.fil-link{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:18px;padding:14px 16px 14px 18px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.fil-link:hover{border-color:color-mix(in srgb,var(--orange) 60%,var(--line))}
+.fil-link>svg{color:var(--mute)}
+.fil-txt{display:grid;gap:4px;min-width:0}
+.fil-nome{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fil-nome b{font:700 17px Poppins,sans-serif}
+.fil-txt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fil-capas{display:flex;align-items:center;gap:5px}
+.fil-capas .org-capa{width:30px;height:45px}
+.fil-mais{font:700 13px Poppins,sans-serif;color:var(--mute);padding-left:4px}
+@media(max-width:820px){.fil-link{grid-template-columns:minmax(0,1fr) auto}.fil-capas{grid-column:1/-1;grid-row:2;flex-wrap:wrap}.fil-txt small{white-space:normal}}
+.fil-tela .ad-card h3{margin:0}
+.fil-tela .ad-campo small,.fil-tela .switch small{font-weight:600}
+.fil-perigo-l{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.fil-perigo-l>span:first-child{display:grid;gap:2px}
