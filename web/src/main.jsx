@@ -57,6 +57,7 @@ const CriancaAdmin = lazy(() => import('./pages/admin/Crianca'))
 const Planos = lazy(() => import('./pages/admin/Planos'))
 const Colecoes = lazy(() => import('./pages/admin/Colecoes'))
 const Fileiras = lazy(() => import('./pages/admin/Fileiras'))
+const Fileira = lazy(() => import('./pages/admin/Fileira'))
 const Fluxo = lazy(() => import('./pages/admin/Fluxo'))
 const Edicao = lazy(() => import('./pages/admin/Edicao'))
 const PerfilAdmin = lazy(() => import('./pages/admin/Perfil'))
@@ -217,6 +218,7 @@ prepararApp().finally(() => { iniciarAtualizacao(); iniciarVersaoSite(); return 
             <Route path="colecoes" element={<Suspense fallback={carregandoAdminDentro}><Colecoes tipo="colecao" /></Suspense>} />
             <Route path="boxes" element={<Suspense fallback={carregandoAdminDentro}><Colecoes tipo="box" /></Suspense>} />
             <Route path="fileiras" element={<Suspense fallback={carregandoAdminDentro}><Fileiras /></Suspense>} />
+            <Route path="fileiras/:id" element={<Suspense fallback={carregandoAdminDentro}><Fileira /></Suspense>} />
             <Route path="vitrine" element={<Navigate to="/admin/fileiras" replace />} />
             <Route path="historias" element={<Suspense fallback={carregandoAdminDentro}><Historias /></Suspense>} />
             <Route path="historia/:id" element={<Suspense fallback={carregandoAdminDentro}><Historia /></Suspense>} />
