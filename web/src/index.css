@@ -1133,7 +1133,7 @@ button.stat:hover .stat-go{color:var(--tone)}
 @media(prefers-reduced-motion:reduce){.carregando-ceu i{animation:none;opacity:.7}}
 .ritmo.esqueleto{min-height:86px;cursor:default;background:linear-gradient(90deg,var(--card),color-mix(in srgb,var(--ink) 6%,var(--card)),var(--card));background-size:200% 100%;animation:brilha 1.4s linear infinite}
 @keyframes brilha{to{background-position:-200% 0}}
-.carregando.tela{min-height:100vh}
+.carregando.carregando-tela{min-height:100vh}
 
 /* céu em uma linha inteira do Crescendo */
 .ceu-painel .ceu-grade{grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr)}
@@ -1224,7 +1224,7 @@ button.stat:hover .stat-go{color:var(--tone)}
 /* carregando sóbrio (admin): só um círculo girando */
 .carregando.sobrio .carregando-ceu,.ad .carregando-ceu{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:gira .8s linear infinite;gap:0}
 .carregando.sobrio .carregando-ceu i,.ad .carregando-ceu i{display:none}
-.carregando.sobrio.tela{background:var(--bg)}
+.carregando.sobrio.carregando-tela{background:var(--bg)}
 @keyframes gira{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.carregando.sobrio .carregando-ceu,.ad .carregando-ceu{animation-duration:2.4s}}
 /* Céu da família (tela larga): a coluna da direita tem a altura do céu e o último card estica até a mesma linha de baixo */
@@ -1324,7 +1324,7 @@ button.stat:hover .stat-go{color:var(--tone)}
 
 /* App, lote 2 (iPhone, iPad e Android) */
 /* Carregamento sempre no mesmo lugar, no centro da tela: antes aparecia no alto da área das abas e depois pulava para o meio. */
-.app-nativo .carregando.tela,.app-nativo .app-palco>.carregando{position:fixed;left:0;right:0;top:calc(var(--hdr-h) + 1px + env(safe-area-inset-top));bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));min-height:0;z-index:1}
+.app-nativo .carregando.carregando-tela,.app-nativo .app-palco>.carregando{position:fixed;left:0;right:0;top:calc(var(--hdr-h) + 1px + env(safe-area-inset-top));bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));min-height:0;z-index:1}
 /* Carregando de dentro de uma aba: ocupa a altura visível da aba, então o centro cai no mesmo ponto dos outros. */
 .app-nativo .app-aba .carregando{min-height:calc(100svh - var(--hdr-h) - 1px - var(--tab-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 64px);margin-top:16px}
 /* Tela por cima das abas (estante do futuro, conta): o voltar fica na própria barra de cima, no lugar do logo; sem barra extra. */
