@@ -680,8 +680,9 @@ function Capa({ book, comecar, soTexto, ouvir }) {
         <h1>{book.titulo}</h1>
         {book.aviso && <p className="lt-aviso">{book.aviso}</p>}
         <button className="lt-btn" onClick={comecar}>{tr('Começar a ler')} <Icon name="chev" size={20} /></button>
+        {/* Dentro da coluna do título: no livro aberto, fica embaixo da página, alinhado à esquerda com o título. */}
+        {ouvir && <button className="lt-ouvir-capa" onClick={ouvir}><Icon name="som" size={18} />{tr('Ouvir agora')}</button>}
       </div>
-      {ouvir && <button className="lt-ouvir-capa" onClick={ouvir}><Icon name="som" size={18} />{tr('Ouvir agora')}</button>}
     </div>
   )
 }
