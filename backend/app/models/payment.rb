@@ -5,5 +5,5 @@ class Payment < ApplicationRecord
   validates :origem, inclusion: { in: ORIGENS }
   validates :pago_em, presence: true
 
-  def view = { id: id, plano: plan_slug, valor: valor_centavos / 100.0, pago_em: pago_em, origem: origem, observacao: observacao }
+  def view = { id: id, plano: plan_slug, valor: valor_centavos / 100.0, pago_em: pago_em, origem: origem, observacao: observacao, cpf: cpf }
 end

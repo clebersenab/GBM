@@ -2,7 +2,7 @@
 # - Só cadastro, sem nenhum pagamento nem código de ativação usado: a conta e tudo dela são apagados.
 # - Com pagamento ou código usado: a conta é anonimizada. Saem nome, e-mail, telefone, CPF, login (senha e Google),
 #   crianças, leituras, noites de leitura, contatos e aparelhos; ficam só os registros da compra (pagamentos,
-#   assinatura, código, downloads e cancelamentos), ligados a uma conta sem nenhum dado pessoal.
+#   assinatura, código, downloads e cancelamentos). O CPF fica guardado só nos pagamentos, para a parte fiscal.
 class ExclusaoConta
   def self.executar!(account) = new(account).executar!
 
@@ -25,6 +25,7 @@ class ExclusaoConta
   end
 
   def anonimizar!
+    @account.payments.where(cpf: nil).update_all(cpf: @account.cpf) if @account.cpf.present?
     @account.sessions.delete_all
     @account.child_profiles.destroy_all
     @account.reading_nights.delete_all
